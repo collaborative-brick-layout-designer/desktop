@@ -1008,6 +1008,21 @@ void MapView::mousePressEvent(QMouseEvent* e) {
         return;
     }
     if (carDrag_) cancelCarDrag();
+    // A session runs: the track is locked. A click flips the switch near it
+    // (when your role reaches it); nothing is picked or moved.
+    if (opsLock_ && e->button() != Qt::MiddleButton) {
+        if (e->button() == Qt::LeftButton) {
+            const QPointF studs = lastMouseScenePos_ / rendering::SceneBuilder::kPixelsPerStud;
+            const double reach =
+                std::max(4.0, 28.0 / (transform().m11() * rendering::SceneBuilder::kPixelsPerStud));
+            if (switchNear(studs, reach)) flipSwitchNear(studs);
+            else
+                showStatus(tr("A session is running, so the track is locked: drag a car, or click a switch."),
+                           4000);
+        }
+        e->accept();
+        return;
+    }
 
     // A bend handle: the flexible run bends as its end is dragged.
     if (e->button() == Qt::LeftButton && tool_ == Tool::Select && !flex_) {
@@ -3109,6 +3124,13 @@ void MapView::showDropTag(QPoint viewportPos) {
 }
 
 void MapView::dragEnterEvent(QDragEnterEvent* e) {
+    if (opsLock_) { // a session runs: the track is locked
+        e->ignore();
+        showStatus(
+            tr("A session is running, so the track is locked: the host pauses it to change the track."),
+            4000);
+        return;
+    }
     if (clicksTaken()) {  // no parts are added in Run mode or while drawing a route
         e->ignore();
         showStatus(tr("Stop running trains to add parts."), 4000);

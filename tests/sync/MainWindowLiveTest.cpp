@@ -360,7 +360,7 @@ TEST_F(MainWindowLive, BackInStepTheCompareWindowOpensAndApplyMerges) {
 // opened the compare window (8 buttons, modal). Now it's sent by itself.
 TEST_F(MainWindowLive, OfflineEditsNothingClashesWithAreSentWithoutAsking) {
     editOffline(false);
-    Answers none{ {} };
+    Answers none;
     none.during([&] { ASSERT_TRUE(waitFor([&] { return !session().offlineEdits(); })); });
     EXPECT_EQ(none.unexpected, 0);
     ASSERT_TRUE(waitFor([&] { return brickArea(ws_.doc, 0) == original_.translated(8, 0); }));
@@ -1347,7 +1347,7 @@ TEST_F(MainWindowLive, ARoleLoweredUnheardStaysLiveAndOffersTheDroppedEditForSav
     // The connection drops and comes back: back in step, it asks again.
     http_.reply("/api/layouts/L1", 200, layoutRole("viewer"));
     auto* notices = window_->findChild<ui::NoticeArea*>();
-    Answers none{ {} };
+    Answers none;
     none.during([&] {
         ws_.dropAll(QWebSocketProtocol::CloseCodeGoingAway);
         ASSERT_TRUE(waitFor([&] { return notices->isShown(QStringLiteral("live-not-taken")); }, 8000));
@@ -2052,7 +2052,7 @@ TEST_F(MainWindowLive, ASignInThatRanOutSaysToSignInAgainAndKeepsTheEdits) {
 TEST_F(MainWindowLive, ASignInEndedByTheServerKeepsTheLayoutOpenAndSignInAgainSendsTheEdits) {
     auto* notices = window_->findChild<ui::NoticeArea*>();
     ASSERT_NE(notices, nullptr);
-    Answers none{ {} };
+    Answers none;
     none.during([&] {
         ws_.dropAll(QWebSocketProtocol::CloseCodePolicyViolated, QStringLiteral("token_revoked"));
         ASSERT_TRUE(waitFor([&] { return notices->isShown(QStringLiteral("live-signin")); }));
@@ -3105,4 +3105,48 @@ TEST_F(LinkedModuleLive, UpdateFromModuleLibraryIsTheServersStepSoTwoPeopleCantD
     EXPECT_EQ(ws_.doc.encodeState(), before);
     EXPECT_FALSE(live_->canUndo());
     EXPECT_TRUE(live_->active());
+}
+
+// An operating session runs on the server (Live Ops design 4.3): the desktop
+// locks the track with the banner, puts a part moved meanwhile back without
+// sending it, and the server's 1008 "ops_refused" loads the layout again
+// with a notice saying why, still live (no "Live layout closed" box).
+TEST_F(MainWindowLive, ASessionLocksTheTrackAndARefusalLoadsTheLayoutAgain) {
+    ws_.remoteEdit([](core::Map& m) {
+        m.sidecar.opsSessions.append(QJsonObject{ { QStringLiteral("id"), QStringLiteral("os-1") },
+                                                  { QStringLiteral("name"), QStringLiteral("Session 12") },
+                                                  { QStringLiteral("status"), QStringLiteral("running") },
+                                                  { QStringLiteral("host"), QStringLiteral("someone") },
+                                                  { QStringLiteral("layout"), QStringLiteral("L1") },
+                                                  { QStringLiteral("crew"), QJsonArray() } });
+    });
+    ASSERT_TRUE(waitFor([&] { return view_->opsLock().has_value(); }));
+    ASSERT_TRUE(view_->opsBanner() && !view_->opsBanner()->isHidden()); // (the window isn't shown here)
+    EXPECT_TRUE(view_->opsBanner()
+                    ->findChild<QLabel*>(QStringLiteral("OpsSessionBarText"))
+                    ->text()
+                    .contains(QStringLiteral("Session 12 running")));
+
+    core::Map& m = *view_->currentMap();
+    const QPointF at = brickAt(m, 0).displayArea.topLeft();
+    const int sent = ws_.updatesReceived;
+    view_->undoStack()->push(new edit::MoveBricksCommand(m, { { brickRef(m, 0), at, at + QPointF(0, 8) } }));
+    ASSERT_TRUE(waitFor([&] { return brickAt(*view_->currentMap(), 0).displayArea == original_; }));
+    waitFor([] { return false; }, 200);
+    EXPECT_EQ(brickArea(ws_.doc, 0), original_);
+    EXPECT_EQ(ws_.updatesReceived, sent);
+
+    auto* notices = window_->findChild<ui::NoticeArea*>();
+    ASSERT_TRUE(notices);
+    const std::size_t connections = ws_.authHeaders.size();
+    Answers none;
+    none.during([&] {
+        ws_.dropAll(QWebSocketProtocol::CloseCodePolicyViolated, QStringLiteral("ops_refused"));
+        ASSERT_TRUE(waitFor([&] { return notices->isShown(QStringLiteral("ops-refused")); }));
+        ASSERT_TRUE(waitFor(
+            [&] { return ws_.authHeaders.size() > connections && session().status() == Status::Synced; }));
+    });
+    EXPECT_EQ(none.unexpected, 0);
+    EXPECT_TRUE(live_->active());
+    ASSERT_TRUE(waitFor([&] { return view_->opsLock().has_value(); }));
 }

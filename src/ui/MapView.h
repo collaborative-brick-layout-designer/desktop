@@ -49,9 +49,10 @@ namespace bld::core    { class Map; class LayerGrid; }
 namespace bld::edit    { class FlexMove; }
 namespace bld::parts   { class PartsLibrary; }
 #include "../rendering/SceneBuilder.h"
-#include "../track/TrackNetwork.h"
-#include "../track/Routes.h"
 #include "../track/Animation.h"
+#include "../track/OpsSession.h"
+#include "../track/Routes.h"
+#include "../track/TrackNetwork.h"
 #include "RunPanel.h"
 
 #include <QElapsedTimer>
@@ -325,7 +326,8 @@ public:
     // nearest, within `reach` studs.
     std::optional<track::SwitchPoint> switchNear(QPointF studs, double reach) const;
     // Set a switch (back to its default drops its key), as one undo step.
-    void setSwitch(const QString& key, int exit);
+    // In a running session, only a switch your role reaches (else why, and false).
+    bool setSwitch(const QString& key, int exit);
     // Run mode's click: flip the switch nearest `studs`; false when none is near.
     bool flipSwitchNear(QPointF studs);
     // Running trains (trains design 5, MapViewRun.cpp): the Run panel in
@@ -344,6 +346,27 @@ public:
     int trainScale() const;
     // A viewer can watch but not change the scale.
     void setRunReadOnly(bool readOnly) { runReadOnly_ = readOnly; }
+    // An operating session runs (Live Ops design 4.3; MapViewOps.cpp): the
+    // track and sheets are locked for everyone (nothing is picked, moved or
+    // dropped), a banner says who you are in it, and each person drags the
+    // cars and flips the switches their role reaches; each move or flip is
+    // written to the session's log. nullopt: no session runs.
+    struct OpsLock {
+        track::OpsReach reach;
+        QString session;
+        QString userId;
+        QString banner; // "Session 12 running · you’re the Yardmaster"
+        bool operator==(const OpsLock& o) const {
+            return reach.all == o.reach.all && reach.role == o.reach.role && reach.bricks == o.reach.bricks
+                   && reach.trains == o.reach.trains && reach.why == o.reach.why && session == o.session
+                   && userId == o.userId && banner == o.banner;
+        }
+    };
+    void setOpsLock(const std::optional<OpsLock>& lock);
+    const std::optional<OpsLock>& opsLock() const { return opsLock_; }
+    QWidget* opsBanner() const { return opsBar_; }
+    // Why a car move or flip isn't yours (the reach's own words, or a default), translated.
+    QString opsWhy(const QString& english) const;
     // One frame of `seconds` (the timer's; tests drive it).
     void stepRun(double seconds);
     const track::TrainRun* trainRun() const { return run_.get(); }
@@ -530,6 +553,8 @@ public:
     QColor paintColor() const { return paintColor_; }
 
 signals:
+    // The ops banner's Session button.
+    void opsSessionRequested();
     void selectionChanged();
     // A change to a shared (read-only) module was refused: why, in plain words.
     void sharedLockTold(const QString& message);
@@ -645,6 +670,12 @@ private:
     double runMultiplier_ = 1.0;
     bool runRealSpeed_ = false;
     bool runReadOnly_ = false;
+    std::optional<OpsLock> opsLock_;
+    QWidget* opsBar_ = nullptr;
+    class QLabel* opsBarText_ = nullptr;
+    void placeOpsBar();
+    // While a session runs: whether the reach takes anything at all.
+    bool opsReachesAny() const;
     int runScaleSeen_ = track::kDefaultScale;
     QHash<QString, RunPick> runPicks_;
     std::vector<ShownNote> runNotes_;

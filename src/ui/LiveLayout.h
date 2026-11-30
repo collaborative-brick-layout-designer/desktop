@@ -51,6 +51,8 @@ public:
     QString title() const { return title_; }
     // The server's id of the layout open (empty before setUser).
     QString layoutId() const { return layoutId_; }
+    // Our user id on the server (empty before setUser).
+    QString userId() const { return user_.id; }
     bool readOnly() const { return session_.readOnly(); }
     // Our access changed while open: view only, or editor again
     // (SyncSession::setReadOnly). Edits the server didn't take end the
@@ -111,6 +113,10 @@ signals:
     void offlineEditsSent(int sent, int clashesLeft);
     // One of this desktop's own edits went to the shared layout.
     void localEdited();
+    // Operating sessions (SyncSession::opsRefused, opsLockedEdit, opsOffline).
+    void opsRefused();
+    void opsLockedEdit();
+    void opsOffline();
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;

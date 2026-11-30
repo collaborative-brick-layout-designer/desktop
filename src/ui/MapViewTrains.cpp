@@ -90,7 +90,7 @@ void MapView::cancelTrainPlacing() {
     if (placingTrain_.isEmpty()) return;
     placingTrain_.clear();
     placingCars_.clear();
-    setInteractive(!clicksTaken());
+    setInteractive(!clicksTaken() && !opsLock_);
     if (trainBar_) trainBar_->hide();
     if (builder_) {
         builder_->setPickedTrain(QString());

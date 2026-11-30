@@ -32,6 +32,7 @@ std::optional<QList<Entry>> decode(const QByteArray& update);
 class Peers {
 public:
     explicit Peers(quint32 ownId) : ownId_(ownId) {}
+    void setOwnId(quint32 id) { ownId_ = id; }
     // Returns whether anything changed.
     bool apply(const QByteArray& update);
     void clear() {

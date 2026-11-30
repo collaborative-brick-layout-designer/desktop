@@ -5229,6 +5229,14 @@
         <translation>作业“%1”</translation>
     </message>
     <message>
+        <source>Session &quot;%1&quot;</source>
+        <translation>运营场次“%1”</translation>
+    </message>
+    <message>
+        <source>A session log entry</source>
+        <translation>一条运营场次日志</translation>
+    </message>
+    <message>
         <source>Venue</source>
         <translation>场地</translation>
     </message>
@@ -6759,6 +6767,10 @@
         <translation>作业</translation>
     </message>
     <message>
+        <source>Session</source>
+        <translation>运营场次</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>车厢前往各地点：工厂、编组场、待避区和交接点。此布局还没有任何地点。</translation>
     </message>
@@ -7109,6 +7121,282 @@
     <message>
         <source>Delete this job</source>
         <translation>删除此作业</translation>
+    </message>
+    <message>
+        <source>Session %1 — %2</source>
+        <translation>运营场次 %1 — %2</translation>
+    </message>
+    <message>
+        <source>New session</source>
+        <translation>新运营场次</translation>
+    </message>
+    <message>
+        <source>Carry on the session</source>
+        <translation>继续运营场次</translation>
+    </message>
+    <message>
+        <source>Start the session</source>
+        <translation>开始运营场次</translation>
+    </message>
+    <message>
+        <source>Pause the session</source>
+        <translation>暂停运营场次</translation>
+    </message>
+    <message>
+        <source>End the session</source>
+        <translation>结束运营场次</translation>
+    </message>
+    <message>
+        <source>Send a job out</source>
+        <translation>派出一个作业</translation>
+    </message>
+    <message>
+        <source>Mark a job done</source>
+        <translation>将作业标记为完成</translation>
+    </message>
+    <message>
+        <source>Guest %1</source>
+        <translation>访客 %1</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>某人</translation>
+    </message>
+    <message>
+        <source>Add to the crew</source>
+        <translation>加入乘务组</translation>
+    </message>
+    <message>
+        <source>Change the crew</source>
+        <translation>更改乘务组</translation>
+    </message>
+    <message>
+        <source>Take %1 off this session’s crew? They keep their access to the layout. You can undo this.</source>
+        <translation>将 %1 移出本场次的乘务组？其对布局的访问权限保留。可以撤销。</translation>
+    </message>
+    <message>
+        <source>this person</source>
+        <translation>此人</translation>
+    </message>
+    <message>
+        <source>Next session</source>
+        <translation>下一场次</translation>
+    </message>
+    <message>
+        <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
+        <translation>运营场次就是一个运营之夜：大家分配角色（调度员、调车场主任、乘务组），作业出发，每个人移动其角色允许的车厢。场次进行时，轨道被锁定。</translation>
+    </message>
+    <message>
+        <source>Tag a place first (an industry or a yard) so cars have somewhere to go.</source>
+        <translation>请先标记一个地点（工厂或调车场），让车厢有地方可去。</translation>
+    </message>
+    <message>
+        <source>Start your first session</source>
+        <translation>开始你的第一个运营场次</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets up sessions.</source>
+        <translation>运营场次由布局所有者或编辑者设置。</translation>
+    </message>
+    <message>
+        <source>Session name</source>
+        <translation>场次名称</translation>
+    </message>
+    <message>
+        <source>Rename the session</source>
+        <translation>重命名场次</translation>
+    </message>
+    <message>
+        <source>Paused: the track can be changed. Carry on when you’re ready.</source>
+        <translation>已暂停：可以修改轨道。准备好后继续。</translation>
+    </message>
+    <message>
+        <source>Being set up: give people their roles, then start.</source>
+        <translation>正在设置：先给大家分配角色，然后开始。</translation>
+    </message>
+    <message>
+        <source>Carry on</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <source>Pause (to change the track)</source>
+        <translation>暂停（以便修改轨道）</translation>
+    </message>
+    <message>
+        <source>End “%1”?</source>
+        <translation>结束“%1”？</translation>
+    </message>
+    <message>
+        <source>1 move</source>
+        <translation>1 次移动</translation>
+    </message>
+    <message>
+        <source>%1 moves</source>
+        <translation>%1 次移动</translation>
+    </message>
+    <message>
+        <source>1 cut moved</source>
+        <translation>移动了 1 个车组</translation>
+    </message>
+    <message>
+        <source>%1 cuts moved</source>
+        <translation>移动了 %1 个车组</translation>
+    </message>
+    <message>
+        <source>every job done</source>
+        <translation>所有作业已完成</translation>
+    </message>
+    <message>
+        <source>%1 jobs not done</source>
+        <translation>%1 个作业未完成</translation>
+    </message>
+    <message>
+        <source>%1 made, %2, %3.</source>
+        <translation>已完成 %1，%2，%3。</translation>
+    </message>
+    <message>
+        <source>Leave the cars where they are</source>
+        <translation>车厢留在原处</translation>
+    </message>
+    <message>
+        <source>Put every car back where this session started</source>
+        <translation>将每节车厢放回本场次开始时的位置</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>乘务组</translation>
+    </message>
+    <message>
+        <source>Nobody has a role yet. People who only view the layout can still be crew: they move just what their role allows.</source>
+        <translation>还没有人分配角色。只能查看布局的人也可以加入乘务组：他们只能移动其角色允许的内容。</translation>
+    </message>
+    <message>
+        <source>%1 (on this device)</source>
+        <translation>%1（在此设备上）</translation>
+    </message>
+    <message>
+        <source>%1’s role</source>
+        <translation>%1 的角色</translation>
+    </message>
+    <message>
+        <source>%1’s job</source>
+        <translation>%1 的作业</translation>
+    </message>
+    <message>
+        <source>No job yet</source>
+        <translation>暂无作业</translation>
+    </message>
+    <message>
+        <source>%1’s yard</source>
+        <translation>%1 的调车场</translation>
+    </message>
+    <message>
+        <source>No yard yet</source>
+        <translation>暂无调车场</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Take %1 off the crew</source>
+        <translation>将 %1 移出乘务组</translation>
+    </message>
+    <message>
+        <source>Add someone to the crew</source>
+        <translation>将某人加入乘务组</translation>
+    </message>
+    <message>
+        <source>Add someone…</source>
+        <translation>添加某人…</translation>
+    </message>
+    <message>
+        <source>A guest on this device</source>
+        <translation>此设备上的访客</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>添加</translation>
+    </message>
+    <message>
+        <source>On a layout from a server, the people it’s shared with are listed here too.</source>
+        <translation>对于来自服务器的布局，与其共享的人也会列在这里。</translation>
+    </message>
+    <message>
+        <source>Job board</source>
+        <translation>作业板</translation>
+    </message>
+    <message>
+        <source>No jobs yet: make them on the Jobs tab.</source>
+        <translation>还没有作业：请在“作业”标签页中创建。</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>打开作业</translation>
+    </message>
+    <message>
+        <source>Send out</source>
+        <translation>派出</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Ask the host to send jobs out: a dispatcher who views the layout sets switches and moves cars, but jobs are the host’s.</source>
+        <translation>请主持人派出作业：只能查看布局的调度员可以扳道岔和移动车厢，但作业由主持人负责。</translation>
+    </message>
+    <message>
+        <source>Past sessions</source>
+        <translation>以往场次</translation>
+    </message>
+    <message>
+        <source>Show its log</source>
+        <translation>查看日志</translation>
+    </message>
+    <message>
+        <source>Nothing was moved.</source>
+        <translation>没有移动任何东西。</translation>
+    </message>
+    <message>
+        <source>The host</source>
+        <translation>主持人</translation>
+    </message>
+    <message>
+        <source>a cut</source>
+        <translation>一个车组</translation>
+    </message>
+    <message>
+        <source>%1 %2 moved %3</source>
+        <translation>%1 %2 移动了 %3</translation>
+    </message>
+    <message>
+        <source>%1 %2 set a switch</source>
+        <translation>%1 %2 扳动了一个道岔</translation>
+    </message>
+    <message>
+        <source>a job</source>
+        <translation>一个作业</translation>
+    </message>
+    <message>
+        <source>%1 %2: %3 %4</source>
+        <translation>%1 %2：%3 %4</translation>
+    </message>
+    <message>
+        <source>carried on</source>
+        <translation>已继续</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <source>ended</source>
+        <translation>已结束</translation>
+    </message>
+    <message>
+        <source>%1 %2: the session %3</source>
+        <translation>%1 %2：场次%3</translation>
     </message>
 </context>
 <context>
@@ -10743,6 +11031,10 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
         <translation>作业</translation>
     </message>
     <message>
+        <source>operating sessions</source>
+        <translation>运营场次</translation>
+    </message>
+    <message>
         <source>the train scale</source>
         <translation>列车比例</translation>
     </message>
@@ -10908,6 +11200,22 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
         <source>Sidin&amp;g Lengths</source>
         <translation>线路长度(&amp;G)</translation>
     </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>有场次正在进行，因此轨道已锁定：主持人暂停场次后才能修改轨道。</translation>
+    </message>
+    <message>
+        <source>Your last change wasn’t taken</source>
+        <translation>你上次的更改未被接受</translation>
+    </message>
+    <message>
+        <source>It’s outside what your role may do in this session. The layout was loaded again.</source>
+        <translation>它超出了你在本场次中的角色权限。布局已重新加载。</translation>
+    </message>
+    <message>
+        <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
+        <translation>未连接：场次中车厢和道岔实时移动。恢复在线后请重试。</translation>
+    </message>
 </context>
 <context>
     <name>bld::ui::MakeModuleDialog</name>
@@ -10985,6 +11293,10 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
     <message>
         <source>Area</source>
         <translation>区域</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: drag a car, or click a switch.</source>
+        <translation>有场次正在进行，因此轨道已锁定：拖动车厢，或点击道岔。</translation>
     </message>
     <message>
         <source>%1 studs (%2)</source>
@@ -11101,6 +11413,10 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
     <message>
         <source>→ %1</source>
         <translation>→ %1</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>有场次正在进行，因此轨道已锁定：主持人暂停场次后才能修改轨道。</translation>
     </message>
     <message>
         <source>Stop running trains to add parts.</source>
@@ -11733,6 +12049,14 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
     <message>
         <source>Set the train scale</source>
         <translation>设置列车比例</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>运营场次</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1.&lt;/b&gt; The track is locked while it runs.</source>
+        <translation>&lt;b&gt;%1。&lt;/b&gt;场次进行时轨道被锁定。</translation>
     </message>
 </context>
 <context>
@@ -13035,6 +13359,98 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
     <message>
         <source>In use by %1: nothing is lost, and those cars are listed under Can’t route in Live Ops until you send them somewhere else.</source>
         <translation>正被使用：%1。什么都不会丢失；在您送往别处之前，这些车厢列在 Live Ops 的“无法安排”下。</translation>
+    </message>
+    <message>
+        <source>No session is running.</source>
+        <translation>没有正在进行的场次。</translation>
+    </message>
+    <message>
+        <source>Two sessions are running; the host ends one.</source>
+        <translation>有两个场次正在进行；主持人会结束其中一个。</translation>
+    </message>
+    <message>
+        <source>You aren’t in this session’s crew.</source>
+        <translation>你不在本场次的乘务组中。</translation>
+    </message>
+    <message>
+        <source>This session was started in another layout; the host starts it again here.</source>
+        <translation>本场次是在另一个布局中开始的；主持人会在这里重新开始。</translation>
+    </message>
+    <message>
+        <source>Your job isn’t out yet; the dispatcher sends it out.</source>
+        <translation>你的作业尚未派出；由调度员派出。</translation>
+    </message>
+    <message>
+        <source>Your role has nothing to move yet.</source>
+        <translation>你的角色暂时没有要移动的内容。</translation>
+    </message>
+    <message>
+        <source>That car is outside your role’s reach in this session.</source>
+        <translation>在本场次中，该车厢超出了你的角色范围。</translation>
+    </message>
+    <message>
+        <source>You can’t take cars there in this session: that track is another role’s.</source>
+        <translation>在本场次中你不能把车厢带到那里：那段轨道属于其他角色。</translation>
+    </message>
+    <message>
+        <source>That switch is another role’s in this session: the dispatcher sets the main line.</source>
+        <translation>在本场次中该道岔属于其他角色：正线由调度员负责。</translation>
+    </message>
+    <message>
+        <source>A session is running already.</source>
+        <translation>已有场次正在进行。</translation>
+    </message>
+    <message>
+        <source>The session log is full; remove a past session first.</source>
+        <translation>场次日志已满；请先删除一个以往场次。</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>主持人</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>调度员</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>调车场主任</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>乘务组</translation>
+    </message>
+    <message>
+        <source>Sends jobs out, marks them done, and sets any switch.</source>
+        <translation>派出作业、标记完成，并可扳动任何道岔。</translation>
+    </message>
+    <message>
+        <source>Moves the cars in their yards and sets the yard’s switches.</source>
+        <translation>移动其调车场中的车厢并扳动调车场的道岔。</translation>
+    </message>
+    <message>
+        <source>Moves their job’s train and the cars at its stops, once the job is out.</source>
+        <translation>作业派出后，移动其作业的列车以及停靠点的车厢。</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re watching</source>
+        <translation>%1 进行中 · 你在旁观</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re the %2</source>
+        <translation>%1 进行中 · 你是%2</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>已派出</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>等待中</translation>
     </message>
 </context>
 <context>

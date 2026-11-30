@@ -45,6 +45,12 @@ LiveLayout::LiveLayout(MapView& view, QObject* parent) : QObject(parent), view_(
         if (!active_ || !session_.notTaken()) return;
         emit editsNotTaken();
     });
+    connect(&session_, &sync::SyncSession::opsRefused, this, [this] {
+        emit statusTextChanged(statusText());
+        emit opsRefused();
+    });
+    connect(&session_, &sync::SyncSession::opsLockedEdit, this, &LiveLayout::opsLockedEdit);
+    connect(&session_, &sync::SyncSession::opsOffline, this, &LiveLayout::opsOffline);
     connect(&session_, &sync::SyncSession::ended, this, [this](int code, const QString& reason) {
         // Only the sign-in ended (it ran out, reached its longest, or was
         // signed out on the website): the layout stays open and live here.
@@ -344,7 +350,7 @@ void LiveLayout::onLocalStep() {
     if (!active_ || reloading_ || clearing_) return;
     auto* stack = view_.undoStack();
     if (stack->count() == 0) return;
-    if (session_.readOnly()) {
+    if (session_.readOnly() && !session_.opsCrew()) {
         // View only: put the shared layout back.
         QTimer::singleShot(0, this, [this] { reload(); });
         return;
@@ -373,6 +379,8 @@ bool LiveLayout::eventFilter(QObject* watched, QEvent* event) {
     // View only: the left button (select, drag, place) does nothing;
     // panning and zooming still work.
     const auto leftButton = [event] { return static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton; };
+    // A viewer in a running session's crew moves cars and flips switches (Live Ops design 4.3).
+    const bool viewOnly = session_.readOnly() && !session_.opsCrew();
     if (event->type() == QEvent::MouseMove) {
         cursorStuds_ =
             view_.mapToScene(static_cast<QMouseEvent*>(event)->position().toPoint()) / detail::studToPx();
@@ -396,11 +404,11 @@ bool LiveLayout::eventFilter(QObject* watched, QEvent* event) {
         break;
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonDblClick:
-        if (session_.readOnly() && leftButton()) return true;
+        if (viewOnly && leftButton()) return true;
         session_.holdRemoteChanges(true);
         break;
     case QEvent::MouseButtonRelease:
-        if (session_.readOnly() && leftButton()) return true;
+        if (viewOnly && leftButton()) return true;
         // After MapView has finished the drag (and pushed its command).
         QTimer::singleShot(0, this, [this] { session_.holdRemoteChanges(false); });
         break;

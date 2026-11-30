@@ -96,6 +96,11 @@ struct Sidecar {
     // meta.opsJobs. Never in a .bbm.
     QJsonArray waybills;
     QJsonArray opsJobs;
+    // Operating sessions and their log (Live Ops design 2.5, 4; track/OpsSession.h
+    // reads them), in id order. A log entry is never changed once written. The
+    // web keeps them at meta.opsSessions and meta.opsLog. Never in a .bbm.
+    QJsonArray opsSessions;
+    QJsonArray opsLog;
     // Top-level fields this build doesn't know (a newer build's, the web's),
     // written back as they were.
     QJsonObject extras;
@@ -105,7 +110,9 @@ struct Sidecar {
     bool isEmpty() const {
         return anchoredLabels.empty() && modules.empty() && !venue.has_value()
                && backgroundImagePath.isEmpty() && views.empty() && sets.empty() && !budgetLimits.has_value()
-               && switchStates.isEmpty() && routes.empty() && rollingStock.empty() && trains.empty() && !trainScale.has_value() && layoutPlaces.isEmpty() && waybills.isEmpty() && opsJobs.isEmpty() && extras.isEmpty();
+               && switchStates.isEmpty() && routes.empty() && rollingStock.empty() && trains.empty()
+               && !trainScale.has_value() && layoutPlaces.isEmpty() && waybills.isEmpty() && opsJobs.isEmpty()
+               && opsSessions.isEmpty() && opsLog.isEmpty() && extras.isEmpty();
     }
 };
 

@@ -368,7 +368,9 @@ void readBudget(const QJsonObject& meta, core::Sidecar& out) {
         } else {
             list = meta.value(QLatin1String("cache")).toObject().value(QLatin1String(key)).toArray();
             // (An older web build that imported a file kept these in the cache's extras.)
-            if (list.isEmpty() && (qstrcmp(key, "waybills") == 0 || qstrcmp(key, "opsJobs") == 0))
+            if (list.isEmpty()
+                && (qstrcmp(key, "waybills") == 0 || qstrcmp(key, "opsJobs") == 0
+                    || qstrcmp(key, "opsSessions") == 0 || qstrcmp(key, "opsLog") == 0))
                 list = meta.value(QLatin1String("cache")).toObject().value(QLatin1String("extras")).toObject().value(QLatin1String(key)).toArray();
             if (qstrcmp(key, "places") == 0) {
                 const QJsonObject cache = meta.value(QLatin1String("cache")).toObject();
@@ -391,6 +393,8 @@ void readBudget(const QJsonObject& meta, core::Sidecar& out) {
     for (const auto& p : byName) out.layoutPlaces.append(p);
     out.waybills = saveload::recordsFromJson(records("waybills"));
     out.opsJobs = saveload::recordsFromJson(records("opsJobs"));
+    out.opsSessions = saveload::recordsFromJson(records("opsSessions"));
+    out.opsLog = saveload::recordsFromJson(records("opsLog"));
     out.rollingStock.clear();
     for (const auto& v : records("rollingStock"))
         if (auto r = saveload::rollingStockFromJson(v)) out.rollingStock.push_back(std::move(*r));

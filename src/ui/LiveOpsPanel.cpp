@@ -11,11 +11,13 @@
 #include <QCheckBox>
 #include <QCollator>
 #include <QComboBox>
+#include <QDateTime>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QRadioButton>
@@ -239,6 +241,14 @@ void LiveOpsPanel::rebuild() {
         const track::TrackNetwork net = track::trackNetworkOf(*map_, parts_);
         view_ = track::opsView(*map_, net, track::trackRuns(net), tr("Module"), tr("(no name)"));
     } else view_ = {};
+    session_ =
+        map_ ? edit::sessionState(*map_, ctx_.userId, ctx_.layoutId, ctx_.owner) : edit::SessionState{};
+    // A session that runs: the panel opens on it (the first time it's seen here).
+    if (session_.running && !sessionSeen_) {
+        sessionSeen_ = true;
+        tab_ = Tab::Session;
+    }
+    if (!session_.current) ending_ = false;
     // The field being typed in: kept, with what's typed, when it is still there.
     QString focused;
     QString typed;
@@ -277,7 +287,10 @@ void LiveOpsPanel::rebuild() {
 void LiveOpsPanel::build(QVBoxLayout* v) {
     QWidget* page = v->parentWidget();
     auto* tabs = new QHBoxLayout;
-    for (const auto& [t, text, name] : { std::tuple{ Tab::Cars, tr("Cars"), "opsTabCars" }, std::tuple{ Tab::Waybills, tr("Waybills"), "opsTabWaybills" }, std::tuple{ Tab::Jobs, tr("Jobs"), "opsTabJobs" } }) {
+    for (const auto& [t, text, name] : { std::tuple{ Tab::Session, tr("Session"), "opsTabSession" },
+                                         std::tuple{ Tab::Cars, tr("Cars"), "opsTabCars" },
+                                         std::tuple{ Tab::Waybills, tr("Waybills"), "opsTabWaybills" },
+                                         std::tuple{ Tab::Jobs, tr("Jobs"), "opsTabJobs" } }) {
         auto* b = button(text, QLatin1String(name), page);
         b->setCheckable(true);
         b->setChecked(tab_ == t);
@@ -285,6 +298,10 @@ void LiveOpsPanel::build(QVBoxLayout* v) {
         tabs->addWidget(b);
     }
     v->addLayout(tabs);
+    if (tab_ == Tab::Session) {
+        buildSession(v);
+        return;
+    }
     const bool anyCars = std::any_of(view_.stock.begin(), view_.stock.end(), [](const core::RollingStock& s) { return !track::isEngine(s); });
     if (view_.places.empty()) {
         v->addWidget(note(tr("Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet."), page, QStringLiteral("opsNothing")));
@@ -786,6 +803,477 @@ void LiveOpsPanel::buildJob(QVBoxLayout* v, const track::Job& j) {
         connect(del, &QPushButton::clicked, this, &LiveOpsPanel::removeOpen);
         v->addWidget(del);
     }
+}
+
+// ---- The Session tab (Live Ops design 4; the web's OpsSessionTab.tsx)
+
+void LiveOpsPanel::setSessionContext(const SessionContext& c) {
+    if (c == ctx_) return;
+    ctx_ = c;
+    people_.clear();
+    peopleAsked_ = false;
+    later();
+}
+
+void LiveOpsPanel::setPeople(const QList<QPair<QString, QString>>& people) {
+    people_ = people;
+    later();
+}
+
+std::optional<track::OpsSession> LiveOpsPanel::currentSession() const {
+    return session_.current;
+}
+
+namespace {
+double nowMs() {
+    return static_cast<double>(QDateTime::currentMSecsSinceEpoch());
+}
+} // namespace
+
+void LiveOpsPanel::newSession() {
+    if (!map_ || readOnly_ || !ctx_.canEdit) return;
+    const QString name = tr("Session %1 — %2")
+                             .arg(map_->sidecar.opsSessions.size() + 1)
+                             .arg(QLocale().toString(QDate::currentDate(), QStringLiteral("MMM d")));
+    tab_ = Tab::Session;
+    change(edit::newSession(*map_, name, nowMs()), tr("New session"));
+}
+
+void LiveOpsPanel::startSession() {
+    const auto s = currentSession();
+    if (!map_ || !s || readOnly_ || !ctx_.canEdit || (ctx_.live && ctx_.userId.isEmpty())) return;
+    const edit::SessionStep step = edit::startSession(*map_, s->id, ctx_.userId, ctx_.layoutId, nowMs());
+    if (!step.why.isEmpty()) {
+        emit told(OpsText::why(step.why));
+        return;
+    }
+    change(step.ops,
+           s->status == QLatin1String("paused") ? tr("Carry on the session") : tr("Start the session"));
+}
+
+void LiveOpsPanel::pauseSession() {
+    const auto s = currentSession();
+    if (!map_ || !s || readOnly_ || s->status != QLatin1String("running")) return;
+    change(edit::pauseSession(*map_, s->id, ctx_.userId, nowMs()), tr("Pause the session"));
+}
+
+void LiveOpsPanel::askEnd() {
+    ending_ = true;
+    later();
+}
+
+void LiveOpsPanel::endSession(bool carsBack) {
+    const auto s = currentSession();
+    ending_ = false;
+    if (!map_ || !s || readOnly_) return;
+    const edit::SessionStep step = edit::endSession(*map_, s->id, ctx_.userId, carsBack, nowMs());
+    if (step.ops.isEmpty()) return;
+    const QString what = tr("End the session");
+    if (step.cars.isEmpty()) change(step.ops, what);
+    else emit sessionStep(step.ops, step.cars, what);
+    later();
+}
+
+void LiveOpsPanel::sendJob(const QString& job, const QString& status) {
+    const auto s = currentSession();
+    if (!map_ || !s || readOnly_ || !ctx_.canEdit) return;
+    change(edit::setJobStatus(*map_, job, status, s->status == QLatin1String("running") ? s->id : QString(),
+                              ctx_.userId, nowMs()),
+           status == QLatin1String("out") ? tr("Send a job out") : tr("Mark a job done"));
+}
+
+void LiveOpsPanel::addCrew(const QString& userId) {
+    const auto s = currentSession();
+    if (!map_ || !s || readOnly_ || userId.isEmpty()) return;
+    std::vector<track::CrewMember> crew = s->crew;
+    if (static_cast<int>(crew.size()) >= track::kMaxCrew) return;
+    if (userId == QLatin1String("guest")) {
+        const auto guests = std::count_if(crew.begin(), crew.end(),
+                                          [](const track::CrewMember& c) { return c.userId.isEmpty(); });
+        crew.push_back(edit::crewMember(QString(), tr("Guest %1").arg(guests + 1), QStringLiteral("crew")));
+    } else {
+        if (std::any_of(crew.begin(), crew.end(),
+                        [&](const track::CrewMember& c) { return c.userId == userId; }))
+            return;
+        QString name = tr("Someone");
+        for (const auto& [id, n] : people_)
+            if (id == userId) name = n;
+        crew.push_back(edit::crewMember(userId, name, QStringLiteral("crew")));
+    }
+    change(edit::setSession(*map_, s->id, { { QStringLiteral("crew"), edit::crewJson(crew) } }),
+           tr("Add to the crew"));
+}
+
+void LiveOpsPanel::setCrew(int index, const track::CrewMember& member) {
+    const auto s = currentSession();
+    if (!map_ || !s || readOnly_ || index < 0 || index >= static_cast<int>(s->crew.size())) return;
+    std::vector<track::CrewMember> crew = s->crew;
+    crew[static_cast<size_t>(index)] = member;
+    change(edit::setSession(*map_, s->id, { { QStringLiteral("crew"), edit::crewJson(crew) } }),
+           tr("Change the crew"));
+}
+
+void LiveOpsPanel::removeCrew(int index) {
+    const auto s = currentSession();
+    if (!map_ || !s || readOnly_ || index < 0 || index >= static_cast<int>(s->crew.size())) return;
+    const QString name = s->crew[static_cast<size_t>(index)].name;
+    if (!confirm_(
+            tr("Take %1 off this session’s crew? They keep their access to the layout. You can undo this.")
+                .arg(name.isEmpty() ? tr("this person") : name)))
+        return;
+    std::vector<track::CrewMember> crew = s->crew;
+    crew.erase(crew.begin() + index);
+    change(edit::setSession(*map_, s->id, { { QStringLiteral("crew"), edit::crewJson(crew) } }),
+           tr("Change the crew"));
+}
+
+void LiveOpsPanel::nextSession() {
+    if (!map_ || readOnly_ || !ctx_.canEdit || session_.past.empty() || session_.running) return;
+    const track::OpsSession& from = session_.past.front();
+    const QString name = tr("Session %1 — %2")
+                             .arg(map_->sidecar.opsSessions.size() + 1)
+                             .arg(QLocale().toString(QDate::currentDate(), QStringLiteral("MMM d")));
+    change(edit::newSession(*map_, name, nowMs(), &from), tr("Next session"));
+}
+
+void LiveOpsPanel::togglePast(const QString& id) {
+    openPast_ = openPast_ == id ? QString() : id;
+    later();
+}
+
+void LiveOpsPanel::buildSession(QVBoxLayout* v) {
+    QWidget* page = v->parentWidget();
+    const bool canEdit = ctx_.canEdit && !readOnly_;
+    const auto cur = session_.current;
+    if (!cur) {
+        auto* box = new QWidget(page);
+        box->setObjectName(QStringLiteral("opsSessionNone"));
+        auto* col = new QVBoxLayout(box);
+        col->setContentsMargins(0, 0, 0, 0);
+        col->addWidget(note(tr("A session is one evening of operating: people get roles (dispatcher, "
+                               "yardmaster, crews), jobs go out, and each person moves the cars their role "
+                               "allows. While it runs, the track is locked."),
+                            box));
+        if (view_.places.empty()) {
+            col->addWidget(note(tr("Tag a place first (an industry or a yard) so cars have somewhere to go."),
+                                box, QStringLiteral("opsSessionNoPlaces")));
+            if (canEdit) {
+                auto* b = button(tr("Open Places"), QStringLiteral("opsOpenPlaces"), box);
+                connect(b, &QPushButton::clicked, this, &LiveOpsPanel::openPlacesRequested);
+                col->addWidget(b);
+            }
+        }
+        if (canEdit) {
+            auto* b = button(tr("Start your first session"), QStringLiteral("opsSessionNew"), box);
+            b->setDefault(true);
+            connect(b, &QPushButton::clicked, this, &LiveOpsPanel::newSession);
+            col->addWidget(help::withHelp(b, QStringLiteral("ops.session"), box));
+        } else col->addWidget(note(tr("The layout’s owner or an editor sets up sessions."), box));
+        v->addWidget(box);
+        buildPast(v, canEdit); // (the next session, from the last one: its crew and clock)
+        return;
+    }
+    const track::OpsSession& s = *cur;
+    const bool running = s.status == QLatin1String("running");
+    const bool host = session_.reach.role == QLatin1String("host");
+    const bool hostish = host || (canEdit && !session_.running);
+    const bool board = host || session_.reach.role == QLatin1String("dispatcher");
+
+    auto* head = card(QStringLiteral("opsSession"), page);
+    auto* col = columnOf(head);
+    auto* name = new QLineEdit(s.name, head);
+    name->setObjectName(QStringLiteral("opsSessionName"));
+    name->setAccessibleName(tr("Session name"));
+    name->setMaxLength(80);
+    name->setReadOnly(!canEdit || running);
+    connect(name, &QLineEdit::editingFinished, this, [this, name, id = s.id, was = s.name] {
+        const QString t = name->text().trimmed();
+        if (map_ && !t.isEmpty() && t != was)
+            change(edit::setSession(*map_, id, { { QStringLiteral("name"), t } }), tr("Rename the session"));
+    });
+    col->addWidget(help::withHelp(name, QStringLiteral("ops.session"), head));
+    const QString status = running ? OpsText::banner(s.name, session_.reach.role)
+                           : s.status == QLatin1String("paused")
+                               ? tr("Paused: the track can be changed. Carry on when you’re ready.")
+                               : tr("Being set up: give people their roles, then start.");
+    col->addWidget(note(status, head, QStringLiteral("opsSessionStatus")));
+    if (running && !session_.reach.why.isEmpty())
+        col->addWidget(note(OpsText::why(session_.reach.why), head, QStringLiteral("opsSessionWhy")));
+    if (canEdit) {
+        auto* row = new QHBoxLayout;
+        if (!running) {
+            auto* b = button(s.status == QLatin1String("paused") ? tr("Carry on") : tr("Start the session"),
+                             QStringLiteral("opsSessionStart"), head);
+            b->setDefault(true);
+            // (Live: not before the server has said who you are; you host it.)
+            b->setEnabled(!ctx_.live || !ctx_.userId.isEmpty());
+            connect(b, &QPushButton::clicked, this, &LiveOpsPanel::startSession);
+            row->addWidget(b);
+        }
+        if (running && host) {
+            auto* b = button(tr("Pause (to change the track)"), QStringLiteral("opsSessionPause"), head);
+            connect(b, &QPushButton::clicked, this, &LiveOpsPanel::pauseSession);
+            row->addWidget(b);
+        }
+        if ((!running || host) && s.status != QLatin1String("setup")) {
+            auto* b = button(tr("End the session"), QStringLiteral("opsSessionEnd"), head);
+            connect(b, &QPushButton::clicked, this, &LiveOpsPanel::askEnd);
+            row->addWidget(b);
+        }
+        row->addStretch(1);
+        col->addLayout(row);
+    }
+    if (ending_ && canEdit) {
+        auto* end = card(QStringLiteral("opsEndDialog"), head);
+        auto* ec = columnOf(end);
+        ec->addWidget(bold(tr("End “%1”?").arg(s.name), end));
+        const track::SessionSummary sum =
+            track::sessionSummary(s.id, session_.log, edit::jobsWithStatus(*map_));
+        const QString moves = sum.moves == 1 ? tr("1 move") : tr("%1 moves").arg(sum.moves);
+        const QString cuts = sum.cuts == 1 ? tr("1 cut moved") : tr("%1 cuts moved").arg(sum.cuts);
+        const QString jobs =
+            sum.jobsLeft.isEmpty() ? tr("every job done") : tr("%1 jobs not done").arg(sum.jobsLeft.size());
+        ec->addWidget(
+            note(tr("%1 made, %2, %3.").arg(moves, cuts, jobs), end, QStringLiteral("opsEndSummary")));
+        auto* leave = button(tr("Leave the cars where they are"), QStringLiteral("opsEndLeave"), end);
+        leave->setDefault(true);
+        connect(leave, &QPushButton::clicked, this, [this] { endSession(false); });
+        ec->addWidget(leave);
+        auto* back =
+            button(tr("Put every car back where this session started"), QStringLiteral("opsEndBack"), end);
+        back->setEnabled(s.start.has_value());
+        connect(back, &QPushButton::clicked, this, [this] { endSession(true); });
+        ec->addWidget(back);
+        auto* cancel = button(tr("Cancel"), QStringLiteral("opsEndCancel"), end);
+        connect(cancel, &QPushButton::clicked, this, [this] {
+            ending_ = false;
+            later();
+        });
+        ec->addWidget(cancel);
+        col->addWidget(end);
+    }
+    v->addWidget(head);
+    buildCrew(v, s, canEdit && hostish && !running);
+    buildBoard(v, s, board);
+    buildPast(v, canEdit && !session_.running && s.status == QLatin1String("ended"));
+}
+
+void LiveOpsPanel::buildCrew(QVBoxLayout* v, const track::OpsSession& s, bool canEdit) {
+    QWidget* page = v->parentWidget();
+    auto* box = card(QStringLiteral("opsCrew"), page);
+    auto* col = columnOf(box);
+    auto* title = new QHBoxLayout;
+    title->addWidget(help::withHelp(bold(tr("Crew"), box), QStringLiteral("ops.crew"), box));
+    title->addWidget(help::withHelp(new QLabel(box), QStringLiteral("ops.roles"), box));
+    title->addStretch(1);
+    col->addLayout(title);
+    if (s.crew.empty())
+        col->addWidget(note(tr("Nobody has a role yet. People who only view the layout can still be crew: "
+                               "they move just what their role allows."),
+                            box, QStringLiteral("opsCrewEmpty")));
+    std::vector<const track::NamedPlace*> yards;
+    for (const auto& p : view_.places)
+        if (p.place.value(QLatin1String("kind")).toString() == QLatin1String("yard")) yards.push_back(&p);
+    for (size_t i = 0; i < s.crew.size(); ++i) {
+        const track::CrewMember c = s.crew[i];
+        const int at = static_cast<int>(i);
+        auto* row = new QHBoxLayout;
+        auto* who = note(c.name.isEmpty() ? tr("Someone") : c.name, box, QStringLiteral("opsCrewName"));
+        if (c.userId.isEmpty()) who->setText(tr("%1 (on this device)").arg(who->text()));
+        row->addWidget(who, 1);
+        auto* role = new QComboBox(box);
+        role->setObjectName(QStringLiteral("opsCrewRole"));
+        role->setAccessibleName(tr("%1’s role").arg(c.name));
+        for (const char* r : { "dispatcher", "yardmaster", "crew" })
+            role->addItem(OpsText::roleName(QLatin1String(r)), QLatin1String(r));
+        role->setCurrentIndex(std::max(0, role->findData(c.role)));
+        role->setToolTip(OpsText::roleHint(c.role));
+        role->setEnabled(canEdit);
+        connect(role, &QComboBox::activated, this, [this, role, at, c] {
+            track::CrewMember m = c;
+            m.role = role->currentData().toString();
+            setCrew(at, m);
+        });
+        row->addWidget(role);
+        if (c.role == QLatin1String("crew")) {
+            auto* job = new QComboBox(box);
+            job->setObjectName(QStringLiteral("opsCrewJob"));
+            job->setAccessibleName(tr("%1’s job").arg(c.name));
+            job->addItem(tr("No job yet"), QString());
+            for (const auto& j : view_.jobs) job->addItem(j.name.isEmpty() ? tr("A job") : j.name, j.id);
+            job->setCurrentIndex(std::max(0, job->findData(c.job)));
+            job->setEnabled(canEdit);
+            connect(job, &QComboBox::activated, this, [this, job, at, c] {
+                track::CrewMember m = c;
+                m.job = job->currentData().toString();
+                setCrew(at, m);
+            });
+            row->addWidget(job);
+        }
+        if (c.role == QLatin1String("yardmaster")) {
+            auto* yard = new QComboBox(box);
+            yard->setObjectName(QStringLiteral("opsCrewYard"));
+            yard->setAccessibleName(tr("%1’s yard").arg(c.name));
+            yard->addItem(tr("No yard yet"), QString());
+            for (const auto* y : yards) yard->addItem(y->name, y->id);
+            yard->setCurrentIndex(
+                std::max(0, yard->findData(c.places.isEmpty() ? QString() : c.places.front())));
+            yard->setEnabled(canEdit);
+            connect(yard, &QComboBox::activated, this, [this, yard, at, c] {
+                track::CrewMember m = c;
+                const QString id = yard->currentData().toString();
+                m.places = id.isEmpty() ? QStringList() : QStringList{ id };
+                setCrew(at, m);
+            });
+            row->addWidget(yard);
+        }
+        if (canEdit) {
+            auto* remove = button(tr("Remove"), QStringLiteral("opsCrewRemove"), box);
+            remove->setAccessibleName(tr("Take %1 off the crew").arg(c.name));
+            connect(remove, &QPushButton::clicked, this, [this, at] { removeCrew(at); });
+            row->addWidget(remove);
+        }
+        col->addLayout(row);
+    }
+    if (canEdit) {
+        // The people the layout is shared with (asked for once).
+        if (ctx_.live && !peopleAsked_) {
+            peopleAsked_ = true;
+            QTimer::singleShot(0, this, &LiveOpsPanel::peopleWanted);
+        }
+        auto* row = new QHBoxLayout;
+        auto* pick = new QComboBox(box);
+        pick->setObjectName(QStringLiteral("opsCrewPick"));
+        pick->setAccessibleName(tr("Add someone to the crew"));
+        pick->addItem(tr("Add someone…"), QString());
+        for (const auto& [id, n] : people_)
+            if (std::none_of(s.crew.begin(), s.crew.end(),
+                             [&](const track::CrewMember& c) { return c.userId == id; }))
+                pick->addItem(n, id);
+        pick->addItem(tr("A guest on this device"), QStringLiteral("guest"));
+        row->addWidget(pick, 1);
+        auto* add = button(tr("Add"), QStringLiteral("opsCrewAdd"), box);
+        add->setEnabled(false);
+        connect(pick, &QComboBox::currentIndexChanged, add,
+                [add, pick] { add->setEnabled(!pick->currentData().toString().isEmpty()); });
+        connect(add, &QPushButton::clicked, this, [this, pick] { addCrew(pick->currentData().toString()); });
+        row->addWidget(add);
+        col->addLayout(row);
+        if (!ctx_.live)
+            col->addWidget(
+                note(tr("On a layout from a server, the people it’s shared with are listed here too."), box,
+                     QStringLiteral("opsCrewLocal")));
+    }
+    v->addWidget(box);
+}
+
+void LiveOpsPanel::buildBoard(QVBoxLayout* v, const track::OpsSession& s, bool board) {
+    QWidget* page = v->parentWidget();
+    const bool canEdit = ctx_.canEdit && !readOnly_;
+    const bool running = s.status == QLatin1String("running");
+    auto* box = card(QStringLiteral("opsBoard"), page);
+    auto* col = columnOf(box);
+    col->addWidget(help::withHelp(bold(tr("Job board"), box), QStringLiteral("ops.job"), box));
+    if (view_.jobs.empty()) {
+        col->addWidget(
+            note(tr("No jobs yet: make them on the Jobs tab."), box, QStringLiteral("opsBoardEmpty")));
+        auto* b = button(tr("Open Jobs"), QStringLiteral("opsBoardJobs"), box);
+        connect(b, &QPushButton::clicked, this, [this] { showTab(Tab::Jobs); });
+        col->addWidget(b);
+    }
+    QHash<QString, QString> statusOf;
+    for (const auto& [j, st] : edit::jobsWithStatus(*map_)) statusOf.insert(j.id, st);
+    for (const auto& j : view_.jobs) {
+        const QString st = statusOf.value(j.id, QStringLiteral("waiting"));
+        auto* row = new QHBoxLayout;
+        row->addWidget(
+            note(j.name.isEmpty() ? tr("A job") : j.name, box, QStringLiteral("opsBoardJob_") + j.id), 1);
+        row->addWidget(note(OpsText::jobStatus(st), box, QStringLiteral("opsBoardStatus_") + j.id));
+        if (board && canEdit && running && st != QLatin1String("out") && st != QLatin1String("done")) {
+            auto* b = button(tr("Send out"), QStringLiteral("opsBoardSend_") + j.id, box);
+            connect(b, &QPushButton::clicked, this,
+                    [this, id = j.id] { sendJob(id, QStringLiteral("out")); });
+            row->addWidget(b);
+        }
+        if (board && canEdit && running && st == QLatin1String("out")) {
+            auto* b = button(tr("Done"), QStringLiteral("opsBoardDone_") + j.id, box);
+            connect(b, &QPushButton::clicked, this,
+                    [this, id = j.id] { sendJob(id, QStringLiteral("done")); });
+            row->addWidget(b);
+        }
+        col->addLayout(row);
+    }
+    if (board && !canEdit)
+        col->addWidget(note(tr("Ask the host to send jobs out: a dispatcher who views the layout sets "
+                               "switches and moves cars, but jobs are the host’s."),
+                            box, QStringLiteral("opsBoardViewer")));
+    v->addWidget(box);
+}
+
+void LiveOpsPanel::buildPast(QVBoxLayout* v, bool canNext) {
+    if (session_.past.empty()) return;
+    QWidget* page = v->parentWidget();
+    auto* box = card(QStringLiteral("opsPast"), page);
+    auto* col = columnOf(box);
+    col->addWidget(bold(tr("Past sessions"), box));
+    for (size_t i = 0; i < session_.past.size(); ++i) {
+        const track::OpsSession& p = session_.past[i];
+        std::vector<track::LogEntry> log;
+        for (const auto& e : session_.log)
+            if (e.session == p.id) log.push_back(e);
+        const int moves =
+            static_cast<int>(std::count_if(log.begin(), log.end(), [](const track::LogEntry& e) {
+                return e.kind == QLatin1String("move");
+            }));
+        auto* row = new QHBoxLayout;
+        auto* open = button(
+            QStringLiteral("%1 · %2").arg(p.name, moves == 1 ? tr("1 move") : tr("%1 moves").arg(moves)),
+            QStringLiteral("opsPast_") + p.id, box);
+        open->setCheckable(true);
+        open->setChecked(openPast_ == p.id);
+        open->setToolTip(tr("Show its log"));
+        connect(open, &QPushButton::clicked, this, [this, id = p.id] { togglePast(id); });
+        row->addWidget(open, 1);
+        if (canNext && i == 0) {
+            auto* next = button(tr("Next session"), QStringLiteral("opsSessionNext"), box);
+            connect(next, &QPushButton::clicked, this, &LiveOpsPanel::nextSession);
+            row->addWidget(next);
+        }
+        col->addLayout(row);
+        if (openPast_ == p.id) {
+            QStringList lines;
+            for (const auto& e : log) lines << logLine(p, e);
+            col->addWidget(note(lines.isEmpty() ? tr("Nothing was moved.") : lines.join(QLatin1Char('\n')),
+                                box, QStringLiteral("opsPastLog")));
+        }
+    }
+    v->addWidget(box);
+}
+
+QString LiveOpsPanel::logLine(const track::OpsSession& s, const track::LogEntry& e) const {
+    QString who;
+    for (const auto& c : s.crew)
+        if (!c.userId.isEmpty() && c.userId == e.by) who = c.name;
+    if (who.isEmpty()) who = e.by == s.host ? tr("The host") : tr("Someone");
+    const QString when = QLocale().toString(QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(e.at)).time(),
+                                            QLocale::ShortFormat);
+    if (e.kind == QLatin1String("move")) {
+        QString cut = tr("a cut");
+        for (const auto& t : view_.trains)
+            if (t.id == e.what && !t.name.isEmpty()) cut = t.name;
+        return tr("%1 %2 moved %3").arg(when, who, cut);
+    }
+    if (e.kind == QLatin1String("switch")) return tr("%1 %2 set a switch").arg(when, who);
+    if (e.kind == QLatin1String("job")) {
+        QString job = tr("a job");
+        if (const track::Job* j = view_.job(e.what); j && !j->name.isEmpty()) job = j->name;
+        return tr("%1 %2: %3 %4").arg(when, who, job, OpsText::jobStatus(e.to.toString()).toLower());
+    }
+    const QString to = e.to.toString();
+    const QString state = to == QLatin1String("running")  ? tr("carried on")
+                          : to == QLatin1String("paused") ? tr("paused")
+                                                          : tr("ended");
+    return tr("%1 %2: the session %3").arg(when, who, state);
 }
 
 }  // namespace bld::ui

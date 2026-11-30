@@ -4,10 +4,14 @@
 // each car does next. Cars: where each is and goes, its home, and Set aside.
 // Waybills: each car's orders, by hand or made for every car at once. Jobs:
 // one crew's work each, with its switch list, which follows every move. Cars
-// that can't be routed are listed above, each with why. Every change goes
-// out as a signal the main window turns into one undo step.
+// that can't be routed are listed above, each with why. Session: operating
+// sessions (Live Ops design 4; the web's OpsSessionTab.tsx): start one,
+// give people roles, send jobs out, pause, end, the next session and past
+// sessions with their log. Every change goes out as a signal the main
+// window turns into one undo step.
 
 #include "../edit/OpsCommands.h"
+#include "../edit/OpsSessionCommands.h"
 #include "../track/OpsView.h"
 
 #include <QDockWidget>
@@ -28,7 +32,23 @@ namespace bld::ui {
 class LiveOpsPanel : public QDockWidget {
     Q_OBJECT
 public:
-    enum class Tab { Cars, Waybills, Jobs };
+    enum class Tab { Session, Cars, Waybills, Jobs };
+
+    // Who you are, for the Session tab: your id on the server (edit::kLocalUser
+    // with none), the layout's, whether you own it, and whether you may set
+    // sessions up (an owner or editor; a viewer only watches).
+    struct SessionContext {
+        QString userId = edit::kLocalUser;
+        QString layoutId;
+        bool owner = true;
+        bool canEdit = true;
+        bool live = false; // on a server: the crew are the people it's shared with
+        bool operator==(const SessionContext&) const = default;
+    };
+    void setSessionContext(const SessionContext& c);
+    const SessionContext& sessionContext() const { return ctx_; }
+    // The people the layout is shared with (user id, name), to add to a crew.
+    void setPeople(const QList<QPair<QString, QString>>& people);
 
     explicit LiveOpsPanel(parts::PartsLibrary& parts, QWidget* parent = nullptr);
 
@@ -54,9 +74,28 @@ public:
     void delivered(const QString& car);
     void addJob();
     void removeOpen();
+    // The Session tab's controls.
+    void newSession();
+    void startSession();
+    void pauseSession();
+    void askEnd();
+    void endSession(bool carsBack);
+    void sendJob(const QString& job, const QString& status);
+    void addCrew(const QString& userId); // "guest": someone on this device
+    void setCrew(int index, const track::CrewMember& member);
+    void removeCrew(int index);
+    void nextSession();
+    void togglePast(const QString& id);
 
 signals:
     void changed(const bld::edit::OpsChange& change, const QString& what);
+    // A session step that puts cars back as well (End, put every car back): one undo step.
+    void sessionStep(const bld::edit::OpsChange& change, const bld::track::CutChange& cars,
+                     const QString& what);
+    // Something the Session tab couldn't do, and why (for the status line).
+    void told(const QString& text);
+    // The Session tab wants the people the layout is shared with (setPeople).
+    void peopleWanted();
     // Delivered to a place off the layout: the car leaves the track, and the change is made, as one step.
     void carLeaves(const QString& car, const bld::edit::OpsChange& change, const QString& what);
     void showSpotRequested(QPointF studs);
@@ -77,6 +116,12 @@ private:
     void buildWaybill(QVBoxLayout* v, const track::Waybill& w);
     void buildJobs(QVBoxLayout* v);
     void buildJob(QVBoxLayout* v, const track::Job& j);
+    void buildSession(QVBoxLayout* v);
+    void buildCrew(QVBoxLayout* v, const track::OpsSession& s, bool canEdit);
+    void buildBoard(QVBoxLayout* v, const track::OpsSession& s, bool board);
+    void buildPast(QVBoxLayout* v, bool canNext);
+    QString logLine(const track::OpsSession& s, const track::LogEntry& e) const;
+    std::optional<track::OpsSession> currentSession() const;
     void change(const edit::OpsChange& c, const QString& what);
     void editCar(const QString& car, const std::function<void(edit::CarOps&)>& f, const QString& what);
 
@@ -88,6 +133,13 @@ private:
     bool making_ = false;
     quint32 seed_ = 0;
     Tab tab_ = Tab::Cars;
+    SessionContext ctx_;
+    edit::SessionState session_;
+    QList<QPair<QString, QString>> people_;
+    bool peopleAsked_ = false;
+    bool ending_ = false;
+    QString openPast_;
+    bool sessionSeen_ = false; // the first layout with a running session opens on its tab
     QString waybill_;
     QString job_;
     QScrollArea* scroll_ = nullptr;

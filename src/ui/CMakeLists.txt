@@ -62,6 +62,7 @@ add_library(bld_ui STATIC
     MapViewRoutes.cpp
     MapViewTrains.cpp
     MapViewCars.cpp
+    MapViewOps.cpp
     MapViewRun.cpp
     RunPanel.cpp
     RunPanel.h

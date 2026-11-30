@@ -202,6 +202,9 @@ public:
     // with owner / editor / viewer, or an empty role when it isn't yours to
     // open any more (404).
     void fetchLayoutRole(const QString& layoutId);
+    // The people a layout is shared with (GET /api/layouts/:id/collaborators):
+    // collaboratorsReady with each one's user id and name.
+    void fetchCollaborators(const QString& layoutId);
     void publishLayout(const QString& title, const QByteArray& bbm, const QByteArray& sidecarJson,
                        const QString& orgSlug);
     // Delete a layout (its owner): deleted(), or requestFailed("delete", …)
@@ -238,6 +241,7 @@ signals:
     void currentUserReady(const QString& userId, const QString& displayName);
     void orgsReady(const QList<bld::sync::OrgEntry>& orgs);
     void layoutRoleReady(const QString& layoutId, const QString& role);
+    void collaboratorsReady(const QString& layoutId, const QList<QPair<QString, QString>>& people);
     void published(const QString& layoutId, const QString& title);
     void deleted(const QString& id);
     void returned(const QString& id);

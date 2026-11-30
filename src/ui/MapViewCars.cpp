@@ -9,10 +9,14 @@
 
 #include "../core/Ids.h"
 #include "../edit/CutCommands.h"
+#include "../edit/OpsCommands.h"
+#include "../edit/OpsSessionCommands.h"
+#include "../saveload/SidecarIO.h"
 #include "../track/Cuts.h"
 #include "TrainDialogs.h"
 
 #include <QApplication>
+#include <QDateTime>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QUndoStack>
@@ -80,12 +84,29 @@ std::optional<CarAt> MapView::carAt(QPointF studs) const {
     return found;
 }
 
-bool MapView::carsMove() const { return map_ && !clicksTaken() && !runReadOnly_ && tool_ == Tool::Select; }
+bool MapView::carsMove() const {
+    return map_ && !clicksTaken() && (!runReadOnly_ || opsReachesAny()) && tool_ == Tool::Select;
+}
 
 bool MapView::startCarDrag(QPointF studs, QPoint press) {
     if (!carsMove()) return false;
     const auto car = carAt(studs);
     if (!car) return false;
+    // While a session runs: only the cars your role reaches (Live Ops design 4.3).
+    if (opsLock_ && !opsLock_->reach.all) {
+        for (const auto& t : map_->sidecar.trains)
+            if (t.id == car->train) {
+                const QJsonValue pos = saveload::trainToJson(t).value(QLatin1String("position"));
+                if (!track::mayMove(opsLock_->reach, t.id, pos)) {
+                    showStatus(
+                        opsWhy(opsLock_->reach.why.isEmpty()
+                                   ? QStringLiteral("That car is outside your role’s reach in this session.")
+                                   : opsLock_->reach.why),
+                        5000);
+                    return true;
+                }
+            }
+    }
     carDrag_ = std::make_shared<CarDrag>();
     carDrag_->train = car->train;
     carDrag_->stock = car->stock;
@@ -149,18 +170,34 @@ void MapView::endCarDrag(QPoint globalPos) {
     if (!move) return;
     const track::CutMove& m = *move;
     const QString text = moveText(m, map_->sidecar);
-    if (!m.change.isEmpty())
-        undoStack_->push(new edit::CutCommand(*map_, m.change, m.couples.isEmpty() ? tr("Move cars") : tr("Couple cars")));
+    const QString what = m.couples.isEmpty() ? tr("Move cars") : tr("Couple cars");
+    if (opsLock_ && !m.change.isEmpty()) {
+        // A session runs: within your role's reach, and logged.
+        if (const QString why = edit::outOfReach(opsLock_->reach, m.change, map_->sidecar.trains);
+            !why.isEmpty()) {
+            showStatus(opsWhy(why), 5000);
+            return;
+        }
+        const edit::OpsChange log =
+            edit::moveLog({ opsLock_->reach, opsLock_->session, opsLock_->userId }, m.change,
+                          map_->sidecar.trains, QDateTime::currentMSecsSinceEpoch());
+        undoStack_->beginMacro(what);
+        undoStack_->push(new edit::CutCommand(*map_, m.change, what));
+        undoStack_->push(new edit::OpsCommand(*map_, log, what));
+        undoStack_->endMacro();
+    } else if (!m.change.isEmpty()) undoStack_->push(new edit::CutCommand(*map_, m.change, what));
     if (!text.isEmpty()) showStatus(text, 4000);
 }
 
 void MapView::setCarLoad(const QString& stockId, const QString& load) {
     if (!map_ || runReadOnly_) return;
+    if (opsLock_ && !opsLock_->reach.all) return; // (only the host's and the owner's in a session)
     undoStack_->push(new edit::SetLoadCommand(*map_, stockId, load, tr("Change load")));
 }
 
 void MapView::takeCarOff(const QString& stockId) {
     if (!map_ || runReadOnly_) return;
+    if (opsLock_ && !opsLock_->reach.all) return; // (only the host's and the owner's in a session)
     const auto stock = track::stockById(map_->sidecar);
     const auto trains = track::settleTrains(map_->sidecar.trains, stock);
     const track::TrackNetwork net = track::trackNetworkOf(*map_, parts_);
@@ -179,14 +216,23 @@ QMenu* MapView::makeCarMenu(const QString& stockId) {
     const core::Train* at = track::standingIn(stockId, trains);
     const int others = at ? static_cast<int>(at->units.size()) - 1 : 0;
     menu->addSection(stockLabel(s) + QStringLiteral(" · ") + (others == 0 ? tr("On its own") : tr("Coupled to %n other(s)", nullptr, others)));
-    auto* load = menu->addMenu(tr("Load"));
-    for (const auto& [key, label] : { std::pair{ QString(), tr("Doesn’t apply") }, std::pair{ QStringLiteral("empty"), tr("Empty") }, std::pair{ QStringLiteral("loaded"), tr("Loaded") } }) {
-        auto* a = load->addAction(label, this, [this, stockId, key] { setCarLoad(stockId, key); });
-        a->setObjectName(QStringLiteral("CarLoad.") + key);
-        a->setCheckable(true);
-        a->setChecked(s.opsLoad == key);
+    // In a running session only the host and the owner change a car's load
+    // or take it off the track (the rest move it within their role).
+    const bool mayChange = !opsLock_ || opsLock_->reach.all;
+    auto* load = mayChange ? menu->addMenu(tr("Load")) : nullptr;
+    if (load) {
+        for (const auto& [key, label] :
+             { std::pair{ QString(), tr("Doesn’t apply") }, std::pair{ QStringLiteral("empty"), tr("Empty") },
+               std::pair{ QStringLiteral("loaded"), tr("Loaded") } }) {
+            auto* a = load->addAction(label, this, [this, stockId, key] { setCarLoad(stockId, key); });
+            a->setObjectName(QStringLiteral("CarLoad.") + key);
+            a->setCheckable(true);
+            a->setChecked(s.opsLoad == key);
+        }
     }
-    menu->addAction(tr("Take off the track"), this, [this, stockId] { takeCarOff(stockId); })->setObjectName(QStringLiteral("CarTakeOff"));
+    if (mayChange)
+        menu->addAction(tr("Take off the track"), this, [this, stockId] { takeCarOff(stockId); })
+            ->setObjectName(QStringLiteral("CarTakeOff"));
     menu->addSeparator();
     menu->addAction(tr("Waybill and Live Ops"), this, [this, stockId] { emit carOpsRequested(stockId); })->setObjectName(QStringLiteral("CarOps"));
     menu->addAction(tr("Open Trains"), this, &MapView::openTrainsRequested);

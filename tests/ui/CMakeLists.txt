@@ -76,6 +76,7 @@ add_executable(bld_ui_tests
     TrainsUiTest.cpp
     CarsUiTest.cpp
     LiveOpsUiTest.cpp
+    OpsSessionUiTest.cpp
     StockImportUiTest.cpp
     ShellTest.cpp
     TranslationsTest.cpp

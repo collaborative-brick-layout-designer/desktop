@@ -15,19 +15,20 @@
 #include <optional>
 #include <utility>
 
+#include "../core/SharedModule.h"
 #include "Autosave.h"
 #include "FileBackups.h"
-#include "PlacementRefusal.h"
+#include "LayoutMerge.h"
 #include "LibraryApi.h"
 #include "PartsUpload.h"
+#include "PlacementRefusal.h"
 #include "ServerApi.h"
 #include "TokenStore.h"
-#include <QSet>
 #include <QDialog>
 #include <QHash>
 #include <QJsonObject>
 #include <QPointer>
-#include "../core/SharedModule.h"
+#include <QSet>
 
 class QAction;
 class QFileSystemWatcher;
@@ -302,6 +303,7 @@ private:
     void refreshPlaces();
     void setupOps();
     void refreshOps();
+    void setupOpsSessions(); // (after live_ is made)
     void showModulePlaces(const QString& moduleId);
     // Shows a saved view on this screen only: its sheets, grid and labels,
     // fitted to its area.
@@ -478,6 +480,10 @@ private:
     QUrl liveServer_;
     QString liveToken_;
     QString liveLayoutId_;  // the live layout's id, for a saved file's source
+    QString liveRole_;
+    // A session runs on a layout here alone: what it locks, as it was (refreshOps puts a change to it back).
+    std::optional<sync::merge::Snapshot> opsLocked_;
+    bool opsPuttingBack_ = false; // owner / editor / viewer on the live layout (empty: not known yet)
     // What the live server said about itself (versions, features).
     bld::sync::ServerInfo liveInfo_;
     // "Please update" and "this server can't do everything yet" notices.

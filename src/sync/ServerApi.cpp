@@ -404,6 +404,24 @@ void ServerApi::fetchLayoutRole(const QString& layoutId) {
     });
 }
 
+void ServerApi::fetchCollaborators(const QString& layoutId) {
+    QNetworkReply* r = get(QStringLiteral("/api/layouts/%1/collaborators").arg(layoutId));
+    connect(r, &QNetworkReply::finished, this, [this, r, layoutId] {
+        r->deleteLater();
+        const auto o = okJson(r, QStringLiteral("collaborators"));
+        if (!o) return;
+        QList<QPair<QString, QString>> people;
+        for (const auto& v : o->value(QLatin1String("collaborators")).toArray()) {
+            const QJsonObject c = v.toObject();
+            const QString id = c.value(QLatin1String("userId")).toString();
+            if (id.isEmpty()) continue;
+            const QString name = c.value(QLatin1String("displayName")).toString();
+            people.append({ id, name.isEmpty() ? c.value(QLatin1String("email")).toString() : name });
+        }
+        emit collaboratorsReady(layoutId, people);
+    });
+}
+
 void ServerApi::fetchOrgs() {
     QNetworkReply* r = get(QStringLiteral("/api/orgs"));
     connect(r, &QNetworkReply::finished, this, [this, r] {

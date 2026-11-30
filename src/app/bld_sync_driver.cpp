@@ -8,7 +8,8 @@
 //   token in BLD_SYNC_TOKEN (a bld_pat_ API token)
 //
 // Commands:
-//   open <layoutId>            connect to the layout's socket
+//   open <layoutId> [view]     connect to the layout's socket (view: as a viewer, read only,
+//                              with our presence out at once, as the app's)
 //   wait-synced [ms]           until connected, in step and loaded
 //   status                     Offline | Connecting | Syncing | Synced, then offline edits
 //   move <brickId> <dx> <dy>   move a brick (studs), as one edit
@@ -96,28 +97,46 @@
 // MapView's do: one that would change a shared module's parts, name or
 // members answers "error locked: <why>" and nothing is sent.
 //   peers                      everyone else's presence as JSON
+//
+// Operating sessions (Live Ops design 4), as the app's Session tab and map do.
+// While a session runs, car-drag and switch-set go only within our role's
+// reach (else "error refused <why>", nothing sent) and are logged, and the
+// session sends only cars, switches, the session and its log (writeOps).
+//   session                    {me, sessions, log, reach: {all, role, bricks, trains, why}, locked}
+//   session-new <name>         a session to set up, as one edit; ok <id>
+//   session-crew <sessionId> <userId|guest> <dispatcher|yardmaster|crew> [jobId|placeId]
+//                              give someone a role (a yardmaster's yard, a crew's job), as one edit
+//   session-start <sessionId> | session-pause <sessionId>
+//   session-end <sessionId> leave|back
+//   job-train <jobId> <trainId>  the train a job works, as one edit
+//   job-status <jobId> waiting|out|done
+//                              send a job out or mark it done (logged in the running session)
+//   car-drag-anyway <stockId> <x> <y>
+//                              car-drag without the reach check (the server's guard says no)
+//   ops-events                 what the session said since open: {refused, locked, offline}
 //   quit
 
-#include "sync/LayoutMerge.h"
-#include "sync/LibraryApi.h"
-#include "sync/PartsSync.h"
-#include "sync/NotificationCenter.h"
 #include "core/SharedModule.h"
 #include "edit/CutCommands.h"
-#include "edit/OpsCommands.h"
 #include "edit/ModuleCommands.h"
+#include "edit/OpsCommands.h"
+#include "edit/OpsSessionCommands.h"
 #include "edit/PlaceCommands.h"
 #include "edit/SharedLock.h"
-#include "parts/PartsLibrary.h"
-#include "track/Cuts.h"
-#include "track/OpsView.h"
-#include "track/Routes.h"
 #include "edit/SharedSettle.h"
+#include "parts/PartsLibrary.h"
+#include "saveload/SidecarIO.h"
+#include "sync/LayoutMerge.h"
+#include "sync/LibraryApi.h"
+#include "sync/NotificationCenter.h"
+#include "sync/PartsSync.h"
 #include "sync/Presence.h"
 #include "sync/ServerApi.h"
 #include "sync/SidecarItems.h"
 #include "sync/SyncSession.h"
-#include "saveload/SidecarIO.h"
+#include "track/Cuts.h"
+#include "track/OpsView.h"
+#include "track/Routes.h"
 
 #include "core/Ids.h"
 #include "core/LayerBrick.h"
@@ -251,8 +270,10 @@ public:
             reply(QStringLiteral("ok"));
             return false;
         }
-        if (cmd == QLatin1String("open") && a.size() == 2) {
+        if (cmd == QLatin1String("open")
+            && (a.size() == 2 || (a.size() == 3 && a[2] == QLatin1String("view")))) {
             layoutId_ = a[1];
+            view_ = a.size() == 3;
             socket_ = server_;
             socket_.setScheme(server_.scheme() == QLatin1String("https") ? QStringLiteral("wss") : QStringLiteral("ws"));
             socket_.setPath(QStringLiteral("/ws/layout/") + layoutId_);
@@ -268,7 +289,19 @@ public:
                 static parts::PartsLibrary none;
                 return edit::finishShared(before, after, none, removed);
             });
-            session_.open(socket_, token_, false);
+            session_.open(socket_, token_, view_);
+            if (!eventsHooked_) {
+                eventsHooked_ = true;
+                QObject::connect(&session_, &sync::SyncSession::opsRefused, [this] { ++refusedCount_; });
+                QObject::connect(&session_, &sync::SyncSession::opsLockedEdit, [this] { ++lockedCount_; });
+                QObject::connect(&session_, &sync::SyncSession::opsOffline, [this] { ++offlineCount_; });
+            }
+            // A viewer's edits are theirs by the client id their presence holds (the server's opsGuard).
+            if (view_)
+                session_.setPresence(sync::presence::state(
+                    { QStringLiteral("desktop-driver"), name_,
+                      sync::presence::colorFor(QStringLiteral("desktop-driver"), layoutId_) },
+                    std::nullopt, {}, QDateTime::currentMSecsSinceEpoch()));
             reply(QStringLiteral("ok"));
         } else if (cmd == QLatin1String("wait-synced")) {
             const int ms = a.size() > 1 ? a[1].toInt() : 15000;
@@ -277,7 +310,7 @@ public:
                       : QStringLiteral("error not synced (%1)").arg(QLatin1String(statusName(session_.status()))));
         } else if (cmd == QLatin1String("features")) {
             // What this build does that older ones don't (the web's journeys ask, to know what to expect of it).
-            reply(QStringLiteral("ok keepIds stockModels"));
+            reply(QStringLiteral("ok keepIds stockModels opsSessions"));
         } else if (cmd == QLatin1String("status")) {
             reply(QStringLiteral("ok %1 %2").arg(QLatin1String(statusName(session_.status()))).arg(session_.unsyncedEdits()));
         } else if (cmd == QLatin1String("move") && a.size() == 4) {
@@ -312,7 +345,7 @@ public:
             reply(waitFor([&] { return session_.status() == Status::Offline; }, 5000) ? QStringLiteral("ok")
                                                                                       : QStringLiteral("error still connected"));
         } else if (cmd == QLatin1String("reconnect")) {
-            session_.open(socket_, token_, false);
+            session_.open(socket_, token_, view_);
             reply(QStringLiteral("ok"));
         } else if (cmd == QLatin1String("resolve") && a.size() == 2) {
             resolve(a[1]);
@@ -399,9 +432,28 @@ public:
             const int exit = a[2] == QLatin1String("default") ? -1 : a[2].toInt(&ok);
             if (!ok || !a[1].contains(QLatin1Char('/'))) return reply(QStringLiteral("error switch-set <brick>/<heel> <exit|default>")), true;
             // (as SetSwitchStatesCommand: a flip is a sidecar change, never a part edit)
+            // In a running session: only a switch our role reaches, logged (MapView::setSwitch).
+            const auto ops = opsActor(*map);
+            if (ops && !track::mayFlip(ops->reach, a[1]))
+                return reply(QStringLiteral("error refused ")
+                             + (ops->reach.why.isEmpty()
+                                    ? QStringLiteral("That switch is another role’s in this session: the "
+                                                     "dispatcher sets the main line.")
+                                    : ops->reach.why)),
+                       true;
+            const std::optional<int> was = map->sidecar.switchStates.contains(a[1])
+                                               ? std::optional<int>(map->sidecar.switchStates.value(a[1]))
+                                               : std::nullopt;
             send(*map, [&] {
                 if (exit < 0) map->sidecar.switchStates.remove(a[1]);
                 else map->sidecar.switchStates.insert(a[1], exit);
+                if (ops)
+                    edit::OpsCommand(*map,
+                                     edit::switchLog(*ops, a[1], was,
+                                                     exit < 0 ? std::nullopt : std::optional<int>(exit),
+                                                     QDateTime::currentMSecsSinceEpoch()),
+                                     QString())
+                        .redo();
             });
         } else if (cmd == QLatin1String("places")) {
             QString error;
@@ -505,7 +557,9 @@ public:
             out.insert(QStringLiteral("width"), pm.width());
             out.insert(QStringLiteral("height"), pm.height());
             reply(QStringLiteral("ok ") + QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact)));
-        } else if ((cmd == QLatin1String("car-drag") || cmd == QLatin1String("cars-place")) && a.size() >= 4) {
+        } else if ((cmd == QLatin1String("car-drag") || cmd == QLatin1String("car-drag-anyway")
+                    || cmd == QLatin1String("cars-place"))
+                   && a.size() >= 4) {
             QString error;
             auto map = session_.editorMap(&error);
             if (!map) return reply(QStringLiteral("error ") + error), true;
@@ -541,7 +595,21 @@ public:
                 if (!move) return reply(QStringLiteral("error it doesn't move")), true;
                 change = move->change;
             }
-            send(*map, [&] { edit::CutCommand(*map, change, QString()).redo(); });
+            // In a running session: only what our role reaches (MapView::endCarDrag), logged.
+            const auto ops = opsActor(*map);
+            if (ops && cmd != QLatin1String("car-drag-anyway"))
+                if (const QString why = edit::outOfReach(ops->reach, change, map->sidecar.trains);
+                    !why.isEmpty())
+                    return reply(QStringLiteral("error refused ") + why), true;
+            const auto before = map->sidecar.trains;
+            send(*map, [&] {
+                edit::CutCommand(*map, change, QString()).redo();
+                if (ops)
+                    edit::OpsCommand(*map,
+                                     edit::moveLog(*ops, change, before, QDateTime::currentMSecsSinceEpoch()),
+                                     QString())
+                        .redo();
+            });
         } else if (cmd == QLatin1String("car-load") && a.size() == 3) {
             QString error;
             auto map = session_.editorMap(&error);
@@ -550,6 +618,103 @@ public:
                 for (auto& s : map->sidecar.rollingStock)
                     if (s.id == a[1]) s.opsLoad = a[2];
             });
+        } else if (cmd == QLatin1String("session")) {
+            QString error;
+            auto map = session_.editorMap(&error);
+            if (!map) return reply(QStringLiteral("error ") + error), true;
+            const edit::SessionState st = edit::sessionState(*map, me(), layoutId_, owner());
+            QJsonArray bricks, trains;
+            for (const auto& b : st.reach.bricks) bricks.append(b);
+            for (const auto& t : st.reach.trains) trains.append(t);
+            reply(QStringLiteral("ok ")
+                  + QString::fromUtf8(
+                      QJsonDocument(QJsonObject{ { QStringLiteral("me"), me() },
+                                                 { QStringLiteral("sessions"), map->sidecar.opsSessions },
+                                                 { QStringLiteral("log"), map->sidecar.opsLog },
+                                                 { QStringLiteral("reach"),
+                                                   QJsonObject{ { QStringLiteral("all"), st.reach.all },
+                                                                { QStringLiteral("role"), st.reach.role },
+                                                                { QStringLiteral("bricks"), bricks },
+                                                                { QStringLiteral("trains"), trains },
+                                                                { QStringLiteral("why"), st.reach.why } } },
+                                                 { QStringLiteral("locked"), st.locked } })
+                          .toJson(QJsonDocument::Compact)));
+        } else if (cmd == QLatin1String("session-new") && a.size() >= 2) {
+            QString error;
+            auto map = session_.editorMap(&error);
+            if (!map) return reply(QStringLiteral("error ") + error), true;
+            const QString id = QStringLiteral("os-") + core::newBbmId();
+            const auto change = edit::newSession(*map, a.mid(1).join(QLatin1Char(' ')),
+                                                 QDateTime::currentMSecsSinceEpoch(), nullptr, id);
+            send(*map, [&] { edit::OpsCommand(*map, change, QString()).redo(); }, id);
+        } else if (cmd == QLatin1String("session-crew") && (a.size() == 4 || a.size() == 5)) {
+            QString error;
+            auto map = session_.editorMap(&error);
+            if (!map) return reply(QStringLiteral("error ") + error), true;
+            const auto all = edit::sessionsOf(*map);
+            const auto it = std::find_if(all.begin(), all.end(), [&](const auto& x) { return x.id == a[1]; });
+            if (it == all.end()) return reply(QStringLiteral("error no session ") + a[1]), true;
+            const QString user = a[2] == QLatin1String("guest") ? QString() : a[2];
+            track::CrewMember m =
+                edit::crewMember(user, user.isEmpty() ? QStringLiteral("Guest") : user, a[3]);
+            if (a.size() == 5) {
+                if (m.role == QLatin1String("yardmaster")) m.places = QStringList{ a[4] };
+                else m.job = a[4];
+            }
+            std::vector<track::CrewMember> crew;
+            for (const auto& c : it->crew)
+                if (user.isEmpty() || c.userId != user) crew.push_back(c);
+            crew.push_back(m);
+            const auto change =
+                edit::setSession(*map, a[1], { { QStringLiteral("crew"), edit::crewJson(crew) } });
+            send(*map, [&] { edit::OpsCommand(*map, change, QString()).redo(); });
+        } else if ((cmd == QLatin1String("session-start") || cmd == QLatin1String("session-pause"))
+                   && a.size() == 2) {
+            QString error;
+            auto map = session_.editorMap(&error);
+            if (!map) return reply(QStringLiteral("error ") + error), true;
+            const double now = QDateTime::currentMSecsSinceEpoch();
+            edit::OpsChange change;
+            if (cmd == QLatin1String("session-start")) {
+                const auto step = edit::startSession(*map, a[1], me(), layoutId_, now);
+                if (!step.why.isEmpty()) return reply(QStringLiteral("error ") + step.why), true;
+                change = step.ops;
+            } else change = edit::pauseSession(*map, a[1], me(), now);
+            if (change.isEmpty()) return reply(QStringLiteral("error nothing to do")), true;
+            send(*map, [&] { edit::OpsCommand(*map, change, QString()).redo(); });
+        } else if (cmd == QLatin1String("session-end") && a.size() == 3) {
+            QString error;
+            auto map = session_.editorMap(&error);
+            if (!map) return reply(QStringLiteral("error ") + error), true;
+            const auto step = edit::endSession(*map, a[1], me(), a[2] == QLatin1String("back"),
+                                               QDateTime::currentMSecsSinceEpoch());
+            if (step.ops.isEmpty()) return reply(QStringLiteral("error no session ") + a[1]), true;
+            send(*map, [&] {
+                if (!step.cars.isEmpty()) edit::CutCommand(*map, step.cars, QString()).redo();
+                edit::OpsCommand(*map, step.ops, QString()).redo();
+            });
+        } else if (cmd == QLatin1String("job-train") && a.size() == 3) {
+            QString error;
+            auto map = session_.editorMap(&error);
+            if (!map) return reply(QStringLiteral("error ") + error), true;
+            const auto change = edit::changedJob(*map, a[1], { { QStringLiteral("train"), a[2] } });
+            if (change.isEmpty()) return reply(QStringLiteral("error no job ") + a[1]), true;
+            send(*map, [&] { edit::OpsCommand(*map, change, QString()).redo(); });
+        } else if (cmd == QLatin1String("job-status") && a.size() == 3) {
+            QString error;
+            auto map = session_.editorMap(&error);
+            if (!map) return reply(QStringLiteral("error ") + error), true;
+            const edit::SessionState st = edit::sessionState(*map, me(), layoutId_, owner());
+            const auto change = edit::setJobStatus(*map, a[1], a[2], st.running ? st.running->id : QString(),
+                                                   me(), QDateTime::currentMSecsSinceEpoch());
+            send(*map, [&] { edit::OpsCommand(*map, change, QString()).redo(); });
+        } else if (cmd == QLatin1String("ops-events")) {
+            reply(
+                QStringLiteral("ok ")
+                + QString::fromUtf8(QJsonDocument(QJsonObject{ { QStringLiteral("refused"), refusedCount_ },
+                                                               { QStringLiteral("locked"), lockedCount_ },
+                                                               { QStringLiteral("offline"), offlineCount_ } })
+                                        .toJson(QJsonDocument::Compact)));
         } else if (cmd == QLatin1String("ops")) {
             QString error;
             auto map = session_.editorMap(&error);
@@ -812,6 +977,13 @@ private:
         change();
         if (const auto broken = lock.check(map)) return reply(QStringLiteral("error locked: ") + broken->message());
         lock.keepPlacements(map, noParts);
+        // A viewer in the running session's crew sends what their role reaches (as MainWindow::refreshOps
+        // sets it).
+        if (view_) {
+            const auto ops = opsActor(map);
+            session_.setOpsCrew(
+                ops && (ops->reach.all || !ops->reach.bricks.isEmpty() || !ops->reach.trains.isEmpty()));
+        }
         session_.localEdit(map);
         reply(answer.isEmpty() ? QStringLiteral("ok") : QStringLiteral("ok ") + answer);
     }
@@ -889,6 +1061,54 @@ private:
         reply(QStringLiteral("ok ") + QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact)));
     }
 
+    // Who we are on the server (asked once), and whether we own the layout.
+    QString me() {
+        if (!meId_.isEmpty()) return meId_;
+        sync::ServerApi who;
+        who.setBase(server_);
+        who.setToken(token_);
+        bool done = false;
+        QObject::connect(&who, &sync::ServerApi::currentUserReady, &who,
+                         [&](const QString& id, const QString&) {
+                             meId_ = id;
+                             done = true;
+                         });
+        QObject::connect(&who, &sync::ServerApi::requestFailed, &who, [&] { done = true; });
+        who.fetchCurrentUser();
+        waitFor([&] { return done; }, 10000);
+        return meId_;
+    }
+    bool owner() {
+        if (role_.isEmpty()) {
+            sync::ServerApi api;
+            api.setBase(server_);
+            api.setToken(token_);
+            bool done = false;
+            QObject::connect(&api, &sync::ServerApi::layoutRoleReady, &api,
+                             [&](const QString&, const QString& role) {
+                                 role_ = role;
+                                 done = true;
+                             });
+            QObject::connect(&api, &sync::ServerApi::requestFailed, &api, [&] { done = true; });
+            api.fetchLayoutRole(layoutId_);
+            waitFor([&] { return done; }, 10000);
+        }
+        return role_ == QLatin1String("owner");
+    }
+    // In a running session: our reach, the session, and us (for its log); else none.
+    std::optional<edit::OpsActor> opsActor(const core::Map& map) {
+        const edit::SessionState st = edit::sessionState(map, me(), layoutId_, owner());
+        if (!st.running) return std::nullopt;
+        return edit::OpsActor{ st.reach, st.running->id, me() };
+    }
+
+    QString meId_;
+    QString role_;
+    bool view_ = false;
+    bool eventsHooked_ = false;
+    int refusedCount_ = 0;
+    int lockedCount_ = 0;
+    int offlineCount_ = 0;
     QUrl server_;
     QUrl socket_;
     QString token_;

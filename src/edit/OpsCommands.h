@@ -33,6 +33,8 @@ struct OpsChange {
         bool job = false;  // else a waybill
         QString id;
         std::optional<QJsonObject> after;  // none: deleted
+        // Another list of records: "opsSessions" or "opsLog" (OpsSessionCommands.h); empty: `job` says.
+        QString list = {};
     };
     std::vector<Record> records;
     QMap<QString, CarOps> cars;
@@ -50,6 +52,7 @@ private:
         bool job;
         QString id;
         std::optional<QJsonObject> before, after;
+        QString list;
     };
     struct CarStep {
         QString id;

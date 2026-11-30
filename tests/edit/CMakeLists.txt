@@ -16,6 +16,7 @@ add_executable(bld_edit_tests
     PlaceCommandsTest.cpp
     CutCommandsTest.cpp
     OpsCommandsTest.cpp
+    OpsSessionCommandsTest.cpp
 )
 
 target_compile_definitions(bld_edit_tests PRIVATE BLD_SOURCE_DIR="${CMAKE_SOURCE_DIR}")

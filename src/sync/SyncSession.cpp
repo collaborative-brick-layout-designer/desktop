@@ -28,10 +28,11 @@ namespace bld::sync {
 
 namespace {
 constexpr char kDocCache[] = "layout.ydoc";
+
 }  // namespace
 
 SyncSession::SyncSession(QObject* parent)
-    : QObject(parent), clientId_(QRandomGenerator::global()->bounded(1u, 0x7fffffffu)), peers_(clientId_),
+    : QObject(parent), clientId_(QRandomGenerator::global()->bounded(2u, 0x7fffffffu)), peers_(clientId_),
       client_(doc_) {
     connect(&client_, &SyncClient::statusChanged, this, [this](SyncClient::Status s) {
         if (s == SyncClient::Status::Synced) {
@@ -87,7 +88,51 @@ SyncSession::SyncSession(QObject* parent)
         if (peers_.apply(update)) emit peersChanged();
     });
     connect(&client_, &SyncClient::remoteChange, this, &SyncSession::remoteArrived);
-    connect(&client_, &SyncClient::closedForGood, this, &SyncSession::ended);
+    connect(&client_, &SyncClient::closedForGood, this, [this](int code, const QString& reason) {
+        // A change the running session doesn't allow (the server's
+        // ws/opsGuard.ts): load the layout again and say why, rather than
+        // ending it (only cars and switches were ours to send then).
+        if (code == 1008 && reason == QLatin1String("ops_refused")) {
+            // (After the client has finished closing.)
+            QTimer::singleShot(0, this, [this] {
+                reloadFromServer();
+                emit opsRefused();
+            });
+            return;
+        }
+        emit ended(code, reason);
+    });
+}
+
+void SyncSession::newClientId() {
+    clientId_ = QRandomGenerator::global()->bounded(2u, 0x7fffffffu);
+    peers_.setOwnId(clientId_);
+    doc_.reset(clientId_);
+}
+
+void SyncSession::reloadFromServer() {
+    offline_.reset();
+    saveOffline();
+    saveDocTimer_->stop();
+    if (!cacheDir_.isEmpty()) QFile::remove(QDir(cacheDir_).filePath(QString::fromLatin1(kDocCache)));
+    client_.close();
+    newClientId();
+    loaded_ = false;
+    pending_ = false;
+    held_ = false;
+    client_.holdIncoming(false);
+    peers_.clear();
+    emit peersChanged();
+    client_.open(socketUrl_, token_);
+}
+
+bool SyncSession::sessionRuns() const {
+    const QJsonObject all =
+        doc_.toJson().value(QLatin1String("meta")).toObject().value(QLatin1String("opsSessions")).toObject();
+    for (auto it = all.begin(); it != all.end(); ++it)
+        if (it.value().toObject().value(QLatin1String("status")).toString() == QLatin1String("running"))
+            return true;
+    return false;
 }
 
 SyncSession::~SyncSession() = default;
@@ -99,8 +144,9 @@ void SyncSession::open(const QUrl& socketUrl, const QString& token, bool readOnl
     before_.reset();
     notTaken_.reset();
     // Nothing of the layout open before: kept, it would merge into this one
-    // and go to its server.
-    doc_.reset();
+    // and go to its server. Our presence goes out under the client id the
+    // document writes with (a viewer crew's edits are theirs by it).
+    newClientId();
     loaded_ = false;
     pending_ = false;
     // A hold left over from the layout before (closed with the mouse down)
@@ -132,7 +178,7 @@ void SyncSession::setReadOnly(bool readOnly) {
     saveDocTimer_->stop();
     if (!cacheDir_.isEmpty()) QFile::remove(QDir(cacheDir_).filePath(QString::fromLatin1(kDocCache)));
     client_.close();
-    doc_.reset();
+    newClientId();
     loaded_ = false;
     pending_ = false;
     client_.open(socketUrl_, token_);
@@ -246,7 +292,36 @@ std::unique_ptr<core::Map> SyncSession::editorMap(QString* error) const {
 }
 
 void SyncSession::localEdit(const core::Map& map) {
-    if (readOnly_ || !loaded_) return;
+    if (!loaded_) return;
+    if (readOnly_ && !opsCrew_) return;
+    // A session runs (or we're a viewer in its crew): only what the edit
+    // changed in cars, switches, the session and the log goes, a record or
+    // a field at a time, and what else it changed is put back.
+    if (readOnly_ || sessionRuns()) {
+        if (offline_ || client_.status() != SyncClient::Status::Synced) {
+            QTimer::singleShot(0, this, [this] {
+                emit opsOffline();
+                emit mapChanged();
+            });
+            return;
+        }
+        const auto before = currentMap();
+        if (!before) return;
+        const QByteArray update = doc_.writeOps(*before, map);
+        if (!update.isEmpty()) {
+            client_.sendLocal(update);
+            saveDocTimer_->start();
+        }
+        // Anything else the edit changed: put back, and said.
+        const auto now = currentMap();
+        if (now && !merge::sameLockedPart(merge::lockedPart(*now), merge::lockedPart(map))) {
+            QTimer::singleShot(0, this, [this] {
+                emit opsLockedEdit();
+                emit mapChanged();
+            });
+        }
+        return;
+    }
     // Out of step with the server (or with offline edits still to
     // resolve): an offline edit, kept apart from the shared document.
     if (offline_ || client_.status() != SyncClient::Status::Synced) {
