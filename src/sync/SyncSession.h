@@ -125,8 +125,18 @@ public:
 
     bool undo();
     bool redo();
-    bool canUndo() const { return !readOnly_ && !offline_ && doc_.canUndo(); }
-    bool canRedo() const { return !readOnly_ && !offline_ && doc_.canRedo(); }
+    // (Not while a session runs: nothing is taken back then, Live Ops design 4.3.)
+    bool canUndo() const { return !readOnly_ && !offline_ && !sessionRuns() && doc_.canUndo(); }
+    bool canRedo() const { return !readOnly_ && !offline_ && !sessionRuns() && doc_.canRedo(); }
+
+    // Operating sessions (Live Ops design 4.3; the server's ws/opsGuard.ts).
+    // While one runs in the shared layout, an edit sends only what it
+    // changed in the ops records (SyncDoc::writeOps): car moves, switch
+    // flips, the session, its jobs and the log, never the sheets. A viewer
+    // who is in the running session's crew (setOpsCrew) may send those too.
+    bool sessionRuns() const;
+    void setOpsCrew(bool crew) { opsCrew_ = crew; }
+    bool opsCrew() const { return opsCrew_; }
 
     void holdRemoteChanges(bool hold);
 
@@ -150,6 +160,16 @@ signals:
     // Back after being away: offline edits that didn't clash went to the
     // server by themselves; `clashesLeft` of them still wait for review.
     void offlineEditsSent(int sent, int clashesLeft);
+    // The server didn't take an edit the running session doesn't allow
+    // (1008 "ops_refused"): the layout is loaded again from the server's
+    // copy, nothing of ours kept (it was only cars and switches).
+    void opsRefused();
+    // An edit made while a session runs that changed more than cars,
+    // switches and the session: only those went; the rest is put back.
+    void opsLockedEdit();
+    // A car move or switch flip made while not connected, in a running
+    // session: not sent (the session's crew work live), put back.
+    void opsOffline();
     // The server ended the session for good (access revoked, layout gone),
     // or the layout is in a form this version can't read (kUnreadableDocCode).
     void ended(int code, const QString& reason);
@@ -173,7 +193,13 @@ private:
     // Back in step after starting again read only: whether the server kept everything of ours.
     void checkNothingDropped();
 
+    // Starting again from the server's copy after an ops refusal.
+    void reloadFromServer();
+    // A new client id for the document and our presence (open, reload).
+    void newClientId();
+
     bool keepIds_ = false;
+    bool opsCrew_ = false;
     StepFinisher finish_;
     quint32 clientId_;
     quint32 presenceClock_ = 0;

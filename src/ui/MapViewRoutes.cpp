@@ -84,7 +84,7 @@ void MapView::startRouteDraft() {
 void MapView::cancelRouteDraft() {
     if (!routeDraft_) return;
     routeDraft_.reset();
-    setInteractive(!runMode_);
+    setInteractive(!runMode_ && !opsLock_);
     if (routeBar_) routeBar_->hide();
     if (builder_) {
         builder_->setRouteDraft(std::nullopt);

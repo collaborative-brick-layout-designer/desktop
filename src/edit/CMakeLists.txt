@@ -18,6 +18,8 @@ add_library(bld_edit STATIC
     CutCommands.cpp
     OpsCommands.cpp
     OpsCommands.h
+    OpsSessionCommands.cpp
+    OpsSessionCommands.h
     CutCommands.h
     LabelCommands.cpp
     LabelCommands.h

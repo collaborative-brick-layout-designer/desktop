@@ -681,6 +681,7 @@ void MainWindow::onExportBbm() {
         lost << tr("places");
     if (!map->sidecar.waybills.isEmpty()) lost << tr("waybills");
     if (!map->sidecar.opsJobs.isEmpty()) lost << tr("jobs");
+    if (!map->sidecar.opsSessions.isEmpty()) lost << tr("operating sessions");
     if (map->sidecar.trainScale) lost << tr("the train scale");
     if (!lost.isEmpty()) {
         QMessageBox box(QMessageBox::Question, tr("Export BlueBrick map"),

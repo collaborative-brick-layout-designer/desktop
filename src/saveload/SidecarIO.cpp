@@ -79,15 +79,15 @@ const QStringList& knownLabelKeys() {
 
 // The sidecar's own top-level fields; anything else is kept in `extras`.
 const QStringList& knownRootKeys() {
-    static const QStringList keys{ QStringLiteral("schemaVersion"),  QStringLiteral("bbmHashSha256"),
-                                   QStringLiteral("anchoredLabels"), QStringLiteral("modules"),
-                                   QStringLiteral("venue"),          QStringLiteral("backgroundImage"),
-                                   QStringLiteral("views"),          QStringLiteral("sets"),
-                                   QStringLiteral("budgetLimits"),   QStringLiteral("switchStates"),
-                                   QStringLiteral("routes"),         QStringLiteral("rollingStock"),
-                                   QStringLiteral("trains"),         QStringLiteral("trainScale"),
-                                   QStringLiteral("layoutPlaces"),   QStringLiteral("waybills"),
-                                   QStringLiteral("opsJobs") };
+    static const QStringList keys{
+        QStringLiteral("schemaVersion"), QStringLiteral("bbmHashSha256"), QStringLiteral("anchoredLabels"),
+        QStringLiteral("modules"),       QStringLiteral("venue"),         QStringLiteral("backgroundImage"),
+        QStringLiteral("views"),         QStringLiteral("sets"),          QStringLiteral("budgetLimits"),
+        QStringLiteral("switchStates"),  QStringLiteral("routes"),        QStringLiteral("rollingStock"),
+        QStringLiteral("trains"),        QStringLiteral("trainScale"),    QStringLiteral("layoutPlaces"),
+        QStringLiteral("waybills"),      QStringLiteral("opsJobs"),       QStringLiteral("opsSessions"),
+        QStringLiteral("opsLog")
+    };
     return keys;
 }
 
@@ -425,6 +425,8 @@ QJsonObject sidecarToJson(const core::Sidecar& sidecar) {
     if (!sidecar.layoutPlaces.isEmpty()) root[QStringLiteral("layoutPlaces")] = sidecar.layoutPlaces;
     if (!sidecar.waybills.isEmpty()) root[QStringLiteral("waybills")] = sidecar.waybills;
     if (!sidecar.opsJobs.isEmpty()) root[QStringLiteral("opsJobs")] = sidecar.opsJobs;
+    if (!sidecar.opsSessions.isEmpty()) root[QStringLiteral("opsSessions")] = sidecar.opsSessions;
+    if (!sidecar.opsLog.isEmpty()) root[QStringLiteral("opsLog")] = sidecar.opsLog;
     return root;
 }
 
@@ -707,6 +709,8 @@ void sidecarFromJson(const QJsonObject& root, core::Sidecar& out) {
     out.layoutPlaces = core::places::readPlaces(root.value(QStringLiteral("layoutPlaces")));
     out.waybills = recordsFromJson(root.value(QStringLiteral("waybills")));
     out.opsJobs = recordsFromJson(root.value(QStringLiteral("opsJobs")));
+    out.opsSessions = recordsFromJson(root.value(QStringLiteral("opsSessions")));
+    out.opsLog = recordsFromJson(root.value(QStringLiteral("opsLog")));
     out.sets.clear();
     for (const auto& v : root.value(QStringLiteral("sets")).toArray())
         if (auto s = decodePlacedSet(v)) out.sets.push_back(std::move(*s));

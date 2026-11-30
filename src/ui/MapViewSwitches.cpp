@@ -6,13 +6,16 @@
 #include "MapView.h"
 #include "MapViewInternal.h"
 
+#include "../edit/OpsCommands.h"
+#include "../edit/OpsSessionCommands.h"
 #include "../edit/SwitchCommands.h"
-#include "help/HelpButton.h"
 #include "../track/TrackNetwork.h"
+#include "help/HelpButton.h"
 
 #include <QAction>
-#include <QGraphicsScene>
+#include <QDateTime>
 #include <QFrame>
+#include <QGraphicsScene>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
@@ -49,7 +52,7 @@ void MapView::setRunMode(bool on) {
         scene()->clearSelection();
         connect(scene(), &QGraphicsScene::selectionChanged, this, &MapView::dropRunModePick, Qt::UniqueConnection);
     }
-    setInteractive(!on);
+    setInteractive(!on && !opsLock_);
     applySwitchesShown();
     if (on && !runBar_) {
         auto* bar = new QFrame(viewport());
@@ -103,6 +106,7 @@ void MapView::placeRunBar() {
         runBar_->move(vp.center().x() - runBar_->width() / 2, 10);
         runBar_->raise();
     }
+    placeOpsBar();
 }
 
 void MapView::dropRunModePick() {
@@ -143,14 +147,39 @@ std::optional<track::SwitchPoint> MapView::switchNear(QPointF studs, double reac
     return best ? std::optional<track::SwitchPoint>(*best) : std::nullopt;
 }
 
-void MapView::setSwitch(const QString& key, int exit) {
-    if (!map_) return;
+bool MapView::setSwitch(const QString& key, int exit) {
+    if (!map_) return false;
     const track::TrackNetwork net = track::trackNetworkOf(*map_, parts_);
     const track::SwitchPoint* sw = net.switchAt(key);
-    if (!sw || !sw->exits.contains(exit)) return;
+    if (!sw || !sw->exits.contains(exit)) return false;
+    const std::optional<int> to = exit == sw->defaultExit ? std::nullopt : std::optional<int>(exit);
     QMap<QString, std::optional<int>> change;
-    change.insert(key, exit == sw->defaultExit ? std::nullopt : std::optional<int>(exit));
+    change.insert(key, to);
+    // While a session runs: only the switches your role reaches, logged (Live Ops design 4.3).
+    if (opsLock_) {
+        if (!track::mayFlip(opsLock_->reach, key)) {
+            showStatus(opsWhy(opsLock_->reach.why.isEmpty()
+                                  ? QStringLiteral("That switch is another role’s in this session: the "
+                                                   "dispatcher sets the main line.")
+                                  : opsLock_->reach.why),
+                       5000);
+            return false;
+        }
+        const std::optional<int> was = map_->sidecar.switchStates.contains(key)
+                                           ? std::optional<int>(map_->sidecar.switchStates.value(key))
+                                           : std::nullopt;
+        undoStack_->beginMacro(tr("Set a switch"));
+        undoStack_->push(new edit::SetSwitchStatesCommand(*map_, change, tr("Set a switch")));
+        undoStack_->push(
+            new edit::OpsCommand(*map_,
+                                 edit::switchLog({ opsLock_->reach, opsLock_->session, opsLock_->userId },
+                                                 key, was, to, QDateTime::currentMSecsSinceEpoch()),
+                                 tr("Set a switch")));
+        undoStack_->endMacro();
+        return true;
+    }
     undoStack_->push(new edit::SetSwitchStatesCommand(*map_, change, tr("Set a switch")));
+    return true;
 }
 
 bool MapView::flipSwitchNear(QPointF studs) {
@@ -165,6 +194,10 @@ bool MapView::flipSwitchNear(QPointF studs) {
     const track::TrackNetwork net = track::trackNetworkOf(*map_, parts_);
     // From where it is set now (a running train may have pushed it): the click is the layout's again.
     const int exit = track::nextExit(*sw, net.settingOf(*sw, run_ ? run_->states() : map_->sidecar.switchStates));
+    if (opsLock_ && !track::mayFlip(opsLock_->reach, sw->key)) {
+        setSwitch(sw->key, exit); // (refused: it says why)
+        return true;
+    }
     if (run_) {
         run_->dropOverlay(sw->key);
         if (builder_) {
@@ -173,7 +206,7 @@ bool MapView::flipSwitchNear(QPointF studs) {
             builder_->setSwitchStatesShown(shown);
         }
     }
-    setSwitch(sw->key, exit);
+    if (!setSwitch(sw->key, exit)) return true;
     showStatus(tr("Switch set: %1").arg(legLabel(sw->legs.value(exit, QStringLiteral("straight")))), 3000);
     return true;
 }

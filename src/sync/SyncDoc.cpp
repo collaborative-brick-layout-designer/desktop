@@ -1041,6 +1041,100 @@ struct SyncDoc::Impl {
         writeRecordMap(curMeta, key, wantObj);
     }
 
+    // The sessions' log (Live Ops design 2.5): an entry is added whole and
+    // never changed or taken away, so a copy of the layout that hasn't seen
+    // someone's newest entries yet leaves them be (the server refuses a change
+    // to an entry, or its removal, while its session runs or is paused).
+    void writeLog(const QJsonObject& curMeta, const QJsonArray& want) {
+        static const char* const kKey = "opsLog";
+        const QJsonObject cur = curMeta.value(QLatin1String(kKey)).toObject();
+        QJsonObject add;
+        for (const auto& r : want) {
+            QJsonObject o = r.toObject();
+            const QString id = o.take(QLatin1String("id")).toString();
+            if (!id.isEmpty() && !cur.contains(id)) add.insert(id, o);
+        }
+        if (add.isEmpty()) return;
+        const Branch* all = recordMap(kKey);
+        for (auto it = add.begin(); it != add.end(); ++it) {
+            const YInput v = arena.itemMap(it.value().toObject());
+            ymap_insert(all, txn, arena.str(it.key()), &v);
+            ++ops;
+        }
+    }
+
+    // meta.<kKey> as a Y.Map, made when it isn't one yet.
+    const Branch* recordMap(const char* kKey) {
+        Output existing(ymap_get(meta, txn, kKey));
+        if (!existing || existing->tag != Y_MAP) {
+            const YInput v = arena.itemMap(QJsonObject());
+            ymap_insert(meta, txn, kKey, &v);
+            ++ops;
+            existing = Output(ymap_get(meta, txn, kKey));
+        }
+        return youtput_read_ymap(existing.get());
+    }
+
+    // Only what one step changed in a list of records (writeOps): records
+    // added whole, records taken away, and of the rest only the fields that
+    // changed. `before` and `after` are id -> fields; a record gone from the
+    // document meanwhile isn't brought back by a change to it.
+    void writeRecordChanges(const char* kKey, const QJsonObject& before, const QJsonObject& after) {
+        if (before == after) return;
+        const Branch* all = recordMap(kKey);
+        for (auto it = before.begin(); it != before.end(); ++it)
+            if (!after.contains(it.key())) {
+                Output there(ymap_get(all, txn, arena.str(it.key())));
+                if (!there) continue;
+                ymap_remove(all, txn, arena.str(it.key()));
+                ++ops;
+            }
+        for (auto it = after.begin(); it != after.end(); ++it) {
+            const QJsonObject w = it.value().toObject();
+            if (!before.contains(it.key())) {
+                const YInput v = arena.itemMap(w);
+                ymap_insert(all, txn, arena.str(it.key()), &v);
+                ++ops;
+                continue;
+            }
+            const QJsonObject was = before.value(it.key()).toObject();
+            if (was == w) continue;
+            Output rec(ymap_get(all, txn, arena.str(it.key())));
+            if (!rec || rec->tag != Y_MAP) continue;
+            const Branch* fields = youtput_read_ymap(rec.get());
+            for (auto f = was.begin(); f != was.end(); ++f)
+                if (!w.contains(f.key())) {
+                    ymap_remove(fields, txn, arena.str(f.key()));
+                    ++ops;
+                }
+            for (auto f = w.begin(); f != w.end(); ++f) {
+                if (was.contains(f.key()) && same(was.value(f.key()), f.value())) continue;
+                const YInput v = arena.plain(f.value());
+                ymap_insert(fields, txn, arena.str(f.key()), &v);
+                ++ops;
+            }
+        }
+    }
+
+    // The same for switch settings, one key a switch.
+    void writeSwitchChanges(const QMap<QString, int>& before, const QMap<QString, int>& after) {
+        if (before == after) return;
+        const Branch* states = recordMap("switchStates");
+        const QJsonObject b = saveload::switchStatesToJson(before);
+        const QJsonObject a = saveload::switchStatesToJson(after);
+        for (auto it = b.begin(); it != b.end(); ++it)
+            if (!a.contains(it.key())) {
+                ymap_remove(states, txn, arena.str(it.key()));
+                ++ops;
+            }
+        for (auto it = a.begin(); it != a.end(); ++it) {
+            if (b.contains(it.key()) && same(b.value(it.key()), it.value())) continue;
+            const YInput v = arena.plain(it.value());
+            ymap_insert(states, txn, arena.str(it.key()), &v);
+            ++ops;
+        }
+    }
+
     // A Y.Map at meta.<kKey>, id -> a Y.Map of the record's fields.
     void writeRecordMap(const QJsonObject& curMeta, const char* kKey, const QJsonObject& wantObj) {
         Output existing(ymap_get(meta, txn, kKey));
@@ -1518,6 +1612,8 @@ QByteArray SyncDoc::writeMap(const core::Map& map, bool undoStep) {
     d.writePlaces(curMeta, map.sidecar.layoutPlaces);
     d.writeRecords(curMeta, "waybills", map.sidecar.waybills);
     d.writeRecords(curMeta, "opsJobs", map.sidecar.opsJobs);
+    d.writeRecords(curMeta, "opsSessions", map.sidecar.opsSessions);
+    d.writeLog(curMeta, map.sidecar.opsLog);
     if (!sidecarWrite.items.isEmpty()) {
         const QJsonObject curItems = cur.value(QLatin1String("sidecarItems")).toObject();
         const QJsonObject& wantItems = sidecarWrite.items;
@@ -1597,6 +1693,71 @@ QByteArray SyncDoc::writeMap(const core::Map& map, bool undoStep) {
     QByteArray update = takeBinary(diff, len);
     // Deletions don't move the state vector, so count what was done instead.
     return d.ops == 0 ? QByteArray() : update;
+}
+
+namespace {
+QJsonObject recordsById(const QJsonArray& list) {
+    QJsonObject out;
+    for (const auto& r : list) {
+        QJsonObject o = r.toObject();
+        const QString id = o.take(QLatin1String("id")).toString();
+        if (!id.isEmpty()) out.insert(id, o);
+    }
+    return out;
+}
+QJsonObject trainsById(const std::vector<core::Train>& trains) {
+    QJsonObject out;
+    for (const auto& t : trains) {
+        QJsonObject o = saveload::trainToJson(t);
+        o.remove(QStringLiteral("id"));
+        out.insert(t.id, o);
+    }
+    return out;
+}
+QJsonObject stockById(const std::vector<core::RollingStock>& stock) {
+    QJsonObject out;
+    for (const auto& r : stock) {
+        QJsonObject o = saveload::rollingStockToJson(r);
+        o.remove(QStringLiteral("id"));
+        out.insert(r.id, o);
+    }
+    return out;
+}
+} // namespace
+
+QByteArray SyncDoc::writeOps(const core::Map& before, const core::Map& after) {
+    const QByteArray sv = stateVector();
+    Impl& d = *d_;
+    d.absorb();
+    const QJsonObject curMeta = d.currentJson().value(QLatin1String("meta")).toObject();
+    d.ops = 0;
+    // Not an undo step: while a session runs nothing is taken back (an undo
+    // would take a log entry away, which the server refuses).
+    d.txn = ydoc_write_transaction(d.doc, 0, nullptr);
+    const core::Sidecar& b = before.sidecar;
+    const core::Sidecar& a = after.sidecar;
+    d.writeRecordChanges("trains", trainsById(b.trains), trainsById(a.trains));
+    d.writeRecordChanges("rollingStock", stockById(b.rollingStock), stockById(a.rollingStock));
+    d.writeSwitchChanges(b.switchStates, a.switchStates);
+    d.writeRecordChanges("opsSessions", recordsById(b.opsSessions), recordsById(a.opsSessions));
+    d.writeRecordChanges("opsJobs", recordsById(b.opsJobs), recordsById(a.opsJobs));
+    d.writeRecordChanges("waybills", recordsById(b.waybills), recordsById(a.waybills));
+    d.writeLog(curMeta, a.opsLog);
+    ytransaction_commit(d.txn);
+    d.txn = nullptr;
+    d.arena = Arena();
+    d.absorb();
+    return d.ops == 0 ? QByteArray() : diffSince(sv);
+}
+
+quint32 SyncDoc::clientId() const {
+    return static_cast<quint32>(ydoc_id(d_->doc));
+}
+
+void SyncDoc::reset(quint32 clientId) {
+    d_->clientId = clientId == 0 ? 0 : clientId - 1; // (reset() takes the next one)
+    reset();
+    d_->clientId = clientId;
 }
 
 QByteArray SyncDoc::setMeta(const QString& key, const QJsonValue& value) {

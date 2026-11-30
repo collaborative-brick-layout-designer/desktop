@@ -66,6 +66,18 @@ public:
     // `step` false: not an undo step of its own (finishing an undo for a
     // shared module, a merge's stamp): undo never takes it back by itself.
     QByteArray writeMap(const core::Map& map, bool step = true);
+    // Only what one step changed in the ops records (Live Ops design 4.3):
+    // trains and cuts, cars, switch settings, sessions, jobs and waybills,
+    // a record or a field at a time, and the log's new entries; nothing else
+    // of `after` (the sheets, modules...) is written. `before` is the
+    // layout the step started from, as currentMap() reads it. What a session
+    // that runs allows (the server's ws/opsGuard.ts): never an undo step.
+    QByteArray writeOps(const core::Map& before, const core::Map& after);
+    // The client id this desktop writes with (presence goes out under it too,
+    // so the server knows a viewer crew's edits are theirs).
+    quint32 clientId() const;
+    // Empty again, writing as `clientId` from now on.
+    void reset(quint32 clientId);
     // Whether writeMap may write a module's part changes one key each
     // (ModuleMembers.h, doc shape 3). On by default; off for a server whose
     // web app doesn't read the keys (SidecarItems.h kMemberKeysFeature): a

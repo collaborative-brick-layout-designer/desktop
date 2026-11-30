@@ -10,8 +10,16 @@ namespace bld::edit {
 
 namespace {
 
-QJsonArray& listOf(core::Map& map, bool job) { return job ? map.sidecar.opsJobs : map.sidecar.waybills; }
-const QJsonArray& listOf(const core::Map& map, bool job) { return job ? map.sidecar.opsJobs : map.sidecar.waybills; }
+QJsonArray& listOf(core::Map& map, bool job, const QString& list = {}) {
+    if (list == QLatin1String("opsSessions")) return map.sidecar.opsSessions;
+    if (list == QLatin1String("opsLog")) return map.sidecar.opsLog;
+    return job ? map.sidecar.opsJobs : map.sidecar.waybills;
+}
+const QJsonArray& listOf(const core::Map& map, bool job, const QString& list = {}) {
+    if (list == QLatin1String("opsSessions")) return map.sidecar.opsSessions;
+    if (list == QLatin1String("opsLog")) return map.sidecar.opsLog;
+    return job ? map.sidecar.opsJobs : map.sidecar.waybills;
+}
 
 qsizetype indexOf(const QJsonArray& list, const QString& id) {
     for (qsizetype i = 0; i < list.size(); ++i)
@@ -19,8 +27,9 @@ qsizetype indexOf(const QJsonArray& list, const QString& id) {
     return -1;
 }
 
-std::optional<QJsonObject> record(const core::Map& map, bool job, const QString& id) {
-    const QJsonArray& list = listOf(map, job);
+std::optional<QJsonObject> record(const core::Map& map, bool job, const QString& id,
+                                  const QString& which = {}) {
+    const QJsonArray& list = listOf(map, job, which);
     const qsizetype i = indexOf(list, id);
     return i < 0 ? std::nullopt : std::optional(list.at(i).toObject());
 }
@@ -51,7 +60,7 @@ QJsonObject with(QJsonObject r, const QJsonObject& fields) {
 
 void put(OpsChange& c, const core::Map& map, bool job, const QString& id, const QJsonObject& fields) {
     for (auto& had : c.records)
-        if (had.job == job && had.id == id && had.after) {
+        if (had.list.isEmpty() && had.job == job && had.id == id && had.after) {
             *had.after = with(*had.after, fields);
             return;
         }
@@ -118,9 +127,9 @@ std::vector<track::Job> jobsOf(const core::Map& map) {
 
 OpsCommand::OpsCommand(core::Map& map, const OpsChange& change, const QString& text, QUndoCommand* parent) : QUndoCommand(text, parent), map_(map) {
     for (const auto& r : change.records) {
-        auto before = record(map, r.job, r.id);
+        auto before = record(map, r.job, r.id, r.list);
         if (before == r.after) continue;
-        records_.push_back({ r.job, r.id, std::move(before), r.after });
+        records_.push_back({ r.job, r.id, std::move(before), r.after, r.list });
     }
     for (auto it = change.cars.constBegin(); it != change.cars.constEnd(); ++it) {
         const core::RollingStock* s = carOf(map, it.key());
@@ -133,7 +142,7 @@ void OpsCommand::apply(bool forward, bool force) {
     for (const auto& step : records_) {
         const auto& from = forward ? step.before : step.after;
         const auto& to = forward ? step.after : step.before;
-        QJsonArray& list = listOf(map_, step.job);
+        QJsonArray& list = listOf(map_, step.job, step.list);
         const qsizetype i = indexOf(list, step.id);
         if (!to) {
             if (i >= 0) list.removeAt(i);

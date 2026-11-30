@@ -46,6 +46,13 @@ struct Snapshot {
     QJsonObject sidecar;
 };
 Snapshot snapshotOf(const core::Map& map);
+// What a running operating session locks (the sheets, modules, labels and
+// the rest): the snapshot without trains, cars, switch settings, sessions,
+// jobs, waybills and the log (SyncDoc::writeOps writes those).
+Snapshot lockedPart(const core::Map& map);
+inline bool sameLockedPart(const Snapshot& a, const Snapshot& b) {
+    return a.doc == b.doc && a.sidecar == b.sidecar;
+}
 // The desktop map a snapshot holds; nullptr (and *error) if it can't be read.
 std::unique_ptr<core::Map> mapOf(const Snapshot& snapshot, QString* error = nullptr);
 // A snapshot as one JSON object ({doc, sidecar}) and back, for keeping on disk.

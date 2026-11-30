@@ -12,6 +12,12 @@
 #include "../core/Map.h"
 #include "../edit/CutCommands.h"
 #include "../edit/OpsCommands.h"
+#include "../edit/OpsSessionCommands.h"
+#include "../sync/ServerApi.h"
+#include "NoticeArea.h"
+#include "OpsText.h"
+
+#include <QStatusBar>
 
 #include <QUndoStack>
 
@@ -35,6 +41,38 @@ void MainWindow::setupOps() {
         mapView_->undoStack()->push(new edit::OpsCommand(*map, change, what));
         mapView_->undoStack()->endMacro();
     });
+    // Ending a session and putting every car back: one step.
+    connect(opsPanel_, &LiveOpsPanel::sessionStep, this,
+            [this](const edit::OpsChange& change, const track::CutChange& cars, const QString& what) {
+                core::Map* map = mapView_->currentMap();
+                if (!map) return;
+                mapView_->undoStack()->beginMacro(what);
+                if (!cars.isEmpty()) mapView_->undoStack()->push(new edit::CutCommand(*map, cars, what));
+                mapView_->undoStack()->push(new edit::OpsCommand(*map, change, what));
+                mapView_->undoStack()->endMacro();
+            });
+    connect(opsPanel_, &LiveOpsPanel::told, this,
+            [this](const QString& text) { statusBar()->showMessage(text, 5000); });
+    // The people the live layout is shared with, for the crew.
+    connect(opsPanel_, &LiveOpsPanel::peopleWanted, this, [this] {
+        if (!live_ || !live_->active() || liveToken_.isEmpty() || liveLayoutId_.isEmpty()) return;
+        auto* api = new sync::ServerApi(this);
+        api->setBase(liveServer_);
+        api->setToken(liveToken_);
+        connect(api, &sync::ServerApi::collaboratorsReady, this,
+                [this, api](const QString& layoutId, const QList<QPair<QString, QString>>& people) {
+                    api->deleteLater();
+                    if (live_->active() && layoutId == liveLayoutId_) opsPanel_->setPeople(people);
+                });
+        connect(api, &sync::ServerApi::requestFailed, api, &QObject::deleteLater);
+        api->fetchCollaborators(liveLayoutId_);
+    });
+    // The banner over the map while a session runs: its Session button.
+    connect(mapView_, &MapView::opsSessionRequested, this, [this] {
+        opsPanel_->showTab(LiveOpsPanel::Tab::Session);
+        opsPanel_->show();
+        opsPanel_->raise();
+    });
     connect(opsPanel_, &LiveOpsPanel::showSpotRequested, mapView_, &MapView::showSpot);
     connect(opsPanel_, &LiveOpsPanel::openPlacesRequested, this, [this] { showModulePlaces(QString()); });
     connect(opsPanel_, &LiveOpsPanel::openTrainsRequested, this, [this] {
@@ -50,15 +88,82 @@ void MainWindow::setupOps() {
         opsPanel_->show();
         opsPanel_->raise();
     });
-    connect(mapView_, &MapView::mapLoaded, this, [this] { refreshOps(); });
+    connect(mapView_, &MapView::mapLoaded, this, [this] {
+        opsLocked_.reset(); // (another layout, or the live one again)
+        refreshOps();
+    });
     connect(mapView_->undoStack(), &QUndoStack::indexChanged, this, [this](int) { refreshOps(); });
     refreshOps();
 }
 
 void MainWindow::refreshOps() {
     if (!opsPanel_) return;
+    const bool live = live_ && live_->active();
     opsPanel_->setMap(mapView_->currentMap());
-    opsPanel_->setReadOnly(live_ && live_->active() && live_->readOnly());
+    opsPanel_->setReadOnly(live && live_->readOnly());
+    // Who you are in an operating session (Live Ops design 4): on a server,
+    // your account there; on this computer alone, you host.
+    LiveOpsPanel::SessionContext ctx;
+    if (live) {
+        ctx.userId = live_->userId();
+        ctx.layoutId = liveLayoutId_;
+        ctx.owner = liveRole_ == QLatin1String("owner");
+        ctx.canEdit = !live_->readOnly();
+        ctx.live = true;
+    }
+    opsPanel_->setSessionContext(ctx);
+    // While one runs: the track locked, the banner, and what your role moves.
+    std::optional<MapView::OpsLock> lock;
+    if (const core::Map* map = mapView_->currentMap()) {
+        const edit::SessionState st = edit::sessionState(*map, ctx.userId, ctx.layoutId, ctx.owner);
+        if (st.running)
+            lock = MapView::OpsLock{ st.reach, st.running->id, ctx.userId,
+                                     OpsText::banner(st.running->name, st.reach.role) };
+    }
+    mapView_->setOpsLock(lock);
+    // On this computer alone nothing else holds the lock: a step that
+    // changed the track or the sheets while a session runs is taken back.
+    // (Live, SyncSession sends only the ops records and puts the rest back.)
+    if (lock && !live && !opsPuttingBack_) {
+        const sync::merge::Snapshot now = sync::merge::lockedPart(*mapView_->currentMap());
+        if (opsLocked_ && !sync::merge::sameLockedPart(*opsLocked_, now)
+            && mapView_->undoStack()->canUndo()) {
+            opsPuttingBack_ = true;
+            mapView_->undoStack()->undo();
+            opsPuttingBack_ = false;
+            statusBar()->showMessage(
+                tr("A session is running, so the track is locked: the host pauses it to change the track."),
+                6000);
+            refreshOps();
+            return;
+        }
+        opsLocked_ = now;
+    } else if (!lock) opsLocked_.reset();
+    if (live)
+        live_->session().setOpsCrew(
+            lock && live_->readOnly()
+            && (lock->reach.all || !lock->reach.bricks.isEmpty() || !lock->reach.trains.isEmpty()));
+}
+
+void MainWindow::setupOpsSessions() {
+    // The server didn't take a change the session doesn't allow: the layout
+    // was loaded again from its copy; say why.
+    connect(live_, &LiveLayout::opsRefused, this, [this] {
+        notices_->showNotice(
+            QStringLiteral("ops-refused"), tr("Your last change wasn’t taken"),
+            tr("It’s outside what your role may do in this session. The layout was loaded again."),
+            { NoticeAction{ tr("OK"), {} } });
+    });
+    connect(live_, &LiveLayout::opsLockedEdit, this, [this] {
+        statusBar()->showMessage(
+            tr("A session is running, so the track is locked: the host pauses it to change the track."),
+            6000);
+    });
+    connect(live_, &LiveLayout::opsOffline, this, [this] {
+        statusBar()->showMessage(
+            tr("Not connected: cars and switches move live in a session. Try again once you’re back online."),
+            6000);
+    });
 }
 
 }  // namespace bld::ui

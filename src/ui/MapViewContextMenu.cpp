@@ -57,6 +57,14 @@ void MapView::contextMenuEvent(QContextMenuEvent* e) {
             e->accept();
             return;
         }
+    // A session runs: the track is locked; only a switch's settings.
+    if (opsLock_) {
+        QMenu menu(this);
+        addSwitchMenu(menu, mapToScene(e->pos()) / rendering::SceneBuilder::kPixelsPerStud);
+        if (!menu.isEmpty()) menu.exec(e->globalPos());
+        e->accept();
+        return;
+    }
     // Snapshot the pre-selection state so the "attach ruler to brick" flow
     // can detect a selected-ruler + clicked-brick combination BEFORE the
     // auto-reselect below overwrites things.

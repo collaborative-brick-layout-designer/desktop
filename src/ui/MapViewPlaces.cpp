@@ -77,7 +77,7 @@ void MapView::startPlacePick(const PlacePick& pick) {
 void MapView::cancelPlacePick() {
     if (!placePick_) return;
     placePick_.reset();
-    setInteractive(!clicksTaken());
+    setInteractive(!clicksTaken() && !opsLock_);
     if (placeBar_) placeBar_->hide();
     emit placePickChanged(false);
 }

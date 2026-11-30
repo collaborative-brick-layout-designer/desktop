@@ -5257,6 +5257,14 @@
         <translation>Trabajo «%1»</translation>
     </message>
     <message>
+        <source>Session &quot;%1&quot;</source>
+        <translation>Sesión «%1»</translation>
+    </message>
+    <message>
+        <source>A session log entry</source>
+        <translation>Una entrada del registro de la sesión</translation>
+    </message>
+    <message>
         <source>Venue</source>
         <translation>Sala</translation>
     </message>
@@ -6805,6 +6813,10 @@
         <translation>Trabajos</translation>
     </message>
     <message>
+        <source>Session</source>
+        <translation>Sesión</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>Los vagones van a lugares: industrias, patios, zonas de reserva e intercambios. Este trazado aún no tiene ninguno.</translation>
     </message>
@@ -7155,6 +7167,282 @@
     <message>
         <source>Delete this job</source>
         <translation>Eliminar este trabajo</translation>
+    </message>
+    <message>
+        <source>Session %1 — %2</source>
+        <translation>Sesión %1 — %2</translation>
+    </message>
+    <message>
+        <source>New session</source>
+        <translation>Nueva sesión</translation>
+    </message>
+    <message>
+        <source>Carry on the session</source>
+        <translation>Continuar la sesión</translation>
+    </message>
+    <message>
+        <source>Start the session</source>
+        <translation>Empezar la sesión</translation>
+    </message>
+    <message>
+        <source>Pause the session</source>
+        <translation>Pausar la sesión</translation>
+    </message>
+    <message>
+        <source>End the session</source>
+        <translation>Terminar la sesión</translation>
+    </message>
+    <message>
+        <source>Send a job out</source>
+        <translation>Enviar un trabajo</translation>
+    </message>
+    <message>
+        <source>Mark a job done</source>
+        <translation>Marcar un trabajo como hecho</translation>
+    </message>
+    <message>
+        <source>Guest %1</source>
+        <translation>Invitado %1</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>Alguien</translation>
+    </message>
+    <message>
+        <source>Add to the crew</source>
+        <translation>Añadir a la tripulación</translation>
+    </message>
+    <message>
+        <source>Change the crew</source>
+        <translation>Cambiar la tripulación</translation>
+    </message>
+    <message>
+        <source>Take %1 off this session’s crew? They keep their access to the layout. You can undo this.</source>
+        <translation>¿Quitar a %1 de la tripulación de esta sesión? Conserva su acceso al diseño. Puedes deshacerlo.</translation>
+    </message>
+    <message>
+        <source>this person</source>
+        <translation>esta persona</translation>
+    </message>
+    <message>
+        <source>Next session</source>
+        <translation>Siguiente sesión</translation>
+    </message>
+    <message>
+        <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
+        <translation>Una sesión es una tarde de operación: las personas reciben roles (despachador, jefe de patio, tripulaciones), los trabajos salen y cada uno mueve los vagones que su rol permite. Mientras dura, la vía está bloqueada.</translation>
+    </message>
+    <message>
+        <source>Tag a place first (an industry or a yard) so cars have somewhere to go.</source>
+        <translation>Primero marca un lugar (una industria o un patio) para que los vagones tengan adónde ir.</translation>
+    </message>
+    <message>
+        <source>Start your first session</source>
+        <translation>Empezar tu primera sesión</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets up sessions.</source>
+        <translation>Las sesiones las prepara el dueño del diseño o un editor.</translation>
+    </message>
+    <message>
+        <source>Session name</source>
+        <translation>Nombre de la sesión</translation>
+    </message>
+    <message>
+        <source>Rename the session</source>
+        <translation>Cambiar el nombre de la sesión</translation>
+    </message>
+    <message>
+        <source>Paused: the track can be changed. Carry on when you’re ready.</source>
+        <translation>En pausa: se puede cambiar la vía. Continúa cuando estés listo.</translation>
+    </message>
+    <message>
+        <source>Being set up: give people their roles, then start.</source>
+        <translation>En preparación: da a cada persona su rol y luego empieza.</translation>
+    </message>
+    <message>
+        <source>Carry on</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Pause (to change the track)</source>
+        <translation>Pausar (para cambiar la vía)</translation>
+    </message>
+    <message>
+        <source>End “%1”?</source>
+        <translation>¿Terminar «%1»?</translation>
+    </message>
+    <message>
+        <source>1 move</source>
+        <translation>1 movimiento</translation>
+    </message>
+    <message>
+        <source>%1 moves</source>
+        <translation>%1 movimientos</translation>
+    </message>
+    <message>
+        <source>1 cut moved</source>
+        <translation>1 corte movido</translation>
+    </message>
+    <message>
+        <source>%1 cuts moved</source>
+        <translation>%1 cortes movidos</translation>
+    </message>
+    <message>
+        <source>every job done</source>
+        <translation>todos los trabajos hechos</translation>
+    </message>
+    <message>
+        <source>%1 jobs not done</source>
+        <translation>%1 trabajos sin hacer</translation>
+    </message>
+    <message>
+        <source>%1 made, %2, %3.</source>
+        <translation>%1 hechos, %2, %3.</translation>
+    </message>
+    <message>
+        <source>Leave the cars where they are</source>
+        <translation>Dejar los vagones donde están</translation>
+    </message>
+    <message>
+        <source>Put every car back where this session started</source>
+        <translation>Devolver cada vagón a donde empezó esta sesión</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Tripulación</translation>
+    </message>
+    <message>
+        <source>Nobody has a role yet. People who only view the layout can still be crew: they move just what their role allows.</source>
+        <translation>Nadie tiene un rol todavía. Quienes solo ven el diseño también pueden ser tripulación: mueven solo lo que su rol permite.</translation>
+    </message>
+    <message>
+        <source>%1 (on this device)</source>
+        <translation>%1 (en este dispositivo)</translation>
+    </message>
+    <message>
+        <source>%1’s role</source>
+        <translation>Rol de %1</translation>
+    </message>
+    <message>
+        <source>%1’s job</source>
+        <translation>Trabajo de %1</translation>
+    </message>
+    <message>
+        <source>No job yet</source>
+        <translation>Sin trabajo todavía</translation>
+    </message>
+    <message>
+        <source>%1’s yard</source>
+        <translation>Patio de %1</translation>
+    </message>
+    <message>
+        <source>No yard yet</source>
+        <translation>Sin patio todavía</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Take %1 off the crew</source>
+        <translation>Quitar a %1 de la tripulación</translation>
+    </message>
+    <message>
+        <source>Add someone to the crew</source>
+        <translation>Añadir a alguien a la tripulación</translation>
+    </message>
+    <message>
+        <source>Add someone…</source>
+        <translation>Añadir a alguien…</translation>
+    </message>
+    <message>
+        <source>A guest on this device</source>
+        <translation>Un invitado en este dispositivo</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <source>On a layout from a server, the people it’s shared with are listed here too.</source>
+        <translation>En un diseño de un servidor, aquí aparecen también las personas con quienes se comparte.</translation>
+    </message>
+    <message>
+        <source>Job board</source>
+        <translation>Tablero de trabajos</translation>
+    </message>
+    <message>
+        <source>No jobs yet: make them on the Jobs tab.</source>
+        <translation>Aún no hay trabajos: créalos en la pestaña Trabajos.</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>Abrir Trabajos</translation>
+    </message>
+    <message>
+        <source>Send out</source>
+        <translation>Enviar</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Hecho</translation>
+    </message>
+    <message>
+        <source>Ask the host to send jobs out: a dispatcher who views the layout sets switches and moves cars, but jobs are the host’s.</source>
+        <translation>Pide al anfitrión que envíe los trabajos: un despachador que solo ve el diseño mueve desvíos y vagones, pero los trabajos son del anfitrión.</translation>
+    </message>
+    <message>
+        <source>Past sessions</source>
+        <translation>Sesiones anteriores</translation>
+    </message>
+    <message>
+        <source>Show its log</source>
+        <translation>Ver su registro</translation>
+    </message>
+    <message>
+        <source>Nothing was moved.</source>
+        <translation>No se movió nada.</translation>
+    </message>
+    <message>
+        <source>The host</source>
+        <translation>El anfitrión</translation>
+    </message>
+    <message>
+        <source>a cut</source>
+        <translation>un corte</translation>
+    </message>
+    <message>
+        <source>%1 %2 moved %3</source>
+        <translation>%1 %2 movió %3</translation>
+    </message>
+    <message>
+        <source>%1 %2 set a switch</source>
+        <translation>%1 %2 movió un desvío</translation>
+    </message>
+    <message>
+        <source>a job</source>
+        <translation>un trabajo</translation>
+    </message>
+    <message>
+        <source>%1 %2: %3 %4</source>
+        <translation>%1 %2: %3 %4</translation>
+    </message>
+    <message>
+        <source>carried on</source>
+        <translation>continuó</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <translation>se pausó</translation>
+    </message>
+    <message>
+        <source>ended</source>
+        <translation>terminó</translation>
+    </message>
+    <message>
+        <source>%1 %2: the session %3</source>
+        <translation>%1 %2: la sesión %3</translation>
     </message>
 </context>
 <context>
@@ -10820,6 +11108,10 @@ No se te volverá a preguntar. Para traerlo más tarde a esta o a cualquier otra
         <translation>trabajos</translation>
     </message>
     <message>
+        <source>operating sessions</source>
+        <translation>sesiones de operación</translation>
+    </message>
+    <message>
         <source>the train scale</source>
         <translation>la escala de trenes</translation>
     </message>
@@ -10986,6 +11278,22 @@ Mantenlo como %2 si aún lo abres en otro programa; Archivo › Exportar como ma
         <source>Sidin&amp;g Lengths</source>
         <translation>Lon&amp;gitudes de vía</translation>
     </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>Hay una sesión en marcha, así que la vía está bloqueada: el anfitrión la pausa para cambiar la vía.</translation>
+    </message>
+    <message>
+        <source>Your last change wasn’t taken</source>
+        <translation>Tu último cambio no se aceptó</translation>
+    </message>
+    <message>
+        <source>It’s outside what your role may do in this session. The layout was loaded again.</source>
+        <translation>Está fuera de lo que tu rol puede hacer en esta sesión. El diseño se volvió a cargar.</translation>
+    </message>
+    <message>
+        <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
+        <translation>Sin conexión: en una sesión, vagones y desvíos se mueven en vivo. Inténtalo de nuevo cuando vuelvas a estar en línea.</translation>
+    </message>
 </context>
 <context>
     <name>bld::ui::MakeModuleDialog</name>
@@ -11063,6 +11371,10 @@ Mantenlo como %2 si aún lo abres en otro programa; Archivo › Exportar como ma
     <message>
         <source>Area</source>
         <translation>Área</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: drag a car, or click a switch.</source>
+        <translation>Hay una sesión en marcha, así que la vía está bloqueada: arrastra un vagón o haz clic en un desvío.</translation>
     </message>
     <message>
         <source>%1 studs (%2)</source>
@@ -11179,6 +11491,10 @@ Mantenlo como %2 si aún lo abres en otro programa; Archivo › Exportar como ma
     <message>
         <source>→ %1</source>
         <translation>→ %1</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>Hay una sesión en marcha, así que la vía está bloqueada: el anfitrión la pausa para cambiar la vía.</translation>
     </message>
     <message>
         <source>Stop running trains to add parts.</source>
@@ -11817,6 +12133,14 @@ Mantenlo como %2 si aún lo abres en otro programa; Archivo › Exportar como ma
     <message>
         <source>Set the train scale</source>
         <translation>Poner la escala de trenes</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Sesión</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1.&lt;/b&gt; The track is locked while it runs.</source>
+        <translation>&lt;b&gt;%1.&lt;/b&gt; La vía está bloqueada mientras dura.</translation>
     </message>
 </context>
 <context>
@@ -13126,6 +13450,98 @@ Mantenlo como %2 si aún lo abres en otro programa; Archivo › Exportar como ma
     <message>
         <source>In use by %1: nothing is lost, and those cars are listed under Can’t route in Live Ops until you send them somewhere else.</source>
         <translation>En uso por %1: no se pierde nada, y esos vagones aparecen en Sin ruta, en Live Ops, hasta que los envíes a otro sitio.</translation>
+    </message>
+    <message>
+        <source>No session is running.</source>
+        <translation>No hay ninguna sesión en marcha.</translation>
+    </message>
+    <message>
+        <source>Two sessions are running; the host ends one.</source>
+        <translation>Hay dos sesiones en marcha; el anfitrión termina una.</translation>
+    </message>
+    <message>
+        <source>You aren’t in this session’s crew.</source>
+        <translation>No estás en la tripulación de esta sesión.</translation>
+    </message>
+    <message>
+        <source>This session was started in another layout; the host starts it again here.</source>
+        <translation>Esta sesión se empezó en otro diseño; el anfitrión la vuelve a empezar aquí.</translation>
+    </message>
+    <message>
+        <source>Your job isn’t out yet; the dispatcher sends it out.</source>
+        <translation>Tu trabajo todavía no ha salido; lo envía el despachador.</translation>
+    </message>
+    <message>
+        <source>Your role has nothing to move yet.</source>
+        <translation>Tu rol todavía no tiene nada que mover.</translation>
+    </message>
+    <message>
+        <source>That car is outside your role’s reach in this session.</source>
+        <translation>Ese vagón está fuera del alcance de tu rol en esta sesión.</translation>
+    </message>
+    <message>
+        <source>You can’t take cars there in this session: that track is another role’s.</source>
+        <translation>No puedes llevar vagones ahí en esta sesión: esa vía es de otro rol.</translation>
+    </message>
+    <message>
+        <source>That switch is another role’s in this session: the dispatcher sets the main line.</source>
+        <translation>Ese desvío es de otro rol en esta sesión: la línea principal la maneja el despachador.</translation>
+    </message>
+    <message>
+        <source>A session is running already.</source>
+        <translation>Ya hay una sesión en marcha.</translation>
+    </message>
+    <message>
+        <source>The session log is full; remove a past session first.</source>
+        <translation>El registro de sesiones está lleno; quita primero una sesión anterior.</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Anfitrión</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>Despachador</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>Jefe de patio</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Tripulación</translation>
+    </message>
+    <message>
+        <source>Sends jobs out, marks them done, and sets any switch.</source>
+        <translation>Envía los trabajos, los marca como hechos y mueve cualquier desvío.</translation>
+    </message>
+    <message>
+        <source>Moves the cars in their yards and sets the yard’s switches.</source>
+        <translation>Mueve los vagones de sus patios y los desvíos del patio.</translation>
+    </message>
+    <message>
+        <source>Moves their job’s train and the cars at its stops, once the job is out.</source>
+        <translation>Mueve el tren de su trabajo y los vagones de sus paradas, cuando el trabajo ha salido.</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re watching</source>
+        <translation>%1 en marcha · estás mirando</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re the %2</source>
+        <translation>%1 en marcha · eres %2</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>Fuera</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Hecho</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Esperando</translation>
     </message>
 </context>
 <context>

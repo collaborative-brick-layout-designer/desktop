@@ -134,6 +134,13 @@ Items itemsOf(const Snapshot& s) {
     for (const auto& r : s.sidecar.value(QLatin1String("opsJobs")).toArray())
         out.insert(QStringLiteral("job:") + r.toObject().value(QLatin1String("id")).toString(),
                    { QStringLiteral("job"), {}, r, {} });
+    // Operating sessions and their log, one row each.
+    for (const auto& r : s.sidecar.value(QLatin1String("opsSessions")).toArray())
+        out.insert(QStringLiteral("session:") + r.toObject().value(QLatin1String("id")).toString(),
+                   { QStringLiteral("session"), {}, r, {} });
+    for (const auto& r : s.sidecar.value(QLatin1String("opsLog")).toArray())
+        out.insert(QStringLiteral("log:") + r.toObject().value(QLatin1String("id")).toString(),
+                   { QStringLiteral("log"), {}, r, {} });
     // Switch settings, one row a switch: flips of different switches merge.
     const QJsonObject switches = s.sidecar.value(QLatin1String("switchStates")).toObject();
     for (auto it = switches.begin(); it != switches.end(); ++it)
@@ -275,6 +282,9 @@ public:
         if (c.kind == QLatin1String("place")) return takeSidecarItem(c, QStringLiteral("layoutPlaces"), false);
         if (c.kind == QLatin1String("waybill")) return takeSidecarItem(c, QStringLiteral("waybills"), false);
         if (c.kind == QLatin1String("job")) return takeSidecarItem(c, QStringLiteral("opsJobs"), false);
+        if (c.kind == QLatin1String("session"))
+            return takeSidecarItem(c, QStringLiteral("opsSessions"), false);
+        if (c.kind == QLatin1String("log")) return takeSidecarItem(c, QStringLiteral("opsLog"), false);
         if (c.kind == QLatin1String("budget")) return takeBudgetRow(c);
         if (c.kind == QLatin1String("switch")) return takeSwitchRow(c);
         if (c.kind == QLatin1String("venue") || c.kind == QLatin1String("background") || c.kind == QLatin1String("trainScale")) {
@@ -510,6 +520,14 @@ Snapshot snapshotOf(const core::Map& map) {
     sidecar.remove(QStringLiteral("bbmHashSha256"));
     sidecar.remove(QStringLiteral("schemaVersion"));
     return { docJsonFromMap(map), sidecar };
+}
+
+Snapshot lockedPart(const core::Map& map) {
+    Snapshot s = snapshotOf(map);
+    for (const char* k :
+         { "trains", "rollingStock", "switchStates", "opsSessions", "opsLog", "opsJobs", "waybills" })
+        s.sidecar.remove(QLatin1String(k));
+    return s;
 }
 
 std::unique_ptr<core::Map> mapOf(const Snapshot& snapshot, QString* error) {
@@ -790,6 +808,9 @@ QString describe(const ItemChange& c) {
     else if (c.kind == QLatin1String("place")) what = Text::tr("Place \"%1\"").arg(v.value(QLatin1String("name")).toString());
     else if (c.kind == QLatin1String("waybill")) what = Text::tr("A waybill");
     else if (c.kind == QLatin1String("job")) what = Text::tr("Job \"%1\"").arg(v.value(QLatin1String("name")).toString());
+    else if (c.kind == QLatin1String("session"))
+        what = Text::tr("Session \"%1\"").arg(v.value(QLatin1String("name")).toString());
+    else if (c.kind == QLatin1String("log")) what = Text::tr("A session log entry");
     else if (c.kind == QLatin1String("stock")) {
         const QString n = QStringList{ v.value(QLatin1String("number")).toString(), v.value(QLatin1String("name")).toString() }.join(QLatin1Char(' ')).trimmed();
         what = Text::tr("Car \"%1\"").arg(n);

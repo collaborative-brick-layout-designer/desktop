@@ -70,6 +70,7 @@ namespace bld::ui {
 
 void MainWindow::setupLiveMenu(QMenu* file) {
     live_ = new LiveLayout(*mapView_, this);
+    setupOpsSessions();
     liveStatus_ = new QLabel(this);
     liveStatus_->setVisible(false);
     statusBar()->addPermanentWidget(liveStatus_);
@@ -594,7 +595,10 @@ void MainWindow::openLive(const sync::ConnectResult& r) {
     connect(who, &sync::ServerApi::currentUserReady, this,
             [this, who, layout = r.layoutId, server = r.server](const QString& id, const QString& name) {
                 // Our name and color on this layout, unless another opened meanwhile.
-                if (live_->active() && server == liveServer_ && layout == liveLayoutId_) live_->setUser(id, name, layout);
+                if (live_->active() && server == liveServer_ && layout == liveLayoutId_) {
+                    live_->setUser(id, name, layout);
+                    refreshOps();
+                }
                 sync::ServerList servers = sync::ServerList::load();
                 servers.rememberUser(server, name);
                 servers.rememberSignIn(server, who->tokenLifetime());
@@ -630,6 +634,7 @@ void MainWindow::openLive(const sync::ConnectResult& r) {
     notices_->hideNotice(QStringLiteral("live-signin"));
     notices_->hideNotice(QStringLiteral("live-signed-out"));
     liveRolePoll_->start();
+    liveRole_ = r.readOnly ? QStringLiteral("viewer") : QString(); // (asked once in step: liveRoleCheck_)
     // The Server window and the Module library show the live layout's server.
     browseServer_ = r.server;
     updateLibraryServer();
@@ -688,6 +693,10 @@ void MainWindow::resumeLive(const QString& token) {
 void MainWindow::applyLiveRole(const QString& role) {
     // Not yours to open any more: the server closes the session itself.
     if (role.isEmpty()) return;
+    if (role != liveRole_) {
+        liveRole_ = role;
+        refreshOps(); // (the owner reaches every car in a session)
+    }
     const bool readOnly = role == QLatin1String("viewer");
     if (readOnly == live_->readOnly()) return;
     live_->setReadOnly(readOnly);
@@ -1031,6 +1040,7 @@ void MainWindow::updatePeopleHere() {
 
 void MainWindow::updateLiveUi() {
     const bool on = live_->active();
+    refreshOps();
     // Live: the parts list offers this server's parts, not other servers'.
     if (partsBrowser_) partsBrowser_->setLiveServerFolder(on ? sync::ServerList::folderName(liveServer_) : QString());
     liveStatus_->setVisible(on);

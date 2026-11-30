@@ -5257,6 +5257,14 @@
         <translation>Oppdrag «%1»</translation>
     </message>
     <message>
+        <source>Session &quot;%1&quot;</source>
+        <translation>Økt «%1»</translation>
+    </message>
+    <message>
+        <source>A session log entry</source>
+        <translation>En linje i øktens logg</translation>
+    </message>
+    <message>
         <source>Venue</source>
         <translation>Lokale</translation>
     </message>
@@ -6805,6 +6813,10 @@
         <translation>Oppdrag</translation>
     </message>
     <message>
+        <source>Session</source>
+        <translation>Økt</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>Vogner går til steder: industrier, skiftetomter, oppstilling og utveksling. Det er ingen på dette anlegget ennå.</translation>
     </message>
@@ -7155,6 +7167,282 @@
     <message>
         <source>Delete this job</source>
         <translation>Slett dette oppdraget</translation>
+    </message>
+    <message>
+        <source>Session %1 — %2</source>
+        <translation>Økt %1 – %2</translation>
+    </message>
+    <message>
+        <source>New session</source>
+        <translation>Ny økt</translation>
+    </message>
+    <message>
+        <source>Carry on the session</source>
+        <translation>Fortsett økten</translation>
+    </message>
+    <message>
+        <source>Start the session</source>
+        <translation>Start økten</translation>
+    </message>
+    <message>
+        <source>Pause the session</source>
+        <translation>Sett økten på pause</translation>
+    </message>
+    <message>
+        <source>End the session</source>
+        <translation>Avslutt økten</translation>
+    </message>
+    <message>
+        <source>Send a job out</source>
+        <translation>Send ut et oppdrag</translation>
+    </message>
+    <message>
+        <source>Mark a job done</source>
+        <translation>Merk et oppdrag som ferdig</translation>
+    </message>
+    <message>
+        <source>Guest %1</source>
+        <translation>Gjest %1</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>Noen</translation>
+    </message>
+    <message>
+        <source>Add to the crew</source>
+        <translation>Legg til i mannskapet</translation>
+    </message>
+    <message>
+        <source>Change the crew</source>
+        <translation>Endre mannskapet</translation>
+    </message>
+    <message>
+        <source>Take %1 off this session’s crew? They keep their access to the layout. You can undo this.</source>
+        <translation>Ta %1 ut av øktens mannskap? Tilgangen til layouten beholdes. Du kan angre.</translation>
+    </message>
+    <message>
+        <source>this person</source>
+        <translation>denne personen</translation>
+    </message>
+    <message>
+        <source>Next session</source>
+        <translation>Neste økt</translation>
+    </message>
+    <message>
+        <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
+        <translation>En økt er en kveld med drift: folk får roller (togekspeditør, skiftemester, mannskaper), oppdrag sendes ut, og hver og en flytter de vognene rollen tillater. Mens den pågår, er sporet låst.</translation>
+    </message>
+    <message>
+        <source>Tag a place first (an industry or a yard) so cars have somewhere to go.</source>
+        <translation>Legg først inn et sted (en industri eller en skiftetomt) så vognene har et sted å dra.</translation>
+    </message>
+    <message>
+        <source>Start your first session</source>
+        <translation>Start din første økt</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets up sessions.</source>
+        <translation>Økter settes opp av eieren av layouten eller en redaktør.</translation>
+    </message>
+    <message>
+        <source>Session name</source>
+        <translation>Øktens navn</translation>
+    </message>
+    <message>
+        <source>Rename the session</source>
+        <translation>Gi økten nytt navn</translation>
+    </message>
+    <message>
+        <source>Paused: the track can be changed. Carry on when you’re ready.</source>
+        <translation>På pause: sporet kan endres. Fortsett når du er klar.</translation>
+    </message>
+    <message>
+        <source>Being set up: give people their roles, then start.</source>
+        <translation>Settes opp: gi folk rollene sine, og start så.</translation>
+    </message>
+    <message>
+        <source>Carry on</source>
+        <translation>Fortsett</translation>
+    </message>
+    <message>
+        <source>Pause (to change the track)</source>
+        <translation>Pause (for å endre sporet)</translation>
+    </message>
+    <message>
+        <source>End “%1”?</source>
+        <translation>Avslutte «%1»?</translation>
+    </message>
+    <message>
+        <source>1 move</source>
+        <translation>1 flytting</translation>
+    </message>
+    <message>
+        <source>%1 moves</source>
+        <translation>%1 flyttinger</translation>
+    </message>
+    <message>
+        <source>1 cut moved</source>
+        <translation>1 vognsett flyttet</translation>
+    </message>
+    <message>
+        <source>%1 cuts moved</source>
+        <translation>%1 vognsett flyttet</translation>
+    </message>
+    <message>
+        <source>every job done</source>
+        <translation>alle oppdrag ferdige</translation>
+    </message>
+    <message>
+        <source>%1 jobs not done</source>
+        <translation>%1 oppdrag ikke ferdige</translation>
+    </message>
+    <message>
+        <source>%1 made, %2, %3.</source>
+        <translation>%1 gjort, %2, %3.</translation>
+    </message>
+    <message>
+        <source>Leave the cars where they are</source>
+        <translation>La vognene stå der de står</translation>
+    </message>
+    <message>
+        <source>Put every car back where this session started</source>
+        <translation>Sett hver vogn tilbake der økten begynte</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Mannskap</translation>
+    </message>
+    <message>
+        <source>Nobody has a role yet. People who only view the layout can still be crew: they move just what their role allows.</source>
+        <translation>Ingen har en rolle ennå. Også de som bare ser på layouten kan være mannskap: de flytter bare det rollen tillater.</translation>
+    </message>
+    <message>
+        <source>%1 (on this device)</source>
+        <translation>%1 (på denne enheten)</translation>
+    </message>
+    <message>
+        <source>%1’s role</source>
+        <translation>Rollen til %1</translation>
+    </message>
+    <message>
+        <source>%1’s job</source>
+        <translation>Oppdraget til %1</translation>
+    </message>
+    <message>
+        <source>No job yet</source>
+        <translation>Ingen oppdrag ennå</translation>
+    </message>
+    <message>
+        <source>%1’s yard</source>
+        <translation>Skiftetomten til %1</translation>
+    </message>
+    <message>
+        <source>No yard yet</source>
+        <translation>Ingen skiftetomt ennå</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
+    </message>
+    <message>
+        <source>Take %1 off the crew</source>
+        <translation>Ta %1 ut av mannskapet</translation>
+    </message>
+    <message>
+        <source>Add someone to the crew</source>
+        <translation>Legg til noen i mannskapet</translation>
+    </message>
+    <message>
+        <source>Add someone…</source>
+        <translation>Legg til noen…</translation>
+    </message>
+    <message>
+        <source>A guest on this device</source>
+        <translation>En gjest på denne enheten</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Legg til</translation>
+    </message>
+    <message>
+        <source>On a layout from a server, the people it’s shared with are listed here too.</source>
+        <translation>For en layout fra en server vises også de den er delt med her.</translation>
+    </message>
+    <message>
+        <source>Job board</source>
+        <translation>Oppdragstavle</translation>
+    </message>
+    <message>
+        <source>No jobs yet: make them on the Jobs tab.</source>
+        <translation>Ingen oppdrag ennå: lag dem på fanen Oppdrag.</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>Åpne Oppdrag</translation>
+    </message>
+    <message>
+        <source>Send out</source>
+        <translation>Send ut</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Ferdig</translation>
+    </message>
+    <message>
+        <source>Ask the host to send jobs out: a dispatcher who views the layout sets switches and moves cars, but jobs are the host’s.</source>
+        <translation>Be verten sende ut oppdragene: en togekspeditør som bare ser på layouten legger om sporveksler og flytter vogner, men oppdragene er vertens.</translation>
+    </message>
+    <message>
+        <source>Past sessions</source>
+        <translation>Tidligere økter</translation>
+    </message>
+    <message>
+        <source>Show its log</source>
+        <translation>Vis loggen</translation>
+    </message>
+    <message>
+        <source>Nothing was moved.</source>
+        <translation>Ingenting ble flyttet.</translation>
+    </message>
+    <message>
+        <source>The host</source>
+        <translation>Verten</translation>
+    </message>
+    <message>
+        <source>a cut</source>
+        <translation>et vognsett</translation>
+    </message>
+    <message>
+        <source>%1 %2 moved %3</source>
+        <translation>%1 %2 flyttet %3</translation>
+    </message>
+    <message>
+        <source>%1 %2 set a switch</source>
+        <translation>%1 %2 la om en sporveksel</translation>
+    </message>
+    <message>
+        <source>a job</source>
+        <translation>et oppdrag</translation>
+    </message>
+    <message>
+        <source>%1 %2: %3 %4</source>
+        <translation>%1 %2: %3 %4</translation>
+    </message>
+    <message>
+        <source>carried on</source>
+        <translation>fortsatte</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <translation>satt på pause</translation>
+    </message>
+    <message>
+        <source>ended</source>
+        <translation>avsluttet</translation>
+    </message>
+    <message>
+        <source>%1 %2: the session %3</source>
+        <translation>%1 %2: økten %3</translation>
     </message>
 </context>
 <context>
@@ -10820,6 +11108,10 @@ De frakoblede endringene dine er tatt vare på; Fil › Gå gjennom frakoblede e
         <translation>oppdrag</translation>
     </message>
     <message>
+        <source>operating sessions</source>
+        <translation>driftsøkter</translation>
+    </message>
+    <message>
         <source>the train scale</source>
         <translation>togmålestokken</translation>
     </message>
@@ -10986,6 +11278,22 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
         <source>Sidin&amp;g Lengths</source>
         <translation>Sporlen&amp;gder</translation>
     </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>En økt pågår, så sporet er låst: verten setter den på pause for å endre sporet.</translation>
+    </message>
+    <message>
+        <source>Your last change wasn’t taken</source>
+        <translation>Den siste endringen din ble ikke tatt imot</translation>
+    </message>
+    <message>
+        <source>It’s outside what your role may do in this session. The layout was loaded again.</source>
+        <translation>Den går ut over det rollen din kan gjøre i denne økten. Layouten ble lastet inn på nytt.</translation>
+    </message>
+    <message>
+        <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
+        <translation>Ikke tilkoblet: i en økt flyttes vogner og sporveksler direkte. Prøv igjen når du er på nett igjen.</translation>
+    </message>
 </context>
 <context>
     <name>bld::ui::MakeModuleDialog</name>
@@ -11040,6 +11348,10 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
 </context>
 <context>
     <name>bld::ui::MapView</name>
+    <message>
+        <source>A session is running, so the track is locked: drag a car, or click a switch.</source>
+        <translation>En økt pågår, så sporet er låst: dra en vogn, eller klikk på en sporveksel.</translation>
+    </message>
     <message>
         <source>Area</source>
         <translation>Område</translation>
@@ -11179,6 +11491,10 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
     <message>
         <source>→ %1</source>
         <translation>→ %1</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>En økt pågår, så sporet er låst: verten setter den på pause for å endre sporet.</translation>
     </message>
     <message>
         <source>Stop running trains to add parts.</source>
@@ -11817,6 +12133,14 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
     <message>
         <source>Set the train scale</source>
         <translation>Angi togmålestokk</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Økt</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1.&lt;/b&gt; The track is locked while it runs.</source>
+        <translation>&lt;b&gt;%1.&lt;/b&gt; Sporet er låst mens den pågår.</translation>
     </message>
 </context>
 <context>
@@ -13126,6 +13450,98 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
     <message>
         <source>In use by %1: nothing is lost, and those cars are listed under Can’t route in Live Ops until you send them somewhere else.</source>
         <translation>I bruk av %1: ingenting går tapt, og de vognene står under Uten rute i Live Ops til du sender dem et annet sted.</translation>
+    </message>
+    <message>
+        <source>No session is running.</source>
+        <translation>Ingen økt pågår.</translation>
+    </message>
+    <message>
+        <source>Two sessions are running; the host ends one.</source>
+        <translation>To økter pågår; verten avslutter én.</translation>
+    </message>
+    <message>
+        <source>You aren’t in this session’s crew.</source>
+        <translation>Du er ikke med i mannskapet i denne økten.</translation>
+    </message>
+    <message>
+        <source>This session was started in another layout; the host starts it again here.</source>
+        <translation>Denne økten ble startet i en annen layout; verten starter den igjen her.</translation>
+    </message>
+    <message>
+        <source>Your job isn’t out yet; the dispatcher sends it out.</source>
+        <translation>Oppdraget ditt er ikke sendt ut ennå; det gjør togekspeditøren.</translation>
+    </message>
+    <message>
+        <source>Your role has nothing to move yet.</source>
+        <translation>Rollen din har ingenting å flytte ennå.</translation>
+    </message>
+    <message>
+        <source>That car is outside your role’s reach in this session.</source>
+        <translation>Den vognen er utenfor rollen din i denne økten.</translation>
+    </message>
+    <message>
+        <source>You can’t take cars there in this session: that track is another role’s.</source>
+        <translation>Dit kan du ikke ta vogner i denne økten: det sporet hører til en annen rolle.</translation>
+    </message>
+    <message>
+        <source>That switch is another role’s in this session: the dispatcher sets the main line.</source>
+        <translation>Den sporvekselen hører til en annen rolle i denne økten: hovedlinjen er togekspeditørens.</translation>
+    </message>
+    <message>
+        <source>A session is running already.</source>
+        <translation>En økt pågår allerede.</translation>
+    </message>
+    <message>
+        <source>The session log is full; remove a past session first.</source>
+        <translation>Øktloggen er full; fjern først en tidligere økt.</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Vert</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>Togekspeditør</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>Skiftemester</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Mannskap</translation>
+    </message>
+    <message>
+        <source>Sends jobs out, marks them done, and sets any switch.</source>
+        <translation>Sender ut oppdrag, merker dem som ferdige og legger om hvilken som helst sporveksel.</translation>
+    </message>
+    <message>
+        <source>Moves the cars in their yards and sets the yard’s switches.</source>
+        <translation>Flytter vognene på skiftetomtene sine og legger om sporvekslene der.</translation>
+    </message>
+    <message>
+        <source>Moves their job’s train and the cars at its stops, once the job is out.</source>
+        <translation>Flytter toget i oppdraget sitt og vognene ved stoppene, når oppdraget er sendt ut.</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re watching</source>
+        <translation>%1 pågår · du ser på</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re the %2</source>
+        <translation>%1 pågår · du er %2</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>Ute</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Ferdig</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Venter</translation>
     </message>
 </context>
 <context>

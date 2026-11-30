@@ -98,4 +98,63 @@ QString OpsText::uses(const edit::PlaceUses& u) {
     return tr("In use by %1: nothing is lost, and those cars are listed under Can’t route in Live Ops until you send them somewhere else.").arg(parts.join(QStringLiteral(", ")));
 }
 
+QString OpsText::why(const QString& english) {
+    static const struct {
+        const char* en;
+        const char* text;
+    } kWhy[] = {
+        { "No session is running.", QT_TR_NOOP("No session is running.") },
+        { "Two sessions are running; the host ends one.",
+          QT_TR_NOOP("Two sessions are running; the host ends one.") },
+        { "You aren’t in this session’s crew.", QT_TR_NOOP("You aren’t in this session’s crew.") },
+        { "This session was started in another layout; the host starts it again here.",
+          QT_TR_NOOP("This session was started in another layout; the host starts it again here.") },
+        { "Your job isn’t out yet; the dispatcher sends it out.",
+          QT_TR_NOOP("Your job isn’t out yet; the dispatcher sends it out.") },
+        { "Your role has nothing to move yet.", QT_TR_NOOP("Your role has nothing to move yet.") },
+        { "That car is outside your role’s reach in this session.",
+          QT_TR_NOOP("That car is outside your role’s reach in this session.") },
+        { "You can’t take cars there in this session: that track is another role’s.",
+          QT_TR_NOOP("You can’t take cars there in this session: that track is another role’s.") },
+        { "That switch is another role’s in this session: the dispatcher sets the main line.",
+          QT_TR_NOOP("That switch is another role’s in this session: the dispatcher sets the main line.") },
+        { "A session is running already.", QT_TR_NOOP("A session is running already.") },
+        { "The session log is full; remove a past session first.",
+          QT_TR_NOOP("The session log is full; remove a past session first.") },
+    };
+    for (const auto& w : kWhy)
+        if (english == QString::fromUtf8(w.en)) return tr(w.text);
+    return english;
+}
+
+QString OpsText::roleName(const QString& role) {
+    if (role == QLatin1String("host")) return tr("Host");
+    if (role == QLatin1String("dispatcher")) return tr("Dispatcher");
+    if (role == QLatin1String("yardmaster")) return tr("Yardmaster");
+    if (role == QLatin1String("crew")) return tr("Crew");
+    return {};
+}
+
+QString OpsText::roleHint(const QString& role) {
+    if (role == QLatin1String("dispatcher"))
+        return tr("Sends jobs out, marks them done, and sets any switch.");
+    if (role == QLatin1String("yardmaster"))
+        return tr("Moves the cars in their yards and sets the yard’s switches.");
+    if (role == QLatin1String("crew"))
+        return tr("Moves their job’s train and the cars at its stops, once the job is out.");
+    return {};
+}
+
+QString OpsText::banner(const QString& sessionName, const QString& role) {
+    const QString r = roleName(role);
+    return r.isEmpty() ? tr("%1 running · you’re watching").arg(sessionName)
+                       : tr("%1 running · you’re the %2").arg(sessionName, r);
+}
+
+QString OpsText::jobStatus(const QString& status) {
+    if (status == QLatin1String("out")) return tr("Out");
+    if (status == QLatin1String("done")) return tr("Done");
+    return tr("Waiting");
+}
+
 }  // namespace bld::ui

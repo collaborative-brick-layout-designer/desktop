@@ -29,6 +29,14 @@ public:
     static QString jobKindHint(const QString& kind);
     static QString stops(int n);
     static QString movesText(int n);
+    // Operating sessions (Live Ops design 4): a reason in the words the
+    // rules give (track/OpsSession.h, edit/OpsSessionCommands.h), translated.
+    static QString why(const QString& english);
+    static QString roleName(const QString& role);
+    static QString roleHint(const QString& role);
+    // "Session 12 running · you’re the Yardmaster" (or "you’re watching").
+    static QString banner(const QString& sessionName, const QString& role);
+    static QString jobStatus(const QString& status);
     // What deleting places does to what names them (empty: nothing does).
     static QString uses(const edit::PlaceUses& u);
 };

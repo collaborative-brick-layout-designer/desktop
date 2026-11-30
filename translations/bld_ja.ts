@@ -5229,6 +5229,14 @@
         <translation>仕業「%1」</translation>
     </message>
     <message>
+        <source>Session &quot;%1&quot;</source>
+        <translation>セッション「%1」</translation>
+    </message>
+    <message>
+        <source>A session log entry</source>
+        <translation>セッションログの項目</translation>
+    </message>
+    <message>
         <source>Venue</source>
         <translation>会場</translation>
     </message>
@@ -6759,6 +6767,10 @@
         <translation>仕業</translation>
     </message>
     <message>
+        <source>Session</source>
+        <translation>セッション</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>車両は場所へ行きます。工場、操車場、留置線、受け渡し場所です。このレイアウトにはまだありません。</translation>
     </message>
@@ -7109,6 +7121,282 @@
     <message>
         <source>Delete this job</source>
         <translation>この仕業を削除</translation>
+    </message>
+    <message>
+        <source>Session %1 — %2</source>
+        <translation>セッション %1 — %2</translation>
+    </message>
+    <message>
+        <source>New session</source>
+        <translation>新しいセッション</translation>
+    </message>
+    <message>
+        <source>Carry on the session</source>
+        <translation>セッションを再開</translation>
+    </message>
+    <message>
+        <source>Start the session</source>
+        <translation>セッションを開始</translation>
+    </message>
+    <message>
+        <source>Pause the session</source>
+        <translation>セッションを一時停止</translation>
+    </message>
+    <message>
+        <source>End the session</source>
+        <translation>セッションを終了</translation>
+    </message>
+    <message>
+        <source>Send a job out</source>
+        <translation>仕業を出発させる</translation>
+    </message>
+    <message>
+        <source>Mark a job done</source>
+        <translation>仕業を完了にする</translation>
+    </message>
+    <message>
+        <source>Guest %1</source>
+        <translation>ゲスト %1</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>だれか</translation>
+    </message>
+    <message>
+        <source>Add to the crew</source>
+        <translation>クルーに追加</translation>
+    </message>
+    <message>
+        <source>Change the crew</source>
+        <translation>クルーを変更</translation>
+    </message>
+    <message>
+        <source>Take %1 off this session’s crew? They keep their access to the layout. You can undo this.</source>
+        <translation>%1 をこのセッションのクルーから外しますか？レイアウトへのアクセスはそのままです。元に戻せます。</translation>
+    </message>
+    <message>
+        <source>this person</source>
+        <translation>この人</translation>
+    </message>
+    <message>
+        <source>Next session</source>
+        <translation>次のセッション</translation>
+    </message>
+    <message>
+        <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
+        <translation>セッションは運転会の一晩です。参加者に役割（指令員、ヤードマスター、クルー）が割り当てられ、仕業が出発し、各自は役割で許された車両を動かします。セッション中は線路がロックされます。</translation>
+    </message>
+    <message>
+        <source>Tag a place first (an industry or a yard) so cars have somewhere to go.</source>
+        <translation>まず場所（工場かヤード）を設定して、車両の行き先を作りましょう。</translation>
+    </message>
+    <message>
+        <source>Start your first session</source>
+        <translation>最初のセッションを開始</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets up sessions.</source>
+        <translation>セッションはレイアウトのオーナーか編集者が準備します。</translation>
+    </message>
+    <message>
+        <source>Session name</source>
+        <translation>セッション名</translation>
+    </message>
+    <message>
+        <source>Rename the session</source>
+        <translation>セッション名を変更</translation>
+    </message>
+    <message>
+        <source>Paused: the track can be changed. Carry on when you’re ready.</source>
+        <translation>一時停止中：線路を変更できます。準備ができたら再開してください。</translation>
+    </message>
+    <message>
+        <source>Being set up: give people their roles, then start.</source>
+        <translation>準備中：参加者に役割を割り当ててから開始してください。</translation>
+    </message>
+    <message>
+        <source>Carry on</source>
+        <translation>再開</translation>
+    </message>
+    <message>
+        <source>Pause (to change the track)</source>
+        <translation>一時停止（線路を変更するため）</translation>
+    </message>
+    <message>
+        <source>End “%1”?</source>
+        <translation>「%1」を終了しますか？</translation>
+    </message>
+    <message>
+        <source>1 move</source>
+        <translation>1 回の移動</translation>
+    </message>
+    <message>
+        <source>%1 moves</source>
+        <translation>%1 回の移動</translation>
+    </message>
+    <message>
+        <source>1 cut moved</source>
+        <translation>1 つのカットを移動</translation>
+    </message>
+    <message>
+        <source>%1 cuts moved</source>
+        <translation>%1 つのカットを移動</translation>
+    </message>
+    <message>
+        <source>every job done</source>
+        <translation>すべての仕業が完了</translation>
+    </message>
+    <message>
+        <source>%1 jobs not done</source>
+        <translation>%1 件の仕業が未完了</translation>
+    </message>
+    <message>
+        <source>%1 made, %2, %3.</source>
+        <translation>%1、%2、%3。</translation>
+    </message>
+    <message>
+        <source>Leave the cars where they are</source>
+        <translation>車両はそのままにする</translation>
+    </message>
+    <message>
+        <source>Put every car back where this session started</source>
+        <translation>すべての車両をこのセッション開始時の位置に戻す</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>クルー</translation>
+    </message>
+    <message>
+        <source>Nobody has a role yet. People who only view the layout can still be crew: they move just what their role allows.</source>
+        <translation>まだだれにも役割がありません。レイアウトを閲覧するだけの人もクルーになれます。役割で許されたものだけを動かします。</translation>
+    </message>
+    <message>
+        <source>%1 (on this device)</source>
+        <translation>%1（この端末）</translation>
+    </message>
+    <message>
+        <source>%1’s role</source>
+        <translation>%1 の役割</translation>
+    </message>
+    <message>
+        <source>%1’s job</source>
+        <translation>%1 の仕業</translation>
+    </message>
+    <message>
+        <source>No job yet</source>
+        <translation>仕業なし</translation>
+    </message>
+    <message>
+        <source>%1’s yard</source>
+        <translation>%1 のヤード</translation>
+    </message>
+    <message>
+        <source>No yard yet</source>
+        <translation>ヤードなし</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>外す</translation>
+    </message>
+    <message>
+        <source>Take %1 off the crew</source>
+        <translation>%1 をクルーから外す</translation>
+    </message>
+    <message>
+        <source>Add someone to the crew</source>
+        <translation>クルーにだれかを追加</translation>
+    </message>
+    <message>
+        <source>Add someone…</source>
+        <translation>だれかを追加…</translation>
+    </message>
+    <message>
+        <source>A guest on this device</source>
+        <translation>この端末のゲスト</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>追加</translation>
+    </message>
+    <message>
+        <source>On a layout from a server, the people it’s shared with are listed here too.</source>
+        <translation>サーバーのレイアウトでは、共有している人もここに表示されます。</translation>
+    </message>
+    <message>
+        <source>Job board</source>
+        <translation>仕業ボード</translation>
+    </message>
+    <message>
+        <source>No jobs yet: make them on the Jobs tab.</source>
+        <translation>まだ仕業がありません。「仕業」タブで作成してください。</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>仕業を開く</translation>
+    </message>
+    <message>
+        <source>Send out</source>
+        <translation>出発</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>Ask the host to send jobs out: a dispatcher who views the layout sets switches and moves cars, but jobs are the host’s.</source>
+        <translation>仕業の出発はホストに頼んでください。閲覧のみの指令員はポイントを切り替え車両を動かせますが、仕業はホストの担当です。</translation>
+    </message>
+    <message>
+        <source>Past sessions</source>
+        <translation>過去のセッション</translation>
+    </message>
+    <message>
+        <source>Show its log</source>
+        <translation>ログを表示</translation>
+    </message>
+    <message>
+        <source>Nothing was moved.</source>
+        <translation>何も動かされませんでした。</translation>
+    </message>
+    <message>
+        <source>The host</source>
+        <translation>ホスト</translation>
+    </message>
+    <message>
+        <source>a cut</source>
+        <translation>カット</translation>
+    </message>
+    <message>
+        <source>%1 %2 moved %3</source>
+        <translation>%1 %2 が %3 を動かしました</translation>
+    </message>
+    <message>
+        <source>%1 %2 set a switch</source>
+        <translation>%1 %2 がポイントを切り替えました</translation>
+    </message>
+    <message>
+        <source>a job</source>
+        <translation>仕業</translation>
+    </message>
+    <message>
+        <source>%1 %2: %3 %4</source>
+        <translation>%1 %2：%3 %4</translation>
+    </message>
+    <message>
+        <source>carried on</source>
+        <translation>再開</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <translation>一時停止</translation>
+    </message>
+    <message>
+        <source>ended</source>
+        <translation>終了</translation>
+    </message>
+    <message>
+        <source>%1 %2: the session %3</source>
+        <translation>%1 %2：セッションが%3しました</translation>
     </message>
 </context>
 <context>
@@ -10743,6 +11031,10 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
         <translation>仕業</translation>
     </message>
     <message>
+        <source>operating sessions</source>
+        <translation>運転会セッション</translation>
+    </message>
+    <message>
         <source>the train scale</source>
         <translation>列車の縮尺</translation>
     </message>
@@ -10908,6 +11200,22 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
         <source>Sidin&amp;g Lengths</source>
         <translation>線路の長さ(&amp;G)</translation>
     </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>セッション中のため線路はロックされています。線路を変更するにはホストが一時停止します。</translation>
+    </message>
+    <message>
+        <source>Your last change wasn’t taken</source>
+        <translation>最後の変更は受け付けられませんでした</translation>
+    </message>
+    <message>
+        <source>It’s outside what your role may do in this session. The layout was loaded again.</source>
+        <translation>このセッションであなたの役割にできる範囲を超えています。レイアウトを読み込み直しました。</translation>
+    </message>
+    <message>
+        <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
+        <translation>接続されていません。セッション中は車両とポイントがリアルタイムで動きます。オンラインに戻ってからもう一度お試しください。</translation>
+    </message>
 </context>
 <context>
     <name>bld::ui::MakeModuleDialog</name>
@@ -10985,6 +11293,10 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
     <message>
         <source>Area</source>
         <translation>エリア</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: drag a car, or click a switch.</source>
+        <translation>セッション中のため線路はロックされています。車両をドラッグするか、ポイントをクリックしてください。</translation>
     </message>
     <message>
         <source>%1 studs (%2)</source>
@@ -11101,6 +11413,10 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
     <message>
         <source>→ %1</source>
         <translation>→ %1</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>セッション中のため線路はロックされています。線路を変更するにはホストが一時停止します。</translation>
     </message>
     <message>
         <source>Stop running trains to add parts.</source>
@@ -11733,6 +12049,14 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
     <message>
         <source>Set the train scale</source>
         <translation>列車の縮尺を設定</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>セッション</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1.&lt;/b&gt; The track is locked while it runs.</source>
+        <translation>&lt;b&gt;%1。&lt;/b&gt;セッション中は線路がロックされます。</translation>
     </message>
 </context>
 <context>
@@ -13035,6 +13359,98 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
     <message>
         <source>In use by %1: nothing is lost, and those cars are listed under Can’t route in Live Ops until you send them somewhere else.</source>
         <translation>使用中: %1。何も失われません。別の行き先を選ぶまで、その車両は Live Ops の「経路なし」に出ます。</translation>
+    </message>
+    <message>
+        <source>No session is running.</source>
+        <translation>実行中のセッションはありません。</translation>
+    </message>
+    <message>
+        <source>Two sessions are running; the host ends one.</source>
+        <translation>2 つのセッションが実行中です。ホストが一方を終了します。</translation>
+    </message>
+    <message>
+        <source>You aren’t in this session’s crew.</source>
+        <translation>あなたはこのセッションのクルーではありません。</translation>
+    </message>
+    <message>
+        <source>This session was started in another layout; the host starts it again here.</source>
+        <translation>このセッションは別のレイアウトで開始されました。ホストがここで開始し直します。</translation>
+    </message>
+    <message>
+        <source>Your job isn’t out yet; the dispatcher sends it out.</source>
+        <translation>あなたの仕業はまだ出発していません。指令員が出発させます。</translation>
+    </message>
+    <message>
+        <source>Your role has nothing to move yet.</source>
+        <translation>あなたの役割にはまだ動かすものがありません。</translation>
+    </message>
+    <message>
+        <source>That car is outside your role’s reach in this session.</source>
+        <translation>その車両はこのセッションであなたの役割の範囲外です。</translation>
+    </message>
+    <message>
+        <source>You can’t take cars there in this session: that track is another role’s.</source>
+        <translation>このセッションではそこへ車両を運べません。その線路は別の役割の担当です。</translation>
+    </message>
+    <message>
+        <source>That switch is another role’s in this session: the dispatcher sets the main line.</source>
+        <translation>そのポイントはこのセッションで別の役割の担当です。本線は指令員が切り替えます。</translation>
+    </message>
+    <message>
+        <source>A session is running already.</source>
+        <translation>すでにセッションが実行中です。</translation>
+    </message>
+    <message>
+        <source>The session log is full; remove a past session first.</source>
+        <translation>セッションログがいっぱいです。先に過去のセッションを削除してください。</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>ホスト</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>指令員</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>ヤードマスター</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>クルー</translation>
+    </message>
+    <message>
+        <source>Sends jobs out, marks them done, and sets any switch.</source>
+        <translation>仕業を出発させ、完了にし、どのポイントも切り替えます。</translation>
+    </message>
+    <message>
+        <source>Moves the cars in their yards and sets the yard’s switches.</source>
+        <translation>自分のヤードの車両を動かし、ヤードのポイントを切り替えます。</translation>
+    </message>
+    <message>
+        <source>Moves their job’s train and the cars at its stops, once the job is out.</source>
+        <translation>仕業の出発後、その列車と停車地の車両を動かします。</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re watching</source>
+        <translation>%1 実行中 · 見学中</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re the %2</source>
+        <translation>%1 実行中 · あなたは%2</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>出発済み</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>待機中</translation>
     </message>
 </context>
 <context>

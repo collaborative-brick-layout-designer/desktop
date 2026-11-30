@@ -5257,6 +5257,14 @@
         <translation>Dienst “%1”</translation>
     </message>
     <message>
+        <source>Session &quot;%1&quot;</source>
+        <translation>Sessie ‘%1’</translation>
+    </message>
+    <message>
+        <source>A session log entry</source>
+        <translation>Een regel uit het sessielogboek</translation>
+    </message>
+    <message>
         <source>Venue</source>
         <translation>Zaal</translation>
     </message>
@@ -6805,6 +6813,10 @@
         <translation>Diensten</translation>
     </message>
     <message>
+        <source>Session</source>
+        <translation>Sessie</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>Wagons gaan naar plaatsen: industrieën, rangeerterreinen, opstelplaatsen en uitwisselpunten. Op deze baan zijn er nog geen.</translation>
     </message>
@@ -7155,6 +7167,282 @@
     <message>
         <source>Delete this job</source>
         <translation>Deze dienst verwijderen</translation>
+    </message>
+    <message>
+        <source>Session %1 — %2</source>
+        <translation>Sessie %1 — %2</translation>
+    </message>
+    <message>
+        <source>New session</source>
+        <translation>Nieuwe sessie</translation>
+    </message>
+    <message>
+        <source>Carry on the session</source>
+        <translation>Sessie hervatten</translation>
+    </message>
+    <message>
+        <source>Start the session</source>
+        <translation>Sessie starten</translation>
+    </message>
+    <message>
+        <source>Pause the session</source>
+        <translation>Sessie pauzeren</translation>
+    </message>
+    <message>
+        <source>End the session</source>
+        <translation>Sessie beëindigen</translation>
+    </message>
+    <message>
+        <source>Send a job out</source>
+        <translation>Een dienst laten vertrekken</translation>
+    </message>
+    <message>
+        <source>Mark a job done</source>
+        <translation>Een dienst als klaar markeren</translation>
+    </message>
+    <message>
+        <source>Guest %1</source>
+        <translation>Gast %1</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>Iemand</translation>
+    </message>
+    <message>
+        <source>Add to the crew</source>
+        <translation>Aan de bemanning toevoegen</translation>
+    </message>
+    <message>
+        <source>Change the crew</source>
+        <translation>Bemanning wijzigen</translation>
+    </message>
+    <message>
+        <source>Take %1 off this session’s crew? They keep their access to the layout. You can undo this.</source>
+        <translation>%1 uit de bemanning van deze sessie halen? De toegang tot de layout blijft. Je kunt dit ongedaan maken.</translation>
+    </message>
+    <message>
+        <source>this person</source>
+        <translation>deze persoon</translation>
+    </message>
+    <message>
+        <source>Next session</source>
+        <translation>Volgende sessie</translation>
+    </message>
+    <message>
+        <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
+        <translation>Een sessie is een avond rijden: mensen krijgen een rol (treindienstleider, rangeermeester, bemanningen), diensten vertrekken en iedereen verplaatst de wagons die zijn rol toestaat. Zolang ze loopt, is het spoor vergrendeld.</translation>
+    </message>
+    <message>
+        <source>Tag a place first (an industry or a yard) so cars have somewhere to go.</source>
+        <translation>Maak eerst een plaats aan (een bedrijf of een emplacement), zodat wagons ergens heen kunnen.</translation>
+    </message>
+    <message>
+        <source>Start your first session</source>
+        <translation>Je eerste sessie starten</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets up sessions.</source>
+        <translation>Sessies worden klaargezet door de eigenaar van de layout of een bewerker.</translation>
+    </message>
+    <message>
+        <source>Session name</source>
+        <translation>Naam van de sessie</translation>
+    </message>
+    <message>
+        <source>Rename the session</source>
+        <translation>Sessie hernoemen</translation>
+    </message>
+    <message>
+        <source>Paused: the track can be changed. Carry on when you’re ready.</source>
+        <translation>Gepauzeerd: het spoor kan worden gewijzigd. Hervat als je klaar bent.</translation>
+    </message>
+    <message>
+        <source>Being set up: give people their roles, then start.</source>
+        <translation>Wordt klaargezet: geef iedereen een rol en start dan.</translation>
+    </message>
+    <message>
+        <source>Carry on</source>
+        <translation>Hervatten</translation>
+    </message>
+    <message>
+        <source>Pause (to change the track)</source>
+        <translation>Pauzeren (om het spoor te wijzigen)</translation>
+    </message>
+    <message>
+        <source>End “%1”?</source>
+        <translation>‘%1’ beëindigen?</translation>
+    </message>
+    <message>
+        <source>1 move</source>
+        <translation>1 verplaatsing</translation>
+    </message>
+    <message>
+        <source>%1 moves</source>
+        <translation>%1 verplaatsingen</translation>
+    </message>
+    <message>
+        <source>1 cut moved</source>
+        <translation>1 wagengroep verplaatst</translation>
+    </message>
+    <message>
+        <source>%1 cuts moved</source>
+        <translation>%1 wagengroepen verplaatst</translation>
+    </message>
+    <message>
+        <source>every job done</source>
+        <translation>elke dienst klaar</translation>
+    </message>
+    <message>
+        <source>%1 jobs not done</source>
+        <translation>%1 diensten niet klaar</translation>
+    </message>
+    <message>
+        <source>%1 made, %2, %3.</source>
+        <translation>%1 gedaan, %2, %3.</translation>
+    </message>
+    <message>
+        <source>Leave the cars where they are</source>
+        <translation>Wagons laten staan waar ze staan</translation>
+    </message>
+    <message>
+        <source>Put every car back where this session started</source>
+        <translation>Elke wagon terugzetten waar deze sessie begon</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Bemanning</translation>
+    </message>
+    <message>
+        <source>Nobody has a role yet. People who only view the layout can still be crew: they move just what their role allows.</source>
+        <translation>Nog niemand heeft een rol. Ook wie de layout alleen bekijkt kan bemanning zijn: die verplaatst alleen wat zijn rol toestaat.</translation>
+    </message>
+    <message>
+        <source>%1 (on this device)</source>
+        <translation>%1 (op dit apparaat)</translation>
+    </message>
+    <message>
+        <source>%1’s role</source>
+        <translation>Rol van %1</translation>
+    </message>
+    <message>
+        <source>%1’s job</source>
+        <translation>Dienst van %1</translation>
+    </message>
+    <message>
+        <source>No job yet</source>
+        <translation>Nog geen dienst</translation>
+    </message>
+    <message>
+        <source>%1’s yard</source>
+        <translation>Emplacement van %1</translation>
+    </message>
+    <message>
+        <source>No yard yet</source>
+        <translation>Nog geen emplacement</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Take %1 off the crew</source>
+        <translation>%1 uit de bemanning halen</translation>
+    </message>
+    <message>
+        <source>Add someone to the crew</source>
+        <translation>Iemand aan de bemanning toevoegen</translation>
+    </message>
+    <message>
+        <source>Add someone…</source>
+        <translation>Iemand toevoegen…</translation>
+    </message>
+    <message>
+        <source>A guest on this device</source>
+        <translation>Een gast op dit apparaat</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Toevoegen</translation>
+    </message>
+    <message>
+        <source>On a layout from a server, the people it’s shared with are listed here too.</source>
+        <translation>Bij een layout van een server staan hier ook de mensen met wie hij gedeeld is.</translation>
+    </message>
+    <message>
+        <source>Job board</source>
+        <translation>Dienstenbord</translation>
+    </message>
+    <message>
+        <source>No jobs yet: make them on the Jobs tab.</source>
+        <translation>Nog geen diensten: maak ze op het tabblad Diensten.</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>Diensten openen</translation>
+    </message>
+    <message>
+        <source>Send out</source>
+        <translation>Laten vertrekken</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Klaar</translation>
+    </message>
+    <message>
+        <source>Ask the host to send jobs out: a dispatcher who views the layout sets switches and moves cars, but jobs are the host’s.</source>
+        <translation>Vraag de gastheer om diensten te laten vertrekken: een treindienstleider die de layout alleen bekijkt zet wissels en verplaatst wagons, maar diensten zijn van de gastheer.</translation>
+    </message>
+    <message>
+        <source>Past sessions</source>
+        <translation>Eerdere sessies</translation>
+    </message>
+    <message>
+        <source>Show its log</source>
+        <translation>Logboek tonen</translation>
+    </message>
+    <message>
+        <source>Nothing was moved.</source>
+        <translation>Er is niets verplaatst.</translation>
+    </message>
+    <message>
+        <source>The host</source>
+        <translation>De gastheer</translation>
+    </message>
+    <message>
+        <source>a cut</source>
+        <translation>een wagengroep</translation>
+    </message>
+    <message>
+        <source>%1 %2 moved %3</source>
+        <translation>%1 %2 verplaatste %3</translation>
+    </message>
+    <message>
+        <source>%1 %2 set a switch</source>
+        <translation>%1 %2 zette een wissel</translation>
+    </message>
+    <message>
+        <source>a job</source>
+        <translation>een dienst</translation>
+    </message>
+    <message>
+        <source>%1 %2: %3 %4</source>
+        <translation>%1 %2: %3 %4</translation>
+    </message>
+    <message>
+        <source>carried on</source>
+        <translation>hervat</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <translation>gepauzeerd</translation>
+    </message>
+    <message>
+        <source>ended</source>
+        <translation>beëindigd</translation>
+    </message>
+    <message>
+        <source>%1 %2: the session %3</source>
+        <translation>%1 %2: de sessie is %3</translation>
     </message>
 </context>
 <context>
@@ -10820,6 +11108,10 @@ Dit wordt niet opnieuw gevraagd. Om het later in deze of een andere layout over 
         <translation>diensten</translation>
     </message>
     <message>
+        <source>operating sessions</source>
+        <translation>rijsessies</translation>
+    </message>
+    <message>
         <source>the train scale</source>
         <translation>de treinschaal</translation>
     </message>
@@ -10986,6 +11278,22 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
         <source>Sidin&amp;g Lengths</source>
         <translation>Spoorlen&amp;gtes</translation>
     </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>Er loopt een sessie, dus het spoor is vergrendeld: de gastheer pauzeert die om het spoor te wijzigen.</translation>
+    </message>
+    <message>
+        <source>Your last change wasn’t taken</source>
+        <translation>Je laatste wijziging is niet overgenomen</translation>
+    </message>
+    <message>
+        <source>It’s outside what your role may do in this session. The layout was loaded again.</source>
+        <translation>Die valt buiten wat je rol in deze sessie mag. De layout is opnieuw geladen.</translation>
+    </message>
+    <message>
+        <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
+        <translation>Geen verbinding: in een sessie bewegen wagons en wissels live. Probeer het opnieuw zodra je weer online bent.</translation>
+    </message>
 </context>
 <context>
     <name>bld::ui::MakeModuleDialog</name>
@@ -11063,6 +11371,10 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
     <message>
         <source>Area</source>
         <translation>Gebied</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: drag a car, or click a switch.</source>
+        <translation>Er loopt een sessie, dus het spoor is vergrendeld: sleep een wagon of klik op een wissel.</translation>
     </message>
     <message>
         <source>%1 studs (%2)</source>
@@ -11179,6 +11491,10 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
     <message>
         <source>→ %1</source>
         <translation>→ %1</translation>
+    </message>
+    <message>
+        <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
+        <translation>Er loopt een sessie, dus het spoor is vergrendeld: de gastheer pauzeert die om het spoor te wijzigen.</translation>
     </message>
     <message>
         <source>Stop running trains to add parts.</source>
@@ -11817,6 +12133,14 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
     <message>
         <source>Set the train scale</source>
         <translation>Treinschaal instellen</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Sessie</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1.&lt;/b&gt; The track is locked while it runs.</source>
+        <translation>&lt;b&gt;%1.&lt;/b&gt; Het spoor is vergrendeld zolang ze loopt.</translation>
     </message>
 </context>
 <context>
@@ -13126,6 +13450,98 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
     <message>
         <source>In use by %1: nothing is lost, and those cars are listed under Can’t route in Live Ops until you send them somewhere else.</source>
         <translation>In gebruik bij %1: er gaat niets verloren, en die wagons staan in Live Ops onder Geen route tot je ze ergens anders heen stuurt.</translation>
+    </message>
+    <message>
+        <source>No session is running.</source>
+        <translation>Er loopt geen sessie.</translation>
+    </message>
+    <message>
+        <source>Two sessions are running; the host ends one.</source>
+        <translation>Er lopen twee sessies; de gastheer beëindigt er een.</translation>
+    </message>
+    <message>
+        <source>You aren’t in this session’s crew.</source>
+        <translation>Je hoort niet bij de bemanning van deze sessie.</translation>
+    </message>
+    <message>
+        <source>This session was started in another layout; the host starts it again here.</source>
+        <translation>Deze sessie is in een andere layout gestart; de gastheer start haar hier opnieuw.</translation>
+    </message>
+    <message>
+        <source>Your job isn’t out yet; the dispatcher sends it out.</source>
+        <translation>Je dienst is nog niet vertrokken; de treindienstleider laat hem vertrekken.</translation>
+    </message>
+    <message>
+        <source>Your role has nothing to move yet.</source>
+        <translation>Je rol heeft nog niets te verplaatsen.</translation>
+    </message>
+    <message>
+        <source>That car is outside your role’s reach in this session.</source>
+        <translation>Die wagon valt in deze sessie buiten het bereik van je rol.</translation>
+    </message>
+    <message>
+        <source>You can’t take cars there in this session: that track is another role’s.</source>
+        <translation>Daar kun je in deze sessie geen wagons heen brengen: dat spoor is van een andere rol.</translation>
+    </message>
+    <message>
+        <source>That switch is another role’s in this session: the dispatcher sets the main line.</source>
+        <translation>Die wissel is in deze sessie van een andere rol: de hoofdlijn is van de treindienstleider.</translation>
+    </message>
+    <message>
+        <source>A session is running already.</source>
+        <translation>Er loopt al een sessie.</translation>
+    </message>
+    <message>
+        <source>The session log is full; remove a past session first.</source>
+        <translation>Het sessielogboek is vol; verwijder eerst een eerdere sessie.</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Gastheer</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>Treindienstleider</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>Rangeermeester</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Bemanning</translation>
+    </message>
+    <message>
+        <source>Sends jobs out, marks them done, and sets any switch.</source>
+        <translation>Laat diensten vertrekken, markeert ze als klaar en zet elke wissel.</translation>
+    </message>
+    <message>
+        <source>Moves the cars in their yards and sets the yard’s switches.</source>
+        <translation>Verplaatst de wagons op zijn emplacementen en zet daar de wissels.</translation>
+    </message>
+    <message>
+        <source>Moves their job’s train and the cars at its stops, once the job is out.</source>
+        <translation>Verplaatst de trein van zijn dienst en de wagons bij de stops, zodra de dienst vertrokken is.</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re watching</source>
+        <translation>%1 loopt · je kijkt mee</translation>
+    </message>
+    <message>
+        <source>%1 running · you’re the %2</source>
+        <translation>%1 loopt · je bent %2</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>Onderweg</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Klaar</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Wacht</translation>
     </message>
 </context>
 <context>
