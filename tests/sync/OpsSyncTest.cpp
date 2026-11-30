@@ -165,7 +165,7 @@ TEST(OpsSync, AViewerInTheCrewSendsUnderItsPresenceAndOthersDont) {
     EXPECT_FALSE(was.contains(viewer.clientId()));
     EXPECT_TRUE(now.contains(viewer.clientId()));
     for (auto it = now.begin(); it != now.end(); ++it)
-        if (it.key() != viewer.clientId()) EXPECT_EQ(was.value(it.key()), it.value());
+        if (it.key() != viewer.clientId()) { EXPECT_EQ(was.value(it.key()), it.value()); }
 }
 
 TEST(OpsSync, AnOpsRefusalLoadsTheLayoutAgainInsteadOfEndingIt) {

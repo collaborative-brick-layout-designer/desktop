@@ -28,10 +28,11 @@ void putSession(OpsChange& c, const core::Map& map, const QString& id, const QJs
             for (auto it = fields.begin(); it != fields.end(); ++it) after.insert(it.key(), it.value());
             return;
         }
-    auto r = sessionRecord(map, id);
-    if (!r) return;
-    for (auto it = fields.begin(); it != fields.end(); ++it) r->insert(it.key(), it.value());
-    c.records.push_back({ false, id, r, kSessions });
+    const auto found = sessionRecord(map, id);
+    if (!found) return;
+    QJsonObject r = *found;
+    for (auto it = fields.begin(); it != fields.end(); ++it) r.insert(it.key(), it.value());
+    c.records.push_back({ false, id, std::optional<QJsonObject>(r), kSessions });
 }
 
 QJsonArray trainRecords(const std::vector<core::Train>& trains) {

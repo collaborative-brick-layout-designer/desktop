@@ -109,8 +109,11 @@ TEST(OpsSessionCommands, MakeStartPauseCarryOnAndEndWithTheLog) {
     ASSERT_FALSE(end.cars.isEmpty());
     edit::CutCommand(moved, end.cars, QString()).redo();
     apply(moved, end.ops);
-    for (const auto& t : moved.sidecar.trains)
-        if (t.id == QLatin1String("cut-c1")) EXPECT_EQ(t.position->brick, QStringLiteral("141"));
+    for (const auto& t : moved.sidecar.trains) {
+        if (t.id != QLatin1String("cut-c1")) continue;
+        ASSERT_TRUE(t.position.has_value());
+        EXPECT_EQ(t.position->brick, QStringLiteral("141"));
+    }
     st = edit::sessionState(moved, QStringLiteral("u1"), QStringLiteral("L1"), false);
     EXPECT_FALSE(st.running);
     ASSERT_EQ(st.past.size(), 1u);
