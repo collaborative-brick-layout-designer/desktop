@@ -1686,6 +1686,46 @@ TEST_F(ServerWindowMain, YourSetsAreOfferedToAServerThatTakesSets) {
     EXPECT_TRUE(withSet) << shown.join(QStringLiteral(", ")).toStdString();
 }
 
+// Tools > Parts > Add Parts from a Zip unpacks a Brick Track Designer package
+// (config/About.txt, parts hidden from the library) into the imports folder:
+// they are yours, so the Parts tab offers them and their set.
+TEST_F(ServerWindowMain, PartsAddedFromABrickTrackDesignerZipAreOffered) {
+    QTemporaryDir modules;
+    const QString pack = modules.path() + QStringLiteral("/imports/196s-r568");
+    QDir().mkpath(pack + QStringLiteral("/config"));
+    const auto write = [&](const QString& name, const QByteArray& data) {
+        QFile f(QDir(pack).filePath(name));
+        ASSERT_TRUE(f.open(QIODevice::WriteOnly));
+        f.write(data);
+    };
+    write(QStringLiteral("config/About.txt"), "version=1.0\nThe parts of the track design.");
+    for (const char* n : { "track1", "track10" }) {
+        const QString key = QStringLiteral("196s-r568.") + QLatin1String(n);
+        write(key + QStringLiteral(".xml"),
+              "<part><NotListedInLibrary>true</NotListedInLibrary><Description><en>196s-r568: "
+                  + QByteArray(n) + "</en></Description></part>");
+        write(key + QStringLiteral(".gif"), "GIF89a");
+    }
+    write(QStringLiteral("196s-r568.whole.set.xml"),
+          "<group><Description><en>196s-r568 (all parts)</en></Description><SubPartList>"
+          "<SubPart id=\"196s-r568.track1\"><position><x>0</x><y>0</y></position><angle>0</angle></SubPart>"
+          "</SubPartList></group>");
+    QSettings().setValue(QStringLiteral("modules/libraryPath"), modules.path());
+    http_.reply("/api/parts/catalog", 200, { { QStringLiteral("parts"), QJsonArray{} } });
+    sync::ServerList list = sync::ServerList::load();
+    sync::ServerInfo info;
+    info.features = QStringList{ QStringLiteral("liveSync"), QStringLiteral("uploadParts"), QStringLiteral("uploadSets") };
+    list.remember(http_.base(), info);
+    list.save();
+    ui::ServerWindow* w = openWindow();
+    const QStringList want{ QStringLiteral("196s-r568 (all parts)"), QStringLiteral("196s-r568: track1"),
+                            QStringLiteral("196s-r568: track10") };
+    const bool listed = waitFor([&] { return w->localShown(Tab::Parts) == want; });
+    const QStringList shown = w->localShown(Tab::Parts);
+    QSettings().remove(QStringLiteral("modules/libraryPath"));
+    EXPECT_TRUE(listed) << shown.join(QStringLiteral(", ")).toStdString();
+}
+
 TEST_F(ServerWindowMain, SaveSelectionAsSetCanAlsoPutItOnAServerThatTakesSets) {
     // A part of your own in the imports folder, two of it placed and picked.
     QTemporaryDir modules;

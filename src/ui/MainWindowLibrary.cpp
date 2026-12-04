@@ -230,11 +230,15 @@ bool MainWindow::inLibraryPack(const QString& xmlPath, const QString& root) {
 QList<sync::LocalPart> MainWindow::scanOwnParts() const {
     QList<sync::LocalPart> parts;
     QSet<QString> seen;
+    const QString imports = QDir::cleanPath(importedPartsRoot());
     for (const QString& root : ownPartsRoots()) {
         if (!QDir(root).exists()) continue;
+        // Parts you added (a Brick Track Designer zip carries config/About.txt)
+        // are yours whatever is beside them; a pack in a folder you listed is not.
+        const bool yours = root == imports;
         // The first folder with a part number wins, as in the parts library.
         for (const sync::LocalPart& p : sync::PartsUpload::scanFolder(root))
-            if (!seen.contains(p.key.toUpper()) && !inLibraryPack(p.xmlPath, root)) {
+            if (!seen.contains(p.key.toUpper()) && (yours || !inLibraryPack(p.xmlPath, root))) {
                 seen.insert(p.key.toUpper());
                 parts << p;
             }
