@@ -66,3 +66,8 @@ CMakeUserPresets.json
 *.deb
 *.rpm
 dist/
+
+# Claude Code session state (per machine, never shared)
+.claude/scheduled_tasks.lock
+# Playwright run output
+test-results/
