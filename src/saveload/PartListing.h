@@ -12,6 +12,10 @@ namespace bld::saveload {
 // `xml` with the tag set to true (`notListed`) or taken out; the rest as it was.
 QString withNotListed(const QString& xml, bool notListed);
 
+// `xml` without its <ImportSource>...</ImportSource> blocks (the model's path
+// on this computer, which stays here), and the white space in front of each.
+QString withoutImportSource(const QString& xml);
+
 // The same, to the file at `filePath`. False with a message in `error` when
 // it can't be read or written.
 bool setNotListed(const QString& filePath, bool notListed, QString* error = nullptr);

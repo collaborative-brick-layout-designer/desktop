@@ -1,0 +1,15 @@
+# Not built. CMake builds yffi from the crate it downloads (src/sync/CMakeLists.txt,
+# hash-pinned); this manifest and its Cargo.lock exist so Dependabot and OSV-Scanner,
+# which only read manifests in the repository, can see the version pinned there and
+# the crates it pulls in. Keep the version below the same as the one in that file.
+[package]
+name = "bld-yffi-pin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+yffi = "=0.28.0"

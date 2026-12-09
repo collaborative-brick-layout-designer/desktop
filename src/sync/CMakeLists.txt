@@ -16,7 +16,9 @@ FetchContent_MakeAvailable(Corrosion)
 # yffi builds only a C library (staticlib / cdylib), so it can't be a
 # dependency of a Rust crate of ours: build the published crate itself,
 # with the Cargo.lock it ships. third_party/yrs/libyrs.h is cbindgen's header for
-# exactly this version: bump both together (scripts/sync-fixtures/regen-libyrs-header.sh).
+# exactly this version: bump both together (scripts/sync-fixtures/regen-libyrs-header.sh),
+# and the pin in third_party/yrs/Cargo.toml (not built; it lets Dependabot and OSV-Scanner
+# see the version) with its Cargo.lock (`cargo generate-lockfile` in that folder).
 FetchContent_Declare(
     yffi
     URL           https://static.crates.io/crates/yffi/yffi-0.28.0.crate

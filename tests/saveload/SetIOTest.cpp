@@ -5,12 +5,16 @@
 
 #include <QByteArray>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QPointF>
+#include <QRegularExpression>
 #include <QString>
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QXmlStreamReader>
+
+#include <random>
 
 using namespace bld;
 
@@ -308,4 +312,84 @@ TEST(PartListing, SetsOrClearsNotListedInLibrary) {
     QString error;
     EXPECT_FALSE(saveload::setNotListed(QDir(dir.path()).filePath(QStringLiteral("none.xml")), true, &error));
     EXPECT_FALSE(error.isEmpty());
+}
+
+// ---- The part XML rewrites stay linear (and give what the regular expressions gave) ----
+
+namespace {
+
+// The expressions these rewrites replaced, kept to compare against.
+QString referenceNotListed(const QString& xml, bool notListed) {
+    static const QRegularExpression tag(
+        QStringLiteral(R"(\s*<NotListedInLibrary\s*/>|\s*<NotListedInLibrary>[^<]*</NotListedInLibrary>)"));
+    QString out = xml;
+    out.remove(tag);
+    if (!notListed) return out;
+    static const QRegularExpression root(QStringLiteral(R"(<(part|group)(\s[^>]*)?>)"));
+    const QRegularExpressionMatch m = root.match(out);
+    if (!m.hasMatch()) return out;
+    out.insert(m.capturedEnd(), QStringLiteral("\n\t<NotListedInLibrary>true</NotListedInLibrary>"));
+    return out;
+}
+
+QString referenceImportSource(const QString& xml) {
+    static const QRegularExpression re(QStringLiteral("\\s*<ImportSource>.*?</ImportSource>"),
+                                       QRegularExpression::DotMatchesEverythingOption);
+    QString out = xml;
+    return out.remove(re);
+}
+
+QString randomXml(std::mt19937& rng, const QStringList& pieces) {
+    QString s;
+    const int n = static_cast<int>(rng() % 14);
+    for (int i = 0; i < n; ++i) s += pieces[static_cast<int>(rng() % static_cast<unsigned>(pieces.size()))];
+    return s;
+}
+
+}  // namespace
+
+TEST(PartListing, RewritesGiveTheSameTextAsTheExpressionsBefore) {
+    std::mt19937 rng(42);
+    const QStringList notListedPieces{
+        QStringLiteral(" "),  QStringLiteral("\n"),  QStringLiteral("\t"), QStringLiteral("<NotListedInLibrary/>"),
+        QStringLiteral("<NotListedInLibrary  />"), QStringLiteral("<NotListedInLibrary>true</NotListedInLibrary>"),
+        QStringLiteral("<NotListedInLibrary>a<b/></NotListedInLibrary>"), QStringLiteral("<NotListedInLibrary "),
+        QStringLiteral("<part>"), QStringLiteral("<part x=\"1\">"), QStringLiteral("<partial>"), QStringLiteral("<group>"),
+        QStringLiteral("</part>"), QStringLiteral("x"), QStringLiteral("<")};
+    for (int i = 0; i < 2000; ++i) {
+        const QString xml = randomXml(rng, notListedPieces);
+        for (const bool flag : {true, false})
+            EXPECT_EQ(saveload::withNotListed(xml, flag), referenceNotListed(xml, flag)) << xml.toStdString();
+    }
+    const QStringList importPieces{QStringLiteral(" "), QStringLiteral("\n"), QStringLiteral("<ImportSource>"),
+                                   QStringLiteral("</ImportSource>"), QStringLiteral("<ImportSource x=\"1\">"),
+                                   QStringLiteral("<a/>"), QStringLiteral("x"), QStringLiteral("\t")};
+    for (int i = 0; i < 2000; ++i) {
+        const QString xml = randomXml(rng, importPieces);
+        EXPECT_EQ(saveload::withoutImportSource(xml), referenceImportSource(xml)) << xml.toStdString();
+    }
+}
+
+TEST(PartListing, RewritesFinishQuicklyOnHugeRunsOfWhiteSpaceAndLookalikeTags) {
+    QElapsedTimer timer;
+    timer.start();
+    const QString spaces(4 * 1024 * 1024, QLatin1Char(' '));
+    EXPECT_EQ(saveload::withNotListed(QStringLiteral("<part>") + spaces + QStringLiteral("</part>"), false),
+              QStringLiteral("<part>") + spaces + QStringLiteral("</part>"));
+    EXPECT_EQ(saveload::withNotListed(QStringLiteral("<part>") + spaces + QStringLiteral("<NotListedInLibrary/></part>"), false),
+              QStringLiteral("<part></part>"));
+    // Many start tags that never close, and a start tag with no '>' after it.
+    QString lookalikes;
+    for (int i = 0; i < 400000; ++i) lookalikes += QStringLiteral("<part ");
+    EXPECT_EQ(saveload::withNotListed(lookalikes, true), lookalikes);
+    QString notTags;
+    for (int i = 0; i < 400000; ++i) notTags += QStringLiteral("<partx<NotListedInLibrary ");
+    EXPECT_EQ(saveload::withNotListed(notTags, true), notTags);
+    EXPECT_EQ(saveload::withoutImportSource(QStringLiteral("<part>") + spaces + QStringLiteral("</part>")),
+              QStringLiteral("<part>") + spaces + QStringLiteral("</part>"));
+    QString open;
+    for (int i = 0; i < 400000; ++i) open += QStringLiteral("<ImportSource> ");
+    EXPECT_EQ(saveload::withoutImportSource(open), open);  // never closed: left alone
+    EXPECT_EQ(saveload::withoutImportSource(spaces + QStringLiteral("<ImportSource>/home/x</ImportSource>")), QString());
+    EXPECT_LT(timer.elapsed(), 20000);
 }

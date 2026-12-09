@@ -20,7 +20,7 @@ newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail 
 yffi=$(pinned 'crates/yffi/yffi-([0-9.]+)\.crate')
 yffi_latest=$(curl -fsSL -A 'cbld-drift (github.com/collaborative-brick-layout-designer/desktop)' \
     https://crates.io/api/v1/crates/yffi | jq -r '.crate.max_stable_version')
-newer "$yffi_latest" "$yffi" && items+=("**yffi** $yffi is pinned; $yffi_latest is out (bump the URL, hash and third_party/yrs/libyrs.h together).")
+newer "$yffi_latest" "$yffi" && items+=("**yffi** $yffi is pinned; $yffi_latest is out (bump the URL, hash, third_party/yrs/libyrs.h and the pin in third_party/yrs/Cargo.toml together).")
 
 # GitHub releases: QtKeychain and Corrosion.
 for spec in "qtkeychain|frankosterfeld/qtkeychain|qtkeychain/archive/refs/tags/([0-9.]+)\.tar\.gz" \

@@ -527,6 +527,25 @@ TEST(PartsUpload, TheLocalPathOfAnImportStaysOnThisComputer) {
     EXPECT_TRUE(payload.xml.contains("<ImportedFrom file=\"station.lxf\""));
 }
 
+TEST(PartsUpload, AHugeRunOfWhiteSpaceInAPartsXmlDoesNotSlowTheUploadDown) {
+    QTemporaryDir dir;
+    QFile xml(dir.filePath(QStringLiteral("p.xml")));
+    ASSERT_TRUE(xml.open(QIODevice::WriteOnly));
+    xml.write("<part><Description><en>Spacey</en></Description>");
+    xml.write(QByteArray(3 * 1024 * 1024, ' '));
+    xml.write("\n  <ImportSource><SourcePath>/home/aaron/secret</SourcePath></ImportSource>\n</part>");
+    xml.close();
+    QImage(16, 16, QImage::Format_ARGB32).save(dir.filePath(QStringLiteral("p.png")));
+    const auto parts = PartsUpload::scanFolder(dir.path());
+    ASSERT_EQ(parts.size(), 1);
+    QElapsedTimer timer;
+    timer.start();
+    const auto payload = PartsUpload::payloadFor(parts.front(), 16 << 20);
+    EXPECT_LT(timer.elapsed(), 20000);
+    EXPECT_FALSE(payload.xml.contains("ImportSource"));
+    EXPECT_FALSE(payload.xml.contains("/home/aaron"));
+}
+
 TEST(PartsUpload, SetsGoAfterTheirPartsAsTheirXmlOnlyToServersThatTakeThem) {
     // A Brick Track Designer export: parts with their .gif, and the set of them.
     QTemporaryDir dir;
