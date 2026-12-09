@@ -58,6 +58,7 @@ struct App {
     App() {
         w.resize(1400, 900);
         w.show();
+        listen();
         view = w.findChild<ui::MapView*>();
         panel = w.findChild<ui::LiveOpsPanel*>();
         trains = w.findChild<ui::TrainsPanel*>();
@@ -117,7 +118,16 @@ struct App {
         QTest::mouseRelease(view->viewport(), Qt::LeftButton, {}, onScreen(at + QPointF(0, dy)));
         QApplication::processEvents();
     }
-    QString status() { return w.statusBar()->currentMessage(); }
+    // What the status bar said since the last forget(): the bar shows one line,
+    // and the autosave's own message can replace the one under test (it did, on
+    // a slow sanitizer run), so the test listens instead of reading it back.
+    QStringList said;
+    void listen() { QObject::connect(w.statusBar(), &QStatusBar::messageChanged, &w, [this](const QString& m) { said << m; }); }
+    bool saidSomething(const QString& part) const {
+        for (const QString& m : said)
+            if (m.contains(part)) return true;
+        return false;
+    }
 };
 
 } // namespace
@@ -204,11 +214,12 @@ TEST(OpsSessionUi, StartLockMoveRefuseEndAndTheNextSession) {
         return QPointF();
     };
     const QPointF from = brickTopLeft();
+    a.said.clear();
     a.view->undoStack()->push(
         new edit::MoveBricksCommand(m, { { { layer, guid }, from, from + QPointF(8, 0) } }));
     QApplication::processEvents();
     EXPECT_EQ(brickTopLeft(), from);
-    EXPECT_TRUE(a.status().contains(QStringLiteral("the track is locked"))) << a.status().toStdString();
+    EXPECT_TRUE(a.saidSomething(QStringLiteral("the track is locked"))) << a.said.join(QStringLiteral(" | ")).toStdString();
 
     // Someone whose role doesn't reach that car: the drag is refused, with why.
     ui::MapView::OpsLock crewLock = *a.view->opsLock();
@@ -218,10 +229,12 @@ TEST(OpsSessionUi, StartLockMoveRefuseEndAndTheNextSession) {
     a.view->setOpsLock(crewLock);
     const QPointF still = a.middle(QStringLiteral("101"));
     const qsizetype entries = a.map().sidecar.opsLog.size();
+    a.said.clear();
     a.drag(QStringLiteral("101"), 14);
     EXPECT_NEAR(a.middle(QStringLiteral("101")).y(), still.y(), 0.1);
     EXPECT_EQ(a.map().sidecar.opsLog.size(), entries);
-    EXPECT_EQ(a.status(), QStringLiteral("That car is outside your role’s reach in this session."));
+    EXPECT_TRUE(a.saidSomething(QStringLiteral("That car is outside your role’s reach in this session.")))
+        << a.said.join(QStringLiteral(" | ")).toStdString();
     a.panel->drawNow(); // (the window sets the host's lock again on the next change)
 
     // Paused: the track can be changed; carried on: locked again.
