@@ -386,9 +386,9 @@ checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
 name = "yffi"
-version = "0.28.0"
+version = "0.28.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad9793055d5d7307d372438728cd7306b80dd4458348bdb654fde41397d653b7"
+checksum = "16beb53f173cf88b319c8e521039b308cbfdd27375e191d71978c6ae9ab54078"
 dependencies = [
  "serde_json",
  "yrs",
