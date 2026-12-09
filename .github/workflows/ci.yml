@@ -64,6 +64,20 @@ jobs:
     if: github.event_name != 'push'
     uses: ./.github/workflows/build.yml
 
+  osv-scan:
+    name: OSV-Scanner (Rust lock file)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            ./
+
   sanitizers:
     # Whole test suite under AddressSanitizer + UndefinedBehaviorSanitizer.
     # UB is made fatal so a report fails the job instead of scrolling past.

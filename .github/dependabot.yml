@@ -1,11 +1,14 @@
 # Keep the workflow actions current (Node runtime deprecations, fixes).
 #
-# GitHub Actions is the only ecosystem Dependabot can see here: the C++
-# dependencies (Corrosion, the yffi crate, QtKeychain) are pinned by URL and
-# hash with FetchContent in src/sync/CMakeLists.txt, there is no vcpkg,
-# Cargo or pip manifest, and Qt comes from the system or the CI installer.
-# Bump those by hand; the weekly Drift workflow (drift.yml) opens an issue
-# when one has a newer release or cargo audit flags a crate.
+# GitHub Actions, plus a Cargo manifest that only tracks the yffi version:
+# the C++ dependencies (Corrosion, the yffi crate, QtKeychain) are pinned by
+# URL and hash with FetchContent in src/sync/CMakeLists.txt, there is no
+# vcpkg or pip manifest, and Qt comes from the system or the CI installer.
+# third_party/yrs/Cargo.toml is not built; it mirrors the yffi pin so
+# Dependabot (and OSV-Scanner in ci.yml) can see it and the crates it pulls
+# in. Bump the rest by hand; the weekly Drift workflow (drift.yml) opens an
+# issue when one has a newer release or cargo audit flags a crate. The
+# vendored puff.c is noted in src/import/zip/VENDORED.md.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -19,3 +22,11 @@ updates:
     groups:
       actions:
         patterns: ['*']
+  - package-ecosystem: cargo
+    directory: /third_party/yrs
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [dependencies]
+    commit-message:
+      prefix: chore(deps)

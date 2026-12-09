@@ -5,6 +5,7 @@
 
 #include "core/LayerBrick.h"
 #include "core/Map.h"
+#include "saveload/PartListing.h"
 
 #include <QBuffer>
 #include <QDir>
@@ -67,15 +68,46 @@ int declaredPxPerStud(const QByteArray& xml) {
     return 8;
 }
 
+// `text` without its <PixelsPerStud> element, the blanks in front of it and
+// the blanks and one line break after it. Tag first, then the blanks around
+// it, so a long run of blanks costs only its length.
+QString withoutPxPerStudElement(const QString& text) {
+    const QLatin1String open("<PixelsPerStud>");
+    const QLatin1String close("</PixelsPerStud>");
+    const auto blank = [](QChar c) { return c == QLatin1Char(' ') || c == QLatin1Char('\t'); };
+    QString out;
+    qsizetype kept = 0;
+    qsizetype from = 0;
+    for (;;) {
+        const qsizetype at = text.indexOf(open, from);
+        if (at < 0) break;
+        const qsizetype lt = text.indexOf(QLatin1Char('<'), at + 1);
+        if (lt < 0 || text.mid(lt, close.size()) != close) {
+            from = at + 1;
+            continue;
+        }
+        qsizetype start = at;
+        while (start > kept && blank(text.at(start - 1))) --start;
+        qsizetype end = lt + close.size();
+        while (end < text.size() && blank(text.at(end))) ++end;
+        if (end < text.size() && text.at(end) == QLatin1Char('\r')) ++end;
+        if (end < text.size() && text.at(end) == QLatin1Char('\n')) ++end;
+        out.append(QStringView(text).mid(kept, start - kept));
+        kept = end;
+        from = end;
+    }
+    if (kept == 0) return text;
+    out.append(QStringView(text).mid(kept));
+    return out;
+}
+
 // `xml` declaring `px` pixels a stud: the <PixelsPerStud> element set, or
 // removed for 8 (vanilla's implicit resolution). Everything else is kept
 // byte for byte.
 QByteArray withPxPerStud(const QByteArray& xml, int px) {
     QString text = QString::fromUtf8(xml);
     if (px == 8) {
-        static const QRegularExpression element(
-            QStringLiteral("[ \\t]*<PixelsPerStud>[^<]*</PixelsPerStud>[ \\t]*\\r?\\n?"));
-        text.remove(element);
+        text = withoutPxPerStudElement(text);
     } else {
         static const QRegularExpression value(QStringLiteral("<PixelsPerStud>[^<]*</PixelsPerStud>"));
         text.replace(value, QStringLiteral("<PixelsPerStud>%1</PixelsPerStud>").arg(px));
@@ -205,9 +237,7 @@ PartPayload PartsUpload::payloadFor(const LocalPart& part, qint64 maxBytes) {
     out.xml = readAll(part.xmlPath);
     // <ImportSource> holds the model's path on this computer (for Re-import
     // from Source): it stays here. <ImportedFrom> (the file's name) goes.
-    static const QRegularExpression importSource(QStringLiteral("\\s*<ImportSource>.*?</ImportSource>"),
-                                                 QRegularExpression::DotMatchesEverythingOption);
-    out.xml = QString::fromUtf8(out.xml).remove(importSource).toUtf8();
+    out.xml = saveload::withoutImportSource(QString::fromUtf8(out.xml)).toUtf8();
     if (part.isSet) return out; // its XML only
     out.sprite = readAll(part.spritePath);
     const int declared = declaredPxPerStud(out.xml);
