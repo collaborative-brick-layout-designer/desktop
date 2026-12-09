@@ -12,4 +12,4 @@ publish = false
 path = "src/lib.rs"
 
 [dependencies]
-yffi = "=0.28.0"
+yffi = "=0.28.2"

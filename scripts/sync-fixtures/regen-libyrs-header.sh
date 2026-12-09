@@ -3,7 +3,7 @@
 # src/sync/CMakeLists.txt pins. Run after bumping that version (and its
 # URL_HASH). Needs cargo and cbindgen (cargo install cbindgen).
 #
-#   scripts/sync-fixtures/regen-libyrs-header.sh 0.28.0
+#   scripts/sync-fixtures/regen-libyrs-header.sh 0.28.2
 set -eu
 VERSION=${1:?usage: regen-libyrs-header.sh <yffi version>}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)

@@ -806,7 +806,7 @@ MIT License
     SOFTWARE
 
 ==============================================================================
-yffi 0.28.0 (the live-sync library)
+yffi 0.28.2 (the live-sync library)
 https://crates.io/crates/yffi
 License: MIT
 ==============================================================================
@@ -836,7 +836,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-yrs 0.28.0 (the live-sync library)
+yrs 0.28.2 (the live-sync library)
 https://github.com/y-crdt/y-crdt/
 License: MIT
 ==============================================================================
