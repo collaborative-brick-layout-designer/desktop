@@ -1,5 +1,5 @@
 # smallstr is flagged "unmaintained" (a notice, not a vulnerability, and with no
-# fixed version). yrs pulls it in, yffi 0.28.0's own Cargo.lock has it too, and
+# fixed version). yrs pulls it in, yffi 0.28.2's own Cargo.lock has it too, and
 # nothing here can replace it short of a new yrs. Looked at again after the date.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0215"

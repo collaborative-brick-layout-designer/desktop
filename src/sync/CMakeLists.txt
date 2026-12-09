@@ -21,9 +21,9 @@ FetchContent_MakeAvailable(Corrosion)
 # see the version) with its Cargo.lock (`cargo generate-lockfile` in that folder).
 FetchContent_Declare(
     yffi
-    URL           https://static.crates.io/crates/yffi/yffi-0.28.0.crate
-    URL_HASH      SHA256=ad9793055d5d7307d372438728cd7306b80dd4458348bdb654fde41397d653b7
-    DOWNLOAD_NAME yffi-0.28.0.tar.gz
+    URL           https://static.crates.io/crates/yffi/yffi-0.28.2.crate
+    URL_HASH      SHA256=16beb53f173cf88b319c8e521039b308cbfdd27375e191d71978c6ae9ab54078
+    DOWNLOAD_NAME yffi-0.28.2.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(yffi)

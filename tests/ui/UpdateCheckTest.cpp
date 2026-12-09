@@ -68,7 +68,7 @@ TEST(UpdateCheck, ThirdPartyNoticesLink) {
     QFile notices(QStringLiteral(BLD_SOURCE_DIR "/THIRD-PARTY-NOTICES.txt"));
     ASSERT_TRUE(notices.open(QIODevice::ReadOnly));
     const QString text = QString::fromUtf8(notices.readAll());
-    for (const char* name : { "QtKeychain", "yffi 0.28.0", "yrs 0.28.0", "Figtree", "Liberation Sans" })
+    for (const char* name : { "QtKeychain", "yffi 0.28.2", "yrs 0.28.2", "Figtree", "Liberation Sans" })
         EXPECT_TRUE(text.contains(QLatin1String(name))) << name;
 }
 
