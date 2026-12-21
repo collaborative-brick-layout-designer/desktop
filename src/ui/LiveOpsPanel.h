@@ -13,8 +13,10 @@
 #include "../edit/OpsCommands.h"
 #include "../edit/OpsSessionCommands.h"
 #include "../track/OpsView.h"
+#include "Paperwork.h"
 
 #include <QDockWidget>
+#include <QDateTime>
 #include <QPointF>
 #include <QString>
 
@@ -86,6 +88,21 @@ public:
     void removeCrew(int index);
     void nextSession();
     void togglePast(const QString& id);
+    // The session's fast clock (phase 5 spec 4): how many times as fast (0: off) and its start, "HH:MM".
+    void setClock(int fast, const QString& start);
+
+    // Print… (phase 5 spec 1): car cards, waybills and switch lists. The
+    // dialog stays up to date while it is open (null: not open).
+    void openPrint();
+    class PrintPaperworkDialog* printDialog() const { return print_; }
+    // Draws the track plan on a switch list (the main window's map).
+    void setMapPainter(Paperwork::MapPainter f) { mapPainter_ = std::move(f); }
+    // The layout's title, for the switch lists' footer.
+    void setLayoutTitle(std::function<QString()> f) { layoutTitle_ = std::move(f); }
+    // When the paperwork says it was printed (default: now).
+    void setNow(std::function<QDateTime()> f) { now_ = std::move(f); }
+    // What time the Session tab's fast clock takes as now, ms (default: the wall clock).
+    void setClockNow(std::function<double()> f) { clockNow_ = std::move(f); later(); }
 
 signals:
     void changed(const bld::edit::OpsChange& change, const QString& what);
@@ -101,6 +118,9 @@ signals:
     void showSpotRequested(QPointF studs);
     void openPlacesRequested();
     void openTrainsRequested();
+    // The paperwork was saved as a PDF (for the status line).
+    void paperworkSaved(const QString& path);
+    void paperworkPrinted(int pages);
 
 protected:
     void showEvent(QShowEvent* e) override;
@@ -120,6 +140,8 @@ private:
     void buildCrew(QVBoxLayout* v, const track::OpsSession& s, bool canEdit);
     void buildBoard(QVBoxLayout* v, const track::OpsSession& s, bool board);
     void buildPast(QVBoxLayout* v, bool canNext);
+    void buildClock(QVBoxLayout* col, QWidget* head, const track::OpsSession& s, bool canEdit);
+    Paperwork::Source paperSource() const;
     QString logLine(const track::OpsSession& s, const track::LogEntry& e) const;
     std::optional<track::OpsSession> currentSession() const;
     void change(const edit::OpsChange& c, const QString& what);
@@ -144,6 +166,11 @@ private:
     QString job_;
     QScrollArea* scroll_ = nullptr;
     std::function<bool(const QString&)> confirm_;
+    class PrintPaperworkDialog* print_ = nullptr;
+    Paperwork::MapPainter mapPainter_;
+    std::function<QString()> layoutTitle_;
+    std::function<QDateTime()> now_;
+    std::function<double()> clockNow_;
 };
 
 }  // namespace bld::ui
