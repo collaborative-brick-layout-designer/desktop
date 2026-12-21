@@ -89,7 +89,7 @@
         { "target": "ops.waybill", "title": "Waybills and jobs", "text": "Make waybills (Live Ops, in Panels) gives every car somewhere to go. A job's switch list says what to do." },
         { "target": "ops.session", "title": "Run a session", "text": "Give people roles, then start. The track locks, and each person moves only what their role allows." },
         { "target": "ops.print", "title": "Print the paperwork", "text": "Print… makes car cards, waybills and switch lists, on Letter or A4, ready to cut apart and hand out." },
-        { "target": "ops.phone", "apps": ["web"], "title": "On a phone", "text": "Crews can use their phones instead: each gets their own switch list, kept up to date as cars move." }
+        { "target": "ops.phone", "title": "On a phone", "text": "Crews can use their phones instead: each gets their own switch list, kept up to date as cars move.", "apps": ["web"] }
       ]
     },
     {
