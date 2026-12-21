@@ -1,0 +1,4011 @@
+{
+ "note": "Live Ops paperwork and the fast clock (web packages/parts-catalog paperwork.ts, desktop src/track/Paperwork.cpp): the page table in mm, where each car card and waybill goes, a waybill's parts, the switch lists' pages, the C-/W- ids, what each card and list says, and the fast clock's time.",
+ "geometry": {
+  "papers": {
+   "letter": {
+    "width": 215.9,
+    "height": 279.4
+   },
+   "a4": {
+    "width": 210,
+    "height": 297
+   }
+  },
+  "paperwork": {
+   "margin": 10,
+   "pad": 4,
+   "legPad": 2,
+   "legGap": 2,
+   "carCards": {
+    "cols": 2,
+    "rows": 4
+   },
+   "waybills": {
+    "cols": 2,
+    "rows": 2
+   },
+   "lineHeight": 1.25,
+   "blockGap": 2,
+   "thumbHeight": 60,
+   "columns": {
+    "action": 0,
+    "car": 0.12,
+    "label": 0.22,
+    "type": 0.5,
+    "load": 0.64,
+    "fromTo": 0.75
+   },
+   "fonts": {
+    "cardTitle": 18,
+    "cardLine": 11,
+    "waybillTitle": 18,
+    "waybillSub": 10,
+    "legHead": 9,
+    "legLine": 10,
+    "listTitle": 16,
+    "listMeta": 10,
+    "listStop": 12,
+    "listRow": 9.5,
+    "footer": 8
+   }
+  }
+ },
+ "grid": [
+  {
+   "kind": "carCards",
+   "paper": "letter",
+   "count": 9,
+   "expect": {
+    "paper": {
+     "width": 215.9,
+     "height": 279.4
+    },
+    "pages": [
+     {
+      "boxes": [
+       {
+        "item": 0,
+        "x": 10,
+        "y": 10,
+        "w": 97.95,
+        "h": 64.85
+       },
+       {
+        "item": 1,
+        "x": 107.95,
+        "y": 10,
+        "w": 97.95,
+        "h": 64.85
+       },
+       {
+        "item": 2,
+        "x": 10,
+        "y": 74.85,
+        "w": 97.95,
+        "h": 64.85
+       },
+       {
+        "item": 3,
+        "x": 107.95,
+        "y": 74.85,
+        "w": 97.95,
+        "h": 64.85
+       },
+       {
+        "item": 4,
+        "x": 10,
+        "y": 139.7,
+        "w": 97.95,
+        "h": 64.85
+       },
+       {
+        "item": 5,
+        "x": 107.95,
+        "y": 139.7,
+        "w": 97.95,
+        "h": 64.85
+       },
+       {
+        "item": 6,
+        "x": 10,
+        "y": 204.55,
+        "w": 97.95,
+        "h": 64.85
+       },
+       {
+        "item": 7,
+        "x": 107.95,
+        "y": 204.55,
+        "w": 97.95,
+        "h": 64.85
+       }
+      ]
+     },
+     {
+      "boxes": [
+       {
+        "item": 8,
+        "x": 10,
+        "y": 10,
+        "w": 97.95,
+        "h": 64.85
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "carCards",
+   "paper": "a4",
+   "count": 8,
+   "expect": {
+    "paper": {
+     "width": 210,
+     "height": 297
+    },
+    "pages": [
+     {
+      "boxes": [
+       {
+        "item": 0,
+        "x": 10,
+        "y": 10,
+        "w": 95,
+        "h": 69.25
+       },
+       {
+        "item": 1,
+        "x": 105,
+        "y": 10,
+        "w": 95,
+        "h": 69.25
+       },
+       {
+        "item": 2,
+        "x": 10,
+        "y": 79.25,
+        "w": 95,
+        "h": 69.25
+       },
+       {
+        "item": 3,
+        "x": 105,
+        "y": 79.25,
+        "w": 95,
+        "h": 69.25
+       },
+       {
+        "item": 4,
+        "x": 10,
+        "y": 148.5,
+        "w": 95,
+        "h": 69.25
+       },
+       {
+        "item": 5,
+        "x": 105,
+        "y": 148.5,
+        "w": 95,
+        "h": 69.25
+       },
+       {
+        "item": 6,
+        "x": 10,
+        "y": 217.75,
+        "w": 95,
+        "h": 69.25
+       },
+       {
+        "item": 7,
+        "x": 105,
+        "y": 217.75,
+        "w": 95,
+        "h": 69.25
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "waybills",
+   "paper": "letter",
+   "count": 5,
+   "expect": {
+    "paper": {
+     "width": 215.9,
+     "height": 279.4
+    },
+    "pages": [
+     {
+      "boxes": [
+       {
+        "item": 0,
+        "x": 10,
+        "y": 10,
+        "w": 97.95,
+        "h": 129.7
+       },
+       {
+        "item": 1,
+        "x": 107.95,
+        "y": 10,
+        "w": 97.95,
+        "h": 129.7
+       },
+       {
+        "item": 2,
+        "x": 10,
+        "y": 139.7,
+        "w": 97.95,
+        "h": 129.7
+       },
+       {
+        "item": 3,
+        "x": 107.95,
+        "y": 139.7,
+        "w": 97.95,
+        "h": 129.7
+       }
+      ]
+     },
+     {
+      "boxes": [
+       {
+        "item": 4,
+        "x": 10,
+        "y": 10,
+        "w": 97.95,
+        "h": 129.7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kind": "waybills",
+   "paper": "a4",
+   "count": 0,
+   "expect": {
+    "paper": {
+     "width": 210,
+     "height": 297
+    },
+    "pages": []
+   }
+  }
+ ],
+ "carCardLines": {
+  "box": {
+   "x": 10,
+   "y": 74.85,
+   "w": 97.95,
+   "h": 64.85
+  },
+  "lines": 6,
+  "expect": [
+   {
+    "y": 78.85,
+    "h": 7.937,
+    "pt": 18
+   },
+   {
+    "y": 86.787,
+    "h": 4.851,
+    "pt": 11
+   },
+   {
+    "y": 91.638,
+    "h": 4.851,
+    "pt": 11
+   },
+   {
+    "y": 96.489,
+    "h": 4.851,
+    "pt": 11
+   },
+   {
+    "y": 101.34,
+    "h": 4.851,
+    "pt": 11
+   },
+   {
+    "y": 106.191,
+    "h": 4.851,
+    "pt": 11
+   },
+   {
+    "y": 111.042,
+    "h": 4.851,
+    "pt": 11
+   }
+  ]
+ },
+ "waybillLayout": [
+  {
+   "box": {
+    "x": 10,
+    "y": 10,
+    "w": 97.95,
+    "h": 129.7
+   },
+   "expect": {
+    "title": {
+     "y": 14,
+     "h": 7.937,
+     "pt": 18
+    },
+    "sub": [
+     {
+      "y": 21.937,
+      "h": 4.41,
+      "pt": 10
+     },
+     {
+      "y": 26.347,
+      "h": 4.41,
+      "pt": 10
+     }
+    ],
+    "legs": [
+     {
+      "x": 14,
+      "y": 32.757,
+      "w": 43.975,
+      "h": 50.471,
+      "head": {
+       "y": 34.757,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 38.726,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 43.136,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 47.546,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 51.956,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 56.366,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     },
+     {
+      "x": 59.975,
+      "y": 32.757,
+      "w": 43.975,
+      "h": 50.471,
+      "head": {
+       "y": 34.757,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 38.726,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 43.136,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 47.546,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 51.956,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 56.366,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     },
+     {
+      "x": 14,
+      "y": 85.228,
+      "w": 43.975,
+      "h": 50.471,
+      "head": {
+       "y": 87.228,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 91.197,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 95.607,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 100.017,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 104.427,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 108.837,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     },
+     {
+      "x": 59.975,
+      "y": 85.228,
+      "w": 43.975,
+      "h": 50.471,
+      "head": {
+       "y": 87.228,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 91.197,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 95.607,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 100.017,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 104.427,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 108.837,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "box": {
+    "x": 105,
+    "y": 153.5,
+    "w": 95,
+    "h": 133.5
+   },
+   "expect": {
+    "title": {
+     "y": 157.5,
+     "h": 7.937,
+     "pt": 18
+    },
+    "sub": [
+     {
+      "y": 165.437,
+      "h": 4.41,
+      "pt": 10
+     },
+     {
+      "y": 169.847,
+      "h": 4.41,
+      "pt": 10
+     }
+    ],
+    "legs": [
+     {
+      "x": 109,
+      "y": 176.257,
+      "w": 42.5,
+      "h": 52.372,
+      "head": {
+       "y": 178.257,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 182.226,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 186.636,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 191.046,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 195.456,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 199.866,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     },
+     {
+      "x": 153.5,
+      "y": 176.257,
+      "w": 42.5,
+      "h": 52.372,
+      "head": {
+       "y": 178.257,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 182.226,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 186.636,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 191.046,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 195.456,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 199.866,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     },
+     {
+      "x": 109,
+      "y": 230.629,
+      "w": 42.5,
+      "h": 52.372,
+      "head": {
+       "y": 232.629,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 236.598,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 241.008,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 245.418,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 249.828,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 254.238,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     },
+     {
+      "x": 153.5,
+      "y": 230.629,
+      "w": 42.5,
+      "h": 52.372,
+      "head": {
+       "y": 232.629,
+       "h": 3.969,
+       "pt": 9
+      },
+      "lines": [
+       {
+        "y": 236.598,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 241.008,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 245.418,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 249.828,
+        "h": 4.41,
+        "pt": 10
+       },
+       {
+        "y": 254.238,
+        "h": 4.41,
+        "pt": 10
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "columns": [
+  {
+   "paper": "letter",
+   "expect": {
+    "action": 10,
+    "car": 33.508,
+    "label": 53.098,
+    "type": 107.95,
+    "load": 135.376,
+    "fromTo": 156.925
+   }
+  },
+  {
+   "paper": "a4",
+   "expect": {
+    "action": 10,
+    "car": 32.8,
+    "label": 51.8,
+    "type": 105,
+    "load": 131.6,
+    "fromTo": 152.5
+   }
+  }
+ ],
+ "input": {
+  "places": [
+   {
+    "id": "yard",
+    "name": "East Yard",
+    "spots": [
+     {
+      "id": "arr",
+      "name": "Arrival"
+     },
+     {
+      "id": "cl1",
+      "name": "Class 1"
+     }
+    ]
+   },
+   {
+    "id": "can",
+    "name": "Acme Cannery",
+    "spots": [
+     {
+      "id": "dock",
+      "name": "Dock"
+     }
+    ]
+   },
+   {
+    "id": "mill",
+    "name": "Mill",
+    "spots": [
+     {
+      "id": "spA",
+      "name": ""
+     }
+    ]
+   },
+   {
+    "id": "ix",
+    "name": "Interchange",
+    "spots": []
+   },
+   {
+    "id": "blank",
+    "name": "",
+    "spots": []
+   }
+  ],
+  "cars": [
+   {
+    "id": "c1",
+    "label": "ATSF 1234",
+    "type": "boxcar",
+    "owner": "Sam",
+    "tags": [],
+    "home": "yard",
+    "load": "loaded",
+    "waybill": "w1",
+    "at": {
+     "place": "can",
+     "spot": "dock"
+    }
+   },
+   {
+    "id": "c3",
+    "label": "GATX 77",
+    "type": " tank ",
+    "owner": "",
+    "tags": [],
+    "home": "",
+    "load": "empty",
+    "waybill": "",
+    "at": {
+     "place": "yard",
+     "spot": "cl1"
+    }
+   },
+   {
+    "id": "c2",
+    "label": "PFE 501",
+    "type": "reefer",
+    "owner": "Ana",
+    "tags": [
+     "cold",
+     "food"
+    ],
+    "home": "gone",
+    "load": "empty",
+    "waybill": "w2",
+    "at": null
+   },
+   {
+    "id": "e1",
+    "label": "SP 4449",
+    "type": "steam",
+    "owner": "",
+    "tags": [],
+    "home": "",
+    "load": "",
+    "waybill": "",
+    "at": null,
+    "engine": true
+   },
+   {
+    "id": "c4",
+    "label": "",
+    "type": "",
+    "owner": "",
+    "tags": [],
+    "home": "blank",
+    "load": "",
+    "waybill": "w3",
+    "at": null
+   }
+  ],
+  "waybills": [
+   {
+    "id": "w1",
+    "car": "c1",
+    "from": "can",
+    "leg": 1,
+    "to1": "mill",
+    "spot1": "spA",
+    "load1": "loaded",
+    "note1": "Unload at the far end",
+    "to2": "yard",
+    "spot2": "",
+    "load2": "empty",
+    "note2": "",
+    "to3": "",
+    "spot3": "",
+    "load3": "",
+    "note3": "",
+    "to4": "",
+    "spot4": "",
+    "load4": "",
+    "note4": ""
+   },
+   {
+    "id": "w2",
+    "car": "c2",
+    "from": "ix",
+    "leg": 2,
+    "to1": "can",
+    "spot1": "dock",
+    "load1": "loaded",
+    "note1": "",
+    "to2": "mill",
+    "spot2": "",
+    "load2": "empty",
+    "note2": "",
+    "to3": "",
+    "spot3": "",
+    "load3": "",
+    "note3": "",
+    "to4": "gone",
+    "spot4": "x",
+    "load4": "",
+    "note4": ""
+   },
+   {
+    "id": "w3",
+    "car": "",
+    "from": "",
+    "leg": 1,
+    "to1": "mill",
+    "spot1": "",
+    "load1": "loaded",
+    "note1": "",
+    "to2": "",
+    "spot2": "",
+    "load2": "",
+    "note2": "",
+    "to3": "",
+    "spot3": "",
+    "load3": "",
+    "note3": "",
+    "to4": "",
+    "spot4": "",
+    "load4": "",
+    "note4": ""
+   },
+   {
+    "id": "w4",
+    "car": "c9",
+    "from": "",
+    "leg": 0,
+    "to1": "yard",
+    "spot1": "",
+    "load1": "",
+    "note1": "",
+    "to2": "",
+    "spot2": "",
+    "load2": "",
+    "note2": "",
+    "to3": "",
+    "spot3": "",
+    "load3": "",
+    "note3": "",
+    "to4": "",
+    "spot4": "",
+    "load4": "",
+    "note4": ""
+   }
+  ],
+  "jobs": [
+   {
+    "id": "j2",
+    "name": "Mill Job",
+    "kind": "local",
+    "train": "",
+    "order": 2,
+    "stop_a": {
+     "place": "yard",
+     "at": 1
+    },
+    "stop_b": {
+     "place": "mill",
+     "at": 2
+    }
+   },
+   {
+    "id": "j1",
+    "name": "Cannery Turn",
+    "kind": "turn",
+    "train": "t1",
+    "order": 1,
+    "stop_a": {
+     "place": "yard",
+     "at": 1
+    },
+    "stop_b": {
+     "place": "can",
+     "at": 2
+    },
+    "stop_c": {
+     "place": "mill",
+     "at": 3
+    },
+    "stop_d": {
+     "place": "yard",
+     "at": 4
+    }
+   },
+   {
+    "id": "j3",
+    "name": "",
+    "kind": "helper",
+    "train": "tX",
+    "order": 3
+   }
+  ],
+  "trains": [
+   {
+    "id": "t1",
+    "name": "Local 1",
+    "units": [
+     "e1",
+     "c2",
+     "gone-car"
+    ]
+   },
+   {
+    "id": "t2",
+    "name": "",
+    "units": []
+   }
+  ],
+  "routing": {
+   "cars": {
+    "c1": {
+     "job": "j1",
+     "pickUp": 1,
+     "setOut": 2,
+     "spot": "spA",
+     "jobs": 1
+    },
+    "c2": {
+     "job": "j1",
+     "pickUp": -1,
+     "setOut": 3,
+     "spot": "",
+     "jobs": 2
+    },
+    "c3": {
+     "job": "j1",
+     "pickUp": 0,
+     "setOut": 2,
+     "spot": "",
+     "jobs": 1
+    }
+   },
+   "lists": {
+    "j1": [
+     {
+      "place": "yard",
+      "setOut": [],
+      "pickUp": [
+       {
+        "car": "c3",
+        "to": "mill"
+       }
+      ]
+     },
+     {
+      "place": "can",
+      "setOut": [],
+      "pickUp": [
+       {
+        "car": "c1",
+        "to": "mill"
+       }
+      ]
+     },
+     {
+      "place": "mill",
+      "setOut": [
+       {
+        "car": "c1",
+        "spot": "spA"
+       },
+       {
+        "car": "c3",
+        "spot": ""
+       }
+      ],
+      "pickUp": []
+     },
+     {
+      "place": "yard",
+      "setOut": [
+       {
+        "car": "c2",
+        "spot": ""
+       }
+      ],
+      "pickUp": []
+     }
+    ]
+   }
+  },
+  "session": {
+   "id": "s1",
+   "name": "Session 12 — Dec 21",
+   "status": "running",
+   "seed": 7,
+   "layout": "L1",
+   "host": "u-host",
+   "crew": [
+    {
+     "userId": "u-sam",
+     "name": "Sam",
+     "role": "dispatcher",
+     "places": [],
+     "job": ""
+    },
+    {
+     "userId": "u-ana",
+     "name": "Ana",
+     "role": "yardmaster",
+     "places": [
+      "yard"
+     ],
+     "job": ""
+    },
+    {
+     "userId": "u-ben",
+     "name": "Ben",
+     "role": "crew",
+     "places": [],
+     "job": "j1"
+    },
+    {
+     "userId": "",
+     "name": "Guest 1",
+     "role": "crew",
+     "places": [],
+     "job": "j2"
+    }
+   ],
+   "clockFast": 4,
+   "clockStart": "06:00",
+   "startedAt": 1766340000000,
+   "endedAt": 0,
+   "start": null
+  }
+ },
+ "noSession": [
+  {
+   "job": "j1",
+   "title": "Cannery Turn · Turn",
+   "meta": [],
+   "stops": [
+    {
+     "index": 0,
+     "place": "yard",
+     "title": "1. East Yard",
+     "rows": [
+      {
+       "kind": "pickUp",
+       "car": "c3",
+       "action": "Pick up",
+       "short": "C-3",
+       "label": "GATX 77",
+       "type": "tank",
+       "load": "Empty",
+       "from": "Class 1",
+       "to": "Mill"
+      }
+     ],
+     "empty": ""
+    },
+    {
+     "index": 1,
+     "place": "can",
+     "title": "2. Acme Cannery",
+     "rows": [
+      {
+       "kind": "pickUp",
+       "car": "c1",
+       "action": "Pick up",
+       "short": "C-1",
+       "label": "ATSF 1234",
+       "type": "boxcar",
+       "load": "Loaded",
+       "from": "Dock",
+       "to": "Mill"
+      }
+     ],
+     "empty": ""
+    },
+    {
+     "index": 2,
+     "place": "mill",
+     "title": "3. Mill",
+     "rows": [
+      {
+       "kind": "setOut",
+       "car": "c1",
+       "action": "Set out",
+       "short": "C-1",
+       "label": "ATSF 1234",
+       "type": "boxcar",
+       "load": "Loaded",
+       "from": "Train",
+       "to": "A spot"
+      },
+      {
+       "kind": "setOut",
+       "car": "c3",
+       "action": "Set out",
+       "short": "C-3",
+       "label": "GATX 77",
+       "type": "tank",
+       "load": "Empty",
+       "from": "Train",
+       "to": "Any spot"
+      }
+     ],
+     "empty": ""
+    },
+    {
+     "index": 3,
+     "place": "yard",
+     "title": "4. East Yard",
+     "rows": [
+      {
+       "kind": "setOut",
+       "car": "c2",
+       "action": "Set out",
+       "short": "C-2",
+       "label": "PFE 501",
+       "type": "reefer",
+       "load": "Empty",
+       "from": "Train",
+       "to": "Any spot"
+      }
+     ],
+     "empty": ""
+    }
+   ],
+   "train": {
+    "title": "Cars in train order: Local 1",
+    "rows": [
+     {
+      "stock": "e1",
+      "short": "",
+      "label": "SP 4449",
+      "type": "Engine",
+      "load": "—"
+     },
+     {
+      "stock": "c2",
+      "short": "C-2",
+      "label": "PFE 501",
+      "type": "reefer",
+      "load": "Empty"
+     },
+     {
+      "stock": "gone-car",
+      "short": "",
+      "label": "A car that was deleted",
+      "type": "—",
+      "load": "—"
+     }
+    ],
+    "empty": ""
+   },
+   "places": [
+    "yard",
+    "can",
+    "mill"
+   ]
+  },
+  {
+   "job": "j2",
+   "title": "Mill Job · Local",
+   "meta": [],
+   "stops": [
+    {
+     "index": 0,
+     "place": "yard",
+     "title": "1. East Yard",
+     "rows": [],
+     "empty": "Nothing to do here."
+    },
+    {
+     "index": 1,
+     "place": "mill",
+     "title": "2. Mill",
+     "rows": [],
+     "empty": "Nothing to do here."
+    }
+   ],
+   "train": {
+    "title": "Cars in train order",
+    "rows": [],
+    "empty": "No train yet: give this job a train on the Jobs tab."
+   },
+   "places": [
+    "yard",
+    "mill"
+   ]
+  },
+  {
+   "job": "j3",
+   "title": "A job · helper",
+   "meta": [],
+   "stops": [],
+   "train": {
+    "title": "Cars in train order",
+    "rows": [],
+    "empty": "Its train was deleted."
+   },
+   "places": []
+  }
+ ],
+ "pages": [
+  {
+   "name": "the fixture's lists",
+   "paper": "letter",
+   "from": "input",
+   "expect": [
+    {
+     "job": "j1",
+     "page": 1,
+     "of": 1,
+     "lines": [
+      {
+       "kind": "title",
+       "y": 10,
+       "h": 7.056,
+       "pt": 16
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 0,
+       "y": 17.056
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 1,
+       "y": 21.466
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 0,
+       "y": 27.876
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 0,
+       "y": 33.168
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 1,
+       "y": 39.357
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 1,
+       "row": 0,
+       "y": 44.649
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 2,
+       "y": 50.838
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 0,
+       "y": 56.13
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 1,
+       "y": 60.319
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 3,
+       "y": 66.508
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 3,
+       "row": 0,
+       "y": 71.8
+      },
+      {
+       "kind": "trainHead",
+       "h": 5.292,
+       "pt": 12,
+       "y": 77.989
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 0,
+       "y": 83.281
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 1,
+       "y": 87.47
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 2,
+       "y": 91.659
+      },
+      {
+       "kind": "thumb",
+       "h": 60,
+       "pt": 0,
+       "y": 97.848
+      }
+     ],
+     "footer": {
+      "y": 265.872,
+      "h": 3.528,
+      "pt": 8
+     }
+    },
+    {
+     "job": "j2",
+     "page": 1,
+     "of": 1,
+     "lines": [
+      {
+       "kind": "title",
+       "y": 10,
+       "h": 7.056,
+       "pt": 16
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 0,
+       "y": 17.056
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 1,
+       "y": 21.466
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 0,
+       "y": 27.876
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": -1,
+       "y": 33.168
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 1,
+       "y": 39.357
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 1,
+       "row": -1,
+       "y": 44.649
+      },
+      {
+       "kind": "trainHead",
+       "h": 5.292,
+       "pt": 12,
+       "y": 50.838
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": -1,
+       "y": 56.13
+      },
+      {
+       "kind": "thumb",
+       "h": 60,
+       "pt": 0,
+       "y": 62.319
+      }
+     ],
+     "footer": {
+      "y": 265.872,
+      "h": 3.528,
+      "pt": 8
+     }
+    },
+    {
+     "job": "j3",
+     "page": 1,
+     "of": 1,
+     "lines": [
+      {
+       "kind": "title",
+       "y": 10,
+       "h": 7.056,
+       "pt": 16
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 0,
+       "y": 17.056
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 1,
+       "y": 21.466
+      },
+      {
+       "kind": "trainHead",
+       "h": 5.292,
+       "pt": 12,
+       "y": 27.876
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": -1,
+       "y": 33.168
+      }
+     ],
+     "footer": {
+      "y": 265.872,
+      "h": 3.528,
+      "pt": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "a long list, on Letter",
+   "paper": "letter",
+   "shape": {
+    "meta": 2,
+    "stops": [
+     30,
+     0,
+     45
+    ],
+    "train": 12,
+    "places": 2
+   },
+   "expect": [
+    {
+     "job": "long",
+     "page": 1,
+     "of": 2,
+     "lines": [
+      {
+       "kind": "title",
+       "y": 10,
+       "h": 7.056,
+       "pt": 16
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 0,
+       "y": 17.056
+      },
+      {
+       "kind": "meta",
+       "h": 4.41,
+       "pt": 10,
+       "meta": 1,
+       "y": 21.466
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 0,
+       "y": 27.876
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 0,
+       "y": 33.168
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 1,
+       "y": 37.357
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 2,
+       "y": 41.546
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 3,
+       "y": 45.735
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 4,
+       "y": 49.924
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 5,
+       "y": 54.113
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 6,
+       "y": 58.302
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 7,
+       "y": 62.491
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 8,
+       "y": 66.68
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 9,
+       "y": 70.869
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 10,
+       "y": 75.058
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 11,
+       "y": 79.247
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 12,
+       "y": 83.436
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 13,
+       "y": 87.625
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 14,
+       "y": 91.814
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 15,
+       "y": 96.003
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 16,
+       "y": 100.192
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 17,
+       "y": 104.381
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 18,
+       "y": 108.57
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 19,
+       "y": 112.759
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 20,
+       "y": 116.948
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 21,
+       "y": 121.137
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 22,
+       "y": 125.326
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 23,
+       "y": 129.515
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 24,
+       "y": 133.704
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 25,
+       "y": 137.893
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 26,
+       "y": 142.082
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 27,
+       "y": 146.271
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 28,
+       "y": 150.46
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 29,
+       "y": 154.649
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 1,
+       "y": 160.838
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 1,
+       "row": -1,
+       "y": 166.13
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 2,
+       "y": 172.319
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 0,
+       "y": 177.611
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 1,
+       "y": 181.8
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 2,
+       "y": 185.989
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 3,
+       "y": 190.178
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 4,
+       "y": 194.367
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 5,
+       "y": 198.556
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 6,
+       "y": 202.745
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 7,
+       "y": 206.934
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 8,
+       "y": 211.123
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 9,
+       "y": 215.312
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 10,
+       "y": 219.501
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 11,
+       "y": 223.69
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 12,
+       "y": 227.879
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 13,
+       "y": 232.068
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 14,
+       "y": 236.257
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 15,
+       "y": 240.446
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 16,
+       "y": 244.635
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 17,
+       "y": 248.824
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 18,
+       "y": 253.013
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 19,
+       "y": 257.202
+      }
+     ],
+     "footer": {
+      "y": 265.872,
+      "h": 3.528,
+      "pt": 8
+     }
+    },
+    {
+     "job": "long",
+     "page": 2,
+     "of": 2,
+     "lines": [
+      {
+       "kind": "title",
+       "y": 10,
+       "h": 7.056,
+       "pt": 16,
+       "continued": true
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 20,
+       "y": 17.056
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 21,
+       "y": 21.245
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 22,
+       "y": 25.434
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 23,
+       "y": 29.623
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 24,
+       "y": 33.812
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 25,
+       "y": 38.001
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 26,
+       "y": 42.19
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 27,
+       "y": 46.379
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 28,
+       "y": 50.568
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 29,
+       "y": 54.757
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 30,
+       "y": 58.946
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 31,
+       "y": 63.135
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 32,
+       "y": 67.324
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 33,
+       "y": 71.513
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 34,
+       "y": 75.702
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 35,
+       "y": 79.891
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 36,
+       "y": 84.08
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 37,
+       "y": 88.269
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 38,
+       "y": 92.458
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 39,
+       "y": 96.647
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 40,
+       "y": 100.836
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 41,
+       "y": 105.025
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 42,
+       "y": 109.214
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 43,
+       "y": 113.403
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 2,
+       "row": 44,
+       "y": 117.592
+      },
+      {
+       "kind": "trainHead",
+       "h": 5.292,
+       "pt": 12,
+       "y": 123.781
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 0,
+       "y": 129.073
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 1,
+       "y": 133.262
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 2,
+       "y": 137.451
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 3,
+       "y": 141.64
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 4,
+       "y": 145.829
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 5,
+       "y": 150.018
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 6,
+       "y": 154.207
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 7,
+       "y": 158.396
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 8,
+       "y": 162.585
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 9,
+       "y": 166.774
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 10,
+       "y": 170.963
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": 11,
+       "y": 175.152
+      },
+      {
+       "kind": "thumb",
+       "h": 60,
+       "pt": 0,
+       "y": 181.341
+      }
+     ],
+     "footer": {
+      "y": 265.872,
+      "h": 3.528,
+      "pt": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "a long list, on A4",
+   "paper": "a4",
+   "shape": {
+    "meta": 0,
+    "stops": [
+     60
+    ],
+    "train": 0,
+    "places": 0
+   },
+   "expect": [
+    {
+     "job": "long",
+     "page": 1,
+     "of": 2,
+     "lines": [
+      {
+       "kind": "title",
+       "y": 10,
+       "h": 7.056,
+       "pt": 16
+      },
+      {
+       "kind": "stop",
+       "h": 5.292,
+       "pt": 12,
+       "stop": 0,
+       "y": 17.056
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 0,
+       "y": 22.348
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 1,
+       "y": 26.537
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 2,
+       "y": 30.726
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 3,
+       "y": 34.915
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 4,
+       "y": 39.104
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 5,
+       "y": 43.293
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 6,
+       "y": 47.482
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 7,
+       "y": 51.671
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 8,
+       "y": 55.86
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 9,
+       "y": 60.049
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 10,
+       "y": 64.238
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 11,
+       "y": 68.427
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 12,
+       "y": 72.616
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 13,
+       "y": 76.805
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 14,
+       "y": 80.994
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 15,
+       "y": 85.183
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 16,
+       "y": 89.372
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 17,
+       "y": 93.561
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 18,
+       "y": 97.75
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 19,
+       "y": 101.939
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 20,
+       "y": 106.128
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 21,
+       "y": 110.317
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 22,
+       "y": 114.506
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 23,
+       "y": 118.695
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 24,
+       "y": 122.884
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 25,
+       "y": 127.073
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 26,
+       "y": 131.262
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 27,
+       "y": 135.451
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 28,
+       "y": 139.64
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 29,
+       "y": 143.829
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 30,
+       "y": 148.018
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 31,
+       "y": 152.207
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 32,
+       "y": 156.396
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 33,
+       "y": 160.585
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 34,
+       "y": 164.774
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 35,
+       "y": 168.963
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 36,
+       "y": 173.152
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 37,
+       "y": 177.341
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 38,
+       "y": 181.53
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 39,
+       "y": 185.719
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 40,
+       "y": 189.908
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 41,
+       "y": 194.097
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 42,
+       "y": 198.286
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 43,
+       "y": 202.475
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 44,
+       "y": 206.664
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 45,
+       "y": 210.853
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 46,
+       "y": 215.042
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 47,
+       "y": 219.231
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 48,
+       "y": 223.42
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 49,
+       "y": 227.609
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 50,
+       "y": 231.798
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 51,
+       "y": 235.987
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 52,
+       "y": 240.176
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 53,
+       "y": 244.365
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 54,
+       "y": 248.554
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 55,
+       "y": 252.743
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 56,
+       "y": 256.932
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 57,
+       "y": 261.121
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 58,
+       "y": 265.31
+      },
+      {
+       "kind": "row",
+       "h": 4.189,
+       "pt": 9.5,
+       "stop": 0,
+       "row": 59,
+       "y": 269.499
+      }
+     ],
+     "footer": {
+      "y": 283.472,
+      "h": 3.528,
+      "pt": 8
+     }
+    },
+    {
+     "job": "long",
+     "page": 2,
+     "of": 2,
+     "lines": [
+      {
+       "kind": "title",
+       "y": 10,
+       "h": 7.056,
+       "pt": 16,
+       "continued": true
+      },
+      {
+       "kind": "trainHead",
+       "h": 5.292,
+       "pt": 12,
+       "y": 17.056
+      },
+      {
+       "kind": "train",
+       "h": 4.189,
+       "pt": 9.5,
+       "row": -1,
+       "y": 22.348
+      }
+     ],
+     "footer": {
+      "y": 283.472,
+      "h": 3.528,
+      "pt": 8
+     }
+    }
+   ]
+  }
+ ],
+ "stamp": [
+  {
+   "year": 2026,
+   "month": 1,
+   "day": 5,
+   "hour": 7,
+   "minute": 3,
+   "expect": "2026-01-05 07:03"
+  }
+ ],
+ "footer": [
+  [
+   "2026-01-05 07:03",
+   "Club layout",
+   1,
+   2,
+   "Printed 2026-01-05 07:03 · Club layout · page 1 of 2"
+  ],
+  [
+   "2026-01-05 07:03",
+   "",
+   3,
+   3,
+   "Printed 2026-01-05 07:03 · Layout · page 3 of 3"
+  ]
+ ],
+ "clock": [
+  {
+   "name": "running 10 minutes at ×4",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "06:00",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766340600000,
+   "expect": {
+    "time": "06:40",
+    "text": "Fast clock 06:40 (×4)",
+    "ranMs": 600000
+   }
+  },
+  {
+   "name": "no fast clock",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 0,
+    "clockStart": "06:00",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766340600000,
+   "expect": {
+    "time": null,
+    "text": "",
+    "ranMs": 600000
+   }
+  },
+  {
+   "name": "no start time",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766340600000,
+   "expect": {
+    "time": null,
+    "text": "",
+    "ranMs": 600000
+   }
+  },
+  {
+   "name": "a start that isn't a time",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "25:00",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766340600000,
+   "expect": {
+    "time": null,
+    "text": "",
+    "ranMs": 600000
+   }
+  },
+  {
+   "name": "being set up",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "setup",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "06:00",
+    "startedAt": 0,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766340600000,
+   "expect": {
+    "time": null,
+    "text": "",
+    "ranMs": 0
+   }
+  },
+  {
+   "name": "paused after 5 minutes, frozen",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "paused",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "06:00",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [
+    {
+     "id": "l1",
+     "session": "s1",
+     "at": 1766340300000,
+     "by": "u-host",
+     "kind": "status",
+     "what": "s1",
+     "from": "running",
+     "to": "paused",
+     "note": ""
+    }
+   ],
+   "now": 1766343600000,
+   "expect": {
+    "time": "06:20",
+    "text": "Fast clock 06:20 (×4) · paused",
+    "ranMs": 300000
+   }
+  },
+  {
+   "name": "paused 20 minutes, then carried on",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "06:00",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [
+    {
+     "id": "l1",
+     "session": "s1",
+     "at": 1766340300000,
+     "by": "u-host",
+     "kind": "status",
+     "what": "s1",
+     "from": "running",
+     "to": "paused",
+     "note": ""
+    },
+    {
+     "id": "l2",
+     "session": "s1",
+     "at": 1766341500000,
+     "by": "u-host",
+     "kind": "status",
+     "what": "s1",
+     "from": "paused",
+     "to": "running",
+     "note": ""
+    },
+    {
+     "id": "l3",
+     "session": "s1",
+     "at": 1766341600000,
+     "by": "u-host",
+     "kind": "move",
+     "what": "cut-1",
+     "from": null,
+     "to": null,
+     "note": ""
+    },
+    {
+     "id": "l9",
+     "session": "s2",
+     "at": 1766340400000,
+     "by": "u-host",
+     "kind": "status",
+     "what": "s2",
+     "from": "running",
+     "to": "paused",
+     "note": ""
+    }
+   ],
+   "now": 1766341800000,
+   "expect": {
+    "time": "06:40",
+    "text": "Fast clock 06:40 (×4)",
+    "ranMs": 600000
+   }
+  },
+  {
+   "name": "ended after an hour",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "ended",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "06:00",
+    "startedAt": 1766340000000,
+    "endedAt": 1766343600000,
+    "start": null
+   },
+   "log": [
+    {
+     "id": "l1",
+     "session": "s1",
+     "at": 1766343600000,
+     "by": "u-host",
+     "kind": "status",
+     "what": "s1",
+     "from": "running",
+     "to": "ended",
+     "note": ""
+    }
+   ],
+   "now": 1766347200000,
+   "expect": {
+    "time": "10:00",
+    "text": "",
+    "ranMs": 3600000
+   }
+  },
+  {
+   "name": "past midnight at ×12",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 12,
+    "clockStart": "23:30",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766340300000,
+   "expect": {
+    "time": "00:30",
+    "text": "Fast clock 00:30 (×12)",
+    "ranMs": 300000
+   }
+  },
+  {
+   "name": "the clock behind the start",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 4,
+    "clockStart": "06:00",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766339940000,
+   "expect": {
+    "time": "06:00",
+    "text": "Fast clock 06:00 (×4)",
+    "ranMs": 0
+   }
+  },
+  {
+   "name": "seconds don't round up at ×3",
+   "session": {
+    "id": "s1",
+    "name": "Session 12 — Dec 21",
+    "status": "running",
+    "seed": 7,
+    "layout": "L1",
+    "host": "u-host",
+    "crew": [
+     {
+      "userId": "u-sam",
+      "name": "Sam",
+      "role": "dispatcher",
+      "places": [],
+      "job": ""
+     },
+     {
+      "userId": "u-ana",
+      "name": "Ana",
+      "role": "yardmaster",
+      "places": [
+       "yard"
+      ],
+      "job": ""
+     },
+     {
+      "userId": "u-ben",
+      "name": "Ben",
+      "role": "crew",
+      "places": [],
+      "job": "j1"
+     },
+     {
+      "userId": "",
+      "name": "Guest 1",
+      "role": "crew",
+      "places": [],
+      "job": "j2"
+     }
+    ],
+    "clockFast": 3,
+    "clockStart": "7:05",
+    "startedAt": 1766340000000,
+    "endedAt": 0,
+    "start": null
+   },
+   "log": [],
+   "now": 1766340059999,
+   "expect": {
+    "time": "07:07",
+    "text": "Fast clock 07:07 (×3)",
+    "ranMs": 59999
+   }
+  }
+ ],
+ "expect": {
+  "carCards": [
+   {
+    "car": "c1",
+    "title": "ATSF 1234",
+    "lines": [
+     "C-1",
+     "Type: boxcar",
+     "Owner: Sam",
+     "Home: East Yard",
+     "Waybill: W-1"
+    ]
+   },
+   {
+    "car": "c2",
+    "title": "PFE 501",
+    "lines": [
+     "C-2",
+     "Type: reefer",
+     "Owner: Ana",
+     "Tags: cold, food",
+     "Home: A place that was deleted",
+     "Waybill: W-2"
+    ]
+   },
+   {
+    "car": "c3",
+    "title": "GATX 77",
+    "lines": [
+     "C-3",
+     "Type: tank",
+     "Owner: —",
+     "Home: none",
+     "No waybill"
+    ]
+   },
+   {
+    "car": "c4",
+    "title": "A car",
+    "lines": [
+     "C-4",
+     "Type: —",
+     "Owner: —",
+     "Home: (no name)",
+     "No waybill"
+    ]
+   }
+  ],
+  "waybills": [
+   {
+    "waybill": "w1",
+    "title": "W-1",
+    "sub": [
+     "For C-1 ATSF 1234",
+     "From Acme Cannery"
+    ],
+    "legs": [
+     {
+      "n": 1,
+      "used": true,
+      "now": true,
+      "head": "Leg 1 · Now",
+      "lines": [
+       "To: Mill",
+       "Spot: A spot",
+       "Load: Loaded",
+       "Note: Unload at the far end"
+      ]
+     },
+     {
+      "n": 2,
+      "used": true,
+      "now": false,
+      "head": "Leg 2",
+      "lines": [
+       "To: East Yard",
+       "Spot: any",
+       "Load: Empty"
+      ]
+     },
+     {
+      "n": 3,
+      "used": false,
+      "now": false,
+      "head": "Leg 3",
+      "lines": [
+       "—"
+      ]
+     },
+     {
+      "n": 4,
+      "used": false,
+      "now": false,
+      "head": "Leg 4",
+      "lines": [
+       "—"
+      ]
+     }
+    ]
+   },
+   {
+    "waybill": "w2",
+    "title": "W-2",
+    "sub": [
+     "For C-2 PFE 501",
+     "From Interchange"
+    ],
+    "legs": [
+     {
+      "n": 1,
+      "used": true,
+      "now": false,
+      "head": "Leg 1",
+      "lines": [
+       "To: Acme Cannery",
+       "Spot: Dock",
+       "Load: Loaded"
+      ]
+     },
+     {
+      "n": 2,
+      "used": true,
+      "now": true,
+      "head": "Leg 2 · Now",
+      "lines": [
+       "To: Mill",
+       "Spot: any",
+       "Load: Empty",
+       "Via: East Yard"
+      ]
+     },
+     {
+      "n": 3,
+      "used": false,
+      "now": false,
+      "head": "Leg 3",
+      "lines": [
+       "—"
+      ]
+     },
+     {
+      "n": 4,
+      "used": true,
+      "now": false,
+      "head": "Leg 4",
+      "lines": [
+       "To: A place that was deleted",
+       "Spot: A spot",
+       "Load: —"
+      ]
+     }
+    ]
+   },
+   {
+    "waybill": "w3",
+    "title": "W-3",
+    "sub": [
+     "Waiting for a car"
+    ],
+    "legs": [
+     {
+      "n": 1,
+      "used": true,
+      "now": true,
+      "head": "Leg 1 · Now",
+      "lines": [
+       "To: Mill",
+       "Spot: any",
+       "Load: Loaded"
+      ]
+     },
+     {
+      "n": 2,
+      "used": false,
+      "now": false,
+      "head": "Leg 2",
+      "lines": [
+       "—"
+      ]
+     },
+     {
+      "n": 3,
+      "used": false,
+      "now": false,
+      "head": "Leg 3",
+      "lines": [
+       "—"
+      ]
+     },
+     {
+      "n": 4,
+      "used": false,
+      "now": false,
+      "head": "Leg 4",
+      "lines": [
+       "—"
+      ]
+     }
+    ]
+   },
+   {
+    "waybill": "w4",
+    "title": "W-4",
+    "sub": [
+     "Waiting for a car"
+    ],
+    "legs": [
+     {
+      "n": 1,
+      "used": true,
+      "now": false,
+      "head": "Leg 1",
+      "lines": [
+       "To: East Yard",
+       "Spot: any",
+       "Load: —"
+      ]
+     },
+     {
+      "n": 2,
+      "used": false,
+      "now": false,
+      "head": "Leg 2",
+      "lines": [
+       "—"
+      ]
+     },
+     {
+      "n": 3,
+      "used": false,
+      "now": false,
+      "head": "Leg 3",
+      "lines": [
+       "—"
+      ]
+     },
+     {
+      "n": 4,
+      "used": false,
+      "now": false,
+      "head": "Leg 4",
+      "lines": [
+       "—"
+      ]
+     }
+    ]
+   }
+  ],
+  "switchLists": [
+   {
+    "job": "j1",
+    "title": "Cannery Turn · Turn",
+    "meta": [
+     "Session 12 — Dec 21 · fast clock from 06:00 (×4)",
+     "Dispatcher: Sam · Yardmaster: Ana · Crew: Ben"
+    ],
+    "stops": [
+     {
+      "index": 0,
+      "place": "yard",
+      "title": "1. East Yard",
+      "rows": [
+       {
+        "kind": "pickUp",
+        "car": "c3",
+        "action": "Pick up",
+        "short": "C-3",
+        "label": "GATX 77",
+        "type": "tank",
+        "load": "Empty",
+        "from": "Class 1",
+        "to": "Mill"
+       }
+      ],
+      "empty": ""
+     },
+     {
+      "index": 1,
+      "place": "can",
+      "title": "2. Acme Cannery",
+      "rows": [
+       {
+        "kind": "pickUp",
+        "car": "c1",
+        "action": "Pick up",
+        "short": "C-1",
+        "label": "ATSF 1234",
+        "type": "boxcar",
+        "load": "Loaded",
+        "from": "Dock",
+        "to": "Mill"
+       }
+      ],
+      "empty": ""
+     },
+     {
+      "index": 2,
+      "place": "mill",
+      "title": "3. Mill",
+      "rows": [
+       {
+        "kind": "setOut",
+        "car": "c1",
+        "action": "Set out",
+        "short": "C-1",
+        "label": "ATSF 1234",
+        "type": "boxcar",
+        "load": "Loaded",
+        "from": "Train",
+        "to": "A spot"
+       },
+       {
+        "kind": "setOut",
+        "car": "c3",
+        "action": "Set out",
+        "short": "C-3",
+        "label": "GATX 77",
+        "type": "tank",
+        "load": "Empty",
+        "from": "Train",
+        "to": "Any spot"
+       }
+      ],
+      "empty": ""
+     },
+     {
+      "index": 3,
+      "place": "yard",
+      "title": "4. East Yard",
+      "rows": [
+       {
+        "kind": "setOut",
+        "car": "c2",
+        "action": "Set out",
+        "short": "C-2",
+        "label": "PFE 501",
+        "type": "reefer",
+        "load": "Empty",
+        "from": "Train",
+        "to": "Any spot"
+       }
+      ],
+      "empty": ""
+     }
+    ],
+    "train": {
+     "title": "Cars in train order: Local 1",
+     "rows": [
+      {
+       "stock": "e1",
+       "short": "",
+       "label": "SP 4449",
+       "type": "Engine",
+       "load": "—"
+      },
+      {
+       "stock": "c2",
+       "short": "C-2",
+       "label": "PFE 501",
+       "type": "reefer",
+       "load": "Empty"
+      },
+      {
+       "stock": "gone-car",
+       "short": "",
+       "label": "A car that was deleted",
+       "type": "—",
+       "load": "—"
+      }
+     ],
+     "empty": ""
+    },
+    "places": [
+     "yard",
+     "can",
+     "mill"
+    ]
+   },
+   {
+    "job": "j2",
+    "title": "Mill Job · Local",
+    "meta": [
+     "Session 12 — Dec 21 · fast clock from 06:00 (×4)",
+     "Dispatcher: Sam · Yardmaster: Ana · Crew: Guest 1"
+    ],
+    "stops": [
+     {
+      "index": 0,
+      "place": "yard",
+      "title": "1. East Yard",
+      "rows": [],
+      "empty": "Nothing to do here."
+     },
+     {
+      "index": 1,
+      "place": "mill",
+      "title": "2. Mill",
+      "rows": [],
+      "empty": "Nothing to do here."
+     }
+    ],
+    "train": {
+     "title": "Cars in train order",
+     "rows": [],
+     "empty": "No train yet: give this job a train on the Jobs tab."
+    },
+    "places": [
+     "yard",
+     "mill"
+    ]
+   },
+   {
+    "job": "j3",
+    "title": "A job · helper",
+    "meta": [
+     "Session 12 — Dec 21 · fast clock from 06:00 (×4)",
+     "Dispatcher: Sam"
+    ],
+    "stops": [],
+    "train": {
+     "title": "Cars in train order",
+     "rows": [],
+     "empty": "Its train was deleted."
+    },
+    "places": []
+   }
+  ]
+ }
+}
