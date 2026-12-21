@@ -14,10 +14,12 @@
 #include "../edit/OpsSessionCommands.h"
 #include "../track/OpsView.h"
 #include "Paperwork.h"
+#include "PrintPaperworkDialog.h"
 
 #include <QDockWidget>
 #include <QDateTime>
 #include <QPointF>
+#include <QPointer>
 #include <QString>
 
 #include <functional>
@@ -94,7 +96,7 @@ public:
     // Print… (phase 5 spec 1): car cards, waybills and switch lists. The
     // dialog stays up to date while it is open (null: not open).
     void openPrint();
-    class PrintPaperworkDialog* printDialog() const { return print_; }
+    PrintPaperworkDialog* printDialog() const { return print_; }
     // Draws the track plan on a switch list (the main window's map).
     void setMapPainter(Paperwork::MapPainter f) { mapPainter_ = std::move(f); }
     // The layout's title, for the switch lists' footer.
@@ -166,7 +168,9 @@ private:
     QString job_;
     QScrollArea* scroll_ = nullptr;
     std::function<bool(const QString&)> confirm_;
-    class PrintPaperworkDialog* print_ = nullptr;
+    // (A QPointer: it forgets the dialog when the dialog is deleted, also
+    // while this panel is itself being taken down.)
+    QPointer<PrintPaperworkDialog> print_;
     Paperwork::MapPainter mapPainter_;
     std::function<QString()> layoutTitle_;
     std::function<QDateTime()> now_;
