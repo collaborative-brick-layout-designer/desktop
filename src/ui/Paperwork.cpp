@@ -316,8 +316,12 @@ bool Paperwork::savePdf(const QString& path, Kind kind, const QString& paperName
 }
 
 void Paperwork::setUpPrinter(QPrinter& printer, const QString& paperName) {
+    // (Full page is part of the layout on Windows, so it is set in the layout
+    // and again after it, not before: a layout set later would turn it off.)
+    QPageLayout layout(pageSizeOf(paperName), QPageLayout::Portrait, QMarginsF(0, 0, 0, 0), QPageLayout::Millimeter);
+    layout.setMode(QPageLayout::FullPageMode);
+    printer.setPageLayout(layout);
     printer.setFullPage(true);
-    printer.setPageLayout(QPageLayout(pageSizeOf(paperName), QPageLayout::Portrait, QMarginsF(0, 0, 0, 0), QPageLayout::Millimeter));
 }
 
 bool Paperwork::print(QPrinter& printer, Kind kind, const QString& paperName, const Source& s, const MapPainter& map) {

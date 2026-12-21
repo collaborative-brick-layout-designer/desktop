@@ -104,7 +104,7 @@ GridPages gridPages(const QString& kind, const QString& paper, int count) {
         GridBox b;
         b.item = i;
         b.x = r3(kMargin + (k % cols) * w);
-        b.y = r3(kMargin + (k / cols) * h);
+        b.y = r3(kMargin + static_cast<double>(k / cols) * h);  // (the row: a whole number)
         b.w = w;
         b.h = h;
         out.pages.back().push_back(b);
@@ -134,7 +134,7 @@ WaybillLayout waybillLayout(const Box& box) {
     for (int k = 0; k < 4; ++k) {
         LegPanel leg;
         leg.x = r3(box.x + kPad + (k % 2) * (w + kLegGap));
-        leg.y = r3(top + (k / 2) * (h + kLegGap));
+        leg.y = r3(top + static_cast<double>(k / 2) * (h + kLegGap));  // (the row)
         leg.w = w;
         leg.h = h;
         leg.head = { r3(leg.y + kLegPad), lineMm(f.legHead), f.legHead };
@@ -483,16 +483,21 @@ double sessionRunMs(const OpsSession& s, const std::vector<LogEntry>& log, doubl
             }
     }
     double ran = 0;
-    std::optional<double> since = s.startedAt;
+    // (Running since this time, while running is true.)
+    bool running = true;
+    double since = s.startedAt;
     for (const LogEntry* e : status) {
         if (e->at > upTo) break;
         const QString t = to(e);
-        if ((t == QLatin1String("paused") || t == QLatin1String("ended")) && since) {
-            ran += e->at - *since;
-            since.reset();
-        } else if (t == QLatin1String("running") && !since) since = e->at;
+        if ((t == QLatin1String("paused") || t == QLatin1String("ended")) && running) {
+            ran += e->at - since;
+            running = false;
+        } else if (t == QLatin1String("running") && !running) {
+            running = true;
+            since = e->at;
+        }
     }
-    if (since && upTo > *since) ran += upTo - *since;
+    if (running && upTo > since) ran += upTo - since;
     return std::max(0.0, ran);
 }
 
