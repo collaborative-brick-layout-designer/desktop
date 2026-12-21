@@ -104,7 +104,7 @@ GridPages gridPages(const QString& kind, const QString& paper, int count) {
         GridBox b;
         b.item = i;
         b.x = r3(kMargin + (k % cols) * w);
-        b.y = r3(kMargin + static_cast<double>(k / cols) * h);  // (the row: a whole number)
+        b.y = r3(kMargin + std::floor(static_cast<double>(k) / cols) * h);  // (the row)
         b.w = w;
         b.h = h;
         out.pages.back().push_back(b);
@@ -134,7 +134,7 @@ WaybillLayout waybillLayout(const Box& box) {
     for (int k = 0; k < 4; ++k) {
         LegPanel leg;
         leg.x = r3(box.x + kPad + (k % 2) * (w + kLegGap));
-        leg.y = r3(top + static_cast<double>(k / 2) * (h + kLegGap));  // (the row)
+        leg.y = r3(top + std::floor(k / 2.0) * (h + kLegGap));  // (the row)
         leg.w = w;
         leg.h = h;
         leg.head = { r3(leg.y + kLegPad), lineMm(f.legHead), f.legHead };
