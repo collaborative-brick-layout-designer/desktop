@@ -533,11 +533,23 @@ std::optional<PartsLibrary::Footprint> PartsLibrary::footprint(const QString& ke
     if (!meta) return std::nullopt;
     const QPixmap pm = pixmap(key);
     if (pm.isNull()) return std::nullopt;
-    const float pxPerStud = meta->pxPerStud > 0 ? static_cast<float>(meta->pxPerStud) : 8.0f;
+    float pxPerStud = meta->pxPerStud > 0 ? static_cast<float>(meta->pxPerStud) : 8.0f;
+    float width = static_cast<float>(pm.width()), height = static_cast<float>(pm.height());
+    // A library part with a sharper .png beside its .gif keeps the .gif's
+    // footprint: its <hull> is in the .gif's pixels, and vanilla, which only
+    // reads the .gif, saves the box it measures there (the half pixels below
+    // make it a little different at 32 px/stud when the part is turned).
+    // Imported parts have no <hull> and keep the footprint they were saved with.
+    constexpr float kGifPxPerStud = 8.0f;
+    if (pxPerStud != kGifPxPerStud && !meta->importedFrom && !meta->importSource) {
+        width *= kGifPxPerStud / pxPerStud;
+        height *= kGifPxPerStud / pxPerStud;
+        pxPerStud = kGifPxPerStud;
+    }
 
     // Same float arithmetic as LayerBrick.Brick.updateImage().
-    const float lastX = static_cast<float>(pm.width()) - 0.5f;
-    const float lastY = static_cast<float>(pm.height()) - 0.5f;
+    const float lastX = width - 0.5f;
+    const float lastY = height - 0.5f;
     const QPointF box[4] = { { 0.5, 0.5 }, { lastX, 0.5 }, { lastX, lastY }, { 0.5, lastY } };
     const double rad = qDegreesToRadians(orientationDegrees);
     const float c = static_cast<float>(std::cos(rad)), sn = static_cast<float>(std::sin(rad));
