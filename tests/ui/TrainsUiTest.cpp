@@ -28,6 +28,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QTabWidget>
+#include <QTest>
 #include <QUndoStack>
 
 #include <cmath>
@@ -258,4 +259,36 @@ TEST(TrainsUi, ATrainTooLongForItsSidingIsFlaggedAndShorteningClearsIt) {
     EXPECT_GT(view->builder()->sidingLabelCount(), 5);
     act->setChecked(false);
     EXPECT_EQ(view->builder()->sidingLabelCount(), 0);
+}
+
+// Keyboard only: ticking a car draws the list again, and the focus stays on
+// that car's box (it went to the top of the panel, so each car to tick meant
+// going all the way down again).
+TEST(TrainsUi, TickingCarsWithTheKeyboardKeepsThePlace) {
+    ui::MainWindow w(library());
+    w.resize(1400, 900);
+    w.show();
+    auto* view = w.findChild<ui::MapView*>();
+    auto* panel = w.findChild<ui::TrainsPanel*>();
+    auto map = std::make_unique<core::Map>();
+    for (const char* id : { "a", "b", "c" }) map->sidecar.rollingStock.push_back(core::simpleStock(QLatin1String(id), 24));
+    view->loadMap(std::move(map));
+    panel->show();
+    panel->tabs()->setCurrentIndex(1);
+    w.activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(&w));
+    const auto box = [&] {
+        auto* row = panel->findChild<QFrame*>(QStringLiteral("stock_b"));
+        return row ? row->findChild<QCheckBox*>(QStringLiteral("stockTick")) : nullptr;
+    };
+    QApplication::processEvents();
+    ASSERT_TRUE(box());
+    box()->setFocus();
+    ASSERT_TRUE(box()->hasFocus());
+    QTest::keyClick(box(), Qt::Key_Space);
+    QApplication::processEvents();
+    EXPECT_TRUE(box()->isChecked());
+    EXPECT_TRUE(box()->hasFocus());
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    EXPECT_FALSE(box()->isChecked());
 }

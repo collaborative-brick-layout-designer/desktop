@@ -237,7 +237,7 @@ VenueDesignerDialog::VenueDesignerDialog(core::Venue initial, const QString& sub
     }
     layers->addStretch(1);
     estimates_ = new QLabel(this);
-    estimates_->setStyleSheet(QStringLiteral("color: #b7791f;"));
+    estimates_->setProperty("tone", QStringLiteral("warn"));
     layers->addWidget(estimates_);
     center->addLayout(layers);
     view_ = new VenueDesignerView(this);

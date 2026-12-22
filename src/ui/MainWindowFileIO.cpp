@@ -15,6 +15,7 @@
 #include "BudgetSession.h"
 
 #include "../edit/EditCommands.h"
+#include "../edit/OpsSessionCommands.h"
 #include "../edit/PartList.h"
 #include "../edit/VenueCommands.h"
 #include "../import/LayoutFile.h"
@@ -41,6 +42,7 @@
 #include "../parts/PartsLibrary.h"
 #include "../saveload/BbmReader.h"
 #include "../saveload/BbmWriter.h"
+#include "../saveload/OpsStep.h"
 #include "../saveload/SidecarIO.h"
 
 #include <QAction>
@@ -319,6 +321,10 @@ void MainWindow::showLoadedMap(std::unique_ptr<core::Map> map, const QString& pa
     const int layerCount = static_cast<int>(map->layers().size());
     const int nbItems = map->nbItems;
     openOnAPartsSheet(*map);
+    // A file of a layout on a server, saved while a session ran there: a
+    // copy, so the session is paused in it.
+    if (const auto running = track::runningSessions(edit::sessionsOf(*map)); !running.empty() && !running.front().layout.isEmpty())
+        saveload::pauseSessions(map->sidecar);
     clearActiveView();
     mapView_->loadMap(std::move(map));
     layerPanel_->setMap(mapView_->currentMap(), mapView_->builder());
@@ -359,7 +365,7 @@ void MainWindow::makeSetsOfSetModules() {
     // On a live layout, undo goes through the shared document.
     actions << NoticeAction{ tr("Undo"), [this] {
                                 if (live_ && live_->active()) live_->undo();
-                                else mapView_->undoStack()->undo();
+                                else mapView_->undoStep();
                             } };
     actions << NoticeAction{ tr("OK"), {} };
     QStringList what;
@@ -382,6 +388,27 @@ void MainWindow::onOpen() {
 }
 
 bool MainWindow::writeMapTo(const QString& path) {
+    auto* map = mapView_->currentMap();
+    if (!map) return false;
+    const bool live = live_ && live_->active();
+    // The same layout in another format beside it isn't a copy (chooseSaveFormat).
+    const bool copy = live || (savingAs_ && !currentFilePath_.isEmpty() && QFileInfo(path) != QFileInfo(currentFilePath_));
+    if (!copy || saveload::runningSession(map->sidecar).isEmpty()) return writeMapFile(path);
+    // A session runs in the layout this is a copy of: paused in the copy. A
+    // live layout stays as it is here; saved under a new name, the copy is
+    // what is open.
+    const QJsonArray sessions = map->sidecar.opsSessions, log = map->sidecar.opsLog;
+    saveload::pauseSessions(map->sidecar);
+    const bool saved = writeMapFile(path);
+    if (live || !saved) {
+        map->sidecar.opsSessions = sessions;
+        map->sidecar.opsLog = log;
+    }
+    refreshOps();
+    return saved;
+}
+
+bool MainWindow::writeMapFile(const QString& path) {
     auto* map = mapView_->currentMap();
     if (!map) return false;
     // A file opened with something left out is copied before it's written over.
@@ -734,7 +761,10 @@ bool MainWindow::onSaveAs() {
         if (answer != QMessageBox::Yes) return false;
     }
     saveFormatChosen_ = true;  // picked here
-    return writeMapTo(path);
+    savingAs_ = true;
+    const bool saved = writeMapTo(path);
+    savingAs_ = false;
+    return saved;
 }
 
 bool MainWindow::maybeSave() {
@@ -1164,6 +1194,7 @@ bool MainWindow::openSavedCopy(const SavedCopy& copy, const QString& file) {
     rebuildRecentMenu();
     currentFilePath_.clear();
     saveFormatChosen_ = false;
+    pauseCopiedSession();
     mapView_->undoStack()->resetClean();
     updateTitle();
     showFileMessage(statusBar(),

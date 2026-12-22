@@ -7096,6 +7096,10 @@
         <translation>Økt</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>Å ta den av sporet er en annen rolles jobb i denne økten.</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>Skriv ut…</translation>
     </message>
@@ -7670,6 +7674,10 @@
     <message>
         <source>Send out</source>
         <translation>Send ut</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>Send ut igjen</translation>
     </message>
     <message>
         <source>Done</source>
@@ -10445,6 +10453,10 @@ Lagre likevel?</translation>
     <message>
         <source>Your changes were sent</source>
         <translation>Endringene dine ble sendt</translation>
+    </message>
+    <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>En driftsøkt pågår i «%1», og den tillater ikke endringene du gjorde mens du var frakoblet, så serveren tok dem ikke imot. Du er live igjen. Ingenting er tapt: lagre endringene som et nytt oppsett, eller la dem gå.</translation>
     </message>
     <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>

@@ -399,6 +399,15 @@ void MainWindow::setupMenus() {
     edit->addAction(undoAct_);
     redoAct_ = mapView_->undoStack()->createRedoAction(this, tr("&Redo"));
     redoAct_->setShortcut(QKeySequence::Redo);
+    // They step through the map, which waits with earlier steps while an
+    // operating session runs (MapView::undoStep).
+    disconnect(undoAct_, nullptr, mapView_->undoStack(), nullptr);
+    disconnect(redoAct_, nullptr, mapView_->undoStack(), nullptr);
+    connect(undoAct_, &QAction::triggered, mapView_, &MapView::undoStep);
+    connect(redoAct_, &QAction::triggered, mapView_, &MapView::redoStep);
+    connect(mapView_->undoStack(), &QUndoStack::canUndoChanged, this, &MainWindow::refreshUndoActions);
+    connect(mapView_->undoStack(), &QUndoStack::canRedoChanged, this, &MainWindow::refreshUndoActions);
+    connect(mapView_->undoStack(), &QUndoStack::indexChanged, this, &MainWindow::refreshUndoActions);
     edit->addAction(redoAct_);
     // Shown instead of the two above while a live layout is open.
     edit->addAction(liveUndoAct_);

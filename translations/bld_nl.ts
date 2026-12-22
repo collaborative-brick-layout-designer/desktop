@@ -7096,6 +7096,10 @@
         <translation>Sessie</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>Hem van het spoor halen is in deze sessie aan een andere rol.</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>Afdrukken…</translation>
     </message>
@@ -7670,6 +7674,10 @@
     <message>
         <source>Send out</source>
         <translation>Laten vertrekken</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>Opnieuw laten vertrekken</translation>
     </message>
     <message>
         <source>Done</source>
@@ -9982,6 +9990,10 @@ Toch opslaan?</translation>
     <message>
         <source>Your changes were sent</source>
         <translation>Je wijzigingen zijn verzonden</translation>
+    </message>
+    <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>In “%1” is een rijsessie bezig, en die staat de wijzigingen die je offline maakte niet toe, dus de server heeft ze niet overgenomen. Je bent weer live. Er gaat niets verloren: sla je wijzigingen op als nieuwe layout, of laat ze gaan.</translation>
     </message>
     <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>

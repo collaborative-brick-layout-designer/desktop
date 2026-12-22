@@ -130,6 +130,7 @@ protected:
 
 private:
     void later();
+    void drawSoon(int ms);
     void rebuild();
     void build(QVBoxLayout* v);
     void buildCant(QVBoxLayout* v);
@@ -148,6 +149,11 @@ private:
     QString logLine(const track::OpsSession& s, const track::LogEntry& e) const;
     std::optional<track::OpsSession> currentSession() const;
     void change(const edit::OpsChange& c, const QString& what);
+    // Whether a car's next place is off the layout, so that delivering it takes it off the track.
+    bool leavesLayout(const QString& car) const;
+    // While a session runs: not a car that would leave the track outside your role's reach.
+    bool mayDeliver(const QString& car) const;
+    static QString anotherRoles();
     void editCar(const QString& car, const std::function<void(edit::CarOps&)>& f, const QString& what);
 
     parts::PartsLibrary& parts_;
@@ -162,7 +168,7 @@ private:
     edit::SessionState session_;
     QList<QPair<QString, QString>> people_;
     bool peopleAsked_ = false;
-    bool ending_ = false;
+    QString ending_;  // the session "End the session" asks about
     QString openPast_;
     bool sessionSeen_ = false; // the first layout with a running session opens on its tab
     QString waybill_;

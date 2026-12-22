@@ -18,6 +18,7 @@
 #include "../core/LayerBrick.h"
 #include "../parts/PartsLibrary.h"
 #include "../saveload/BbmWriter.h"
+#include "../saveload/OpsStep.h"
 #include "../saveload/SidecarIO.h"
 #include "ModulesPanel.h"
 #include "VenueLibraryPanel.h"
@@ -193,11 +194,15 @@ void MainWindow::setupLiveMenu(QMenu* file) {
     connect(live_, &LiveLayout::editsNotTaken, this, [this] {
         // Said here instead of "You can only view this layout now".
         notices_->hideNotice(QStringLiteral("live-access"));
+        const bool session = live_->session().notTakenForSession();
         notices_->showNotice(
             QStringLiteral("live-not-taken"), tr("Your latest changes weren't taken"),
-            tr("Your access to “%1” changed to view only before your latest changes reached the server, so it "
-               "didn't take them. You're still live, viewing it. Nothing is lost: save your changes as a new "
-               "layout, or let them go.")
+            (session ? tr("An operating session is running in “%1”, and it doesn't allow the changes you made while you "
+                          "were offline, so the server didn't take them. You're live again. Nothing is lost: save "
+                          "your changes as a new layout, or let them go.")
+                     : tr("Your access to “%1” changed to view only before your latest changes reached the server, so it "
+                          "didn't take them. You're still live, viewing it. Nothing is lost: save your changes as a new "
+                          "layout, or let them go."))
                 .arg(live_->title()),
             { NoticeAction{ tr("Save My Changes as a New Layout"),
                             [this] {
@@ -252,6 +257,7 @@ void MainWindow::setupLiveMenu(QMenu* file) {
         // The copy left here is the person's work and no longer on the
         // server: unsaved until they save it, so closing or opening another
         // layout asks first.
+        pauseCopiedSession();
         mapView_->undoStack()->resetClean();
         updateLiveUi();
         // One plain message per ending (sync::liveCloseText); the server's
@@ -373,6 +379,7 @@ void MainWindow::endLiveSignedOut() {
         if (partsDownloadCard_) partsDownloadCard_->finish();
         if (prefsSync_) prefsSync_->stop();
         // The copy is the person's work and no longer on the server: unsaved.
+        pauseCopiedSession();
         mapView_->undoStack()->resetClean();
         updateLiveUi();
         updateLibraryServer();
@@ -398,10 +405,11 @@ void MainWindow::onPublishToServer() {
         QMessageBox::warning(this, tr("Save to Server"), tr("Could not write the layout to send it."));
         return;
     }
+    // (The new layout is a copy: a session that runs here is paused in it.)
+    core::Sidecar copied = m->sidecar;
+    saveload::pauseSessions(copied);
     const QByteArray sidecar =
-        m->sidecar.isEmpty()
-            ? QByteArray()
-            : QJsonDocument(saveload::sidecarToJson(m->sidecar)).toJson(QJsonDocument::Compact);
+        copied.isEmpty() ? QByteArray() : QJsonDocument(saveload::sidecarToJson(copied)).toJson(QJsonDocument::Compact);
     const QString title = currentFilePath_.isEmpty() ? (m->event.isEmpty() ? tr("Untitled Layout") : m->event)
                                                      : QFileInfo(currentFilePath_).completeBaseName();
     sync::ServerApi api;
@@ -943,8 +951,10 @@ void MainWindow::keepLiveSource() {
 
 void MainWindow::onDisconnect() {
     // The copy left here came from that layout: a file saved from it says so.
-    if (live_->active()) keepLiveSource();
+    const bool wasLive = live_->active();
+    if (wasLive) keepLiveSource();
     live_->close();
+    if (wasLive) pauseCopiedSession();
     liveRolePoll_->stop();
     notices_->hideNotice(QStringLiteral("live-access"));
     notices_->hideNotice(QStringLiteral("live-signin"));
@@ -1209,6 +1219,8 @@ void MainWindow::saveOfflineAsNew(const sync::merge::Snapshot& mine) {
                              tr("Could not write your version to publish it. Your offline changes are kept."));
         return;
     }
+    // (A copy: a session that runs in the layout is paused in it.)
+    saveload::pauseSessions(map->sidecar);
     const QByteArray sidecar =
         map->sidecar.isEmpty()
             ? QByteArray()

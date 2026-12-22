@@ -9,6 +9,9 @@
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QUrl>
+
+#include <algorithm>
 
 namespace bld::sync {
 
@@ -418,7 +421,46 @@ void ServerApi::fetchCollaborators(const QString& layoutId) {
             const QString name = c.value(QLatin1String("displayName")).toString();
             people.append({ id, name.isEmpty() ? c.value(QLatin1String("email")).toString() : name });
         }
-        emit collaboratorsReady(layoutId, people);
+        addClubMembers(layoutId, people);
+    });
+}
+
+void ServerApi::addClubMembers(const QString& layoutId, const QList<QPair<QString, QString>>& people) {
+    // Whose layout it is, then the club's address, then its members. Someone
+    // from outside the club can't list them: they have the rest.
+    const auto json = [](QNetworkReply* r) {
+        r->deleteLater();
+        return r->error() == QNetworkReply::NoError ? QJsonDocument::fromJson(r->readAll()).object() : QJsonObject();
+    };
+    QNetworkReply* r = get(QStringLiteral("/api/layouts/") + QString::fromLatin1(QUrl::toPercentEncoding(layoutId)));
+    connect(r, &QNetworkReply::finished, this, [this, r, json, layoutId, people] {
+        const QString club = json(r).value(QLatin1String("layout")).toObject().value(QLatin1String("ownerOrgId")).toString();
+        if (club.isEmpty()) {
+            emit collaboratorsReady(layoutId, people);
+            return;
+        }
+        QNetworkReply* orgs = get(QStringLiteral("/api/orgs"));
+        connect(orgs, &QNetworkReply::finished, this, [this, orgs, json, layoutId, people, club] {
+            QString slug;
+            for (const auto& v : json(orgs).value(QLatin1String("orgs")).toArray())
+                if (v.toObject().value(QLatin1String("id")).toString() == club) slug = v.toObject().value(QLatin1String("slug")).toString();
+            if (slug.isEmpty()) {
+                emit collaboratorsReady(layoutId, people);
+                return;
+            }
+            QNetworkReply* members = get(QStringLiteral("/api/orgs/%1/members").arg(QString::fromLatin1(QUrl::toPercentEncoding(slug))));
+            connect(members, &QNetworkReply::finished, this, [this, members, json, layoutId, people] {
+                QList<QPair<QString, QString>> all = people;
+                for (const auto& v : json(members).value(QLatin1String("members")).toArray()) {
+                    const QJsonObject m = v.toObject();
+                    const QString id = m.value(QLatin1String("userId")).toString();
+                    if (id.isEmpty() || std::any_of(all.cbegin(), all.cend(), [&](const auto& p) { return p.first == id; })) continue;
+                    all.append({ id, m.value(QLatin1String("displayName")).toString() });
+                }
+                std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.second.localeAwareCompare(b.second) < 0; });
+                emit collaboratorsReady(layoutId, all);
+            });
+        });
     });
 }
 

@@ -1,6 +1,7 @@
 #include "PlacesPanel.h"
 
 #include "OpsText.h"
+#include "PanelFocus.h"
 #include "PlacesText.h"
 
 #include "../core/Ids.h"
@@ -203,13 +204,12 @@ void PlacesPanel::rebuild() {
     net_ = map_ ? track::trackNetworkOf(*map_, parts_) : track::TrackNetwork();
     runs_ = track::trackRuns(net_);
     // The field being typed in: kept, with what's typed, when it is still there.
-    QString focused;
+    const PanelFocus focus(scroll_->widget());
     QString typed;
     bool typedIn = false;
     int cursor = 0;
     if (QWidget* had = scroll_->widget())
         if (auto* f = focusWidget(); f && had->isAncestorOf(f) && f->hasFocus()) {
-            focused = f->objectName();
             if (auto* line = qobject_cast<QLineEdit*>(f)) {
                 typed = line->text();
                 typedIn = line->isModified();
@@ -241,14 +241,11 @@ void PlacesPanel::rebuild() {
             name->setFocus();
             name->selectAll();
         }
-    } else if (!focused.isEmpty()) {
-        if (auto* w = body->findChild<QWidget*>(focused)) {
-            w->setFocus();
-            if (auto* line = qobject_cast<QLineEdit*>(w); line && typedIn) {
-                line->setText(typed);
-                line->setModified(true);
-                line->setCursorPosition(cursor);
-            }
+    } else if (QWidget* w = focus.restore(body); w && w->objectName() == focus.name()) {
+        if (auto* line = qobject_cast<QLineEdit*>(w); line && typedIn) {
+            line->setText(typed);
+            line->setModified(true);
+            line->setCursorPosition(cursor);
         }
     }
 }
@@ -479,7 +476,7 @@ void PlacesPanel::buildEditor(QVBoxLayout* v, const Group& group, const QJsonObj
         else info = tr("This is a switch: say how many cars it holds, or pick track beside it.");
         auto* says = note(info, box);
         says->setObjectName(QStringLiteral("spotInfo_") + sid);
-        if (!where.at) says->setStyleSheet(QStringLiteral("color: #B45309;"));
+        if (!where.at) says->setProperty("tone", QStringLiteral("warn"));
         bv->addWidget(says);
         auto* acts = new QHBoxLayout;
         if (where.at) {

@@ -271,3 +271,42 @@ TEST(ModuleSetupJourney, SetAModulesTableAndPowerSeeTheSummaryAndUndo) {
     window.reset();
     QStandardPaths::setTestModeEnabled(false);
 }
+
+// The panel's list, in German: "members" was always English, and pointing at
+// a module showed its id. It is filled again after every change, and the
+// module picked stays picked (its Delete and ⋯ went off each time).
+TEST(ModulesPanelList, SpeaksTheLanguageAndKeepsThePick) {
+    QTranslator german;
+    if (!german.load(QStringLiteral("bld_de"), QStringLiteral(BLD_BINARY_DIR)))
+        GTEST_SKIP() << "bld_de.qm isn't built (no Qt Linguist tools)";
+    QCoreApplication::installTranslator(&german);
+    core::Map map;
+    for (const char* id : { "5e0c-first", "5e0c-second" }) {
+        core::Module m;
+        m.id = QLatin1String(id);
+        m.name = QStringLiteral("Hafen");
+        m.memberIds = { QStringLiteral("a"), QStringLiteral("b") };
+        map.sidecar.modules.push_back(m);
+    }
+    ui::ModulesPanel panel;
+    panel.setMap(&map);
+    auto* list = panel.findChild<QListWidget*>();
+    ASSERT_EQ(list->count(), 2);
+    EXPECT_TRUE(list->item(0)->text().contains(QStringLiteral("2 Teile"))) << list->item(0)->text().toStdString();
+    EXPECT_FALSE(list->item(0)->text().contains(QStringLiteral("members")));
+    EXPECT_FALSE(list->item(0)->toolTip().contains(QStringLiteral("5e0c"))) << list->item(0)->toolTip().toStdString();
+    list->setCurrentRow(1);
+    map.sidecar.modules[1].pinned = true;
+    panel.setMap(&map);
+    EXPECT_EQ(list->currentRow(), 1);
+    QString asked;
+    QObject::connect(&panel, &ui::ModulesPanel::moduleDeleteRequested, [&asked](const QString& id) { asked = id; });
+    for (auto* b : panel.findChildren<QPushButton*>())
+        if (b->toolTip() == QCoreApplication::translate("bld::ui::ModulesPanel", "Delete the selected module")) b->click();
+    EXPECT_EQ(asked, QStringLiteral("5e0c-second"));
+    // Deleted: none is picked, rather than another one.
+    map.sidecar.modules.pop_back();
+    panel.setMap(&map);
+    EXPECT_EQ(list->currentRow(), -1);
+    QCoreApplication::removeTranslator(&german);
+}

@@ -11,6 +11,8 @@ add_library(bld_saveload STATIC
     BbmWriter.h
     SidecarIO.cpp
     SidecarIO.h
+    OpsStep.cpp
+    OpsStep.h
     VenueIO.cpp
     VenueIO.h
     VenueJson.cpp

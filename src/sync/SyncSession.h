@@ -33,6 +33,8 @@
 #include "SyncDoc.h"
 #include "WebModel.h"
 
+#include "saveload/OpsStep.h"
+
 #include <QObject>
 #include <QString>
 #include <QUrl>
@@ -40,6 +42,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <vector>
 
 class QTimer;
 
@@ -88,6 +91,8 @@ public:
     // What the editor showed when access went down to view only, if the
     // server turned out to lack some of it (editsNotTaken); else nullopt.
     const std::optional<merge::Snapshot>& notTaken() const { return notTaken_; }
+    // Because an operating session runs, rather than for view-only access.
+    bool notTakenForSession() const { return notTakenForSession_; }
     // Saved elsewhere, or let go of.
     void forgetNotTaken() { notTaken_.reset(); }
     // The first sync has delivered the layout.
@@ -125,9 +130,14 @@ public:
 
     bool undo();
     bool redo();
-    // (Not while a session runs: nothing is taken back then, Live Ops design 4.3.)
-    bool canUndo() const { return !readOnly_ && !offline_ && !sessionRuns() && doc_.canUndo(); }
-    bool canRedo() const { return !readOnly_ && !offline_ && !sessionRuns() && doc_.canRedo(); }
+    // While a session runs only what was done in it can be undone (Live Ops
+    // design 4.3): the cars, switch or job go back, logged as another move,
+    // and the log is never undone. Steps from before it wait until it is
+    // paused or over. Starting, pausing and ending a session aren't steps.
+    bool canUndo() const;
+    bool canRedo() const;
+    // Who the log says took a move back (our user id).
+    void setOpsUser(const QString& userId) { opsUser_ = userId; }
 
     // Operating sessions (Live Ops design 4.3; the server's ws/opsGuard.ts).
     // While one runs in the shared layout, an edit sends only what it
@@ -174,7 +184,8 @@ signals:
     // or the layout is in a form this version can't read (kUnreadableDocCode).
     void ended(int code, const QString& reason);
     // Access went down to view only and the server's copy lacks some of our
-    // edits: they're in notTaken(), for saving.
+    // edits, or a session runs that doesn't allow the ones made offline
+    // (notTakenForSession): they're in notTaken(), for saving.
     void editsNotTaken();
 
 private:
@@ -192,6 +203,9 @@ private:
     void dropStalePeers();
     // Back in step after starting again read only: whether the server kept everything of ours.
     void checkNothingDropped();
+    // Back in step with offline edits while a session runs: it takes none of
+    // them, so they are kept for saving (editsNotTaken).
+    void holdOfflineBack();
 
     // Starting again from the server's copy after an ops refusal.
     void reloadFromServer();
@@ -228,6 +242,30 @@ private:
     };
     std::optional<Before> before_;
     std::optional<merge::Snapshot> notTaken_;
+    bool notTakenForSession_ = false;
+    // The steps made in sessions, and in setting one up (its crew, name and
+    // clock), beside the document's own: `depth` is how many of those there
+    // were, so that both undo in the order they were made.
+    struct OpsPast {
+        saveload::OpsStep step;
+        bool setup = false;  // only the session's record: gone once it runs
+        int depth = 0;
+    };
+    std::vector<OpsPast> opsUndo_, opsRedo_;
+    // A session runs: the steps from before it, which wait.
+    std::size_t opsUndoWaiting_ = 0, opsRedoWaiting_ = 0;
+    bool ranBefore_ = false;
+    bool followedSessions_ = false;  // the last edit's layout had sessions
+    int deadRedo_ = 0;  // the document's redo steps that a later change made in a session ended
+    QString opsUser_;
+    void forgetSteps();
+    // A session started or stopped running (ours or anyone's).
+    void followSession();
+    // An edit to the records alone, by the session's own rules.
+    void sendOps(const core::Map& before, const core::Map& map, bool step, bool setup);
+    bool opsUndoNext() const;
+    bool opsRedoNext() const;
+    bool stepOps(bool redo);
     QString cacheDir_;
     QTimer* saveDocTimer_ = nullptr;
 };

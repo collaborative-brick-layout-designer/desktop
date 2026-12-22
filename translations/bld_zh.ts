@@ -7050,6 +7050,10 @@
         <translation>运营场次</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>在本场次中，把它移出轨道由其他角色负责。</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>打印…</translation>
     </message>
@@ -7624,6 +7628,10 @@
     <message>
         <source>Send out</source>
         <translation>派出</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>再次派出</translation>
     </message>
     <message>
         <source>Done</source>
@@ -9928,6 +9936,10 @@ Save anyway?</source>
     <message>
         <source>Your changes were sent</source>
         <translation>你的更改已发送</translation>
+    </message>
+    <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>“%1”中正在进行运营场次，不允许你离线时所做的修改，因此服务器没有接收这些修改。你已恢复实时连接。不会丢失任何内容：可以将修改另存为新布局，或放弃它们。</translation>
     </message>
     <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>

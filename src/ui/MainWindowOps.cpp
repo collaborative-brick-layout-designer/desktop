@@ -19,6 +19,7 @@
 #include "StatusMessages.h"
 
 #include "../rendering/SceneBuilder.h"
+#include "../saveload/OpsStep.h"
 #include "../track/Paperwork.h"
 
 #include <QDateTime>
@@ -29,6 +30,9 @@
 #include <QTimer>
 
 #include <QUndoStack>
+
+#include <algorithm>
+#include <iterator>
 
 namespace bld::ui {
 
@@ -62,7 +66,19 @@ void MainWindow::setupOps() {
     opsClockTimer_->setInterval(1000);
     connect(opsClockTimer_, &QTimer::timeout, this, &MainWindow::refreshOpsClock);
     connect(opsPanel_, &LiveOpsPanel::changed, this, [this](const edit::OpsChange& change, const QString& what) {
-        if (core::Map* map = mapView_->currentMap()) mapView_->undoStack()->push(new edit::OpsCommand(*map, change, what));
+        core::Map* map = mapView_->currentMap();
+        if (!map) return;
+        if (edit::turnsSession(*map, change)) {
+            turnSession(change, {}, what);
+            return;
+        }
+        // (The log first, and not in the step: it is only ever added to.)
+        edit::OpsChange step = change, log;
+        const auto isLog = [](const edit::OpsChange::Record& r) { return r.list == QLatin1String("opsLog"); };
+        std::copy_if(change.records.begin(), change.records.end(), std::back_inserter(log.records), isLog);
+        std::erase_if(step.records, isLog);
+        if (!log.isEmpty()) edit::OpsCommand(*map, log, what).redo();
+        mapView_->undoStack()->push(new edit::OpsCommand(*map, step, what));
     });
     connect(opsPanel_, &LiveOpsPanel::carLeaves, this, [this](const QString& car, const edit::OpsChange& change, const QString& what) {
         core::Map* map = mapView_->currentMap();
@@ -75,16 +91,8 @@ void MainWindow::setupOps() {
         mapView_->undoStack()->push(new edit::OpsCommand(*map, change, what));
         mapView_->undoStack()->endMacro();
     });
-    // Ending a session and putting every car back: one step.
-    connect(opsPanel_, &LiveOpsPanel::sessionStep, this,
-            [this](const edit::OpsChange& change, const track::CutChange& cars, const QString& what) {
-                core::Map* map = mapView_->currentMap();
-                if (!map) return;
-                mapView_->undoStack()->beginMacro(what);
-                if (!cars.isEmpty()) mapView_->undoStack()->push(new edit::CutCommand(*map, cars, what));
-                mapView_->undoStack()->push(new edit::OpsCommand(*map, change, what));
-                mapView_->undoStack()->endMacro();
-            });
+    // Ending a session and putting every car back.
+    connect(opsPanel_, &LiveOpsPanel::sessionStep, this, &MainWindow::turnSession);
     connect(opsPanel_, &LiveOpsPanel::told, this,
             [this](const QString& text) { statusBar()->showMessage(text, 5000); });
     // The people the live layout is shared with, for the crew.
@@ -124,10 +132,44 @@ void MainWindow::setupOps() {
     });
     connect(mapView_, &MapView::mapLoaded, this, [this] {
         opsLocked_.reset(); // (another layout, or the live one again)
+        mapView_->holdUndo(false);
         refreshOps();
     });
     connect(mapView_->undoStack(), &QUndoStack::indexChanged, this, [this](int) { refreshOps(); });
     refreshOps();
+}
+
+void MainWindow::turnSession(const edit::OpsChange& change, const track::CutChange& cars, const QString& what) {
+    core::Map* map = mapView_->currentMap();
+    if (!map) return;
+    QUndoStack* stack = mapView_->undoStack();
+    if (live_ && live_->active()) {
+        // (SyncSession sees what it is, and keeps no undo step of it.)
+        stack->beginMacro(what);
+        if (!cars.isEmpty()) stack->push(new edit::CutCommand(*map, cars, what));
+        stack->push(new edit::OpsCommand(*map, change, what));
+        stack->endMacro();
+        return;
+    }
+    // Starting, pausing and ending a session is no undo step: a session that
+    // has run is never taken away again.
+    if (!cars.isEmpty()) edit::CutCommand(*map, cars, what).redo();
+    edit::OpsCommand(*map, change, what).redo();
+    if (!saveload::runningSession(map->sidecar).isEmpty()) mapView_->endSessionSetupSteps();
+    stack->resetClean();
+    // Everything that follows the layout follows this too.
+    emit stack->indexChanged(stack->index());
+}
+
+void MainWindow::pauseCopiedSession() {
+    core::Map* map = mapView_->currentMap();
+    if (map && saveload::pauseSessions(map->sidecar) > 0) refreshOps();
+}
+
+void MainWindow::refreshUndoActions() {
+    if (!undoAct_ || !redoAct_) return;  // (the menus come after the panels)
+    undoAct_->setEnabled(mapView_->canUndoStep());
+    redoAct_->setEnabled(mapView_->canRedoStep());
 }
 
 void MainWindow::setOpsClockNow(std::function<double()> now) {
@@ -191,6 +233,7 @@ void MainWindow::refreshOps() {
                                      OpsText::banner(st.running->name, st.reach.role) };
     }
     mapView_->setOpsLock(lock);
+    if (trainsPanel_) trainsPanel_->setTrackHeld(lock && lock->reach.role != QLatin1String("host"));
     // On this computer alone nothing else holds the lock: a step that
     // changed the track or the sheets while a session runs is taken back.
     // (Live, SyncSession sends only the ops records and puts the rest back.)
@@ -209,6 +252,8 @@ void MainWindow::refreshOps() {
         }
         opsLocked_ = now;
     } else if (!lock) opsLocked_.reset();
+    mapView_->holdUndo(lock && !live);
+    refreshUndoActions();
     if (live)
         live_->session().setOpsCrew(
             lock && live_->readOnly()

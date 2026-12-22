@@ -168,14 +168,13 @@ bool MapView::setSwitch(const QString& key, int exit) {
         const std::optional<int> was = map_->sidecar.switchStates.contains(key)
                                            ? std::optional<int>(map_->sidecar.switchStates.value(key))
                                            : std::nullopt;
-        undoStack_->beginMacro(tr("Set a switch"));
+        // (The log first, and not in the step: it is only ever added to.)
+        edit::OpsCommand(*map_,
+                         edit::switchLog({ opsLock_->reach, opsLock_->session, opsLock_->userId }, key, was,
+                                         to, QDateTime::currentMSecsSinceEpoch()),
+                         tr("Set a switch"))
+            .redo();
         undoStack_->push(new edit::SetSwitchStatesCommand(*map_, change, tr("Set a switch")));
-        undoStack_->push(
-            new edit::OpsCommand(*map_,
-                                 edit::switchLog({ opsLock_->reach, opsLock_->session, opsLock_->userId },
-                                                 key, was, to, QDateTime::currentMSecsSinceEpoch()),
-                                 tr("Set a switch")));
-        undoStack_->endMacro();
         return true;
     }
     undoStack_->push(new edit::SetSwitchStatesCommand(*map_, change, tr("Set a switch")));

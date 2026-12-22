@@ -224,7 +224,7 @@ StockDialog::StockDialog(const core::RollingStock& initial, bool isNew, parts::P
 
     problem_ = new QLabel(tr("The front truck must be ahead of the rear one, and both within the car’s length."), this);
     problem_->setWordWrap(true);
-    problem_->setStyleSheet(QStringLiteral("color: #B91C1C;"));
+    problem_->setProperty("tone", QStringLiteral("bad"));
     v->addWidget(problem_);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
     save_ = buttons->addButton(isNew ? tr("Add car") : tr("Save"), QDialogButtonBox::AcceptRole);

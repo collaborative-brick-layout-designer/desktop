@@ -7096,6 +7096,10 @@
         <translation>Sessione</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>Toglierlo dal binario spetta a un altro ruolo in questa sessione.</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>Stampa…</translation>
     </message>
@@ -7670,6 +7674,10 @@
     <message>
         <source>Send out</source>
         <translation>Fai partire</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>Fai ripartire</translation>
     </message>
     <message>
         <source>Done</source>
@@ -9982,6 +9990,10 @@ Salvare comunque?</translation>
     <message>
         <source>Your changes were sent</source>
         <translation>Le tue modifiche sono state inviate</translation>
+    </message>
+    <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>In «%1» è in corso una sessione di esercizio, che non permette le modifiche fatte mentre eri offline, quindi il server non le ha accettate. Sei di nuovo in diretta. Non si perde nulla: salva le modifiche come nuovo layout o lasciale perdere.</translation>
     </message>
     <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>

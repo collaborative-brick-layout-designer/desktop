@@ -114,7 +114,7 @@ PrintPaperworkDialog::PrintPaperworkDialog(const Paperwork::Source& source, Pape
     openAfter_->setChecked(true);
     v->addWidget(openAfter_);
     error_ = note(QString(), this, QStringLiteral("opsPrintError"));
-    error_->setStyleSheet(QStringLiteral("color: #b00020;"));
+    error_->setProperty("tone", QStringLiteral("bad"));
     error_->hide();
     v->addWidget(error_);
 

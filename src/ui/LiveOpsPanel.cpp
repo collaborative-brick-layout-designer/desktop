@@ -1,14 +1,17 @@
 #include "LiveOpsPanel.h"
 
 #include "OpsText.h"
+#include "PanelFocus.h"
 #include "PrintPaperworkDialog.h"
 #include "TrainDialogs.h"
 
 #include "../core/Ids.h"
 #include "../core/Map.h"
 #include "../edit/venue/VenueUnits.h"
+#include "../saveload/SidecarIO.h"
 #include "help/HelpButton.h"
 
+#include <QApplication>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QCollator>
@@ -153,9 +156,23 @@ void LiveOpsPanel::showEvent(QShowEvent* e) {
 void LiveOpsPanel::later() {
     if (waiting_) return;
     waiting_ = true;
-    QTimer::singleShot(0, this, [this] {
+    drawSoon(0);
+}
+
+void LiveOpsPanel::drawSoon(int ms) {
+    QTimer::singleShot(ms, this, [this] {
+        if (!waiting_) return;
+        // Someone is picking from one of its lists: a change from someone
+        // else would shut it under them, so it waits.
+        // (A list opens in a window of its own, so isAncestorOf doesn't see it.)
+        const QWidget* open = QApplication::activePopupWidget();
+        while (open && open != this) open = open->parentWidget();
+        if (open) {
+            drawSoon(200);
+            return;
+        }
         // (Worked out while it shows.)
-        if (waiting_ && isVisible()) rebuild();
+        if (isVisible()) rebuild();
         waiting_ = false;
     });
 }
@@ -208,16 +225,28 @@ void LiveOpsPanel::addMade() {
     later();
 }
 
-void LiveOpsPanel::delivered(const QString& car) {
-    if (!map_ || readOnly_) return;
+bool LiveOpsPanel::leavesLayout(const QString& car) const {
     const auto to = view_.to.constFind(car);
     const auto* p = to == view_.to.constEnd() ? nullptr : view_.place(to->place);
-    const bool leaves = p && p->place.value(QLatin1String("spots")).toArray().isEmpty();
-    const auto c = edit::turnedCar(*map_, car, leaves ? p->id : QString());
+    return p && p->place.value(QLatin1String("spots")).toArray().isEmpty();
+}
+
+bool LiveOpsPanel::mayDeliver(const QString& car) const {
+    if (!session_.running || !leavesLayout(car)) return true;
+    const core::Train* at = track::standingIn(car, view_.trains);
+    return !at || track::mayMove(session_.reach, at->id, saveload::trainToJson(*at).value(QLatin1String("position")));
+}
+
+void LiveOpsPanel::delivered(const QString& car) {
+    if (!map_ || readOnly_ || !mayDeliver(car)) return;
+    const bool leaves = leavesLayout(car);
+    const auto c = edit::turnedCar(*map_, car, leaves ? view_.to.value(car).place : QString());
     if (c.isEmpty()) return;
     if (leaves) emit carLeaves(car, c, tr("Delivered"));
     else change(c, tr("Delivered"));
 }
+
+QString LiveOpsPanel::anotherRoles() { return tr("Taking it off the track is another role’s in this session."); }
 
 void LiveOpsPanel::addJob() {
     if (!map_ || readOnly_) return;
@@ -258,21 +287,19 @@ void LiveOpsPanel::rebuild() {
         sessionSeen_ = true;
         tab_ = Tab::Session;
     }
-    if (!session_.current) ending_ = false;
+    // (Someone else may end it while the question is open: it isn't about the next one.)
+    if (!session_.current || session_.current->id != ending_) ending_.clear();
     if (print_) print_->setSource(paperSource());
     // The field being typed in: kept, with what's typed, when it is still there.
-    QString focused;
+    const PanelFocus focus(scroll_->widget());
     QString typed;
     bool typedIn = false;
     int cursor = 0;
     if (QWidget* had = scroll_->widget())
-        if (auto* f = focusWidget(); f && had->isAncestorOf(f) && f->hasFocus()) {
-            focused = f->objectName();
-            if (auto* line = qobject_cast<QLineEdit*>(f)) {
-                typed = line->text();
-                typedIn = line->isModified();
-                cursor = line->cursorPosition();
-            }
+        if (auto* line = qobject_cast<QLineEdit*>(QApplication::focusWidget()); line && had->isAncestorOf(line)) {
+            typed = line->text();
+            typedIn = line->isModified();
+            cursor = line->cursorPosition();
         }
     const int at = scroll_->verticalScrollBar()->value();
     auto* page = new QWidget;
@@ -287,8 +314,16 @@ void LiveOpsPanel::rebuild() {
     }
     scroll_->setWidget(page);
     scroll_->verticalScrollBar()->setValue(at);
-    if (auto* line = typedIn ? page->findChild<QLineEdit*>(focused) : nullptr) {
-        line->setFocus();
+    // What was used last keeps the focus; when it isn't on this page, the
+    // way back, or the tab, so the keyboard stays in the panel.
+    QWidget* now = focus.restore(page);
+    if (!now && !focus.name().isEmpty()) {
+        now = page->findChild<QWidget*>(QStringLiteral("opsBack"));
+        for (auto* b : page->findChildren<QPushButton*>())
+            if (!now && b->isChecked()) now = b;
+        if (now) now->setFocus(Qt::OtherFocusReason);
+    }
+    if (auto* line = typedIn && now && now->objectName() == focus.name() ? qobject_cast<QLineEdit*>(now) : nullptr) {
         line->setText(typed);
         line->setModified(true);
         line->setCursorPosition(cursor);
@@ -406,9 +441,11 @@ void LiveOpsPanel::buildCars(QVBoxLayout* v) {
         col->addWidget(note(OpsText::next(view_, s.id), row, QStringLiteral("opsCarNext")));
         auto* actions = new QHBoxLayout;
         if (!readOnly_ && view_.routing.arrived.contains(s.id) && view_.pockets.contains(s.id)) {
-            auto* b = button(tr("Delivered"), QStringLiteral("opsDelivered"), row);
-            connect(b, &QPushButton::clicked, this, [this, id = s.id] { delivered(id); });
-            actions->addWidget(b);
+            if (mayDeliver(s.id)) {
+                auto* b = button(tr("Delivered"), QStringLiteral("opsDelivered"), row);
+                connect(b, &QPushButton::clicked, this, [this, id = s.id] { delivered(id); });
+                actions->addWidget(b);
+            } else col->addWidget(note(anotherRoles(), row, QStringLiteral("opsNotYours")));
         }
         if (view_.pockets.contains(s.id)) {
             auto* b = button(tr("Waybill"), QStringLiteral("opsCarWaybill"), row);
@@ -635,9 +672,9 @@ void LiveOpsPanel::buildWaybill(QVBoxLayout* v, const track::Waybill& w) {
     }
     if (readOnly_) return;
     auto* row = new QHBoxLayout;
-    if (!car.isEmpty() && slot > 0) {
-        const auto* p = view_.place(view_.to.value(car).place);
-        const bool leaves = p && p->place.value(QLatin1String("spots")).toArray().isEmpty() && !view_.routing.arrived.contains(car);
+    if (!car.isEmpty() && slot > 0 && !mayDeliver(car)) v->addWidget(note(anotherRoles(), page, QStringLiteral("opsNotYours")));
+    else if (!car.isEmpty() && slot > 0) {
+        const bool leaves = leavesLayout(car) && !view_.routing.arrived.contains(car);
         auto* b = button(leaves ? tr("It has left the layout") : tr("Delivered"), QStringLiteral("opsDelivered"), page);
         b->setToolTip(tr("The waybill turns to its next leg, and the load with it."));
         connect(b, &QPushButton::clicked, this, [this, car] { delivered(car); });
@@ -878,13 +915,13 @@ void LiveOpsPanel::pauseSession() {
 }
 
 void LiveOpsPanel::askEnd() {
-    ending_ = true;
+    if (const auto s = currentSession()) ending_ = s->id;
     later();
 }
 
 void LiveOpsPanel::endSession(bool carsBack) {
     const auto s = currentSession();
-    ending_ = false;
+    ending_.clear();
     if (!map_ || !s || readOnly_) return;
     const edit::SessionStep step = edit::endSession(*map_, s->id, ctx_.userId, carsBack, nowMs());
     if (step.ops.isEmpty()) return;
@@ -936,13 +973,20 @@ void LiveOpsPanel::setCrew(int index, const track::CrewMember& member) {
 void LiveOpsPanel::removeCrew(int index) {
     const auto s = currentSession();
     if (!map_ || !s || readOnly_ || index < 0 || index >= static_cast<int>(s->crew.size())) return;
-    const QString name = s->crew[static_cast<size_t>(index)].name;
+    const track::CrewMember who = s->crew[static_cast<size_t>(index)];
+    const QString name = who.name;
     if (!confirm_(
             tr("Take %1 off this session’s crew? They keep their access to the layout. You can undo this.")
                 .arg(name.isEmpty() ? tr("this person") : name)))
         return;
-    std::vector<track::CrewMember> crew = s->crew;
-    crew.erase(crew.begin() + index);
+    // (As it is now: someone may have changed it while the question was open.)
+    std::vector<track::CrewMember> crew;
+    for (const auto& x : edit::sessionsOf(*map_))
+        if (x.id == s->id) crew = x.crew;
+    const QJsonArray gone = edit::crewJson({ who });
+    const auto at = std::find_if(crew.begin(), crew.end(), [&](const track::CrewMember& c) { return edit::crewJson({ c }) == gone; });
+    if (at == crew.end()) return;
+    crew.erase(at);
     change(edit::setSession(*map_, s->id, { { QStringLiteral("crew"), edit::crewJson(crew) } }),
            tr("Change the crew"));
 }
@@ -1044,7 +1088,7 @@ void LiveOpsPanel::buildSession(QVBoxLayout* v) {
         row->addStretch(1);
         col->addLayout(row);
     }
-    if (ending_ && canEdit) {
+    if (ending_ == s.id && canEdit) {
         auto* end = card(QStringLiteral("opsEndDialog"), head);
         auto* ec = columnOf(end);
         ec->addWidget(bold(tr("End “%1”?").arg(s.name), end));
@@ -1067,7 +1111,7 @@ void LiveOpsPanel::buildSession(QVBoxLayout* v) {
         ec->addWidget(back);
         auto* cancel = button(tr("Cancel"), QStringLiteral("opsEndCancel"), end);
         connect(cancel, &QPushButton::clicked, this, [this] {
-            ending_ = false;
+            ending_.clear();
             later();
         });
         ec->addWidget(cancel);
@@ -1210,8 +1254,9 @@ void LiveOpsPanel::buildBoard(QVBoxLayout* v, const track::OpsSession& s, bool b
         row->addWidget(
             note(j.name.isEmpty() ? tr("A job") : j.name, box, QStringLiteral("opsBoardJob_") + j.id), 1);
         row->addWidget(note(OpsText::jobStatus(st), box, QStringLiteral("opsBoardStatus_") + j.id));
-        if (board && canEdit && running && st != QLatin1String("out") && st != QLatin1String("done")) {
-            auto* b = button(tr("Send out"), QStringLiteral("opsBoardSend_") + j.id, box);
+        if (board && canEdit && running && st != QLatin1String("out")) {
+            auto* b = button(st == QLatin1String("done") ? tr("Send out again") : tr("Send out"),
+                             QStringLiteral("opsBoardSend_") + j.id, box);
             connect(b, &QPushButton::clicked, this,
                     [this, id = j.id] { sendJob(id, QStringLiteral("out")); });
             row->addWidget(b);

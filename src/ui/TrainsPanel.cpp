@@ -1,6 +1,7 @@
 #include "TrainsPanel.h"
 
 #include "FitChecksList.h"
+#include "PanelFocus.h"
 #include "ServerLibrary.h"
 #include "TrainDialogs.h"
 
@@ -189,6 +190,12 @@ void TrainsPanel::setServerLibrary(ServerLibrary* library) {
 void TrainsPanel::setReadOnly(bool readOnly) {
     if (readOnly_ == readOnly) return;
     readOnly_ = readOnly;
+    rebuild();
+}
+
+void TrainsPanel::setTrackHeld(bool held) {
+    if (trackHeld_ == held) return;
+    trackHeld_ = held;
     rebuild();
 }
 
@@ -465,10 +472,12 @@ void TrainsPanel::saveToRoster(const QString& stockId, const QString& orgSlug) {
 }
 
 void TrainsPanel::rebuild() {
+    const PanelFocus focus(widget());
     clearRows(trainList_);
     clearRows(stockList_);
     const bool editable = map_ && !readOnly_;
-    newTrain_->setEnabled(editable);
+    const bool moves = editable && !trackHeld_;
+    newTrain_->setEnabled(moves);
     newStock_->setEnabled(editable);
     fromRoster_->setEnabled(editable);
     importModel_->setEnabled(editable);
@@ -530,7 +539,7 @@ void TrainsPanel::rebuild() {
         factLabel->setObjectName(QStringLiteral("stockFacts"));
         factLabel->setWordWrap(true);
         v->addWidget(factLabel);
-        if (editable) {
+        if (moves) {
             auto* onTrack = new QHBoxLayout;
             auto* place = new QPushButton(standing ? tr("Move") : tr("Put on the track"), row);
             place->setObjectName(QStringLiteral("carPlace"));
@@ -559,6 +568,8 @@ void TrainsPanel::rebuild() {
             loadRow->addWidget(help::withHelp(load, QStringLiteral("ops.load"), row));
             loadRow->addStretch(1);
             v->addLayout(loadRow);
+        }
+        if (editable) {
             auto* actions = new QHBoxLayout;
             auto* change = new QPushButton(tr("Change"), row);
             change->setObjectName(QStringLiteral("stockChange"));
@@ -583,20 +594,22 @@ void TrainsPanel::rebuild() {
                 save->setMenu(menu);
                 actions->addWidget(save);
             }
-            auto* del = new QPushButton(tr("Delete"), row);
-            del->setObjectName(QStringLiteral("stockDelete"));
-            connect(del, &QPushButton::clicked, this, [this, id = s.id] { removeStock(id); });
-            actions->addWidget(del);
+            if (moves || !standing) {
+                auto* del = new QPushButton(tr("Delete"), row);
+                del->setObjectName(QStringLiteral("stockDelete"));
+                connect(del, &QPushButton::clicked, this, [this, id = s.id] { removeStock(id); });
+                actions->addWidget(del);
+            }
             actions->addStretch(1);
             v->addLayout(actions);
         }
         stockList_->insertWidget(at++, row);
     }
-    placeCars_->setVisible(editable && !ticked_.isEmpty());
+    placeCars_->setVisible(moves && !ticked_.isEmpty());
     placeCars_->setEnabled(hasTrack);
     placeCars_->setToolTip(hasTrack ? QString() : tr("There’s no track on this layout yet."));
     placeCars_->setText(ticked_.size() == 1 ? tr("Put this car on the track") : tr("Put these %1 cars on the track, coupled").arg(ticked_.size()));
-    makeTrain_->setVisible(editable && !ticked_.isEmpty());
+    makeTrain_->setVisible(moves && !ticked_.isEmpty());
     makeTrain_->setText(ticked_.size() == 1 ? tr("Make a train of this car") : tr("Make a train of these %1 cars").arg(ticked_.size()));
 
     // The fit checks for the trains on the track.
@@ -654,10 +667,10 @@ void TrainsPanel::rebuild() {
         else if (placed->offTrack) st = tr("Runs off the end of the track");
         else st = tr("On the track");
         state->setText(st + QStringLiteral(" · ") + tr("%n car(s)", nullptr, static_cast<int>(t.units.size())));
-        if (t.position && (!placed || placed->offTrack)) state->setStyleSheet(QStringLiteral("color: #B91C1C; font-weight: 600;"));
-        else if (t.position) state->setStyleSheet(QStringLiteral("color: #15803D; font-weight: 600;"));
+        if (t.position && (!placed || placed->offTrack)) state->setProperty("tone", QStringLiteral("bad"));
+        else if (t.position) state->setProperty("tone", QStringLiteral("good"));
         v->addWidget(state);
-        if (editable) {
+        if (moves) {
             auto* actions = new QHBoxLayout;
             const bool isPlacing = placing_ == t.id;
             auto* place = new QPushButton(isPlacing ? tr("Click the track…") : t.position ? tr("Move") : tr("Put on the track"), row);
@@ -701,6 +714,7 @@ void TrainsPanel::rebuild() {
         }
         trainList_->insertWidget(at++, row);
     }
+    focus.restore(widget());
 }
 
 }  // namespace bld::ui

@@ -186,6 +186,11 @@ void OpsCommand::redo() {
     done_ = true;
 }
 
+bool OpsCommand::setsUpSession() const {
+    return !records_.empty() && cars_.empty()
+           && std::all_of(records_.begin(), records_.end(), [](const RecordStep& r) { return r.list == QLatin1String("opsSessions"); });
+}
+
 void OpsCommand::undo() { apply(false, false); }
 
 OpsChange newWaybill(const core::Map& map, const QString& id, const QString& car, const std::vector<track::WaybillLeg>& legs, const QString& from) {

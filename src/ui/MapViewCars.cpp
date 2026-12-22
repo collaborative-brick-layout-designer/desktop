@@ -181,23 +181,24 @@ void MapView::endCarDrag(QPoint globalPos) {
         const edit::OpsChange log =
             edit::moveLog({ opsLock_->reach, opsLock_->session, opsLock_->userId }, m.change,
                           map_->sidecar.trains, QDateTime::currentMSecsSinceEpoch());
-        undoStack_->beginMacro(what);
+        // (The log first, and not in the step: it is only ever added to.)
+        edit::OpsCommand(*map_, log, what).redo();
         undoStack_->push(new edit::CutCommand(*map_, m.change, what));
-        undoStack_->push(new edit::OpsCommand(*map_, log, what));
-        undoStack_->endMacro();
     } else if (!m.change.isEmpty()) undoStack_->push(new edit::CutCommand(*map_, m.change, what));
     if (!text.isEmpty()) showStatus(text, 4000);
 }
 
+bool MapView::carsChange() const {
+    return !runReadOnly_ && (!opsLock_ || opsLock_->reach.role == QLatin1String("host"));
+}
+
 void MapView::setCarLoad(const QString& stockId, const QString& load) {
-    if (!map_ || runReadOnly_) return;
-    if (opsLock_ && !opsLock_->reach.all) return; // (only the host's and the owner's in a session)
+    if (!map_ || !carsChange()) return;
     undoStack_->push(new edit::SetLoadCommand(*map_, stockId, load, tr("Change load")));
 }
 
 void MapView::takeCarOff(const QString& stockId) {
-    if (!map_ || runReadOnly_) return;
-    if (opsLock_ && !opsLock_->reach.all) return; // (only the host's and the owner's in a session)
+    if (!map_ || !carsChange()) return;
     const auto stock = track::stockById(map_->sidecar);
     const auto trains = track::settleTrains(map_->sidecar.trains, stock);
     const track::TrackNetwork net = track::trackNetworkOf(*map_, parts_);
@@ -217,8 +218,9 @@ QMenu* MapView::makeCarMenu(const QString& stockId) {
     const int others = at ? static_cast<int>(at->units.size()) - 1 : 0;
     menu->addSection(stockLabel(s) + QStringLiteral(" · ") + (others == 0 ? tr("On its own") : tr("Coupled to %n other(s)", nullptr, others)));
     // In a running session only the host and the owner change a car's load
-    // or take it off the track (the rest move it within their role).
-    const bool mayChange = !opsLock_ || opsLock_->reach.all;
+    // or take it off the track (the rest, a dispatcher too, move it within
+    // their role).
+    const bool mayChange = carsChange();
     auto* load = mayChange ? menu->addMenu(tr("Load")) : nullptr;
     if (load) {
         for (const auto& [key, label] :

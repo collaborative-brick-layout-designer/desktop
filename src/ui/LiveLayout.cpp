@@ -88,6 +88,7 @@ void LiveLayout::setUser(const QString& userId, const QString& displayName, cons
     user_ = { userId, displayName.isEmpty() ? QStringLiteral("Desktop") : displayName,
               sync::presence::colorFor(userId, layoutId) };
     layoutId_ = layoutId;
+    session_.setOpsUser(userId);
     schedulePresence();
 }
 

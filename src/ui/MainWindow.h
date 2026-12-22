@@ -39,6 +39,8 @@ class QComboBox;
 class QJsonObject;
 
 namespace bld::core { struct Venue; class Map; struct SavedView; struct Module; }
+namespace bld::edit { struct OpsChange; }
+namespace bld::track { struct CutChange; }
 namespace bld::sync {
 struct ConnectResult;
 class EventStream;
@@ -306,6 +308,12 @@ private:
     void refreshPlaces();
     void setupOps();
     void refreshOps();
+    // Start, pause, carry on or end a session (its cars put back too): no undo step.
+    void turnSession(const edit::OpsChange& change, const track::CutChange& cars, const QString& what);
+    // The layout here is a copy now (saved as a new one, or no longer live):
+    // a session that ran in the one it came from is paused in it.
+    void pauseCopiedSession();
+    void refreshUndoActions();
     // The fast clock in the status bar while a session runs or stands paused (phase 5 spec 4).
     void refreshOpsClock();
     void setupOpsSessions(); // (after live_ is made)
@@ -401,6 +409,8 @@ protected:
     virtual void openSourceLive(const import::LayoutSource& source);
     bool newDocument();            // File > New; false when the user cancels the save prompt
     bool writeMapTo(const QString& path);
+    bool writeMapFile(const QString& path);
+    bool savingAs_ = false;  // File › Save As: under another name, a copy
 private:
     int     cleanUndoIndex_ = 0;   // index at which the stack is "clean"
     QAction* undoAct_ = nullptr;

@@ -18,12 +18,15 @@
 
 #include <gtest/gtest.h>
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QPointer>
 #include <QPushButton>
+#include <QTest>
 #include <QUndoStack>
 
 using namespace bld;
@@ -277,4 +280,72 @@ TEST(LiveOpsUi, NoDeadEndsACarsMenuAndLookingOnly) {
     EXPECT_EQ(a.map().sidecar.rollingStock.at(0).opsHold, true);
     a.view->undoStack()->undo();
     EXPECT_FALSE(a.map().sidecar.rollingStock.at(0).opsHold.has_value());
+}
+
+// Keyboard only: the panel is drawn again after every change, and the
+// button or list just used keeps the focus, on the same row.
+TEST(LiveOpsUi, TheKeyboardKeepsItsPlaceWhenThePanelIsDrawnAgain) {
+    App a;
+    for (const char* name : { "One", "Two", "Three" }) ASSERT_FALSE(a.job(QLatin1String(name), {}).isEmpty());
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Jobs);
+    a.panel->drawNow();
+    a.w.activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(&a.w));
+    const QString row = QStringLiteral("opsJob_") + a.panel->view().jobs.back().id;
+    auto* up = a.in<QPushButton>(row, QStringLiteral("opsUp"));
+    ASSERT_TRUE(up);
+    up->setFocus();
+    ASSERT_TRUE(up->hasFocus());
+    const auto focused = [&](const QString& name) {
+        const auto* w = a.in<QWidget>(row, name);  // (drawn first: it is another widget then)
+        return w && w == QApplication::focusWidget();
+    };
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    a.panel->drawNow();
+    EXPECT_EQ(a.panel->view().jobs[1].name, QStringLiteral("Three"));
+    EXPECT_TRUE(focused(QStringLiteral("opsUp")));
+    // At the top it can't go further up: the focus stays on its row.
+    if (QApplication::focusWidget()) QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    a.panel->drawNow();
+    EXPECT_EQ(a.panel->view().jobs[0].name, QStringLiteral("Three"));
+    auto* card = a.find<QWidget>(row);
+    ASSERT_TRUE(card);
+    EXPECT_TRUE(QApplication::focusWidget() && card->isAncestorOf(QApplication::focusWidget()));
+
+    // A list on the second car's row, not the first's.
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Cars);
+    auto* home = a.in<QComboBox>(QStringLiteral("opsCar_c2"), QStringLiteral("opsHome"));
+    ASSERT_TRUE(home);
+    home->setFocus();
+    QTest::keyClick(home, Qt::Key_Down);
+    a.panel->drawNow();
+    home = a.in<QComboBox>(QStringLiteral("opsCar_c2"), QStringLiteral("opsHome"));
+    ASSERT_TRUE(home);
+    EXPECT_EQ(QApplication::focusWidget(), home);
+}
+
+// In a shared session others change the layout all the time: a list that is
+// open to pick from stays open, and the panel catches up once it is shut.
+TEST(LiveOpsUi, AnOpenListStaysOpenWhileSomeoneElseMakesAChange) {
+    App a;
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Cars);
+    a.panel->drawNow();
+    a.w.activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(&a.w));
+    QPointer<QComboBox> home = a.in<QComboBox>(QStringLiteral("opsCar_c1"), QStringLiteral("opsHome"));
+    ASSERT_TRUE(home);
+    home->showPopup();
+    ASSERT_TRUE(QApplication::activePopupWidget());
+    a.map().sidecar.rollingStock[1].number = QStringLiteral("909");
+    a.panel->setMap(&a.map());  // (as the window does on every change)
+    QTest::qWait(50);
+    ASSERT_TRUE(home);
+    EXPECT_TRUE(QApplication::activePopupWidget());
+    home->hidePopup();
+    const auto shown = [&] {
+        for (auto* l : a.panel->widget()->findChildren<QLabel*>())
+            if (l->text().contains(QStringLiteral("909"))) return true;
+        return false;
+    };
+    EXPECT_TRUE(QTest::qWaitFor(shown, 3000));
 }

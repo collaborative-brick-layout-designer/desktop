@@ -141,6 +141,10 @@ TEST(OpsSessionCommands, ACrewMovesOnlyWhatTheirJobReachesAndEachMoveIsLogged) {
     apply(
         m,
         edit::startSession(m, QStringLiteral("os-1"), QStringLiteral("u1"), QStringLiteral("L1"), 2000).ops);
+    // Out since the last session: waiting again when a new one starts.
+    EXPECT_EQ(edit::jobsWithStatus(m).front().second, QStringLiteral("waiting"));
+    EXPECT_TRUE(edit::sessionState(m, QStringLiteral("u2"), QStringLiteral("L1"), false).reach.trains.isEmpty());
+    apply(m, edit::setJobStatus(m, QStringLiteral("j1"), QStringLiteral("out"), QStringLiteral("os-1"), QStringLiteral("u1"), 2500));
 
     const auto st = edit::sessionState(m, QStringLiteral("u2"), QStringLiteral("L1"), false);
     EXPECT_EQ(st.reach.role, QStringLiteral("crew"));

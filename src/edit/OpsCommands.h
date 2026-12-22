@@ -46,6 +46,8 @@ public:
     OpsCommand(core::Map& map, const OpsChange& change, const QString& text, QUndoCommand* parent = nullptr);
     void undo() override;
     void redo() override;
+    // Only a session's own record: its crew, name or clock, or a new one.
+    bool setsUpSession() const;
 
 private:
     struct RecordStep {
