@@ -20,6 +20,7 @@
 
 #include <QApplication>
 #include <QComboBox>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
@@ -427,4 +428,28 @@ TEST(PaperworkUi, TheFastClockRunsWithTheSessionAndStopsWhenPaused) {
     a.w.setOpsClockNow([&now] { return now; });
     EXPECT_EQ(clock->text(), QStringLiteral("Fast clock 07:00 (×4) · paused"));
     EXPECT_EQ(a.find<QLabel>(QStringLiteral("opsSessionClock"))->text(), QStringLiteral("Fast clock 07:00 (×4) · paused"));
+}
+
+// Closed while the clock ran and just after the panel was drawn again, the
+// app crashed: the page it had let go of went on ticking without the panel.
+TEST(PaperworkUi, TheFastClockStopsWithThePanel) {
+    int asked = 0;
+    {
+        App a;
+        a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
+        a.click(QStringLiteral("opsSessionNew"));
+        a.pick(QStringLiteral("opsClockFast"), 4);
+        a.click(QStringLiteral("opsSessionStart"));
+        a.panel->setClockNow([&asked] {
+            ++asked;
+            return 0.0;
+        });
+        ASSERT_TRUE(a.find<QLabel>(QStringLiteral("opsSessionClock")));
+        a.panel->drawNow();
+    }
+    asked = 0;
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < 1300) QApplication::processEvents(QEventLoop::AllEvents, 20);
+    EXPECT_EQ(asked, 0);
 }

@@ -1378,7 +1378,9 @@ void LiveOpsPanel::buildClock(QVBoxLayout* col, QWidget* head, const track::OpsS
         if (s.status == QLatin1String("running")) {
             auto* timer = new QTimer(now);
             timer->setInterval(1000);
-            connect(timer, &QTimer::timeout, now, tick);
+            // (The panel's own: a page it has let go of can outlive it for a
+            // moment, and would tick on without it.)
+            connect(timer, &QTimer::timeout, this, tick);
             timer->start();
         }
         col->addWidget(now);
