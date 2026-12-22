@@ -11,6 +11,7 @@
 //
 // The library read is never changed: everything is written to another folder.
 
+#include "HdRelief.h"
 #include "geom/Mesh.h"
 #include "parts/PartsLibrary.h"
 
@@ -42,6 +43,8 @@ struct Placement {
     double angle = 0.0;
     QPointF offset;
     double height = 0.0;
+    // Where a piece at `piece` of a part goes when the part is placed here.
+    Placement of(const Placement& piece) const;
 };
 
 // The placement the part's own <LDraw> block gives, for the part turned by
@@ -74,10 +77,19 @@ QByteArray withPixelsPerStud(const QByteArray& xml, QString* error = nullptr);
 // What the overrides file says about one part ("2889.7"). See
 // scripts/hd-parts/README.md for the file.
 struct Override {
+    // Another LDraw part on this one: a tile in a road plate's recess. Placed
+    // in the main part's own LDraw coordinates, in its color unless it has one.
+    struct Piece {
+        QString ldraw;
+        std::optional<int> color;
+        Placement at;
+    };
     QString ldraw;                    // the LDraw file to draw instead of <part>.dat
     std::optional<int> color;         // LDraw color code instead of the one in the name
     std::optional<Placement> place;   // instead of the <LDraw> block's
     std::optional<QString> sleeper;   // instead of <SleeperID>; "" for none
+    QVector<Piece> add;
+    std::optional<Relief::Kind> heights;  // instead of what the mesh says; needs `why`
     QString skip;                     // not drawn, and why
     QString why;                      // how the match was confirmed
     QString look;                     // what looked wrong to whoever compared the pictures
@@ -94,7 +106,14 @@ inline constexpr double kMinIou = 0.95;
 inline constexpr double kMaxBoxOffPx = 1.0;       // .gif pixels
 inline constexpr double kMaxCentroidOffPx = 0.5;  // .gif pixels
 inline constexpr double kMaxConnectionOffStuds = 0.25;
-inline constexpr double kMaxDeltaE = 15.0;
+// Old pictures use older, brighter shades of LDraw's colors and new ones the
+// official ones, so a color may differ in shade but not in kind: its hue (in
+// degrees of Lab), its lightness, and whether it is a gray.
+inline constexpr double kMaxHueOff = 45.0;
+inline constexpr double kMaxLightnessOff = 40.0;
+// Pixels of the .gif, joined, that are see-through on the HD picture and solid
+// on the old one, away from its edges. A stud's hole is 16.
+inline constexpr int kMaxSeeThroughPx = 8;
 // How much better the new picture may match the old one turned or mirrored
 // than as it is. Symmetric parts match (almost) equally well both ways.
 inline constexpr double kMaxTurnedGain = 0.02;
@@ -113,8 +132,15 @@ MaskCheck compareMasks(const QImage& hd, const QImage& gif);
 // opaque pixel, in studs; a big number for an empty picture.
 double distanceToOpaque(const QImage& picture, double pxPerStud, QPointF studs);
 
+// The biggest hole in the HD picture where the .gif is solid, in .gif pixels.
+int seeThroughPixels(const QImage& hd, const QImage& gif);
+
+// Each flat color covering a tenth of the HD picture or more, against what
+// the .gif mostly has in the same place: those of another kind.
+QStringList wrongColors(const QImage& hd, const QImage& gif);
+
 // The CIE76 color difference between the two pictures' mean colors, over the
-// pixels both have.
+// pixels both have. For information: LDraw's own colors differ from the old ones.
 double meanColorDifference(const QImage& hd, const QImage& gif);
 
 // Whether the new picture looks like the old one, or more like it turned or
@@ -155,9 +181,12 @@ struct PartResult {
     qint64 pngBytes = 0;
     bool checked = false;
     MaskCheck mask;
+    int seeThrough = 0;
     double deltaE = 0.0;
     OrientationCheck orientation;
     QVector<ConnectionResult> connections;
+    Relief relief;
+    Uphill gifArrows = Uphill::None;  // the old picture's, on a ramp
 };
 
 struct Options {

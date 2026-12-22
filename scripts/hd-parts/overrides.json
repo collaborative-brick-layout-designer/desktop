@@ -8,7 +8,7 @@
     "6024px2.2": {
       "ldraw": "6024p02.dat",
       "why": "LDraw's own keywords give BrickLink 6024px2",
-      "look": "The rocks are green; the old picture has them gray. Slopes and flat areas are the same shade, so the heights are harder to see than in the old picture"
+      "look": "The rocks are green; the old picture has them gray"
     },
     "3857px1.1": {
       "ldraw": "3857p01.dat",
@@ -54,8 +54,7 @@
     "30477px1.7": {
       "ldraw": "30477p01.dat",
       "why": "LDraw's own keywords give BrickLink 30477px1",
-      "angle": 90,
-      "look": "The sloping road: neither picture shows which end is high, so that could not be confirmed"
+      "angle": 90
     },
     "425px1.7": {
       "ldraw": "425p02.dat",
@@ -64,9 +63,10 @@
     },
     "2868b.0": {
       "ldraw": "2869c02.dat",
-      "why": "LDraw's own keywords give BrickLink 2868b",
+      "why": "LDraw's own keywords give BrickLink 2868b; its sloping face is a control panel, not a ramp",
       "z": 132.5,
-      "look": "The vent lines and the LEGO logo are missing: LDraw's part has neither"
+      "look": "The vent lines and the LEGO logo are missing: LDraw's part has neither",
+      "heights": "level"
     },
     "2889.7": {
       "ldraw": "74780-f1.dat",
@@ -123,13 +123,77 @@
       "skip": "LDraw has the 12V transformer, but not with the regulator plugged in"
     },
     "69958p01.8": {
-      "skip": "LDraw has no 69958 with straight stripes"
+      "ldraw": "69958.dat",
+      "add": [
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": 80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 80,
+          "z": 0,
+          "angle": 0
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": -80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079p0f.dat",
+          "x": -80,
+          "z": 0,
+          "angle": 0
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
     },
     "69958p02.8": {
-      "skip": "LDraw has no 69958 with corner stripes"
+      "ldraw": "69958.dat",
+      "add": [
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 0,
+          "z": 80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 80,
+          "z": 0,
+          "angle": 0
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": -80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": -80,
+          "z": 0,
+          "angle": 0
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
     },
     "71772p02.8": {
-      "skip": "LDraw has no 71772 with single stripes"
+      "ldraw": "71772.dat",
+      "angle": 90,
+      "add": [
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 0,
+          "z": 0,
+          "angle": 90
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
     },
     "2358p02.2": {
       "angle": 180,
@@ -157,13 +221,27 @@
     },
     "71772.8": {
       "angle": 90,
-      "why": "Turned to match the old picture",
-      "look": "The recesses are open, with holes through them; the old picture shows them covered"
+      "add": [
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": 0,
+          "angle": 90
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered."
     },
     "71772p01.8": {
       "angle": 90,
-      "why": "Turned to match the old picture",
-      "look": "The recesses are open, with holes through them; the old picture shows them covered"
+      "add": [
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 0,
+          "z": 0,
+          "angle": 90
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
     },
     "4186p01.2": {
       "angle": 180,
@@ -193,32 +271,18 @@
     },
     "2677.7": {
       "x": -320,
-      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the high end is on the right, where the old picture's arrows point",
-      "look": "The old picture's white arrows, which show which way is up, are not on the real part and are gone"
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the high end is on the right, where the old picture's arrows point"
     },
     "2678.7": {
       "angle": 180,
       "x": 320,
-      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the low end is on the left, where it joins the lower part",
-      "look": "The old picture's white arrows, which show which way is up, are not on the real part and are gone"
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the low end is on the left, where it joins the lower part"
     },
     "85976.8": {
       "angle": 22.5,
       "x": 1.2,
       "z": 23.5,
       "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
-    },
-    "69958.8": {
-      "look": "The recesses are open, with holes through them; the old picture shows them covered"
-    },
-    "30473.2": {
-      "look": "Slopes and flat areas are the same shade, so the heights are harder to see than in the old picture"
-    },
-    "6024.2": {
-      "look": "Slopes and flat areas are the same shade, so the heights are harder to see than in the old picture"
-    },
-    "6092.7": {
-      "look": "Slopes and flat areas are the same shade, so the heights are harder to see than in the old picture"
     },
     "U9058C02.7": {
       "look": "The scale on the black dial is missing: LDraw's part has no print there"
@@ -237,6 +301,38 @@
     },
     "2892.7": {
       "look": "LDraw's curve ends 0.3 stud from where the old picture and the connection end"
+    },
+    "69958.8": {
+      "add": [
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": 80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 80,
+          "z": 0,
+          "angle": 0
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": -80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": -80,
+          "z": 0,
+          "angle": 0
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered."
+    },
+    "2359p02.2": {
+      "skip": "LDraw's 2359p02 is a lagoon, not this road; it has no curve with plain white lines"
     }
   }
 }

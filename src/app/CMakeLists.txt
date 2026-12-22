@@ -137,6 +137,9 @@ set_target_properties(bld_import_server PROPERTIES OUTPUT_NAME "bld-import-serve
 add_library(bld_hd_render_lib STATIC
     hdrender/ContactSheet.cpp
     hdrender/HdChecks.cpp
+    hdrender/HdLab.h
+    hdrender/HdRelief.cpp
+    hdrender/HdRelief.h
     hdrender/HdRender.cpp
     hdrender/HdRender.h)
 target_include_directories(bld_hd_render_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

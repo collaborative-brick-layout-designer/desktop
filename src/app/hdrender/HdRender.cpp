@@ -106,7 +106,7 @@ QByteArray pngOf(const QImage& picture) {
 QString titleOf(const import::LDrawLibrary& lib, const QString& file, int hops = 1) {
     QFile f(lib.resolve(file));
     if (!f.open(QIODevice::ReadOnly)) return {};
-    const QString title = QString::fromUtf8(f.readLine()).mid(2).simplified();
+    QString title = QString::fromUtf8(f.readLine()).mid(2).simplified();
     static const QString moved = QStringLiteral("~Moved to ");
     if (hops > 0 && title.startsWith(moved, Qt::CaseInsensitive)) {
         const QString to = title.mid(moved.size());
@@ -238,7 +238,10 @@ void Renderer::check(const QImage& hd, const QImage& gif, const parts::PartMetad
         r.connections << out;
     }
     r.deltaE = meanColorDifference(hd, gif);
-    if (r.deltaE > kMaxDeltaE) r.reasons << QStringLiteral("color: difference %1").arg(r.deltaE, 0, 'f', 1);
+    for (const QString& wrong : wrongColors(hd, gif)) r.reasons << QStringLiteral("color: ") + wrong;
+    r.seeThrough = seeThroughPixels(hd, gif);
+    if (r.seeThrough >= kMaxSeeThroughPx)
+        r.reasons << QStringLiteral("hole: see-through where the old picture is solid (%1 px)").arg(r.seeThrough);
     r.orientation = compareOrientation(hd, gif);
     if (!r.orientation.ok())
         r.reasons << QStringLiteral("orientation: matches better %1 (%2 against %3)")
@@ -292,7 +295,10 @@ PartResult Renderer::draw(const QString& xmlPath) {
 
     r.status = Status::Failed;
     geom::Mesh mesh;
-    if (!add(file, color, over.place.value_or(placementFor(*meta)), mesh, r)) return r;
+    const Placement at = over.place.value_or(placementFor(*meta));
+    if (!add(file, color, at, mesh, r)) return r;
+    for (const Override::Piece& piece : over.add)
+        if (!add(piece.ldraw, piece.color.value_or(color), at.of(piece.at), mesh, r)) return r;
     // Rails that lie on loose sleepers get one at every end, as BlueBrick's
     // LDraw export adds them; the .gif shows them too.
     const QString sleeper = over.sleeper.value_or(meta->ldrawSleeper);
@@ -323,7 +329,29 @@ PartResult Renderer::draw(const QString& xmlPath) {
         return r;
     }
 
-    const QByteArray png = pngOf(hd);
+    // `hd` is what the importer would draw; the picture gets the heights too.
+    const QRectF canvas = canvasFor(gif.size());
+    r.relief = reliefOf(mesh, canvas);
+    if (over.heights && *over.heights != r.relief.kind) {
+        r.relief.kind = *over.heights;
+        if (r.relief.kind != Relief::Kind::Ramp) r.relief.uphill = Uphill::None;
+    }
+    QImage finished = hd;
+    QStringList unseen;
+    if (r.relief.kind != Relief::Kind::Level) {
+        const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
+        const QImage shaded = shadeRelief(hd, heights, r.relief);
+        finished = shaded;
+        drawArrows(finished, r.relief.uphill);
+        if (options_.check) unseen = checkRelief(hd, shaded, finished, heights, r.relief);
+        if (r.relief.kind == Relief::Kind::Ramp) {
+            r.gifArrows = readOldArrows(gif, r.relief.uphill == Uphill::Right || r.relief.uphill == Uphill::Left);
+            if (r.gifArrows != Uphill::None && r.gifArrows != r.relief.uphill)
+                unseen << QStringLiteral("ramp: uphill is %1, the old picture's arrows point %2").arg(uphillId(r.relief.uphill), uphillId(r.gifArrows));
+        }
+    }
+
+    const QByteArray png = pngOf(finished);
     const QString stem = options_.out + QLatin1Char('/') + r.folder + QLatin1Char('/') + r.key;
     if (png.isEmpty() || !QDir().mkpath(QFileInfo(stem).path()) || !writeFile(stem + QStringLiteral(".png"), png)
         || !writeFile(stem + QStringLiteral(".xml"), newXml)) {
@@ -332,7 +360,10 @@ PartResult Renderer::draw(const QString& xmlPath) {
     }
     r.pngBytes = png.size();
     r.status = Status::Rendered;
-    if (options_.check) check(hd, gif, *meta, r);
+    if (options_.check) {
+        check(hd, gif, *meta, r);
+        r.reasons << unseen;
+    }
     return r;
 }
 
@@ -344,6 +375,10 @@ Placement placementFor(const parts::PartMetadata& meta, double orientation, QPoi
     p.offset = QPointF(centerStuds.x(), -centerStuds.y()) * kLduPerStud + turned(meta.ldrawTranslation, -orientation);
     p.height = meta.ldrawPreferredHeight;
     return p;
+}
+
+Placement Placement::of(const Placement& piece) const {
+    return { angle + piece.angle, offset + turned(piece.offset, -angle), height + piece.height };
 }
 
 void place(const geom::Mesh& part, const Placement& at, geom::Mesh& out) {
@@ -444,6 +479,30 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
         fail(error, parse.error != QJsonParseError::NoError ? parse.errorString() : QStringLiteral("no \"parts\" object"));
         return std::nullopt;
     }
+    // A placement's own fields; false when `name` isn't one of them.
+    const auto placeField = [](Placement& at, const QString& name, const QJsonValue& v) {
+        if (!v.isDouble()) return false;
+        if (name == QLatin1String("angle")) at.angle = v.toDouble();
+        else if (name == QLatin1String("x")) at.offset.setX(v.toDouble());
+        else if (name == QLatin1String("z")) at.offset.setY(v.toDouble());
+        else if (name == QLatin1String("height")) at.height = v.toDouble();
+        else return false;
+        return true;
+    };
+    const auto readPieces = [&](const QJsonArray& list, QVector<Override::Piece>& to) {
+        for (const QJsonValue& v : list) {
+            Override::Piece piece;
+            const QJsonObject fields = v.toObject();
+            for (auto f = fields.begin(); f != fields.end(); ++f) {
+                if (f.key() == QLatin1String("ldraw") && f.value().isString()) piece.ldraw = f.value().toString();
+                else if (f.key() == QLatin1String("color") && f.value().isDouble()) piece.color = f.value().toInt();
+                else if (!placeField(piece.at, f.key(), f.value())) return false;
+            }
+            if (piece.ldraw.isEmpty()) return false;
+            to << piece;
+        }
+        return !list.isEmpty();
+    };
     Overrides out;
     const QJsonObject all = doc.object().value(QStringLiteral("parts")).toObject();
     for (auto part = all.begin(); part != all.end(); ++part) {
@@ -451,26 +510,41 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
         const QJsonObject fields = part.value().toObject();
         Placement at;
         bool placed = false;
-        for (auto f = fields.begin(); f != fields.end(); ++f) {
-            const QString name = f.key();
-            const bool text = f.value().isString(), number = f.value().isDouble();
-            if (name == QLatin1String("ldraw") && text) o.ldraw = f.value().toString();
-            else if (name == QLatin1String("skip") && text) o.skip = f.value().toString();
-            else if (name == QLatin1String("why") && text) o.why = f.value().toString();
-            else if (name == QLatin1String("look") && text) o.look = f.value().toString();
-            else if (name == QLatin1String("sleeper") && text) o.sleeper = f.value().toString();
-            else if (name == QLatin1String("color") && number) o.color = f.value().toInt();
-            else if (name == QLatin1String("angle") && number) at.angle = f.value().toDouble(), placed = true;
-            else if (name == QLatin1String("x") && number) at.offset.setX(f.value().toDouble()), placed = true;
-            else if (name == QLatin1String("z") && number) at.offset.setY(f.value().toDouble()), placed = true;
-            else if (name == QLatin1String("height") && number) at.height = f.value().toDouble(), placed = true;
-            else {
-                fail(error, QStringLiteral("%1: \"%2\" is not a field, or has the wrong type").arg(part.key(), name));
+        const auto read = [&](const QString& name, const QJsonValue& v) {
+            if (placeField(at, name, v)) {
+                placed = true;
+                return true;
+            }
+            if (name == QLatin1String("add")) return v.isArray() && readPieces(v.toArray(), o.add);
+            if (name == QLatin1String("color")) {
+                o.color = v.toInt();
+                return v.isDouble();
+            }
+            const QString text = v.toString();
+            if (name == QLatin1String("ldraw")) o.ldraw = text;
+            else if (name == QLatin1String("skip")) o.skip = text;
+            else if (name == QLatin1String("why")) o.why = text;
+            else if (name == QLatin1String("look")) o.look = text;
+            else if (name == QLatin1String("sleeper")) o.sleeper = text;
+            else if (name == QLatin1String("heights")) {
+                for (const auto kind : { Relief::Kind::Level, Relief::Kind::Raised, Relief::Kind::Ramp })
+                    if (text == reliefId(kind)) o.heights = kind;
+                return o.heights.has_value();
+            } else return false;
+            return v.isString();
+        };
+        for (auto f = fields.begin(); f != fields.end(); ++f)
+            if (!read(f.key(), f.value())) {
+                fail(error, QStringLiteral("%1: \"%2\" is not a field, or its value is wrong").arg(part.key(), f.key()));
                 return std::nullopt;
             }
-        }
-        if (fields.isEmpty() || (!o.skip.isEmpty() && !o.ldraw.isEmpty())) {
+        const bool changes = !o.ldraw.isEmpty() || !o.add.isEmpty() || o.heights.has_value();
+        if (fields.isEmpty() || (!o.skip.isEmpty() && changes)) {
             fail(error, QStringLiteral("%1: nothing to do, or both drawn and skipped").arg(part.key()));
+            return std::nullopt;
+        }
+        if (changes && o.why.isEmpty()) {
+            fail(error, QStringLiteral("%1: no \"why\"").arg(part.key()));
             return std::nullopt;
         }
         if (placed) o.place = at;
@@ -511,6 +585,16 @@ QJsonObject Report::toJson() const {
         if (!p.look.isEmpty()) o[QStringLiteral("look")] = p.look;
         if (p.gifSize.isValid()) o[QStringLiteral("gif")] = QJsonArray{ p.gifSize.width(), p.gifSize.height() };
         if (p.pngBytes > 0) o[QStringLiteral("pngBytes")] = p.pngBytes;
+        if (p.relief.kind != Relief::Kind::Level) {
+            QJsonObject heights{ { QStringLiteral("kind"), reliefId(p.relief.kind) },
+                                 { QStringLiteral("riseLdu"), rounded(p.relief.riseLdu, 0) },
+                                 { QStringLiteral("riseBricks"), rounded(p.relief.riseLdu / 24.0, 1) } };
+            if (p.relief.kind == Relief::Kind::Ramp) {
+                heights[QStringLiteral("uphill")] = uphillId(p.relief.uphill);
+                heights[QStringLiteral("oldArrows")] = uphillId(p.gifArrows);
+            }
+            o[QStringLiteral("heights")] = heights;
+        }
         if (p.checked) {
             QJsonArray connections;
             for (const auto& c : p.connections)
@@ -525,6 +609,7 @@ QJsonObject Report::toJson() const {
                 { QStringLiteral("iou"), rounded(p.mask.iou, 4) },
                 { QStringLiteral("boxOffPx"), p.mask.boxOffPx },
                 { QStringLiteral("centroidOffPx"), rounded(p.mask.centroidOffPx, 3) },
+                { QStringLiteral("seeThroughPx"), p.seeThrough },
                 { QStringLiteral("deltaE"), rounded(p.deltaE, 2) },
                 { QStringLiteral("match"), rounded(p.orientation.asIs, 4) },
                 { QStringLiteral("matchTurned"), rounded(p.orientation.turned, 4) },

@@ -2,11 +2,14 @@
 // libraries. The libraries here are tiny made-up ones, written to a
 // temporary folder.
 
+#include "app/hdrender/HdLab.h"
 #include "app/hdrender/HdRender.h"
 #include "core/Brick.h"
 #include "import/GifWriter.h"
+#include "import/mesh/MeshRasterize.h"
 #include "parts/BrickPlacement.h"
 #include "parts/PartsLibrary.h"
+#include "ui/ImportPipeline.h"
 
 #include <QDir>
 #include <QFile>
@@ -15,8 +18,12 @@
 #include <QJsonArray>
 #include <QPainter>
 #include <QTemporaryDir>
+#include <QTransform>
 
 #include <gtest/gtest.h>
+
+#include <array>
+#include <cmath>
 
 using namespace bld;
 
@@ -209,6 +216,13 @@ TEST(HdOverrides, ReadsTheFieldsAndRefusesTypos) {
     EXPECT_TRUE(why.contains(QStringLiteral("anlge")));
     EXPECT_FALSE(hdrender::readOverrides(R"({"parts":{"1.4":{"ldraw":"a.dat","skip":"b"}}})"));
     EXPECT_FALSE(hdrender::readOverrides("{"));
+    // Heights can be forced or left out, with a reason.
+    const auto h = hdrender::readOverrides(R"({"parts":{"a.0":{"heights":"level","why":"w"}}})");
+    ASSERT_TRUE(h);
+    EXPECT_EQ(h->value(QStringLiteral("a.0")).heights, hdrender::Relief::Kind::Level);
+    EXPECT_FALSE(hdrender::readOverrides(R"({"parts":{"a.0":{"heights":"level"}}})"));
+    EXPECT_FALSE(hdrender::readOverrides(R"({"parts":{"a.0":{"heights":"hilly","why":"w"}}})"));
+    EXPECT_FALSE(hdrender::readOverrides(R"({"parts":{"a.0":{"why":"w","add":[{"x":1}]}}})"));
 }
 
 // The file the pilot uses is valid.
@@ -243,10 +257,37 @@ TEST(HdChecks, FindsTheDistanceToThePicture) {
     EXPECT_GT(hdrender::distanceToOpaque(picture(8, 8, {}), 32, {}), 1000.0);
 }
 
-TEST(HdChecks, SeesAnotherColor) {
-    const QImage gif = picture(8, 8, { { QRect(0, 0, 8, 8), kRed } });
-    EXPECT_NEAR(hdrender::meanColorDifference(picture(32, 32, { { QRect(0, 0, 32, 32), kRed } }), gif), 0.0, 1e-9);
-    EXPECT_GT(hdrender::meanColorDifference(picture(32, 32, { { QRect(0, 0, 32, 32), QColor(0, 0, 180) } }), gif), hdrender::kMaxDeltaE);
+// The old pictures' own shades of LDraw's colors are fine; another color isn't.
+TEST(HdChecks, AShadeIsFineAnotherColorIsNot) {
+    const auto all = [](int size, QColor c) { return picture(size, size, { { QRect(0, 0, size, size), c } }); };
+    const auto wrong = [&](QColor now, QColor old) { return !hdrender::wrongColors(all(32, now), all(8, old)).isEmpty(); };
+    EXPECT_FALSE(wrong(QColor(0x1E5AA8), QColor(0x0033B2)));  // blue
+    EXPECT_FALSE(wrong(QColor(0x58AB41), QColor(0x00E614)));  // bright green
+    EXPECT_FALSE(wrong(QColor(0x8A928D), QColor(0xC1C2C1)));  // light gray
+    EXPECT_FALSE(wrong(QColor(0x545955), QColor(0x635F52)));  // dark gray
+    EXPECT_FALSE(wrong(QColor(0x545955), QColor(163, 165, 169)));  // the same in a photo
+    EXPECT_FALSE(wrong(QColor(0x1B2A34), QColor(0x212121)));  // black
+    EXPECT_TRUE(wrong(QColor(0x1E5AA8), QColor(160, 208, 168)));  // a beach plate's land drawn as sea
+    EXPECT_TRUE(wrong(QColor(0x1E5AA8), QColor(0xC1C2C1)));       // a lagoon where the road is
+    EXPECT_TRUE(wrong(QColor(0xF4F4F4), QColor(0x212121)));
+    // Only part of the picture wrong, the rest right.
+    const QImage gif = picture(8, 8, { { QRect(0, 0, 8, 8), kRed }, { QRect(0, 0, 4, 8), kWhite } });
+    const QImage hd = picture(32, 32, { { QRect(0, 0, 32, 32), kRed }, { QRect(0, 0, 16, 32), QColor(0x1E5AA8) } });
+    EXPECT_EQ(hdrender::wrongColors(hd, gif), QStringList(QStringLiteral("#1e5aa8 where the old picture has #ffffff")));
+    // Still reported as a number.
+    EXPECT_GT(hdrender::meanColorDifference(hd, gif), 15.0);
+}
+
+TEST(HdChecks, FindsAHoleTheOldPictureDoesNotHave) {
+    const QImage gif = picture(40, 40, { { QRect(0, 0, 40, 40), kRed } });
+    QImage hd = picture(160, 160, { { QRect(0, 0, 160, 160), kRed } });
+    EXPECT_EQ(hdrender::seeThroughPixels(hd, gif), 0);
+    for (int y = 80; y < 96; ++y)
+        for (int x = 80; x < 96; ++x) hd.setPixelColor(x, y, Qt::transparent);
+    EXPECT_EQ(hdrender::seeThroughPixels(hd, gif), 16);
+    EXPECT_TRUE(hdrender::compareMasks(hd, gif).ok());  // which the overlap lets pass
+    // Something missing at the edge is the overlap's business.
+    EXPECT_EQ(hdrender::seeThroughPixels(picture(160, 160, { { QRect(8, 0, 152, 160), kRed } }), gif), 0);
 }
 
 // The shapes match either way round; only the picture on them shows it.
@@ -260,6 +301,161 @@ TEST(HdChecks, SeesAPartTurnedOrMirrored) {
     EXPECT_EQ(hdrender::compareOrientation(hd(QRect(36, 4, 24, 12)), gif).turnedHow, QStringLiteral("mirrored left to right"));
     // A plain plate looks the same every way: nothing to report.
     EXPECT_TRUE(hdrender::compareOrientation(hd(QRect(0, 0, 64, 64)), picture(16, 16, { { QRect(0, 0, 16, 16), kRed } })).ok());
+}
+
+// ----- Heights and slopes ---------------------------------------------------------
+
+namespace {
+
+// Four corners (LDU; x right, z down the picture, y up) as two triangles.
+void face(geom::Mesh& m, std::array<geom::Vec3, 4> c, QColor color = QColor(0, 124, 64)) {
+    for (const auto& [a, b, d] : { std::array<size_t, 3>{ 0, 1, 2 }, std::array<size_t, 3>{ 0, 2, 3 } }) {
+        geom::Triangle t;
+        t.v[0] = c[a];
+        t.v[1] = c[b];
+        t.v[2] = c[d];
+        t.color = color;
+        m.tris.push_back(t);
+    }
+}
+void box(geom::Mesh& m, double x0, double z0, double x1, double z1, double y) {
+    face(m, { { { x0, y, z0 }, { x1, y, z0 }, { x1, y, z1 }, { x0, y, z1 } } });
+}
+// 16 x 4 studs, rising 96 LDU to the right, turned clockwise.
+geom::Mesh ramp(int quarterTurns) {
+    geom::Mesh m;
+    face(m, { { { -160, 0, -40 }, { 160, 96, -40 }, { 160, 96, 40 }, { -160, 0, 40 } } }, QColor(0x8A928D));
+    for (auto& t : m.tris)
+        for (auto& v : t.v)
+            for (int i = 0; i < quarterTurns; ++i) v = { -v.z, v.y, v.x };
+    return m;
+}
+const QRectF kRampAlong(-8, -2, 16, 4), kRampAcross(-2, -8, 4, 16), kPlate(-8, -8, 16, 16);
+
+QImage flat(const geom::Mesh& mesh, const QRectF& canvas) {
+    import::RasterizeOptions opt = ui::geometryRasterOptions(hdrender::kHdPxPerStud);
+    opt.canvasStuds = canvas;
+    return import::rasterizeMeshTopDown(mesh, opt).image.convertToFormat(QImage::Format_ARGB32);
+}
+double lightness(const QImage& image, double x, double y) {
+    return hdrender::toLab(image.pixel(int((x + 8) * 32), int((y + 8) * 32)))[0];
+}
+
+}  // namespace
+
+TEST(HdRelief, ARampsArrowsPointUphillEachWay) {
+    using hdrender::Uphill;
+    const Uphill ways[] = { Uphill::Right, Uphill::Down, Uphill::Left, Uphill::Up };
+    for (int turn = 0; turn < 4; ++turn) {
+        const geom::Mesh mesh = ramp(turn);
+        const QRectF canvas = turn % 2 == 0 ? kRampAlong : kRampAcross;
+        const auto r = hdrender::reliefOf(mesh, canvas);
+        ASSERT_EQ(r.kind, hdrender::Relief::Kind::Ramp) << turn;
+        EXPECT_EQ(r.uphill, ways[turn]) << turn;
+        EXPECT_NEAR(r.riseLdu, 96, 4);
+        const QImage plain = flat(mesh, canvas);
+        const auto heights = hdrender::heightsOf(mesh, canvas, 32);
+        const QImage shaded = hdrender::shadeRelief(plain, heights, r);
+        QImage finished = shaded;
+        hdrender::drawArrows(finished, r.uphill);
+        EXPECT_EQ(hdrender::readArrows(finished, shaded, 32), ways[turn]) << turn;
+        EXPECT_EQ(hdrender::checkRelief(plain, shaded, finished, heights, r), QStringList()) << turn;
+        // No arrow, or one the wrong way: turned, or a mirrored picture.
+        EXPECT_FALSE(hdrender::checkRelief(plain, shaded, shaded, heights, r).isEmpty()) << turn;
+        for (const Uphill wrong : ways) {
+            if (wrong == ways[turn]) continue;
+            QImage bad = shaded;
+            hdrender::drawArrows(bad, wrong);
+            EXPECT_FALSE(hdrender::checkRelief(plain, shaded, bad, heights, r).isEmpty()) << turn;
+        }
+        const QImage mirrored = finished.transformed(turn % 2 == 0 ? QTransform(-1, 0, 0, 1, 0, 0) : QTransform(1, 0, 0, -1, 0, 0));
+        EXPECT_FALSE(hdrender::checkRelief(plain, shaded, mirrored, heights, r).isEmpty()) << turn;
+        // Clear of the ends, where it connects.
+        EXPECT_EQ(finished.copy(0, 0, turn % 2 == 0 ? 64 : finished.width(), turn % 2 == 0 ? finished.height() : 64),
+                  shaded.copy(0, 0, turn % 2 == 0 ? 64 : finished.width(), turn % 2 == 0 ? finished.height() : 64));
+    }
+}
+
+TEST(HdRelief, ArrowsShowOnAWhitePart) {
+    QImage part = picture(512, 128, { { QRect(0, 0, 512, 128), kWhite } });
+    const QImage before = part;
+    hdrender::drawArrows(part, hdrender::Uphill::Left);
+    EXPECT_EQ(hdrender::readArrows(part, before, 32), hdrender::Uphill::Left);
+}
+
+// The old monorail ramps' arrows: halves, either side of the rail.
+TEST(HdRelief, ReadsTheOldPicturesArrows) {
+    QImage gif = picture(256, 32, { { QRect(0, 0, 256, 32), QColor(194, 194, 194) } });
+    for (int x = 60; x <= 120; x += 15)
+        for (int i = 0; i < 8; ++i)
+            for (int w = 0; w < 2; ++w) {
+                gif.setPixelColor(x + i + w, 4 + i, kWhite);
+                gif.setPixelColor(x + i + w, 27 - i, kWhite);
+            }
+    EXPECT_EQ(hdrender::readOldArrows(gif, true), hdrender::Uphill::Right);
+    EXPECT_EQ(hdrender::readOldArrows(gif.transformed(QTransform().rotate(180)), true), hdrender::Uphill::Left);
+    EXPECT_EQ(hdrender::readOldArrows(gif.transformed(QTransform().rotate(90)), false), hdrender::Uphill::Down);
+    EXPECT_EQ(hdrender::readOldArrows(picture(256, 32, { { QRect(0, 0, 256, 32), kRed } }), true), hdrender::Uphill::None);
+}
+
+// Studs, rails and plates are not heights.
+TEST(HdRelief, AnOrdinaryPartStaysExactlyAsItWas) {
+    geom::Mesh m;
+    box(m, -160, -160, 160, 160, 0);
+    for (int x = -150; x < 160; x += 20) box(m, x - 6, -6, x + 6, 6, 4);
+    box(m, -160, 40, 160, 60, 16);     // a rail
+    box(m, 0, -160, 160, -80, 8);      // a plate on it
+    box(m, 100, 100, 112, 112, 200);   // a mast
+    const auto r = hdrender::reliefOf(m, kPlate);
+    EXPECT_EQ(r.kind, hdrender::Relief::Kind::Level);
+    const QImage plain = flat(m, kPlate);
+    EXPECT_EQ(hdrender::shadeRelief(plain, hdrender::heightsOf(m, kPlate, 32), r), plain);
+}
+
+TEST(HdRelief, ARaisedPlateShowsItsLevelsAndSlopesEachWayRound) {
+    // Ground, a block 3 bricks high with a drop on two sides, and slopes down
+    // to the left and to the bottom.
+    geom::Mesh m;
+    box(m, -160, -160, 160, 160, 0);
+    box(m, -40, -160, 160, 0, 72);
+    face(m, { { { -100, 0, -160 }, { -40, 72, -160 }, { -40, 72, 0 }, { -100, 0, 0 } } });
+    face(m, { { { -40, 72, 0 }, { 100, 72, 0 }, { 100, 0, 60 }, { -40, 0, 60 } } });
+    const auto r = hdrender::reliefOf(m, kPlate);
+    ASSERT_EQ(r.kind, hdrender::Relief::Kind::Raised);
+    EXPECT_NEAR(r.baseLdu, 0, 0.5);
+    EXPECT_NEAR(r.riseLdu, 72, 0.5);
+    EXPECT_EQ(r.uphill, hdrender::Uphill::None);
+    const QImage plain = flat(m, kPlate);
+    const auto heights = hdrender::heightsOf(m, kPlate, 32);
+    const QImage shaded = hdrender::shadeRelief(plain, heights, r);
+    EXPECT_EQ(shaded.pixel(20, 480), plain.pixel(20, 480));  // the ground's own color
+    const double ground = lightness(shaded, -7, 7), top = lightness(shaded, 4, -5);
+    const double left = lightness(shaded, -3.5, -5), down = lightness(shaded, 1, 1.5), foot = lightness(shaded, 6.5, 0.05);
+    EXPECT_GT(top - ground, 4);
+    EXPECT_GT(top - left, 4);
+    EXPECT_GT(top - down, 4);
+    EXPECT_GT(std::abs(left - down), 2);  // the light
+    EXPECT_GT(ground - foot, 10);         // the shadow at the drop
+    EXPECT_EQ(hdrender::checkRelief(plain, shaded, shaded, heights, r), QStringList());
+    // The check sees a picture without it.
+    const QStringList missing = hdrender::checkRelief(plain, plain, plain, heights, r);
+    EXPECT_TRUE(missing.join(QLatin1Char(';')).contains(QStringLiteral("8 px/stud")));
+    EXPECT_TRUE(missing.join(QLatin1Char(';')).contains(QStringLiteral("32 px/stud")));
+    // Turned on the map the light comes from elsewhere; the light alone must
+    // not outweigh what is the same every way round.
+    EXPECT_LT(std::abs(left - down), 0.8 * std::min(top - left, top - down));
+}
+
+// None of this is in what Tools > Import draws.
+TEST(HdRelief, TheImportersPicturesAreUntouched) {
+    const auto opt = ui::geometryRasterOptions(32);
+    EXPECT_FALSE(opt.canvasStuds.has_value());
+    const geom::Mesh mesh = ramp(0);
+    const auto normal = import::rasterizeMeshTopDown(mesh, opt);
+    auto same = opt;
+    same.canvasStuds = normal.spriteStuds;
+    EXPECT_EQ(import::rasterizeMeshTopDown(mesh, same).image, normal.image);
+    for (const QPoint p : { QPoint(100, 40), QPoint(400, 80) }) EXPECT_EQ(normal.image.pixelColor(p), QColor(0x8A928D));
 }
 
 // ----- The run ------------------------------------------------------------------
@@ -320,6 +516,26 @@ TEST_F(HdRender, SaysWhyAPartIsSkippedOrFailed) {
     is("group.4", Status::Skipped, "a set of other parts");
     is("1.99", Status::Failed, "no color 99");
     is("hole.4", Status::Failed, "nothere.dat");
+}
+
+// A road plate's recess with a tile in it, placed with the plate.
+TEST_F(HdRender, DrawsAnAssembly) {
+    // 1.dat with a hole of 1 x 1 stud, and a white tile for it.
+    write(ldraw(QStringLiteral("parts/open.dat")),
+          "0 Open\r\n" + quad(16, -40, -20, 0, 20) + quad(16, 20, -20, 40, 20) + quad(16, 0, -20, 20, 0) + quad(15, -40, 0, -20, 20, -1));
+    write(ldraw(QStringLiteral("parts/tile.dat")), "0 Tile\r\n" + quad(16, -10, -10, 10, 10));
+    const auto open = part(run(R"("1.4":{"ldraw":"open.dat","why":"w"})"), QStringLiteral("1.4"));
+    EXPECT_EQ(QImage(out(QStringLiteral("1.4.png"))).pixelColor(80, 16).alpha(), 0);
+    EXPECT_EQ(open.status, hdrender::Status::Rendered);
+
+    const auto closed = part(run(R"("1.4":{"ldraw":"open.dat","why":"w","add":[{"ldraw":"tile.dat","x":10,"z":10}]})"), QStringLiteral("1.4"));
+    EXPECT_TRUE(closed.reasons.isEmpty()) << closed.reasons.join(QLatin1Char(';')).toStdString();
+    EXPECT_EQ(QImage(out(QStringLiteral("1.4.png"))).pixelColor(80, 16), kRed);
+    // Turned with the plate, and in its own color.
+    run(R"("1.4":{"ldraw":"open.dat","why":"w","angle":180,"add":[{"ldraw":"tile.dat","x":10,"z":10,"color":15}]})");
+    EXPECT_EQ(QImage(out(QStringLiteral("1.4.png"))).pixelColor(48, 48), kWhite);
+    // A tile LDraw doesn't have fails the part.
+    EXPECT_EQ(part(run(R"("1.4":{"why":"w","add":[{"ldraw":"none.dat"}]})"), QStringLiteral("1.4")).status, hdrender::Status::Failed);
 }
 
 TEST_F(HdRender, FlagsAPartDrawnTheWrongWayRound) {

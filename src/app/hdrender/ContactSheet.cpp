@@ -42,6 +42,12 @@ figcaption { font-size: 12px; color: var(--soft); }
 .old img { image-rendering: pixelated; }
 .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: none; }
 body.cross .pic svg { display: block; }
+.group { grid-column: 1 / -1; font-size: 20px; margin-top: 8px; }
+[hidden] { display: none !important; }
+.map, .turns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.map img, .turns img { display: block; max-width: 100%; height: auto; }
+.turns { margin-top: 10px; }
+@media (max-width: 600px) { .turns { display: grid; grid-template-columns: 1fr 1fr; } }
 .tag { display: inline-block; border: 1px solid currentColor; border-radius: 99px; padding: 0 9px; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
 article.first { border: 2px solid var(--bad); }
 .big .pair { grid-template-columns: 1fr; }
@@ -60,7 +66,7 @@ article.first { border: 2px solid var(--bad); }
 <div class="bar">
 <label>Folder <select id="folder"><option value="">All</option></select></label>
 <label>Show <select id="show">
-<option value="">Everything</option><option value="look">Look at these first</option><option value="drawn">Drawn</option><option value="passed">Passed</option><option value="failing">Failed a check</option>
+<option value="">Everything</option><option value="heights">Heights and slopes</option><option value="look">Failed or looked wrong</option><option value="drawn">Drawn</option><option value="passed">Passed</option><option value="failing">Failed a check</option>
 <option value="skipped">Skipped</option><option value="open">Not chosen yet</option><option value="redo">To redo</option></select></label>
 <label><input type="checkbox" id="cross"> Connections</label>
 <button id="export">Export choices (JSON)</button>
@@ -78,10 +84,10 @@ try { choices = JSON.parse(localStorage.getItem(store)) || {}; } catch { /* priv
 const save = () => { try { localStorage.setItem(store, JSON.stringify(choices)); } catch { /* as above */ } };
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const id = p => p.folder + '/' + p.part;
-const colorOnly = p => p.reasons.length > 0 && p.reasons.every(r => r.startsWith('color:'));
-// What to show first: wrong or odd-looking, then only the color off, then fine, then not drawn.
-const rank = p => p.status === 'skipped' ? 3 : p.look || (p.reasons.length && !colorOnly(p)) ? 0 : p.reasons.length ? 1 : 2;
-const tags = ['Look at this first', 'Only the color differs', 'Passed', 'Not drawn'];
+// What to show first: heights and slopes, then failed or odd-looking, then fine, then not drawn.
+const rank = p => p.status === 'skipped' ? 3 : p.heights ? 0 : p.look || p.reasons.length ? 1 : 2;
+const groups = ['Heights and slopes', 'Look at these first', 'Passed', 'Not drawn'];
+const tagOf = p => p.status === 'skipped' ? ['Not drawn', 'soft'] : p.reasons.length ? ['Failed a check', 'bad'] : p.look ? ['Checks passed, but looked wrong by eye', 'bad'] : ['Passed', 'good'];
 const state = p => p.status === 'skipped' ? 'skipped' : p.reasons.length ? 'failing' : 'passed';
 
 function crosses(p) {
@@ -111,11 +117,30 @@ function picture(p, src, kind, caption) {
   return el('figure', {}, box, el('figcaption', { textContent: caption }));
 }
 
+function mapSize(p, src, caption) {
+  return el('figure', {}, el('img', { src, alt: `${caption} picture of ${p.part} at map size`, width: p.gif[0], height: p.gif[1], loading: 'lazy' }),
+    el('figcaption', { textContent: `${caption}, map size` }));
+}
+
+// Parts turn on the map: the highest raised baseplate, each way round.
+function turns() {
+  const p = report.parts.filter(q => q.hd && q.heights?.kind === 'raised' && q.gif[0] === q.gif[1])
+    .sort((a, b) => b.heights.riseLdu - a.heights.riseLdu || b.gif[0] - a.gif[0])[0];
+  if (!p) return '';
+  const four = el('div', { className: 'turns' }, ...[0, 90, 180, 270].map(d => {
+    const img = el('img', { src: p.hd, alt: `${p.part} turned ${d} degrees`, width: p.gif[0], height: p.gif[1] });
+    img.style.transform = `rotate(${d}deg)`;
+    return el('figure', {}, img, el('figcaption', { textContent: `Turned ${d}°` }));
+  }));
+  return el('article', { className: 'big' }, el('h2', { textContent: `The same picture turned on the map: ${p.part}` }), el('div', { textContent: p.name }), four);
+}
+
 function card(p) {
   const s = state(p);
   const c = el('article', {});
-  c.classList.toggle('first', rank(p) === 0);
-  c.append(el('div', { className: 'tag ' + ['bad', 'soft', 'good', 'soft'][rank(p)], textContent: tags[rank(p)] }));
+  const [tag, kind] = tagOf(p);
+  c.classList.toggle('first', kind === 'bad');
+  c.append(el('div', { className: 'tag ' + kind, textContent: tag }));
   c.append(el('h2', { textContent: `${p.folder} / ${p.part}` }), el('div', { textContent: p.name }));
   if (p.ldraw) c.append(el('div', { className: 'soft', textContent: `LDraw ${p.ldraw}: ${p.ldrawTitle}` }));
   if (p.why) c.append(el('div', { className: 'soft', textContent: `Why this one: ${p.why}` }));
@@ -124,16 +149,20 @@ function card(p) {
     if (p.hd) pair.append(picture(p, p.hd, 'new', 'HD'));
     const bigger = el('button', { type: 'button', textContent: 'Bigger' });
     bigger.onclick = () => { bigger.textContent = c.classList.toggle('big') ? 'Smaller' : 'Bigger'; };
-    c.append(pair, bigger);
+    c.append(pair);
+    if (p.heights) c.append(el('div', { className: 'map' }, mapSize(p, p.old, 'Old'), mapSize(p, p.hd, 'HD')));
+    c.append(bigger);
   }
+  if (p.heights) c.append(el('div', { textContent: p.heights.kind === 'ramp'
+    ? `Ramp: climbs ${p.heights.riseBricks} bricks, uphill is ${p.heights.uphill}` + (p.heights.oldArrows !== 'none' ? `; the old picture's arrows point ${p.heights.oldArrows}` : '')
+    : `Raised: up to ${p.heights.riseBricks} bricks over the ground` }));
   if (p.check) {
     const k = p.check;
     c.append(el('div', { className: 'numbers', textContent:
-      `Shape overlap ${k.iou.toFixed(3)} · box off ${k.boxOffPx} px · center off ${k.centroidOffPx.toFixed(2)} px · color ΔE ${k.deltaE.toFixed(1)} · match ${k.match.toFixed(2)} (best other way round ${k.matchTurned.toFixed(2)})` }));
+      `Shape overlap ${k.iou.toFixed(3)} · box off ${k.boxOffPx} px · center off ${k.centroidOffPx.toFixed(2)} px · match ${k.match.toFixed(2)} (best other way round ${k.matchTurned.toFixed(2)}) · for information: colors differ from the old picture by ΔE ${k.deltaE.toFixed(1)}` }));
   }
   if (p.look) c.append(el('div', { className: 'bad', textContent: 'Seen by eye: ' + p.look }));
   if (p.reasons.length) for (const r of p.reasons) c.append(el('div', { className: s === 'skipped' ? 'soft' : 'bad', textContent: (s === 'skipped' ? 'Skipped: ' : 'Failed: ') + r }));
-  else if (p.check) c.append(el('div', { className: 'good', textContent: 'All checks passed' }));
   if (p.hd) {
     const note = el('input', { type: 'text', placeholder: 'What should change?', ariaLabel: `Note for ${p.part}`, value: choices[id(p)]?.note || '' });
     const buttons = ['accept', 'redo'].map(v => el('button', { type: 'button', className: v, textContent: v === 'accept' ? 'Accept' : 'Redo' }));
@@ -154,7 +183,9 @@ function card(p) {
 const folder = document.getElementById('folder'), show = document.getElementById('show'), list = document.getElementById('list');
 const cards = [...report.parts].sort((a, b) => rank(a) - rank(b)).map(p => [p, card(p)]);
 for (const f of Object.keys(report.folders)) folder.append(el('option', { value: f, textContent: f || 'Main folder' }));
-list.append(...cards.map(c => c[1]));
+const heads = groups.map(g => el('h2', { className: 'group', textContent: g }));
+const demo = turns();
+groups.forEach((g, i) => list.append(heads[i], ...(i === 0 && demo ? [demo] : []), ...cards.filter(c => rank(c[0]) === i).map(c => c[1])));
 let shown = 0;
 function count() {
   const all = Object.values(choices);
@@ -166,10 +197,12 @@ function filter() {
   shown = 0;
   for (const [p, c] of cards) {
     const s = state(p), choice = choices[id(p)]?.choice;
-    const ok = (!folder.value || p.folder === folder.value) && (!want || want === s || (want === 'look' && rank(p) === 0) || (want === 'drawn' && p.hd) || (want === 'open' && p.hd && !choice) || (want === 'redo' && choice === 'redo'));
+    const ok = (!folder.value || p.folder === folder.value) && (!want || want === s || (want === 'look' && tagOf(p)[1] === 'bad') || (want === 'heights' && p.heights) || (want === 'drawn' && p.hd) || (want === 'open' && p.hd && !choice) || (want === 'redo' && choice === 'redo'));
     c.hidden = !ok;
     if (ok) ++shown;
   }
+  heads.forEach((h, i) => { h.hidden = !cards.some(([p, c]) => rank(p) === i && !c.hidden); });
+  if (demo) demo.hidden = heads[0].hidden;
   count();
 }
 folder.onchange = show.onchange = filter;

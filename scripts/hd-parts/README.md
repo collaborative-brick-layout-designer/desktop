@@ -25,11 +25,22 @@ By default `2865.8` is drawn from LDraw's `2865.dat` in color 8, placed by the p
 | `color` | LDraw color code instead of the one in the name |
 | `angle`, `x`, `z`, `height` | Placement instead of the whole `<LDraw>` block's: degrees, and LDU from the picture's center in LDraw's directions (a bigger `z` is up the picture) |
 | `sleeper` | Part and color instead of `<SleeperID>`; `""` for none |
+| `add` | More LDraw parts on this one, such as the tiles in a road plate's recesses: a list of `ldraw`, `color`, `angle`, `x`, `z`, `height`, placed in the main part's own LDraw coordinates |
+| `heights` | `level`, `raised` or `ramp` instead of what the mesh says (needs `why`) |
 | `skip` | Don't draw it, and why |
 | `look` | What looked wrong by eye; the review page shows these parts first |
 
 Never guess a match: a part LDraw doesn't have is a `skip`.
 
+## Heights and slopes
+
+A part with a height difference of a brick or more over at least a quarter of it is `raised`: higher levels are a little lighter, slopes darker, and drops have a soft shadow at their foot. A part that climbs from one end to the other is a `ramp`, and gets white arrows pointing uphill. Both come from the mesh, and `report.json` lists them with their rise and direction. Level parts, and level ground, keep LDraw's exact colors. The importer doesn't use any of this.
+
 ## Checks
 
-Shape overlap at least 0.95, bounding box within 1 `.gif` pixel and center within 0.5; every connection within 0.25 stud of the picture; mean color difference (CIE76) at most 15; and the picture must not match the old one better when turned or mirrored.
+- Shape: overlap at least 0.95, bounding box within 1 `.gif` pixel and center within 0.5.
+- Holes: nothing see-through inside the part where the old picture is solid.
+- Connections: each within 0.25 stud of the picture.
+- Color: each color covering a tenth of the picture must be the same kind of color as in the old one (gray or not, hue within 45 degrees, lightness within 40). LDraw's official shades differ from the old brighter ones; the mean difference is reported, but doesn't fail a part.
+- Orientation: the picture must not match the old one better when turned or mirrored.
+- Heights: levels and slopes must be visible, and a ramp's arrows must point uphill, at 32 and at 8 px/stud.
