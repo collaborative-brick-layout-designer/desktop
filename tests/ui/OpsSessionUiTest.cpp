@@ -269,3 +269,64 @@ TEST(OpsSessionUi, StartLockMoveRefuseEndAndTheNextSession) {
     ASSERT_EQ(next->crew.size(), 1u);
     EXPECT_EQ(next->crew.front().role, QStringLiteral("yardmaster"));
 }
+
+// A yard on loose track is all of its track, as far as the first switch or
+// crossing (the web's opsSession.spec.ts walks the same): its yardmaster
+// drags a car standing some pieces of track away from the yard's spot; with
+// the spot on the other loop, which this one meets only at the crossover,
+// the car isn't theirs.
+TEST(OpsSessionUi, AYardmasterWorksAllOfALooseYardsTrackToTheCrossover) {
+    App a;
+    ASSERT_FALSE(a.ids.isEmpty());
+    const auto yardOn = [&a](const char* brick) {
+        QJsonObject yard = a.map().sidecar.layoutPlaces.at(0).toObject();
+        yard.insert(QStringLiteral("spots"),
+                    QJsonArray{ QJsonObject{ { QStringLiteral("id"), QStringLiteral("s1") },
+                                             { QStringLiteral("name"), QStringLiteral("Track 1") },
+                                             { QStringLiteral("track"),
+                                               QJsonObject{ { QStringLiteral("brick"), QLatin1String(brick) },
+                                                            { QStringLiteral("from"), 0 },
+                                                            { QStringLiteral("to"), 1 } } } } });
+        a.map().sidecar.layoutPlaces = QJsonArray{ yard };
+    };
+    track::CrewMember yan =
+        edit::crewMember(QStringLiteral("yan"), QStringLiteral("Yan"), QStringLiteral("yardmaster"));
+    yan.places = QStringList{ QStringLiteral("yard") };
+    a.map().sidecar.opsSessions =
+        QJsonArray{ QJsonObject{ { QStringLiteral("id"), QStringLiteral("os-1") },
+                                 { QStringLiteral("name"), QStringLiteral("Session 1") },
+                                 { QStringLiteral("status"), QStringLiteral("running") },
+                                 { QStringLiteral("layout"), QString() },
+                                 { QStringLiteral("host"), edit::kLocalUser },
+                                 { QStringLiteral("crew"), edit::crewJson({ yan }) } } };
+    // What Yan may do in the layout as it is, as his own computer works it out.
+    const auto asYan = [&a] {
+        const auto st = edit::sessionState(a.map(), QStringLiteral("yan"), {}, false);
+        ASSERT_TRUE(st.running);
+        ASSERT_EQ(st.reach.role, QStringLiteral("yardmaster"));
+        a.view->setOpsLock(
+            ui::MapView::OpsLock{ st.reach, st.running->id, QStringLiteral("yan"), QStringLiteral("Session 1") });
+        a.said.clear();
+    };
+
+    // The spot is on 1339, further down the track than the pieces the car stands on and is dragged to.
+    yardOn("1339");
+    asYan();
+    ASSERT_FALSE(HasFatalFailure());
+    const QPointF was = a.middle(QStringLiteral("102"));
+    ASSERT_LT(was.y(), kTop + 48) << "the car has to stand away from the yard's spot";
+    a.drag(QStringLiteral("102"), 14);
+    EXPECT_NEAR(a.middle(QStringLiteral("102")).y() - was.y(), 14, 1)
+        << a.said.join(QStringLiteral(" | ")).toStdString();
+    EXPECT_FALSE(a.saidSomething(QStringLiteral("outside your role’s reach")));
+
+    // On the other loop (1336, beside it): past the crossover, so refused, with why.
+    yardOn("1336");
+    asYan();
+    ASSERT_FALSE(HasFatalFailure());
+    const QPointF still = a.middle(QStringLiteral("102"));
+    a.drag(QStringLiteral("102"), 14);
+    EXPECT_NEAR(a.middle(QStringLiteral("102")).y(), still.y(), 0.1);
+    EXPECT_TRUE(a.saidSomething(QStringLiteral("That car is outside your role’s reach in this session.")))
+        << a.said.join(QStringLiteral(" | ")).toStdString();
+}

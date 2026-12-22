@@ -98,8 +98,10 @@ change in one repo fails until the other has the same copy.
   src/track/OpsSession.cpp): for each role in a session, what it may move
   and flip (the server refuses the same, apps/server/src/ws/opsGuard.ts),
   with no session, a paused one, two running, and one copied into another
-  layout; and the start of a session, putting every car back, the log
-  played again and a session's summary. The web's
+  layout; what a place on loose track covers (`loose`: its spots' pieces and
+  the track joined to them, up to a switch or another place, no more than
+  `limits.reach` pieces); and the start of a session, putting every car
+  back, the log played again and a session's summary. The web's
   `BLD_WRITE_CONTRACTS=1 vitest run src/track/opsSession.test.ts` writes
   the `expect` values.
 - `ops-paperwork.json`: Live Ops paperwork and the fast clock (Live Ops

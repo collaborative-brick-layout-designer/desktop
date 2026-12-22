@@ -29,7 +29,8 @@ inline const QString kLocalUser = QStringLiteral("desktop");
 std::vector<track::OpsSession> sessionsOf(const core::Map& map); // newest started first
 std::vector<track::LogEntry> logOf(const core::Map& map);        // oldest first
 std::vector<std::pair<track::Job, QString>> jobsWithStatus(const core::Map& map);
-// The places as a role's reach covers them: a module's places, its parts; the layout's, its spots' track.
+// The places as a role's reach covers them: a module's places, its parts; the
+// layout's, its spots' track and the track joined to it (track::reachPlaces).
 std::vector<track::ReachPlace> reachPlaces(const core::Map& map);
 
 struct SessionState {

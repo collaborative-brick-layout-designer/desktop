@@ -1,6 +1,7 @@
 #include "OpsSessionCommands.h"
 
 #include "../core/Ids.h"
+#include "../core/LayerBrick.h"
 #include "../saveload/SidecarIO.h"
 
 #include <QJsonArray>
@@ -79,26 +80,27 @@ std::vector<std::pair<track::Job, QString>> jobsWithStatus(const core::Map& map)
 }
 
 std::vector<track::ReachPlace> reachPlaces(const core::Map& map) {
-    std::vector<track::ReachPlace> out;
+    std::vector<track::ModuleReach> modules;
     for (const auto& m : map.sidecar.modules) {
+        if (m.places.isEmpty()) continue;
         QStringList members(m.memberIds.begin(), m.memberIds.end());
         members.sort();
-        for (const auto& p : m.places) {
-            const QString id = p.toObject().value(QLatin1String("id")).toString();
-            if (!id.isEmpty()) out.push_back({ id, members });
-        }
+        modules.push_back({ members, m.places });
     }
-    for (const auto& p : map.sidecar.layoutPlaces) {
-        const QJsonObject o = p.toObject();
-        QStringList bricks;
-        for (const auto& s : o.value(QLatin1String("spots")).toArray()) {
-            const QJsonValue track = s.toObject().value(QLatin1String("track"));
-            if (track.isObject() && track.toObject().value(QLatin1String("brick")).isString())
-                bricks << track.toObject().value(QLatin1String("brick")).toString();
+    std::vector<track::LinkedPart> parts;
+    // (No place on loose track: no part's links are needed.)
+    if (!map.sidecar.layoutPlaces.isEmpty())
+        for (const auto& layer : map.layers()) {
+            if (!layer || layer->kind() != core::LayerKind::Brick) continue;
+            for (const core::Brick& b : static_cast<const core::LayerBrick&>(*layer).bricks) {
+                track::LinkedPart p;
+                p.id = b.guid;
+                p.connexions.reserve(static_cast<qsizetype>(b.connections.size()));
+                for (const auto& c : b.connections) p.connexions.emplace_back(c.guid, c.linkedToId);
+                parts.push_back(std::move(p));
+            }
         }
-        out.push_back({ o.value(QLatin1String("id")).toString(), bricks });
-    }
-    return out;
+    return track::reachPlaces(modules, map.sidecar.layoutPlaces, parts);
 }
 
 SessionState sessionState(const core::Map& map, const QString& userId, const QString& layoutId, bool owner) {
@@ -117,7 +119,10 @@ SessionState sessionState(const core::Map& map, const QString& userId, const QSt
     for (const auto& x : s.sessions)
         if (x.status == QLatin1String("ended")) s.past.push_back(x);
     s.log = logOf(map);
-    s.reach = track::opsReach(s.sessions, jobsWithStatus(map), reachPlaces(map), userId, layoutId, owner);
+    s.reach = track::opsReach(s.sessions, jobsWithStatus(map), {}, userId, layoutId, owner);
+    // Only a role that reaches some places needs what they cover (every part's links are read for it).
+    if (!s.reach.all && !s.reach.role.isEmpty())
+        s.reach = track::opsReach(s.sessions, jobsWithStatus(map), reachPlaces(map), userId, layoutId, owner);
     return s;
 }
 
