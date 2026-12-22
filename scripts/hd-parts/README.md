@@ -34,6 +34,10 @@ Never guess a match: a part LDraw doesn't have is a `skip`.
 
 A set or a model from one (`158-1.set`, `6392-1.runway`) is skipped unless it has an `ldraw` here, which also needs a `color`. Only pictures of a few parts in plain sight belong here, with the set's inventory as evidence in `why`; buildings, vehicles and trains need a model of the set.
 
+## Colors
+
+Colors are LDraw's, which are LEGO's own. LEGO retired its Grey and Dark Grey (7 and 8), and the old pictures are in the neutral grays that replaced them, so those two are drawn as Medium and Dark Stone Grey (71 and 72). Monorail track is lighter in the old pictures and has Light Stone Grey (151) in the overrides.
+
 ## Studs
 
 LDraw's thin stud outlines all but disappear on a zoomed-out map. A part with 16 studs or more in sight gets a wider ring around each, darker than the stud, or lighter on a dark one. Parts in `Track` don't, and the importer doesn't use this.

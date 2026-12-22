@@ -69,13 +69,15 @@
       "heights": "level"
     },
     "2889.7": {
+      "color": 151,
       "ldraw": "74780-f1.dat",
-      "why": "2889.dat is now a dog; LDraw's complete right point, set straight",
+      "why": "2889.dat is now a dog; LDraw's complete right point, set straight. LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)",
       "z": 51.25
     },
     "2890.7": {
+      "color": 151,
       "ldraw": "74781-f1.dat",
-      "why": "2890.dat is a piece inside the point; LDraw's complete left point, set straight",
+      "why": "2890.dat is a piece inside the point; LDraw's complete left point, set straight. LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)",
       "z": -51.25
     },
     "2859.8": {
@@ -270,13 +272,15 @@
       "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
     },
     "2677.7": {
+      "color": 151,
       "x": -320,
-      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the high end is on the right, where the old picture's arrows point"
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the high end is on the right, where the old picture's arrows point. LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)"
     },
     "2678.7": {
+      "color": 151,
       "angle": 180,
       "x": 320,
-      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the low end is on the left, where it joins the lower part"
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the low end is on the left, where it joins the lower part. LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)"
     },
     "85976.8": {
       "angle": 22.5,
@@ -299,9 +303,13 @@
       "look": "The small number sticker is missing: LDraw's part has none"
     },
     "2891.7": {
+      "color": 151,
+      "why": "LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)",
       "look": "LDraw's curve ends 0.3 stud from where the old picture and the connection end"
     },
     "2892.7": {
+      "color": 151,
+      "why": "LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)",
       "look": "LDraw's curve ends 0.3 stud from where the old picture and the connection end"
     },
     "69958.8": {
@@ -570,6 +578,22 @@
         }
       ],
       "why": "The inventory (Rebrickable 6597-1) gives 2358pr0003, and LDraw's keywords give that number to 2358p03; the lights are its trans-clear 1 x 1 round plates, on the studs of the old picture"
+    },
+    "2670.7": {
+      "color": 151,
+      "why": "LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)"
+    },
+    "2671.7": {
+      "color": 151,
+      "why": "LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)"
+    },
+    "2672.7": {
+      "color": 151,
+      "why": "LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)"
+    },
+    "2774c01.7": {
+      "color": 151,
+      "why": "LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)"
     }
   }
 }

@@ -25,7 +25,9 @@
 #include <QStringList>
 #include <QVector>
 
+#include <array>
 #include <optional>
+#include <utility>
 
 namespace bld::hdrender {
 
@@ -99,6 +101,14 @@ using Overrides = QHash<QString, Override>;  // by lower-case part key
 // Reads the overrides; nothing, with the reason in *error, when the file
 // isn't valid (an unknown field is an error: a typo must not go unnoticed).
 std::optional<Overrides> readOverrides(const QByteArray& json, QString* error = nullptr);
+
+// ----- Colors -------------------------------------------------------------------
+
+// LEGO retired its Grey and Dark Grey (LDraw 7 and 8), which have a green
+// tint, for Medium and Dark Stone Grey (71 and 72). The old pictures are in
+// those neutral grays, whatever the part's name says, so the new ones are too,
+// in prints and on sleepers as well.
+inline constexpr std::array<std::pair<int, int>, 2> kCurrentGrays{ { { 7, 71 }, { 8, 72 } } };
 
 // ----- Checks -------------------------------------------------------------------
 

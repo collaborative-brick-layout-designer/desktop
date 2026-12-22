@@ -172,6 +172,7 @@ public:
     Renderer(const Options& options, const Overrides& overrides)
         : options_(options), overrides_(overrides), ldraw_(options.ldraw), loader_(ldraw_, palette_) {
         palette_.loadFromLDConfig(options.ldraw + QStringLiteral("/LDConfig.ldr"));
+        for (const auto& [retired, current] : kCurrentGrays) palette_.alias(retired, current);
         library_.addSearchPath(options.library);
         library_.scan();
     }

@@ -95,6 +95,13 @@ QColor LDrawPalette::color(int code) const {
     return ldrawColor(code);
 }
 
+void LDrawPalette::alias(int code, int as) {
+    const auto from = entries_.constFind(as);
+    if (from == entries_.constEnd() || !entries_.contains(code)) return;
+    const Entry entry = from.value();
+    entries_.insert(code, entry);
+}
+
 bool LDrawPalette::isTransparent(int code) const {
     if (auto it = entries_.constFind(code); it != entries_.constEnd()) {
         return it.value().transparent;

@@ -45,6 +45,9 @@ public:
     // Whether the loaded LDConfig has this code (color() falls back when not).
     bool contains(int code) const { return entries_.contains(code); }
 
+    // Gives `code` the color of `as`. Nothing when either isn't loaded.
+    void alias(int code, int as);
+
     int  size() const { return entries_.size(); }
     bool isEmpty() const { return entries_.isEmpty(); }
 

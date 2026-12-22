@@ -18,6 +18,7 @@
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QPainter>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTransform>
 #include <QtMath>
@@ -378,6 +379,17 @@ TEST(HdRelief, ARampsArrowsPointUphillEachWay) {
     }
 }
 
+// Monorail track: light gray, and lighter still at the top of the ramp.
+TEST(HdRelief, ArrowsShowOnALightGrayPart) {
+    for (const int gray : { 190, 200, 210, 222 }) {
+        QImage part = picture(512, 128, { { QRect(0, 0, 512, 128), QColor(gray, gray, gray) } });
+        const QImage before = part;
+        hdrender::drawArrows(part, hdrender::Uphill::Right);
+        EXPECT_EQ(hdrender::readArrows(part, before, 32), hdrender::Uphill::Right) << gray;
+        EXPECT_EQ(hdrender::readArrows(before, before, 32), hdrender::Uphill::None) << gray;
+    }
+}
+
 TEST(HdRelief, ArrowsShowOnAWhitePart) {
     QImage part = picture(512, 128, { { QRect(0, 0, 512, 128), kWhite } });
     const QImage before = part;
@@ -624,15 +636,33 @@ TEST_F(HdRender, DrawsASetThatIsOnePictureAndSkipsOneWithoutAMatch) {
 }
 
 TEST_F(HdRender, ReadsALibraryGivenByARelativePath) {
+    // From inside: on Windows the temporary folder can be on another drive,
+    // where no relative path leads.
+    const QString before = QDir::currentPath();
+    ASSERT_TRUE(QDir::setCurrent(dir_.path()));
+    const auto back = qScopeGuard([&] { QDir::setCurrent(before); });
     hdrender::Options o;
-    o.library = QDir::current().relativeFilePath(path(QStringLiteral("lib")));
-    ASSERT_TRUE(QDir::isRelativePath(o.library));
+    o.library = QStringLiteral("lib");
     o.ldraw = path(QStringLiteral("ldraw"));
     o.out = path(QStringLiteral("out"));
     const auto drawn = part(hdrender::run(o), QStringLiteral("1.4"));
     EXPECT_EQ(drawn.status, hdrender::Status::Rendered);
     EXPECT_EQ(drawn.folder, QStringLiteral("Track"));
     EXPECT_TRUE(QFileInfo::exists(out(QStringLiteral("1.4.png"))));
+}
+
+// LEGO's current grays for the two it retired; one named outright stays.
+TEST_F(HdRender, UsesLegosCurrentGrays) {
+    write(ldraw(QStringLiteral("LDConfig.ldr")),
+          "0 !COLOUR Light_Grey CODE 7 VALUE #8A928D EDGE #333333\r\n0 !COLOUR Dark_Grey CODE 8 VALUE #545955 EDGE #333333\r\n"
+          "0 !COLOUR Light_Bluish_Grey CODE 71 VALUE #969696 EDGE #333333\r\n0 !COLOUR Dark_Bluish_Grey CODE 72 VALUE #646464 EDGE #333333\r\n"
+          "0 !COLOUR Very_Light_Bluish_Grey CODE 151 VALUE #C8C8C8 EDGE #333333\r\n0 !COLOUR White CODE 15 VALUE #F4F4F4 EDGE #333333\r\n");
+    for (const char* key : { "1.7", "1.8", "2.7" }) addPart(QString::fromLatin1(key));
+    run(R"("2.7":{"ldraw":"1.dat","color":151,"why":"w"})");
+    const auto color = [&](const char* key) { return QImage(out(QString::fromLatin1(key) + QStringLiteral(".png"))).pixelColor(100, 50); };
+    EXPECT_EQ(color("1.7"), QColor(0x969696));
+    EXPECT_EQ(color("1.8"), QColor(0x646464));
+    EXPECT_EQ(color("2.7"), QColor(0xC8C8C8));
 }
 
 // A road plate's recess with a tile in it, placed with the plate.
