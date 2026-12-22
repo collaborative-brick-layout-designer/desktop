@@ -145,13 +145,15 @@ bool applyOpsStep(core::Sidecar& in, const OpsStep& step, bool forward) {
             putIn(next, r.list, r.id, to);
             continue;
         }
+        const QJsonObject& had = *from;
+        const QJsonObject& want = *to;
         QJsonObject o = *cur;
-        QStringList keys = from->keys() + to->keys();
+        QStringList keys = had.keys() + want.keys();
         keys.removeDuplicates();
         for (const QString& k : std::as_const(keys)) {
-            if (from->value(k) == to->value(k)) continue;
-            if (o.value(k) != from->value(k)) return false;
-            if (to->contains(k)) o.insert(k, to->value(k));
+            if (had.value(k) == want.value(k)) continue;
+            if (o.value(k) != had.value(k)) return false;
+            if (want.contains(k)) o.insert(k, want.value(k));
             else o.remove(k);
         }
         putIn(next, r.list, r.id, o);
