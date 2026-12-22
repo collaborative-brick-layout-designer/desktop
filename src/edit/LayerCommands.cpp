@@ -169,6 +169,27 @@ ChangeBackgroundColorCommand::ChangeBackgroundColorCommand(core::Map& map,
 void ChangeBackgroundColorCommand::redo() { map_.backgroundColor = newColor_; }
 void ChangeBackgroundColorCommand::undo() { map_.backgroundColor = oldColor_; }
 
+// ----- SetBackgroundImageCommand -----
+
+BackgroundImage backgroundImageOf(const core::Map& map) {
+    return { map.sidecar.backgroundImagePath, map.sidecar.backgroundImageOpacity, map.sidecar.backgroundImageRectStuds };
+}
+
+namespace {
+void setBackgroundImage(core::Map& map, const BackgroundImage& b) {
+    map.sidecar.backgroundImagePath = b.path;
+    map.sidecar.backgroundImageOpacity = b.opacity;
+    map.sidecar.backgroundImageRectStuds = b.rectStuds;
+}
+}
+
+SetBackgroundImageCommand::SetBackgroundImageCommand(core::Map& map, BackgroundImage next, const QString& text,
+                                                     QUndoCommand* parent)
+    : QUndoCommand(text, parent), map_(map), before_(backgroundImageOf(map)), after_(std::move(next)) {}
+
+void SetBackgroundImageCommand::redo() { setBackgroundImage(map_, after_); }
+void SetBackgroundImageCommand::undo() { setBackgroundImage(map_, before_); }
+
 // ----- ChangeGeneralInfoCommand -----
 
 ChangeGeneralInfoCommand::ChangeGeneralInfoCommand(core::Map& map, Info next, QUndoCommand* parent)

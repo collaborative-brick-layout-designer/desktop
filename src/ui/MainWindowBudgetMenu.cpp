@@ -4,6 +4,7 @@
 // Remove, the three budget options, and the budget editor.
 
 #include "MainWindow.h"
+#include "SavePath.h"
 
 #include "BudgetDialog.h"
 #include "BudgetSession.h"
@@ -86,8 +87,8 @@ void MainWindow::setupBudgetMenu() {
     connect(exportAct, &QAction::triggered, this, [this]{
         QString path = QFileDialog::getSaveFileName(
             this, tr("Export budget"), QDir(budgetFileStart()).filePath(tr("Budget.bbb")), budgetFilter());
+        path = withEnding(this, path, QStringLiteral(".bbb"));
         if (path.isEmpty()) return;
-        if (QFileInfo(path).suffix().isEmpty()) path += QStringLiteral(".bbb");
         QString err;
         if (!budget_->exportFile(path, &err)) QMessageBox::warning(this, tr("Export budget"), err);
         else statusBar()->showMessage(tr("Budget exported to %1").arg(QFileInfo(path).fileName()), 6000);

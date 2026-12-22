@@ -354,6 +354,32 @@ TEST(PaperworkUi, CarCardsWaybillsAndSwitchListsAsPdfsAndOnPaper) {
     EXPECT_TRUE(a.saidSomething(QStringLiteral("Sent 2 pages to the printer"))) << a.said.join(QStringLiteral(" | ")).toStdString();
 }
 
+// A PDF that couldn't be written isn't "saved", and the one that was there
+// is left as it was.
+TEST(PaperworkUi, APdfThatCannotBeWrittenIsSaidAndTheOldOneStays) {
+    App a;
+    ui::PrintPaperworkDialog* d = a.print();
+    ASSERT_TRUE(d);
+    QStringList saved;
+    QObject::connect(d, &ui::PrintPaperworkDialog::saved, d, [&saved](const QString& path) { saved << path; });
+    const auto refused = [&](const QString& path) {
+        d->setAskPath([path](const QString&) { return path; });
+        EXPECT_FALSE(d->savePdf()) << path.toStdString();
+        auto* error = a.inDialog<QLabel>(QStringLiteral("opsPrintError"));
+        EXPECT_TRUE(error->isVisible());
+        EXPECT_FALSE(error->text().isEmpty());
+    };
+    refused(a.dir.filePath(QStringLiteral("no such folder/cards.pdf")));
+#ifdef Q_OS_LINUX
+    // A full disk: every write fails, though the file opens.
+    const QString full = a.dir.filePath(QStringLiteral("full.pdf"));
+    ASSERT_TRUE(QFile::link(QStringLiteral("/dev/full"), full));
+    refused(full);
+#endif
+    EXPECT_TRUE(saved.isEmpty());
+    EXPECT_TRUE(a.opened.isEmpty());
+}
+
 TEST(PaperworkUi, TheFastClockRunsWithTheSessionAndStopsWhenPaused) {
     App a;
     double now = 0;
