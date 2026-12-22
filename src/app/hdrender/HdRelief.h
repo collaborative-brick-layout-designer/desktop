@@ -44,7 +44,7 @@ QString uphillId(Uphill way);
 struct Relief {
     enum class Kind { Level, Raised, Ramp };
     Kind kind = Kind::Level;
-    double riseLdu = 0.0;  // raised: highest over the base; ramp: from end to end
+    double riseLdu = 0.0;  // level and raised: from lowest to highest; ramp: from end to end
     double baseLdu = 0.0;
     Uphill uphill = Uphill::None;
 };

@@ -262,7 +262,11 @@ PartResult Renderer::draw(const QString& xmlPath) {
 
     const QByteArray xml = readFile(xmlPath);
     // The library's copy of this very file, not another part of the same name.
-    const auto meta = library_.metadata(r.key);
+    // The part library knows "158-1.set" as "158-1".
+    QString libraryKey = r.key;
+    static const QString set = QStringLiteral(".set");
+    if (libraryKey.endsWith(set, Qt::CaseInsensitive)) libraryKey.chop(set.size());
+    const auto meta = library_.metadata(libraryKey);
     if (!meta) return skip(QStringLiteral("not a part BlueBrick can read, or a set of other parts"));
     for (const auto& d : meta->descriptions)
         if (r.name.isEmpty() || d.language == QLatin1String("en")) r.name = d.text;
@@ -279,6 +283,11 @@ PartResult Renderer::draw(const QString& xmlPath) {
     r.why = over.why;
     r.look = over.look;
     if (!over.skip.isEmpty()) return skip(over.skip);
+
+    // "6399-1.train": a LEGO set, or a model from one.
+    static const QRegularExpression ofSet(QStringLiteral("^\\d+-\\d+\\."));
+    if (over.ldraw.isEmpty() && ofSet.match(r.key).hasMatch())
+        return skip(QStringLiteral("a built LEGO set or a model from one, not a single part: it needs a model of the set"));
 
     bool named = false;
     const int nameColor = meta->colorCode.toInt(&named);
@@ -632,8 +641,11 @@ QJsonObject Report::toJson() const {
              { QStringLiteral("parts"), list } };
 }
 
-Report run(const Options& options) {
+Report run(const Options& given) {
     Report report;
+    // The part library gives absolute paths, whatever it was given.
+    Options options = given;
+    if (!given.library.isEmpty()) options.library = QFileInfo(given.library).absoluteFilePath();
     if (!QFileInfo(options.library).isDir()) report.error = QStringLiteral("no library folder %1").arg(options.library);
     else if (!import::LDrawLibrary(options.ldraw).looksValid())
         report.error = QStringLiteral("%1 is not an LDraw library (LDConfig.ldr and parts/)").arg(options.ldraw);

@@ -272,11 +272,11 @@ Relief reliefOf(const geom::Mesh& mesh, const QRectF& canvas) {
             break;
         }
     }
+    r.riseLdu = share(0.98) - std::min(r.baseLdu, share(0.02));
     constexpr double kRaised = 0.25;
     const auto off = std::count_if(all.begin(), all.end(), [&](float h) { return std::abs(double(h) - r.baseLdu) >= kMinRiseLdu; });
     if (double(off) < kRaised * double(all.size())) return r;
     r.kind = Relief::Kind::Raised;
-    r.riseLdu = share(0.98) - r.baseLdu;
     return r;
 }
 

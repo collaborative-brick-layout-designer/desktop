@@ -456,6 +456,18 @@ TEST(HdRelief, ARaisedPlateShowsItsLevelsAndSlopesEachWayRound) {
     EXPECT_LT(std::abs(left - down), 0.8 * std::min(top - left, top - down));
 }
 
+// Most of the plate is its plateau: the rise is still from the rim up.
+TEST(HdRelief, TheRiseIsFromTheLowestLevel) {
+    geom::Mesh m;
+    box(m, -160, -160, 160, 160, 0);
+    box(m, -150, -150, 150, -102, 36);
+    box(m, -150, -102, 150, 150, 72);
+    const auto r = hdrender::reliefOf(m, kPlate);
+    ASSERT_EQ(r.kind, hdrender::Relief::Kind::Raised);
+    EXPECT_NEAR(r.baseLdu, 72, 0.5);
+    EXPECT_NEAR(r.riseLdu, 72, 0.5);
+}
+
 // None of this is in what Tools > Import draws.
 TEST(HdRelief, TheImportersPicturesAreUntouched) {
     const auto opt = ui::geometryRasterOptions(32);
@@ -526,6 +538,39 @@ TEST_F(HdRender, SaysWhyAPartIsSkippedOrFailed) {
     is("group.4", Status::Skipped, "a set of other parts");
     is("1.99", Status::Failed, "no color 99");
     is("hole.4", Status::Failed, "nothere.dat");
+}
+
+// "158-1.set": the part library drops the ".set", the files keep it.
+TEST_F(HdRender, DrawsASetThatIsOnePictureAndSkipsOneWithoutAMatch) {
+    addPart(QStringLiteral("158-1.set"));
+    addPart(QStringLiteral("6399-1.train"));
+    addPart(QStringLiteral("7834-1.set"));
+    // A set of other parts has no picture of its own to draw.
+    write(lib(QStringLiteral("6990-1.set.xml")), "<group><Description><en>Set</en></Description></group>");
+    const auto r = run(R"("158-1.set":{"ldraw":"1.dat","color":4,"why":"w"})");
+    const auto drawn = part(r, QStringLiteral("158-1.set"));
+    EXPECT_EQ(drawn.status, hdrender::Status::Rendered) << drawn.reasons.join(QLatin1Char(';')).toStdString();
+    EXPECT_TRUE(drawn.reasons.isEmpty());
+    EXPECT_EQ(QImage(out(QStringLiteral("158-1.set.png"))).size(), QSize(128, 64));
+    EXPECT_TRUE(read(out(QStringLiteral("158-1.set.xml"))).contains("<PixelsPerStud>32</PixelsPerStud>"));
+    for (const char* key : { "6399-1.train", "7834-1.set" }) {
+        const auto p = part(r, QString::fromLatin1(key));
+        EXPECT_EQ(p.status, hdrender::Status::Skipped) << key;
+        EXPECT_TRUE(p.reasons.value(0).startsWith(QStringLiteral("a built LEGO set"))) << key;
+    }
+    EXPECT_TRUE(part(r, QStringLiteral("6990-1.set")).reasons.value(0).startsWith(QStringLiteral("a set of other parts")));
+}
+
+TEST_F(HdRender, ReadsALibraryGivenByARelativePath) {
+    hdrender::Options o;
+    o.library = QDir::current().relativeFilePath(path(QStringLiteral("lib")));
+    ASSERT_TRUE(QDir::isRelativePath(o.library));
+    o.ldraw = path(QStringLiteral("ldraw"));
+    o.out = path(QStringLiteral("out"));
+    const auto drawn = part(hdrender::run(o), QStringLiteral("1.4"));
+    EXPECT_EQ(drawn.status, hdrender::Status::Rendered);
+    EXPECT_EQ(drawn.folder, QStringLiteral("Track"));
+    EXPECT_TRUE(QFileInfo::exists(out(QStringLiteral("1.4.png"))));
 }
 
 // A road plate's recess with a tile in it, placed with the plate.
