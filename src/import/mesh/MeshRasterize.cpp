@@ -157,7 +157,9 @@ RasterizeResult rasterizeMeshTopDown(const geom::Mesh& mesh,
     // against. Overhangs under kSnapSlackStuds are trimmed instead of
     // adding a whole stud of padding.
     constexpr double kSnapSlackStuds = 0.05;
-    if (const auto base = baseLattice(mesh, opt.studsPerLdu)) {
+    if (opt.canvasStuds) {
+        out.spriteStuds = *opt.canvasStuds;
+    } else if (const auto base = baseLattice(mesh, opt.studsPerLdu)) {
         // The bottom layer is flat and whole studs: its studs go on the
         // grid. Overhangs above it add whole studs around it.
         const auto extra = [](double overhang) {
@@ -185,8 +187,8 @@ RasterizeResult rasterizeMeshTopDown(const geom::Mesh& mesh,
         out.image = QImage();
         return out;
     }
-    const int wStud = qRound(out.spriteStuds.width());
-    const int hStud = qRound(out.spriteStuds.height());
+    const int finalW = qRound(out.spriteStuds.width() * opt.pxPerStud) + 2 * opt.marginPx;
+    const int finalH = qRound(out.spriteStuds.height() * opt.pxPerStud) + 2 * opt.marginPx;
     const double canvasX0 = out.spriteStuds.left();
     const double canvasZ0 = out.spriteStuds.top();
 
@@ -195,16 +197,15 @@ RasterizeResult rasterizeMeshTopDown(const geom::Mesh& mesh,
     // 40-megapixel buffer (over 300 MB) for no visible gain.
     constexpr qint64 kMaxSuperPixels = 16'000'000;
     const auto superSize = [&](int s) {
-        return qint64(wStud * opt.pxPerStud * s + 2 * opt.marginPx * s)
-             * qint64(hStud * opt.pxPerStud * s + 2 * opt.marginPx * s);
+        return qint64(finalW) * s * finalH * s;
     };
     int ssaa = std::max(1, opt.ssaa);
     while (ssaa > 1 && superSize(ssaa) > kMaxSuperPixels) --ssaa;
     const int superPxPerStud = opt.pxPerStud * ssaa;
     const int superMarginPx  = opt.marginPx  * ssaa;
 
-    const int W = wStud * superPxPerStud + 2 * superMarginPx;
-    const int H = hStud * superPxPerStud + 2 * superMarginPx;
+    const int W = finalW * ssaa;
+    const int H = finalH * ssaa;
 
     out.imageOriginInStuds = QPointF(canvasX0 - opt.marginPx / static_cast<double>(opt.pxPerStud),
                                       canvasZ0 - opt.marginPx / static_cast<double>(opt.pxPerStud));
@@ -401,8 +402,6 @@ RasterizeResult rasterizeMeshTopDown(const geom::Mesh& mesh,
 
     // Downscale by exactly `ssaa`, so the final image is whole studs at
     // pxPerStud (plus margin) with no distortion.
-    const int finalW = wStud * opt.pxPerStud + 2 * opt.marginPx;
-    const int finalH = hStud * opt.pxPerStud + 2 * opt.marginPx;
     out.image = (ssaa > 1)
         ? img.scaled(finalW, finalH, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
         : std::move(img);

@@ -58,6 +58,10 @@ QImage rasterizeTopDown(const LDrawReadResult& src,
         }
     }
     if (bb.isEmpty()) return {};
+    // Far beyond any layout (a damaged file), or not numbers: no picture, and
+    // no size that overflows a whole number (MeshRasterize has the same limit).
+    constexpr double kMaxModelStuds = 100000.0;
+    if (!(std::max({ std::abs(bb.minX), std::abs(bb.maxX), std::abs(bb.minY), std::abs(bb.maxY) }) <= kMaxModelStuds)) return {};
 
     const double widthStuds  = bb.maxX - bb.minX;
     const double heightStuds = bb.maxY - bb.minY;
@@ -67,6 +71,7 @@ QImage rasterizeTopDown(const LDrawReadResult& src,
         static_cast<int>(std::ceil(heightStuds * pxPerStud)) + 2 * marginPx);
 
     QImage img(widthPx, heightPx, QImage::Format_ARGB32);
+    if (img.isNull()) return {};  // too big to make
     img.fill(Qt::transparent);
 
     QPainter g(&img);

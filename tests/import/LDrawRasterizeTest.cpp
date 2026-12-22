@@ -101,6 +101,15 @@ TEST(LDrawRasterize, EmptyInputReturnsNullImage) {
     EXPECT_TRUE(img.isNull());
 }
 
+// A line of a damaged file, far beyond any layout: no picture, and no size
+// that overflows (found by the fuzzer).
+TEST(LDrawRasterize, ALineFarBeyondAnyLayoutHasNoPicture) {
+    QTemporaryDir dir;
+    const auto r = import::readLDraw(writeLdr(dir, "0 x\n2 4 0 1 0 -6666666666666666666666666666661 0 0\n"));
+    ASSERT_FALSE(r.primitives.empty());
+    EXPECT_TRUE(import::rasterizeTopDown(r).isNull());
+}
+
 TEST(LDrawRasterize, FilledTrianglePaintsPixelsAtItsColor) {
     // 20 LDU = 1 stud; this triangle spans 8 studs × 8 studs on
     // the XZ plane (160 LDU / 20). At 8 px/stud + 4 px margin on

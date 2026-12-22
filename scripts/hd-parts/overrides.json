@@ -1,0 +1,340 @@
+{
+  "about": "What bld-hd-render draws instead of <part>.dat, and what it leaves out. See README.md.",
+  "parts": {
+    "2359px3.2": {
+      "ldraw": "2359p02.dat",
+      "why": "LDraw's own keywords give BrickLink 2359px3"
+    },
+    "6024px2.2": {
+      "ldraw": "6024p02.dat",
+      "why": "LDraw's own keywords give BrickLink 6024px2",
+      "look": "The rocks are green; the old picture has them gray"
+    },
+    "3857px1.1": {
+      "ldraw": "3857p01.dat",
+      "why": "LDraw's own keywords give BrickLink 3857px1; its main color is the land, medium green in the old photo, and the sea is always blue",
+      "angle": 270,
+      "color": 74
+    },
+    "44336px4.8": {
+      "ldraw": "44336p04.dat",
+      "why": "LDraw's own keywords give BrickLink 44336px4"
+    },
+    "44341px2.8": {
+      "ldraw": "44341p02.dat",
+      "why": "LDraw's own keywords give BrickLink 44341px2"
+    },
+    "44342px2.8": {
+      "ldraw": "44342p02.dat",
+      "why": "LDraw's own keywords give BrickLink 44342px2"
+    },
+    "44343px3.8": {
+      "ldraw": "44343p03.dat",
+      "why": "LDraw's own keywords give BrickLink 44343px3"
+    },
+    "4478px1.7": {
+      "ldraw": "4478p02.dat",
+      "why": "LDraw's own keywords give BrickLink 4478px1"
+    },
+    "6099px1.2": {
+      "ldraw": "6099p01.dat",
+      "why": "LDraw's own keywords give BrickLink 6099px1"
+    },
+    "30401px1.7": {
+      "ldraw": "30401p01.dat",
+      "why": "LDraw's own keywords give BrickLink 30401px1",
+      "angle": 90
+    },
+    "30402px1.7": {
+      "ldraw": "30402p01.dat",
+      "why": "LDraw's own keywords give BrickLink 30402px1",
+      "x": -200,
+      "z": -200
+    },
+    "30477px1.7": {
+      "ldraw": "30477p01.dat",
+      "why": "LDraw's own keywords give BrickLink 30477px1",
+      "angle": 90
+    },
+    "425px1.7": {
+      "ldraw": "425p02.dat",
+      "why": "The only 9-stud layby with a crosswalk; same description and set 6371",
+      "angle": 90
+    },
+    "2868b.0": {
+      "ldraw": "2869c02.dat",
+      "why": "LDraw's own keywords give BrickLink 2868b; its sloping face is a control panel, not a ramp",
+      "z": 132.5,
+      "look": "The red LEGO label is missing: LDraw's part has only its outline",
+      "heights": "level"
+    },
+    "2889.7": {
+      "ldraw": "74780-f1.dat",
+      "why": "2889.dat is now a dog; LDraw's complete right point, set straight",
+      "z": 51.25
+    },
+    "2890.7": {
+      "ldraw": "74781-f1.dat",
+      "why": "2890.dat is a piece inside the point; LDraw's complete left point, set straight",
+      "z": -51.25
+    },
+    "2859.8": {
+      "ldraw": "75541c01-f1.dat",
+      "why": "2859.dat is the plastic base only; LDraw's complete right switch with its lever",
+      "x": -18.75,
+      "z": 127.5,
+      "height": -8
+    },
+    "2861.8": {
+      "ldraw": "75542c01-f1.dat",
+      "why": "2861.dat is the plastic base only; LDraw's complete left switch with its lever",
+      "x": -18.75,
+      "z": -127.5,
+      "height": -8
+    },
+    "9VHalfCurve.8": {
+      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+    },
+    "9VHalfStraight.8": {
+      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+    },
+    "9VQuarterStraight.8": {
+      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+    },
+    "2859halfcurve.8": {
+      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+    },
+    "2861halfcurve.8": {
+      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+    },
+    "25086.11": {
+      "skip": "LDraw has no 25086 (narrow ramp, 3 bricks high)"
+    },
+    "7996.8": {
+      "skip": "LDraw has no RC double crossover (7996)"
+    },
+    "6024px5.8": {
+      "skip": "LDraw has no 6024 with this mountain and rapids print"
+    },
+    "6092px2.378": {
+      "skip": "LDraw has no 6092 with this stone path and pool print"
+    },
+    "7864_regulator.7": {
+      "skip": "LDraw has the 12V transformer, but not with the regulator plugged in"
+    },
+    "69958p01.8": {
+      "ldraw": "69958.dat",
+      "add": [
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": 80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 80,
+          "z": 0,
+          "angle": 0
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": -80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079p0f.dat",
+          "x": -80,
+          "z": 0,
+          "angle": 0
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
+    },
+    "69958p02.8": {
+      "ldraw": "69958.dat",
+      "add": [
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 0,
+          "z": 80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 80,
+          "z": 0,
+          "angle": 0
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": -80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": -80,
+          "z": 0,
+          "angle": 0
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
+    },
+    "71772p02.8": {
+      "ldraw": "71772.dat",
+      "angle": 90,
+      "add": [
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 0,
+          "z": 0,
+          "angle": 90
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
+    },
+    "2358p02.2": {
+      "angle": 180,
+      "why": "Turned to match the old picture"
+    },
+    "2358p02.7": {
+      "angle": 180,
+      "why": "Turned to match the old picture"
+    },
+    "309p01.7": {
+      "angle": 90,
+      "why": "Turned to match the old picture"
+    },
+    "309p03.2": {
+      "angle": 90,
+      "why": "Turned to match the old picture"
+    },
+    "309p04.7": {
+      "angle": 90,
+      "why": "Turned to match the old picture"
+    },
+    "425p01.7": {
+      "angle": 90,
+      "why": "Turned to match the old picture"
+    },
+    "71772.8": {
+      "angle": 90,
+      "add": [
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": 0,
+          "angle": 90
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered."
+    },
+    "71772p01.8": {
+      "angle": 90,
+      "add": [
+        {
+          "ldraw": "87079p0f.dat",
+          "x": 0,
+          "z": 0,
+          "angle": 90
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered. The striped tile is 87079p0f, white stripe, made for these plates (set 60304)"
+    },
+    "4186p01.2": {
+      "angle": 180,
+      "why": "Turned to match the old picture",
+      "look": "The goal area and circle are bigger than in the old picture; LDraw's print has them this size"
+    },
+    "25061.4": {
+      "x": -136.25,
+      "z": -136.25,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
+    },
+    "26559.4": {
+      "x": -150,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
+    },
+    "26560.4": {
+      "x": -150,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
+    },
+    "34738.4": {
+      "x": -150,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
+    },
+    "26561.4": {
+      "x": -70,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
+    },
+    "2677.7": {
+      "x": -320,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the high end is on the right, where the old picture's arrows point"
+    },
+    "2678.7": {
+      "angle": 180,
+      "x": 320,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections; the low end is on the left, where it joins the lower part"
+    },
+    "85976.8": {
+      "angle": 22.5,
+      "x": 1.2,
+      "z": 23.5,
+      "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
+    },
+    "U9058C02.7": {
+      "look": "The scale on the black dial is missing: LDraw's part has no print there",
+      "heights": "level",
+      "why": "A transformer: its top is its ground, and the low strip beside it is where the plugs go"
+    },
+    "U9230C01.7": {
+      "look": "The decoupler plates between the rails are missing: LDraw's part is the inactive one"
+    },
+    "U9232C01.1": {
+      "look": "The small number sticker is missing: LDraw's part has none"
+    },
+    "U9234C01.1": {
+      "look": "The small number sticker is missing: LDraw's part has none"
+    },
+    "2891.7": {
+      "look": "LDraw's curve ends 0.3 stud from where the old picture and the connection end"
+    },
+    "2892.7": {
+      "look": "LDraw's curve ends 0.3 stud from where the old picture and the connection end"
+    },
+    "69958.8": {
+      "add": [
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": 80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 80,
+          "z": 0,
+          "angle": 0
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": 0,
+          "z": -80,
+          "angle": 90
+        },
+        {
+          "ldraw": "87079.dat",
+          "x": -80,
+          "z": 0,
+          "angle": 0
+        }
+      ],
+      "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered."
+    },
+    "2359p02.2": {
+      "skip": "LDraw's 2359p02 is a lagoon, not this road; it has no curve with plain white lines"
+    }
+  }
+}

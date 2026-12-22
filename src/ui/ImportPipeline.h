@@ -14,6 +14,7 @@
 #include <functional>
 #include <optional>
 
+namespace bld::import { struct RasterizeOptions; }
 namespace bld::parts { class PartsLibrary; }
 
 namespace bld::ui {
@@ -26,6 +27,10 @@ struct ImportStats {
     int lddRendered   = 0;  // refs rendered from LDD's own .g geometry
     int unresolved    = 0;  // refs nothing could render
 };
+
+// How the importer draws LDraw and LDD geometry. The HD part renderer
+// (src/app/hdrender) draws the same way, so its parts match imported ones.
+import::RasterizeOptions geometryRasterOptions(int pxPerStud);
 
 // An imported model turned into a library-part-to-be: sprite, footprint
 // and snap points. Nothing is written until writeImportedPart().

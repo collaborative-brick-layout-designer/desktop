@@ -105,6 +105,9 @@ struct PartMetadata {
     // <PixelsPerStud> element in the part XML; defaults to 8 when
     // absent so existing libraries keep working unchanged.
     int      pxPerStud = 8;
+    // A library part with a sharper .png beside its .gif: its footprint is
+    // the .gif's (PartsLibrary::footprint).
+    bool     sizedByGif = false;
 
     // <LDraw> remap block: how the LDraw part's origin/orientation map
     // onto this part's image centre, as BlueBrick's LDraw loader applies
