@@ -303,18 +303,18 @@ PartResult Renderer::draw(const QString& xmlPath) {
     // LDraw export adds them; the .gif shows them too.
     const QString sleeper = over.sleeper.value_or(meta->ldrawSleeper);
     if (!sleeper.isEmpty()) {
-        const auto sleeperMeta = library_.metadata(sleeper);
+        const parts::PartMetadata sleeperMeta = library_.metadata(sleeper).value_or(parts::PartMetadata{});
         const qsizetype dot = sleeper.lastIndexOf(QLatin1Char('.'));
         bool ok = false;
         const int sleeperColor = sleeper.mid(dot + 1).toInt(&ok);
-        if (!sleeperMeta || dot < 1 || !ok) {
+        if (sleeperMeta.partNumber.isEmpty() || dot < 1 || !ok) {
             r.reasons << QStringLiteral("unknown sleeper %1").arg(sleeper);
             return r;
         }
         const QString sleeperFile = sleeper.left(dot).toLower() + QStringLiteral(".dat");
         for (const auto& c : meta->connections) {
             geom::Mesh half;
-            if (!add(sleeperFile, sleeperColor, placementFor(*sleeperMeta, c.angleDegrees, c.position), half, r)) return r;
+            if (!add(sleeperFile, sleeperColor, placementFor(sleeperMeta, c.angleDegrees, c.position), half, r)) return r;
             cutPast(half, c.position, c.angleDegrees);
             mesh.tris.insert(mesh.tris.end(), half.tris.begin(), half.tris.end());
             mesh.edges.insert(mesh.edges.end(), half.edges.begin(), half.edges.end());
@@ -490,7 +490,7 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
         return true;
     };
     const auto readPieces = [&](const QJsonArray& list, QVector<Override::Piece>& to) {
-        for (const QJsonValue& v : list) {
+        for (const auto& v : list) {
             Override::Piece piece;
             const QJsonObject fields = v.toObject();
             for (auto f = fields.begin(); f != fields.end(); ++f) {
