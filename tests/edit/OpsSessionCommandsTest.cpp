@@ -3,12 +3,15 @@
 // out, and the log each step writes. The web's sessions.test.tsx checks the same.
 
 #include "edit/OpsSessionCommands.h"
+#include "core/LayerBrick.h"
 #include "core/Map.h"
 #include "edit/CutCommands.h"
 #include "edit/OpsCommands.h"
 #include "saveload/SidecarIO.h"
 
 #include <gtest/gtest.h>
+
+#include <memory>
 
 using namespace bld;
 
@@ -187,4 +190,42 @@ TEST(OpsSessionCommands, SessionsAndTheLogRoundTripTheSidecar) {
     EXPECT_EQ(back.opsSessions, m.sidecar.opsSessions);
     EXPECT_EQ(back.opsLog, m.sidecar.opsLog);
     EXPECT_TRUE(back.extras.isEmpty());
+}
+
+TEST(OpsSessionCommands, AYardOnLooseTrackCoversTheTrackJoinedToItsSpot) {
+    core::Map m;
+    auto layer = std::make_unique<core::LayerBrick>();
+    // y1 - y2 - y3 - SW (three connections) - m1, by the parts' own links.
+    const auto part = [&layer](const char* id, const std::vector<const char*>& to) {
+        core::Brick b;
+        b.guid = QLatin1String(id);
+        for (size_t i = 0; i < to.size(); ++i)
+            b.connections.push_back({ QStringLiteral("%1.%2").arg(b.guid).arg(i), QLatin1String(to[i]) });
+        layer->bricks.push_back(b);
+    };
+    part("y1", { "", "y2.0" });
+    part("y2", { "y1.1", "y3.0" });
+    part("y3", { "y2.1", "SW.0" });
+    part("SW", { "y3.1", "m1.0", "" });
+    part("m1", { "SW.1", "" });
+    m.layers().push_back(std::move(layer));
+    m.sidecar.layoutPlaces = QJsonArray{ QJsonObject{
+        { QStringLiteral("id"), QStringLiteral("yard") },
+        { QStringLiteral("spots"),
+          QJsonArray{ QJsonObject{ { QStringLiteral("track"),
+                                     QJsonObject{ { QStringLiteral("brick"), QStringLiteral("y1") } } } } } } } };
+    track::CrewMember yan =
+        edit::crewMember(QStringLiteral("yan"), QStringLiteral("Yan"), QStringLiteral("yardmaster"));
+    yan.places = QStringList{ QStringLiteral("yard") };
+    apply(m, edit::newSession(m, QStringLiteral("S"), 1000, nullptr, QStringLiteral("os-1")));
+    apply(m, edit::setSession(m, QStringLiteral("os-1"),
+                              { { QStringLiteral("crew"), edit::crewJson({ yan }) } }));
+    apply(m, edit::startSession(m, QStringLiteral("os-1"), QStringLiteral("u1"), QStringLiteral("L1"), 2000).ops);
+
+    const auto reach = edit::sessionState(m, QStringLiteral("yan"), QStringLiteral("L1"), false).reach;
+    EXPECT_EQ(reach.bricks, (QSet<QString>{ QStringLiteral("y1"), QStringLiteral("y2"), QStringLiteral("y3"),
+                                            QStringLiteral("SW") }));
+    EXPECT_TRUE(track::mayFlip(reach, QStringLiteral("SW/0")));
+    EXPECT_FALSE(track::mayFlip(reach, QStringLiteral("m1/0")));
+    EXPECT_TRUE(edit::sessionState(m, QStringLiteral("u1"), QStringLiteral("L1"), false).reach.all);
 }

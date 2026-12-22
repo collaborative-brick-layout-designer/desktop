@@ -6,7 +6,8 @@
     "log": 20000,
     "logSize": 2048,
     "size": 1048576,
-    "clockFast": 24
+    "clockFast": 24,
+    "reach": 1000
   },
   "jobs": [
     {
@@ -1278,6 +1279,2089 @@
             "moves": []
           }
         }
+      }
+    }
+  ],
+  "loose": [
+    {
+      "name": "a yard track: every piece from its end to the switch, and nothing beyond it",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-yard",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "y2",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "end",
+          "connexions": [
+            {
+              "id": "end.0",
+              "linkedTo": "y1.0"
+            }
+          ]
+        },
+        {
+          "id": "y1",
+          "connexions": [
+            {
+              "id": "y1.0",
+              "linkedTo": "end.0"
+            },
+            {
+              "id": "y1.1",
+              "linkedTo": "y2.0"
+            }
+          ]
+        },
+        {
+          "id": "y2",
+          "connexions": [
+            {
+              "id": "y2.0",
+              "linkedTo": "y1.1"
+            },
+            {
+              "id": "y2.1",
+              "linkedTo": "y3.0"
+            }
+          ]
+        },
+        {
+          "id": "y3",
+          "connexions": [
+            {
+              "id": "y3.0",
+              "linkedTo": "y2.1"
+            },
+            {
+              "id": "y3.1",
+              "linkedTo": "y4.0"
+            }
+          ]
+        },
+        {
+          "id": "y4",
+          "connexions": [
+            {
+              "id": "y4.0",
+              "linkedTo": "y3.1"
+            },
+            {
+              "id": "y4.1",
+              "linkedTo": "SW.0"
+            }
+          ]
+        },
+        {
+          "id": "SW",
+          "connexions": [
+            {
+              "id": "SW.0",
+              "linkedTo": "y4.1"
+            },
+            {
+              "id": "SW.1",
+              "linkedTo": "m1.0"
+            },
+            {
+              "id": "SW.2",
+              "linkedTo": "n1.0"
+            }
+          ]
+        },
+        {
+          "id": "m1",
+          "connexions": [
+            {
+              "id": "m1.0",
+              "linkedTo": "SW.1"
+            },
+            {
+              "id": "m1.1",
+              "linkedTo": "m2.0"
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "connexions": [
+            {
+              "id": "m2.0",
+              "linkedTo": "m1.1"
+            },
+            {
+              "id": "m2.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "n1",
+          "connexions": [
+            {
+              "id": "n1.0",
+              "linkedTo": "SW.2"
+            },
+            {
+              "id": "n1.1",
+              "linkedTo": "n2.0"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "connexions": [
+            {
+              "id": "n2.0",
+              "linkedTo": "n1.1"
+            },
+            {
+              "id": "n2.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-yard": [
+          "SW",
+          "end",
+          "y1",
+          "y2",
+          "y3",
+          "y4"
+        ]
+      }
+    },
+    {
+      "name": "two tracks of one yard, each to the switch they meet at",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-yard",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "y2",
+                "from": 0,
+                "to": 1
+              }
+            },
+            {
+              "id": "s2",
+              "name": "Track 2",
+              "track": {
+                "brick": "n2",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "end",
+          "connexions": [
+            {
+              "id": "end.0",
+              "linkedTo": "y1.0"
+            }
+          ]
+        },
+        {
+          "id": "y1",
+          "connexions": [
+            {
+              "id": "y1.0",
+              "linkedTo": "end.0"
+            },
+            {
+              "id": "y1.1",
+              "linkedTo": "y2.0"
+            }
+          ]
+        },
+        {
+          "id": "y2",
+          "connexions": [
+            {
+              "id": "y2.0",
+              "linkedTo": "y1.1"
+            },
+            {
+              "id": "y2.1",
+              "linkedTo": "y3.0"
+            }
+          ]
+        },
+        {
+          "id": "y3",
+          "connexions": [
+            {
+              "id": "y3.0",
+              "linkedTo": "y2.1"
+            },
+            {
+              "id": "y3.1",
+              "linkedTo": "y4.0"
+            }
+          ]
+        },
+        {
+          "id": "y4",
+          "connexions": [
+            {
+              "id": "y4.0",
+              "linkedTo": "y3.1"
+            },
+            {
+              "id": "y4.1",
+              "linkedTo": "SW.0"
+            }
+          ]
+        },
+        {
+          "id": "SW",
+          "connexions": [
+            {
+              "id": "SW.0",
+              "linkedTo": "y4.1"
+            },
+            {
+              "id": "SW.1",
+              "linkedTo": "m1.0"
+            },
+            {
+              "id": "SW.2",
+              "linkedTo": "n1.0"
+            }
+          ]
+        },
+        {
+          "id": "m1",
+          "connexions": [
+            {
+              "id": "m1.0",
+              "linkedTo": "SW.1"
+            },
+            {
+              "id": "m1.1",
+              "linkedTo": "m2.0"
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "connexions": [
+            {
+              "id": "m2.0",
+              "linkedTo": "m1.1"
+            },
+            {
+              "id": "m2.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "n1",
+          "connexions": [
+            {
+              "id": "n1.0",
+              "linkedTo": "SW.2"
+            },
+            {
+              "id": "n1.1",
+              "linkedTo": "n2.0"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "connexions": [
+            {
+              "id": "n2.0",
+              "linkedTo": "n1.1"
+            },
+            {
+              "id": "n2.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-yard": [
+          "SW",
+          "end",
+          "n1",
+          "n2",
+          "y1",
+          "y2",
+          "y3",
+          "y4"
+        ]
+      }
+    },
+    {
+      "name": "a spot on the switch itself covers it alone",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-yard",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "SW",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "end",
+          "connexions": [
+            {
+              "id": "end.0",
+              "linkedTo": "y1.0"
+            }
+          ]
+        },
+        {
+          "id": "y1",
+          "connexions": [
+            {
+              "id": "y1.0",
+              "linkedTo": "end.0"
+            },
+            {
+              "id": "y1.1",
+              "linkedTo": "y2.0"
+            }
+          ]
+        },
+        {
+          "id": "y2",
+          "connexions": [
+            {
+              "id": "y2.0",
+              "linkedTo": "y1.1"
+            },
+            {
+              "id": "y2.1",
+              "linkedTo": "y3.0"
+            }
+          ]
+        },
+        {
+          "id": "y3",
+          "connexions": [
+            {
+              "id": "y3.0",
+              "linkedTo": "y2.1"
+            },
+            {
+              "id": "y3.1",
+              "linkedTo": "y4.0"
+            }
+          ]
+        },
+        {
+          "id": "y4",
+          "connexions": [
+            {
+              "id": "y4.0",
+              "linkedTo": "y3.1"
+            },
+            {
+              "id": "y4.1",
+              "linkedTo": "SW.0"
+            }
+          ]
+        },
+        {
+          "id": "SW",
+          "connexions": [
+            {
+              "id": "SW.0",
+              "linkedTo": "y4.1"
+            },
+            {
+              "id": "SW.1",
+              "linkedTo": "m1.0"
+            },
+            {
+              "id": "SW.2",
+              "linkedTo": "n1.0"
+            }
+          ]
+        },
+        {
+          "id": "m1",
+          "connexions": [
+            {
+              "id": "m1.0",
+              "linkedTo": "SW.1"
+            },
+            {
+              "id": "m1.1",
+              "linkedTo": "m2.0"
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "connexions": [
+            {
+              "id": "m2.0",
+              "linkedTo": "m1.1"
+            },
+            {
+              "id": "m2.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "n1",
+          "connexions": [
+            {
+              "id": "n1.0",
+              "linkedTo": "SW.2"
+            },
+            {
+              "id": "n1.1",
+              "linkedTo": "n2.0"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "connexions": [
+            {
+              "id": "n2.0",
+              "linkedTo": "n1.1"
+            },
+            {
+              "id": "n2.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-yard": [
+          "SW"
+        ]
+      }
+    },
+    {
+      "name": "a crossing, and a piece with a third connection that isn't joined, end the walk",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "a",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pl-b",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "b",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "a",
+          "connexions": [
+            {
+              "id": "a.0",
+              "linkedTo": "X.0"
+            },
+            {
+              "id": "a.1",
+              "linkedTo": "D.0"
+            }
+          ]
+        },
+        {
+          "id": "X",
+          "connexions": [
+            {
+              "id": "X.0",
+              "linkedTo": "a.0"
+            },
+            {
+              "id": "X.1",
+              "linkedTo": "farther.0"
+            },
+            {
+              "id": "X.2",
+              "linkedTo": ""
+            },
+            {
+              "id": "X.3",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "D",
+          "connexions": [
+            {
+              "id": "D.0",
+              "linkedTo": "a.1"
+            },
+            {
+              "id": "D.1",
+              "linkedTo": "far.0"
+            },
+            {
+              "id": "D.2",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "far",
+          "connexions": [
+            {
+              "id": "far.0",
+              "linkedTo": "D.1"
+            },
+            {
+              "id": "far.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "farther",
+          "connexions": [
+            {
+              "id": "farther.0",
+              "linkedTo": "X.1"
+            },
+            {
+              "id": "farther.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "connexions": [
+            {
+              "id": "b.0",
+              "linkedTo": "D2.0"
+            },
+            {
+              "id": "b.1",
+              "linkedTo": "c.0"
+            }
+          ]
+        },
+        {
+          "id": "D2",
+          "connexions": [
+            {
+              "id": "D2.0",
+              "linkedTo": "b.0"
+            },
+            {
+              "id": "D2.1",
+              "linkedTo": ""
+            },
+            {
+              "id": "D2.2",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "connexions": [
+            {
+              "id": "c.0",
+              "linkedTo": "b.1"
+            },
+            {
+              "id": "c.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "D",
+          "X",
+          "a"
+        ],
+        "pl-b": [
+          "D2",
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "name": "another place's spot ends the walk, from both sides; what is between is both's",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pl-b",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t4",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t0",
+          "connexions": [
+            {
+              "id": "t0.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t0.1",
+              "linkedTo": "t1.0"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": "t0.1"
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": "t4.0"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "connexions": [
+            {
+              "id": "t4.0",
+              "linkedTo": "t3.1"
+            },
+            {
+              "id": "t4.1",
+              "linkedTo": "t5.0"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "connexions": [
+            {
+              "id": "t5.0",
+              "linkedTo": "t4.1"
+            },
+            {
+              "id": "t5.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "t0",
+          "t1",
+          "t2",
+          "t3"
+        ],
+        "pl-b": [
+          "t2",
+          "t3",
+          "t4",
+          "t5"
+        ]
+      }
+    },
+    {
+      "name": "a piece two places have a spot on: it alone",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pl-b",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            },
+            {
+              "id": "s2",
+              "name": "Track 2",
+              "track": {
+                "brick": "t4",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t0",
+          "connexions": [
+            {
+              "id": "t0.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t0.1",
+              "linkedTo": "t1.0"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": "t0.1"
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": "t4.0"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "connexions": [
+            {
+              "id": "t4.0",
+              "linkedTo": "t3.1"
+            },
+            {
+              "id": "t4.1",
+              "linkedTo": "t5.0"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "connexions": [
+            {
+              "id": "t5.0",
+              "linkedTo": "t4.1"
+            },
+            {
+              "id": "t5.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "t1"
+        ],
+        "pl-b": [
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5"
+        ]
+      }
+    },
+    {
+      "name": "a module with places: its parts end the walk; one without is track like any",
+      "modules": [
+        {
+          "members": [
+            "m0"
+          ],
+          "places": [
+            {
+              "id": "pl-m",
+              "spots": [
+                {
+                  "id": "s1",
+                  "name": "Track 1",
+                  "track": {
+                    "brick": "m0",
+                    "from": 0,
+                    "to": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "members": [
+            "k1",
+            "k2"
+          ],
+          "places": []
+        }
+      ],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t2",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "m0",
+          "connexions": [
+            {
+              "id": "m0.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "m0.1",
+              "linkedTo": "t1.0"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": "m0.1"
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": "k1.0"
+            }
+          ]
+        },
+        {
+          "id": "k1",
+          "connexions": [
+            {
+              "id": "k1.0",
+              "linkedTo": "t3.1"
+            },
+            {
+              "id": "k1.1",
+              "linkedTo": "k2.0"
+            }
+          ]
+        },
+        {
+          "id": "k2",
+          "connexions": [
+            {
+              "id": "k2.0",
+              "linkedTo": "k1.1"
+            },
+            {
+              "id": "k2.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-m": [
+          "m0"
+        ],
+        "pl-a": [
+          "k1",
+          "k2",
+          "t1",
+          "t2",
+          "t3"
+        ]
+      }
+    },
+    {
+      "name": "a module's place's spot ends the walk though the piece left the module; a spot in a module covers its piece alone",
+      "modules": [
+        {
+          "members": [
+            "m0"
+          ],
+          "places": [
+            {
+              "id": "pl-m",
+              "spots": [
+                {
+                  "id": "s1",
+                  "name": "Track 1",
+                  "track": {
+                    "brick": "t0",
+                    "from": 0,
+                    "to": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t2",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pl-c",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "m0",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "m0",
+          "connexions": [
+            {
+              "id": "m0.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "m0.1",
+              "linkedTo": "t0.0"
+            }
+          ]
+        },
+        {
+          "id": "t0",
+          "connexions": [
+            {
+              "id": "t0.0",
+              "linkedTo": "m0.1"
+            },
+            {
+              "id": "t0.1",
+              "linkedTo": "t1.0"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": "t0.1"
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-m": [
+          "m0"
+        ],
+        "pl-a": [
+          "t1",
+          "t2",
+          "t3"
+        ],
+        "pl-c": [
+          "m0"
+        ]
+      }
+    },
+    {
+      "name": "a loop with no switch: all of it",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "l1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "l0",
+          "connexions": [
+            {
+              "id": "l0.0",
+              "linkedTo": "l3.1"
+            },
+            {
+              "id": "l0.1",
+              "linkedTo": "l1.0"
+            }
+          ]
+        },
+        {
+          "id": "l1",
+          "connexions": [
+            {
+              "id": "l1.0",
+              "linkedTo": "l0.1"
+            },
+            {
+              "id": "l1.1",
+              "linkedTo": "l2.0"
+            }
+          ]
+        },
+        {
+          "id": "l2",
+          "connexions": [
+            {
+              "id": "l2.0",
+              "linkedTo": "l1.1"
+            },
+            {
+              "id": "l2.1",
+              "linkedTo": "l3.0"
+            }
+          ]
+        },
+        {
+          "id": "l3",
+          "connexions": [
+            {
+              "id": "l3.0",
+              "linkedTo": "l2.1"
+            },
+            {
+              "id": "l3.1",
+              "linkedTo": "l0.0"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "l0",
+          "l1",
+          "l2",
+          "l3"
+        ]
+      }
+    },
+    {
+      "name": "spots with no track, or on a piece that is gone",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-none",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1"
+            }
+          ]
+        },
+        {
+          "id": "pl-gone",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "gone",
+                "from": 0,
+                "to": 1
+              }
+            },
+            {
+              "id": "s2",
+              "name": "Track 2",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-none": [],
+        "pl-gone": [
+          "gone",
+          "t1",
+          "t2"
+        ]
+      }
+    },
+    {
+      "name": "a link only one of the two has joins nothing",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "t1"
+        ]
+      }
+    },
+    {
+      "name": "a connection id two parts have joins nothing",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pl-b",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t3",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "u1",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "u2.0"
+            },
+            {
+              "id": "u1.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "u2",
+          "connexions": [
+            {
+              "id": "u2.0",
+              "linkedTo": "u1.0"
+            },
+            {
+              "id": "u2.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "t1"
+        ],
+        "pl-b": [
+          "t2",
+          "t3"
+        ]
+      }
+    },
+    {
+      "name": "a part id two parts have joins nothing",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": []
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "t1"
+        ]
+      }
+    },
+    {
+      "name": "a connection that isn't one counts; a list that isn't one joins nothing",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t1",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pl-b",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t5",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pl-c",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t3",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            },
+            null
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": "t4.0"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "connexions": "none"
+        },
+        {
+          "id": "t5",
+          "connexions": [
+            {
+              "id": "t5.0",
+              "linkedTo": "t4.1"
+            },
+            {
+              "id": "t5.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pl-a": [
+          "t1",
+          "t2"
+        ],
+        "pl-b": [
+          "t5"
+        ],
+        "pl-c": [
+          "t2",
+          "t3"
+        ]
+      }
+    },
+    {
+      "name": "no more than the limit, the nearest pieces first",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t4",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t0",
+          "connexions": [
+            {
+              "id": "t0.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t0.1",
+              "linkedTo": "t1.0"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": "t0.1"
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": "t4.0"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "connexions": [
+            {
+              "id": "t4.0",
+              "linkedTo": "t3.1"
+            },
+            {
+              "id": "t4.1",
+              "linkedTo": "t5.0"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "connexions": [
+            {
+              "id": "t5.0",
+              "linkedTo": "t4.1"
+            },
+            {
+              "id": "t5.1",
+              "linkedTo": "t6.0"
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "connexions": [
+            {
+              "id": "t6.0",
+              "linkedTo": "t5.1"
+            },
+            {
+              "id": "t6.1",
+              "linkedTo": "t7.0"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "connexions": [
+            {
+              "id": "t7.0",
+              "linkedTo": "t6.1"
+            },
+            {
+              "id": "t7.1",
+              "linkedTo": "t8.0"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "connexions": [
+            {
+              "id": "t8.0",
+              "linkedTo": "t7.1"
+            },
+            {
+              "id": "t8.1",
+              "linkedTo": "t9.0"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "connexions": [
+            {
+              "id": "t9.0",
+              "linkedTo": "t8.1"
+            },
+            {
+              "id": "t9.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "limit": 4,
+      "expect": {
+        "pl-a": [
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6"
+        ]
+      }
+    },
+    {
+      "name": "the limit is for all of a place's spots together",
+      "modules": [],
+      "places": [
+        {
+          "id": "pl-a",
+          "spots": [
+            {
+              "id": "s1",
+              "name": "Track 1",
+              "track": {
+                "brick": "t0",
+                "from": 0,
+                "to": 1
+              }
+            },
+            {
+              "id": "s2",
+              "name": "Track 2",
+              "track": {
+                "brick": "u0",
+                "from": 0,
+                "to": 1
+              }
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "t0",
+          "connexions": [
+            {
+              "id": "t0.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "t0.1",
+              "linkedTo": "t1.0"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "connexions": [
+            {
+              "id": "t1.0",
+              "linkedTo": "t0.1"
+            },
+            {
+              "id": "t1.1",
+              "linkedTo": "t2.0"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "connexions": [
+            {
+              "id": "t2.0",
+              "linkedTo": "t1.1"
+            },
+            {
+              "id": "t2.1",
+              "linkedTo": "t3.0"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "connexions": [
+            {
+              "id": "t3.0",
+              "linkedTo": "t2.1"
+            },
+            {
+              "id": "t3.1",
+              "linkedTo": "t4.0"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "connexions": [
+            {
+              "id": "t4.0",
+              "linkedTo": "t3.1"
+            },
+            {
+              "id": "t4.1",
+              "linkedTo": "t5.0"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "connexions": [
+            {
+              "id": "t5.0",
+              "linkedTo": "t4.1"
+            },
+            {
+              "id": "t5.1",
+              "linkedTo": ""
+            }
+          ]
+        },
+        {
+          "id": "u0",
+          "connexions": [
+            {
+              "id": "u0.0",
+              "linkedTo": ""
+            },
+            {
+              "id": "u0.1",
+              "linkedTo": "u1.0"
+            }
+          ]
+        },
+        {
+          "id": "u1",
+          "connexions": [
+            {
+              "id": "u1.0",
+              "linkedTo": "u0.1"
+            },
+            {
+              "id": "u1.1",
+              "linkedTo": "u2.0"
+            }
+          ]
+        },
+        {
+          "id": "u2",
+          "connexions": [
+            {
+              "id": "u2.0",
+              "linkedTo": "u1.1"
+            },
+            {
+              "id": "u2.1",
+              "linkedTo": "u3.0"
+            }
+          ]
+        },
+        {
+          "id": "u3",
+          "connexions": [
+            {
+              "id": "u3.0",
+              "linkedTo": "u2.1"
+            },
+            {
+              "id": "u3.1",
+              "linkedTo": "u4.0"
+            }
+          ]
+        },
+        {
+          "id": "u4",
+          "connexions": [
+            {
+              "id": "u4.0",
+              "linkedTo": "u3.1"
+            },
+            {
+              "id": "u4.1",
+              "linkedTo": "u5.0"
+            }
+          ]
+        },
+        {
+          "id": "u5",
+          "connexions": [
+            {
+              "id": "u5.0",
+              "linkedTo": "u4.1"
+            },
+            {
+              "id": "u5.1",
+              "linkedTo": ""
+            }
+          ]
+        }
+      ],
+      "limit": 3,
+      "expect": {
+        "pl-a": [
+          "t0",
+          "t1",
+          "t2",
+          "u0",
+          "u1"
+        ]
       }
     }
   ],

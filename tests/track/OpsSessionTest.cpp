@@ -63,6 +63,35 @@ TEST(OpsSession, LimitsAreTheContracts) {
     EXPECT_EQ(l.value(QLatin1String("logSize")).toInt(), kMaxLogEntrySize);
     EXPECT_EQ(l.value(QLatin1String("size")).toInt(), kMaxSessionSize);
     EXPECT_EQ(l.value(QLatin1String("clockFast")).toInt(), kMaxClockFast);
+    EXPECT_EQ(l.value(QLatin1String("reach")).toInt(), kMaxReachPieces);
+}
+
+TEST(OpsSession, WhatAPlaceOnLooseTrackCovers) {
+    const QJsonArray cases = contract().value(QLatin1String("loose")).toArray();
+    ASSERT_GE(cases.size(), 16);
+    for (const auto& cv : cases) {
+        const QJsonObject c = cv.toObject();
+        SCOPED_TRACE(c.value(QLatin1String("name")).toString().toStdString());
+        std::vector<ModuleReach> modules;
+        for (const auto& mv : c.value(QLatin1String("modules")).toArray()) {
+            ModuleReach m;
+            for (const auto& b : mv.toObject().value(QLatin1String("members")).toArray()) m.members << b.toString();
+            m.places = mv.toObject().value(QLatin1String("places")).toArray();
+            modules.push_back(m);
+        }
+        std::vector<LinkedPart> parts;
+        for (const auto& pv : c.value(QLatin1String("parts")).toArray()) {
+            LinkedPart p;
+            p.id = pv.toObject().value(QLatin1String("id")).toString();
+            for (const auto& x : pv.toObject().value(QLatin1String("connexions")).toArray())
+                p.connexions.emplace_back(x.toObject().value(QLatin1String("id")).toString(), x.toObject().value(QLatin1String("linkedTo")).toString());
+            parts.push_back(p);
+        }
+        QJsonObject got;
+        for (const auto& p : reachPlaces(modules, c.value(QLatin1String("places")).toArray(), parts, c.value(QLatin1String("limit")).toInt(kMaxReachPieces)))
+            got.insert(p.id, sorted(QSet<QString>(p.bricks.begin(), p.bricks.end())));
+        EXPECT_EQ(text(c.value(QLatin1String("expect"))), text(got));
+    }
 }
 
 TEST(OpsSession, EachRoleAgainstEachKey) {
