@@ -335,6 +335,241 @@
     },
     "2359p02.2": {
       "skip": "LDraw's 2359p02 is a lagoon, not this road; it has no curve with plain white lines"
+    },
+    "353.2": {
+      "ldraw": "4268.dat",
+      "why": "LDraw's 353.dat only says \"moved to 4268\", and 4268's keywords give BrickLink 353; same 24 x 24 studs"
+    },
+    "353.4": {
+      "ldraw": "4268.dat",
+      "why": "LDraw's 353.dat only says \"moved to 4268\", and 4268's keywords give BrickLink 353; same 24 x 24 studs"
+    },
+    "353.7": {
+      "ldraw": "4268.dat",
+      "why": "LDraw's 353.dat only says \"moved to 4268\", and 4268's keywords give BrickLink 353; same 24 x 24 studs"
+    },
+    "6377.7": {
+      "angle": 90,
+      "why": "Turned to match the old picture"
+    },
+    "6378.7": {
+      "angle": 300,
+      "x": -163.75,
+      "z": -602.5,
+      "why": "LDraw's origin is the middle of the full circle (radius 32 studs, as in the part's own notes); moved so the ends sit on the part's connections",
+      "look": "The inner rail has no ribs: LDraw's part has it smooth. The outline differs a little from the old picture, which was a photo or a hand-turned drawing; the ends sit exactly on the connections"
+    },
+    "31442.7": {
+      "skip": "LDraw has 31442 only as an unofficial file still under review, not in the parts library"
+    },
+    "6377.8": {
+      "angle": 90,
+      "why": "Turned to match the old picture"
+    },
+    "6378.8": {
+      "angle": 300,
+      "x": -163.75,
+      "z": -602.5,
+      "why": "LDraw's origin is the middle of the full circle (radius 32 studs, as in the part's own notes); moved so the ends sit on the part's connections",
+      "look": "The inner rail has no ribs: LDraw's part has it smooth. The outline differs a little from the old picture, which was a photo or a hand-turned drawing; the ends sit exactly on the connections"
+    },
+    "31442.8": {
+      "skip": "LDraw has 31442 only as an unofficial file still under review, not in the parts library"
+    },
+    "6376.8": {
+      "skip": "LDraw has no 6376 (Duplo 60 degree crossing), not even as an unofficial file"
+    },
+    "6379CX1.0": {
+      "skip": "LDraw has only the later Duplo point (51560, red lever on a round base), another part than this one with its 2 x 2 studs and yellow switch"
+    },
+    "6379CX1.8": {
+      "skip": "LDraw has only the later Duplo point (51560, red lever on a round base), another part than this one with its 2 x 2 studs and yellow switch"
+    },
+    "3773-1.set": {
+      "ldraw": "6391.dat",
+      "color": 8,
+      "angle": 90,
+      "add": [
+        {
+          "ldraw": "3437.dat",
+          "color": 1,
+          "x": -160,
+          "z": -160,
+          "height": -48,
+          "angle": 270
+        },
+        {
+          "ldraw": "6405.dat",
+          "color": 0,
+          "x": -160,
+          "z": 160,
+          "height": -16
+        },
+        {
+          "ldraw": "6406.dat",
+          "color": 4,
+          "x": -160,
+          "z": 150,
+          "height": -59,
+          "angle": 90
+        },
+        {
+          "ldraw": "3437.dat",
+          "color": 1,
+          "x": 160,
+          "z": 160,
+          "height": -48,
+          "angle": 270
+        },
+        {
+          "ldraw": "6405.dat",
+          "color": 0,
+          "x": 160,
+          "z": -160,
+          "height": -16
+        },
+        {
+          "ldraw": "6406.dat",
+          "color": 4,
+          "x": 160,
+          "z": -150,
+          "height": -59,
+          "angle": 270
+        }
+      ],
+      "why": "The seven pieces the old picture shows, all in the set's inventory (Rebrickable 3773-1): crossing 6391, two gates 6405 + 6406 (striped), two blue 2 x 2 bricks 3437; placed as in the old picture"
+    },
+    "2552px2.0": {
+      "ldraw": "2552p02.dat",
+      "angle": 90,
+      "x": 10,
+      "z": -10,
+      "why": "LDraw's own keywords give BrickLink 2552px2; turned so the ramp is where the old picture has it",
+      "look": "The old picture is only an outline drawing of the unprinted plate, so its colors and direction can't be compared; the craters are LDraw's print"
+    },
+    "608p02.0": {
+      "angle": 180,
+      "why": "Turned to match the old picture"
+    },
+    "3947.7": {
+      "heights": "raised",
+      "why": "The ridge with the craters rises up to 2 bricks, on less than the quarter of the plate that counts as raised by itself"
+    },
+    "158-1.set": {
+      "ldraw": "813c02-f1.dat",
+      "color": 1,
+      "angle": 180,
+      "why": "LDraw's complete 4.5V level crossing with closed blue/red/white gates: the same pieces as the set's inventory (Rebrickable 158-1: 813, 812, 815c01, 815c02, four blue 3004); blue rails on white 2 x 8 sleepers like 3228AC02.1, turned so the handles are where the old picture has them",
+      "x": 12.5,
+      "sleeper": "3034.15",
+      "height": -24
+    },
+    "6399-1.pillar": {
+      "ldraw": "3867.dat",
+      "color": 7,
+      "add": [
+        {
+          "ldraw": "3006.dat",
+          "color": 0,
+          "x": -80,
+          "z": 0,
+          "angle": 90,
+          "height": -24
+        },
+        {
+          "ldraw": "3006.dat",
+          "color": 0,
+          "x": 80,
+          "z": 0,
+          "angle": 90,
+          "height": -24
+        }
+      ],
+      "why": "Baseplate 16 x 16 with two black 2 x 10 bricks: the inventory (Rebrickable 6399-1) has this light gray plate once, 2 x 10 in black only as brick 3006, and the old picture shows their studs"
+    },
+    "6392-1.runway": {
+      "ldraw": "606p33.dat",
+      "color": 2,
+      "add": [
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": -170,
+          "z": 250,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": 170,
+          "z": 250,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": -170,
+          "z": 10,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": 170,
+          "z": 10,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": -170,
+          "z": -230,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": 170,
+          "z": -230,
+          "height": -8
+        }
+      ],
+      "why": "The inventory (Rebrickable 6392-1) gives 606pr0003, and LDraw's keywords give that number to 606p33; the lights are its trans-clear 1 x 1 round plates, on the studs of the old picture"
+    },
+    "6597-1.runway": {
+      "ldraw": "2358p03.dat",
+      "color": 2,
+      "add": [
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": -190,
+          "z": 230,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": 190,
+          "z": 230,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": -190,
+          "z": -210,
+          "height": -8
+        },
+        {
+          "ldraw": "6141.dat",
+          "color": 47,
+          "x": 190,
+          "z": -210,
+          "height": -8
+        }
+      ],
+      "why": "The inventory (Rebrickable 6597-1) gives 2358pr0003, and LDraw's keywords give that number to 2358p03; the lights are its trans-clear 1 x 1 round plates, on the studs of the old picture"
     }
   }
 }

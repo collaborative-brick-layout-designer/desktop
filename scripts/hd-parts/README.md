@@ -32,6 +32,8 @@ By default `2865.8` is drawn from LDraw's `2865.dat` in color 8, placed by the p
 
 Never guess a match: a part LDraw doesn't have is a `skip`.
 
+A set or a model from one (`158-1.set`, `6392-1.runway`) is skipped unless it has an `ldraw` here, which also needs a `color`. Only pictures of a few parts in plain sight belong here, with the set's inventory as evidence in `why`; buildings, vehicles and trains need a model of the set.
+
 ## Heights and slopes
 
 A part with a height difference of a brick or more over at least a quarter of it is `raised`: higher levels are a little lighter, slopes darker, and drops have a soft shadow at their foot. A part that climbs from one end to the other is a `ramp`, and gets white arrows pointing uphill. Both come from the mesh, and `report.json` lists them with their rise and direction. Level parts, and level ground, keep LDraw's exact colors. The importer doesn't use any of this.
