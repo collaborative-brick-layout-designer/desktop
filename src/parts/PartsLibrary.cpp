@@ -404,6 +404,9 @@ QString PartsLibrary::scanFile(const QString& xmlPath) {
         }
     }
     if (meta.gifFilePath.endsWith(QStringLiteral(".gif"), Qt::CaseInsensitive)) meta.pxPerStud = 8;
+    meta.sizedByGif = meta.pxPerStud != 8 && !meta.importedFrom && !meta.importSource
+                      && meta.gifFilePath.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
+                      && QFile::exists(stemPath + QStringLiteral(".gif"));
     // One-time migration: an older import bug wrote PNG bytes
     // to "<stem>.gif.png" when GIF support was missing in Qt.
     // Rename those to "<stem>.png" so the parts panel finally
@@ -541,7 +544,7 @@ std::optional<PartsLibrary::Footprint> PartsLibrary::footprint(const QString& ke
     // make it a little different at 32 px/stud when the part is turned).
     // Imported parts have no <hull> and keep the footprint they were saved with.
     constexpr float kGifPxPerStud = 8.0f;
-    if (pxPerStud != kGifPxPerStud && !meta->importedFrom && !meta->importSource) {
+    if (meta->sizedByGif) {
         width *= kGifPxPerStud / pxPerStud;
         height *= kGifPxPerStud / pxPerStud;
         pxPerStud = kGifPxPerStud;
