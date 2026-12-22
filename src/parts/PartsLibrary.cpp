@@ -8,6 +8,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QRegion>
+#include <QRegularExpression>
 #include <QSet>
 #include <QTransform>
 #include <QXmlStreamReader>
@@ -360,6 +361,21 @@ int PartsLibrary::comparePackageVersions(const QString& a, const QString& b) {
     return 0;
 }
 
+namespace {
+
+// Made by Import: <ImportedFrom> or <ImportSource>, or the description desktop
+// 1.2 gave its imports, which had neither ("Imported from yard.ldr (32 × 16
+// studs)"). The web's rule is the same (packages/parts-catalog parse.ts, isImported).
+bool madeByImport(const PartMetadata& meta) {
+    if (meta.importedFrom || meta.importSource) return true;
+    static const QRegularExpression old(QStringLiteral("^Imported from .+ studs\\)\\z"));
+    return std::any_of(meta.descriptions.cbegin(), meta.descriptions.cend(), [](const PartDescription& d) {
+        return d.language == QLatin1String("en") && old.match(d.text).hasMatch();
+    });
+}
+
+}  // namespace
+
 QString PartsLibrary::scanFile(const QString& xmlPath) {
     QFileInfo info(xmlPath);
     if (!info.exists() || !info.isFile()) return {};
@@ -404,7 +420,7 @@ QString PartsLibrary::scanFile(const QString& xmlPath) {
         }
     }
     if (meta.gifFilePath.endsWith(QStringLiteral(".gif"), Qt::CaseInsensitive)) meta.pxPerStud = 8;
-    meta.sizedByGif = meta.pxPerStud != 8 && !meta.importedFrom && !meta.importSource
+    meta.sizedByGif = meta.pxPerStud != 8 && !madeByImport(meta)
                       && meta.gifFilePath.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)
                       && QFile::exists(stemPath + QStringLiteral(".gif"));
     // One-time migration: an older import bug wrote PNG bytes

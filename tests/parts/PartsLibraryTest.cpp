@@ -201,6 +201,43 @@ TEST(PartsLibrary, SetSearchPathsReplacesTheFolders) {
     EXPECT_EQ(lib.searchPaths(), QStringList{ b.path() });
 }
 
+// A library part with a sharper .png is sized by the .gif beside it; an
+// imported part keeps its .png's box. Desktop 1.2 marked its imports only by
+// their description. The web has the same rule (parts-catalog isImported).
+TEST(PartsLibrary, OnlyLibraryPartsAreSizedByTheirGif) {
+    const struct {
+        const char* xml;
+        bool byGif;
+    } cases[] = {
+        { "<Description><en>Rail 9V Curve</en></Description>", true },
+        { "<Description><en>Imported from yard.ldr (32 \xC3\x97 16 studs)</en></Description>", false },
+        { "<Description>\n\t<fr>Gare</fr>\n\t<en> Imported from my yard (2).io (4 \xC3\x97 2 studs) </en>\n</Description>", false },
+        { "<ImportedFrom file=\"yard.io\" format=\"studio\" date=\"2026-10-28\"/>", false },
+        { "<ImportSource><SourcePath>/yard.io</SourcePath></ImportSource>", false },
+        // Only that sentence, in English, whole.
+        { "<Description><en>Imported from Denmark</en></Description>", true },
+        { "<Description><en>Shed, Imported from yard.ldr (4 \xC3\x97 2 studs)</en></Description>", true },
+        { "<Description><en>Imported from yard.ldr (4 \xC3\x97 2 studs), red</en></Description>", true },
+        { "<Description><fr>Imported from yard.ldr (4 \xC3\x97 2 studs)</fr></Description>", true },
+        { "<ImportedFrom/>", true },
+    };
+    for (const auto& c : cases) {
+        QTemporaryDir dir;
+        writePart(dir.path(), QStringLiteral("P.1"), QStringLiteral("A"), 32, QSize(128, 64));
+        writeFile(dir.filePath(QStringLiteral("P.1.xml")), QByteArray("<part>") + c.xml + "<PixelsPerStud>32</PixelsPerStud></part>");
+        const auto sizedByGif = [&dir] {
+            parts::PartsLibrary lib;
+            lib.addSearchPath(dir.path());
+            lib.scan();
+            const auto meta = lib.metadata(QStringLiteral("P.1"));
+            return meta && meta->sizedByGif;
+        };
+        EXPECT_FALSE(sizedByGif()) << "without a .gif: " << c.xml;
+        writeFile(dir.filePath(QStringLiteral("P.1.gif")), "GIF89a");
+        EXPECT_EQ(sizedByGif(), c.byGif) << c.xml;
+    }
+}
+
 // R5.NewerPackNeverWins: the bundled folder is read first and the first part
 // read wins, so a newer Download Center pack never took effect.
 TEST(PartsLibrary, ANewerCopyOfAPackageWins) {
