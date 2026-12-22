@@ -1,0 +1,188 @@
+#pragma once
+
+// bld-hd-render: sharp pictures for the old part libraries.
+//
+// BlueBrick's part pictures are .gif files at 8 px a stud. For a part that
+// LDraw has, this draws a .png at 32 px a stud with the renderer Tools >
+// Import uses, on a canvas of exactly 4 times the .gif's width and height,
+// so the part's size, center, connections and <hull> stay the same. The part
+// library shows the .png when the part's XML has <PixelsPerStud>
+// (PartsLibrary::scanFile); vanilla BlueBrick ignores both.
+//
+// The library read is never changed: everything is written to another folder.
+
+#include "geom/Mesh.h"
+#include "parts/PartsLibrary.h"
+
+#include <QByteArray>
+#include <QHash>
+#include <QImage>
+#include <QJsonObject>
+#include <QPointF>
+#include <QRectF>
+#include <QString>
+#include <QStringList>
+#include <QVector>
+
+#include <optional>
+
+namespace bld::hdrender {
+
+inline constexpr int kGifPxPerStud = 8;
+inline constexpr int kHdPxPerStud = 32;
+inline constexpr int kScale = kHdPxPerStud / kGifPxPerStud;
+
+// ----- Placement --------------------------------------------------------------
+
+// Where an LDraw part goes on a part's picture, as BlueBrick writes the part
+// to an LDraw file (saveOneBrickInLDRAW): turned by `angle` degrees, moved by
+// `offset` (LDraw x and z, in LDU) from the picture's center, at `height`
+// (LDraw y, down is positive).
+struct Placement {
+    double angle = 0.0;
+    QPointF offset;
+    double height = 0.0;
+};
+
+// The placement the part's own <LDraw> block gives, for the part turned by
+// `orientation` degrees with its center at `centerStuds` of the picture (x
+// right, y down, from the picture's center).
+Placement placementFor(const parts::PartMetadata& meta, double orientation = 0.0, QPointF centerStuds = {});
+
+// Adds an LDraw part's mesh (raw LDraw coordinates, as LDrawMeshLoader gives
+// it) to `out`, which is in the rasterizer's frame: x right, z down the
+// picture, y up, with the picture's center at the origin.
+void place(const geom::Mesh& part, const Placement& at, geom::Mesh& out);
+
+// Cuts away what lies past the line through `point` (studs) across the
+// direction `angle` (degrees, clockwise on the picture). A sleeper is laid
+// across the joint of two rails; each rail's picture shows its own half.
+void cutPast(geom::Mesh& mesh, QPointF point, double angle);
+
+// The canvas for a .gif of this size, in studs around the picture's center.
+QRectF canvasFor(QSize gifSize);
+
+// ----- The part's XML -----------------------------------------------------------
+
+// `xml` with one line, <PixelsPerStud>32</PixelsPerStud>, added after the
+// part's description; every other byte stays. Empty, with the reason in
+// *error, when there is no place for it or it has one already.
+QByteArray withPixelsPerStud(const QByteArray& xml, QString* error = nullptr);
+
+// ----- Overrides ----------------------------------------------------------------
+
+// What the overrides file says about one part ("2889.7"). See
+// scripts/hd-parts/README.md for the file.
+struct Override {
+    QString ldraw;                    // the LDraw file to draw instead of <part>.dat
+    std::optional<int> color;         // LDraw color code instead of the one in the name
+    std::optional<Placement> place;   // instead of the <LDraw> block's
+    std::optional<QString> sleeper;   // instead of <SleeperID>; "" for none
+    QString skip;                     // not drawn, and why
+    QString why;                      // how the match was confirmed
+    QString look;                     // what looked wrong to whoever compared the pictures
+};
+using Overrides = QHash<QString, Override>;  // by lower-case part key
+
+// Reads the overrides; nothing, with the reason in *error, when the file
+// isn't valid (an unknown field is an error: a typo must not go unnoticed).
+std::optional<Overrides> readOverrides(const QByteArray& json, QString* error = nullptr);
+
+// ----- Checks -------------------------------------------------------------------
+
+inline constexpr double kMinIou = 0.95;
+inline constexpr double kMaxBoxOffPx = 1.0;       // .gif pixels
+inline constexpr double kMaxCentroidOffPx = 0.5;  // .gif pixels
+inline constexpr double kMaxConnectionOffStuds = 0.25;
+inline constexpr double kMaxDeltaE = 15.0;
+// How much better the new picture may match the old one turned or mirrored
+// than as it is. Symmetric parts match (almost) equally well both ways.
+inline constexpr double kMaxTurnedGain = 0.02;
+
+struct MaskCheck {
+    double iou = 0.0;
+    double boxOffPx = 0.0;       // the edge that is off the most
+    double centroidOffPx = 0.0;
+    bool ok() const { return iou >= kMinIou && boxOffPx <= kMaxBoxOffPx && centroidOffPx <= kMaxCentroidOffPx; }
+};
+// The shape of the HD picture, brought down to the .gif's pixels, against the
+// .gif's.
+MaskCheck compareMasks(const QImage& hd, const QImage& gif);
+
+// From a point (studs, from the picture's center) to the picture's nearest
+// opaque pixel, in studs; a big number for an empty picture.
+double distanceToOpaque(const QImage& picture, double pxPerStud, QPointF studs);
+
+// The CIE76 color difference between the two pictures' mean colors, over the
+// pixels both have.
+double meanColorDifference(const QImage& hd, const QImage& gif);
+
+// Whether the new picture looks like the old one, or more like it turned or
+// mirrored: the correlation of the two (1 = the same), and the best of the
+// other ways round. It compares hue, shape and where the lines are, not how
+// light things are: old pictures have light outlines where new ones have dark.
+struct OrientationCheck {
+    double asIs = 0.0;
+    double turned = 0.0;
+    QString turnedHow;  // "180 degrees", "mirrored left to right", ...
+    bool ok() const { return turned <= asIs + kMaxTurnedGain; }
+};
+OrientationCheck compareOrientation(const QImage& hd, const QImage& gif);
+
+// ----- The run ------------------------------------------------------------------
+
+enum class Status { Rendered, Skipped, Failed };
+
+struct ConnectionResult {
+    QPointF position;
+    double angle = 0.0;
+    double offStuds = 0.0;     // to the HD picture's nearest opaque pixel
+    double gifOffStuds = 0.0;  // to the .gif's
+    bool ok() const { return offStuds <= kMaxConnectionOffStuds; }
+};
+
+struct PartResult {
+    QString key;     // file name without its extension
+    QString folder;  // relative to the library
+    QString name;    // the part's English description
+    Status status = Status::Skipped;
+    QStringList reasons;  // why it was skipped, or what failed
+    QString ldrawFile;
+    QString ldrawTitle;
+    QString why;   // the override's
+    QString look;  // the override's
+    QSize gifSize;
+    qint64 pngBytes = 0;
+    bool checked = false;
+    MaskCheck mask;
+    double deltaE = 0.0;
+    OrientationCheck orientation;
+    QVector<ConnectionResult> connections;
+};
+
+struct Options {
+    QString library;
+    QString ldraw;
+    QString overrides;  // a file, or empty
+    QString out;
+    QStringList folders;  // of the library; empty for all
+    QStringList parts;    // keys; empty for all
+    bool check = false;
+};
+
+struct Report {
+    QString error;  // nothing was done
+    QString ldrawVersion;
+    QVector<PartResult> parts;
+    int count(Status status) const;
+    QJsonObject toJson() const;
+};
+
+// Draws the parts and writes <out>/<folder>/<key>.png and .xml,
+// <out>/report.json and <out>/review/index.html.
+Report run(const Options& options);
+
+// The contact sheet: old and new pictures side by side, in one file.
+QByteArray contactSheet(const Report& report, const QString& library, const QString& out);
+
+}  // namespace bld::hdrender

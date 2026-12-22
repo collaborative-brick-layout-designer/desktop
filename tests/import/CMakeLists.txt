@@ -40,3 +40,14 @@ gtest_discover_tests(bld_import_tests
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     DISCOVERY_TIMEOUT 60
 )
+
+# The HD part renderer (src/app/hdrender) in a program of its own: it draws
+# pixmaps, which need a QGuiApplication.
+add_executable(bld_hd_render_tests HdRenderTest.cpp)
+target_link_libraries(bld_hd_render_tests
+    PRIVATE bld_hd_render_lib bld_import bld_parts bld_core GTest::gtest Qt6::Core Qt6::Gui)
+target_compile_definitions(bld_hd_render_tests PRIVATE BLD_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+gtest_discover_tests(bld_hd_render_tests
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    DISCOVERY_TIMEOUT 60
+)

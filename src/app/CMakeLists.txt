@@ -132,6 +132,20 @@ target_compile_definitions(bld_import_server PRIVATE BLD_VERSION="${PROJECT_VERS
 set_target_properties(bld_import_server PROPERTIES OUTPUT_NAME "bld-import-server")
 # Installed only into the server bundle (packaging/import-server), not with the app.
 
+# Sharp pictures for the old part libraries, from LDraw
+# (scripts/hd-parts/README.md). A maintainer's tool: not installed.
+add_library(bld_hd_render_lib STATIC
+    hdrender/ContactSheet.cpp
+    hdrender/HdChecks.cpp
+    hdrender/HdRender.cpp
+    hdrender/HdRender.h)
+target_include_directories(bld_hd_render_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(bld_hd_render_lib
+    PUBLIC bld_import_pipeline bld_import bld_parts bld_core Qt6::Core Qt6::Gui)
+add_executable(bld_hd_render bld_hd_render.cpp)
+target_link_libraries(bld_hd_render PRIVATE bld_hd_render_lib)
+set_target_properties(bld_hd_render PROPERTIES OUTPUT_NAME "bld-hd-render")
+
 # Headless live-sync client, driven by a script on stdin, for the
 # end-to-end test with the web editor (web repo e2e/test/desktopLiveSync.spec.ts).
 add_executable(bld_sync_driver bld_sync_driver.cpp)
