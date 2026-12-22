@@ -1,5 +1,6 @@
 #include "HdRender.h"
 
+#include "HdStuds.h"
 #include "import/ldraw/LDrawLibrary.h"
 #include "import/ldraw/LDrawMeshLoader.h"
 #include "import/ldraw/LDrawPalette.h"
@@ -171,6 +172,7 @@ public:
     Renderer(const Options& options, const Overrides& overrides)
         : options_(options), overrides_(overrides), ldraw_(options.ldraw), loader_(ldraw_, palette_) {
         palette_.loadFromLDConfig(options.ldraw + QStringLiteral("/LDConfig.ldr"));
+        for (const auto& [retired, current] : kCurrentGrays) palette_.alias(retired, current);
         library_.addSearchPath(options.library);
         library_.scan();
     }
@@ -262,7 +264,11 @@ PartResult Renderer::draw(const QString& xmlPath) {
 
     const QByteArray xml = readFile(xmlPath);
     // The library's copy of this very file, not another part of the same name.
-    const auto meta = library_.metadata(r.key);
+    // The part library knows "158-1.set" as "158-1".
+    QString libraryKey = r.key;
+    static const QString set = QStringLiteral(".set");
+    if (libraryKey.endsWith(set, Qt::CaseInsensitive)) libraryKey.chop(set.size());
+    const auto meta = library_.metadata(libraryKey);
     if (!meta) return skip(QStringLiteral("not a part BlueBrick can read, or a set of other parts"));
     for (const auto& d : meta->descriptions)
         if (r.name.isEmpty() || d.language == QLatin1String("en")) r.name = d.text;
@@ -279,6 +285,11 @@ PartResult Renderer::draw(const QString& xmlPath) {
     r.why = over.why;
     r.look = over.look;
     if (!over.skip.isEmpty()) return skip(over.skip);
+
+    // "6399-1.train": a LEGO set, or a model from one.
+    static const QRegularExpression ofSet(QStringLiteral("^\\d+-\\d+\\."));
+    if (over.ldraw.isEmpty() && ofSet.match(r.key).hasMatch())
+        return skip(QStringLiteral("a built LEGO set or a model from one, not a single part: it needs a model of the set"));
 
     bool named = false;
     const int nameColor = meta->colorCode.toInt(&named);
@@ -323,14 +334,19 @@ PartResult Renderer::draw(const QString& xmlPath) {
 
     import::RasterizeOptions opt = ui::geometryRasterOptions(kHdPxPerStud);
     opt.canvasStuds = canvasFor(gif.size());
-    const QImage hd = import::rasterizeMeshTopDown(mesh, opt).image;
+    QImage hd = import::rasterizeMeshTopDown(mesh, opt).image;
     if (hd.size() != gif.size() * kScale) {
         r.reasons << QStringLiteral("the picture could not be drawn");
         return r;
     }
 
-    // `hd` is what the importer would draw; the picture gets the heights too.
+    // `hd` is what the importer would draw; the picture gets clear studs and
+    // the heights too.
     const QRectF canvas = canvasFor(gif.size());
+    const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
+    // A track's few studs stay as LDraw has them.
+    if (const auto studs = studsOf(mesh, canvas, heights); studs.size() >= kMinPlateStuds && r.folder != QLatin1String("Track"))
+        hd = outlineStuds(hd, studs, canvas);
     r.relief = reliefOf(mesh, canvas);
     if (over.heights && *over.heights != r.relief.kind) {
         r.relief.kind = *over.heights;
@@ -339,7 +355,6 @@ PartResult Renderer::draw(const QString& xmlPath) {
     QImage finished = hd;
     QStringList unseen;
     if (r.relief.kind != Relief::Kind::Level) {
-        const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
         const QImage shaded = shadeRelief(hd, heights, r.relief);
         finished = shaded;
         drawArrows(finished, r.relief.uphill);
@@ -632,8 +647,11 @@ QJsonObject Report::toJson() const {
              { QStringLiteral("parts"), list } };
 }
 
-Report run(const Options& options) {
+Report run(const Options& given) {
     Report report;
+    // The part library gives absolute paths, whatever it was given.
+    Options options = given;
+    if (!given.library.isEmpty()) options.library = QFileInfo(given.library).absoluteFilePath();
     if (!QFileInfo(options.library).isDir()) report.error = QStringLiteral("no library folder %1").arg(options.library);
     else if (!import::LDrawLibrary(options.ldraw).looksValid())
         report.error = QStringLiteral("%1 is not an LDraw library (LDConfig.ldr and parts/)").arg(options.ldraw);

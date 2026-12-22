@@ -272,11 +272,11 @@ Relief reliefOf(const geom::Mesh& mesh, const QRectF& canvas) {
             break;
         }
     }
+    r.riseLdu = share(0.98) - std::min(r.baseLdu, share(0.02));
     constexpr double kRaised = 0.25;
     const auto off = std::count_if(all.begin(), all.end(), [&](float h) { return std::abs(double(h) - r.baseLdu) >= kMinRiseLdu; });
     if (double(off) < kRaised * double(all.size())) return r;
     r.kind = Relief::Kind::Raised;
-    r.riseLdu = share(0.98) - r.baseLdu;
     return r;
 }
 
@@ -372,12 +372,14 @@ void drawArrows(QImage& picture, Uphill uphill) {
 Uphill readArrows(const QImage& after, const QImage& before, double pxPerStud) {
     const QImage a = after.convertToFormat(QImage::Format_ARGB32), b = before.convertToFormat(QImage::Format_ARGB32);
     constexpr double kWhite = 82.0;
+    constexpr double kLighter = 8.0;  // than before: a light gray part is nearly white itself
     const auto white = [&](int x, int y) {
-        const auto light = [&](const QImage& image) {
+        const auto lightness = [&](const QImage& image) {
             const QRgb c = reinterpret_cast<const QRgb*>(image.constScanLine(y))[x];
-            return qAlpha(c) >= 128 && toLab(c)[0] >= kWhite;
+            return qAlpha(c) >= 128 ? toLab(c)[0] : 0.0;
         };
-        return light(a) && (b.isNull() || a.size() != b.size() || !light(b));
+        const double now = lightness(a);
+        return now >= kWhite && (b.isNull() || a.size() != b.size() || now - lightness(b) >= kLighter);
     };
     std::array<int, 5> votes{};
     int shapes = 0;

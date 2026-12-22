@@ -4,6 +4,7 @@
 
 #include "app/hdrender/HdLab.h"
 #include "app/hdrender/HdRender.h"
+#include "app/hdrender/HdStuds.h"
 #include "core/Brick.h"
 #include "import/GifWriter.h"
 #include "import/mesh/MeshRasterize.h"
@@ -17,8 +18,10 @@
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QPainter>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTransform>
+#include <QtMath>
 
 #include <gtest/gtest.h>
 
@@ -376,6 +379,17 @@ TEST(HdRelief, ARampsArrowsPointUphillEachWay) {
     }
 }
 
+// Monorail track: light gray, and lighter still at the top of the ramp.
+TEST(HdRelief, ArrowsShowOnALightGrayPart) {
+    for (const int gray : { 190, 200, 210, 222 }) {
+        QImage part = picture(512, 128, { { QRect(0, 0, 512, 128), QColor(gray, gray, gray) } });
+        const QImage before = part;
+        hdrender::drawArrows(part, hdrender::Uphill::Right);
+        EXPECT_EQ(hdrender::readArrows(part, before, 32), hdrender::Uphill::Right) << gray;
+        EXPECT_EQ(hdrender::readArrows(before, before, 32), hdrender::Uphill::None) << gray;
+    }
+}
+
 TEST(HdRelief, ArrowsShowOnAWhitePart) {
     QImage part = picture(512, 128, { { QRect(0, 0, 512, 128), kWhite } });
     const QImage before = part;
@@ -456,6 +470,78 @@ TEST(HdRelief, ARaisedPlateShowsItsLevelsAndSlopesEachWayRound) {
     EXPECT_LT(std::abs(left - down), 0.8 * std::min(top - left, top - down));
 }
 
+// Most of the plate is its plateau: the rise is still from the rim up.
+TEST(HdRelief, TheRiseIsFromTheLowestLevel) {
+    geom::Mesh m;
+    box(m, -160, -160, 160, 160, 0);
+    box(m, -150, -150, 150, -102, 36);
+    box(m, -150, -102, 150, 150, 72);
+    const auto r = hdrender::reliefOf(m, kPlate);
+    ASSERT_EQ(r.kind, hdrender::Relief::Kind::Raised);
+    EXPECT_NEAR(r.baseLdu, 72, 0.5);
+    EXPECT_NEAR(r.riseLdu, 72, 0.5);
+}
+
+// ----- Studs ------------------------------------------------------------------
+
+namespace {
+// A plate with a stud on each of its 16 x 16 places, as LDraw outlines them.
+geom::Mesh studded(QColor color, double radius = 6.0, double apart = 20.0) {
+    geom::Mesh m;
+    const auto disc = [&m, color, radius](double cx, double cz, double y) {
+        for (int i = 0; i < 16; ++i) {
+            const auto at = [&](int k) {
+                const double a = qDegreesToRadians(22.5 * k);
+                return geom::Vec3{ cx + radius * std::cos(a), y, cz + radius * std::sin(a) };
+            };
+            face(m, { { { cx, y, cz }, at(i), at(i + 1), { cx, y, cz } } }, color);
+            m.edges.push_back({ { at(i), at(i + 1) }, QColor(Qt::black) });
+        }
+    };
+    face(m, { { { -160, 0, -160 }, { 160, 0, -160 }, { 160, 0, 160 }, { -160, 0, 160 } } }, color);
+    for (double x = -160 + apart / 2; x < 160; x += apart)
+        for (double z = -160 + apart / 2; z < 160; z += apart) disc(x, z, 4);
+    return m;
+}
+}  // namespace
+
+TEST(HdStuds, FindsEachStudOnceAndNotTheOnesUnderSomething) {
+    geom::Mesh m = studded(QColor(0x8A928D));
+    const auto all = hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32));
+    ASSERT_EQ(all.size(), 256);
+    EXPECT_NEAR(all[0].radius, 6.0, 0.01);
+    EXPECT_NEAR(all[0].top, 4.0, 0.01);
+    box(m, -160, -160, 0, 160, 24);  // bricks on half of it
+    EXPECT_EQ(hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)).size(), 128);
+    const geom::Mesh duplo = studded(QColor(0x8A928D), 12.0, 40.0);
+    EXPECT_EQ(hdrender::studsOf(duplo, kPlate, hdrender::heightsOf(duplo, kPlate, 32)).size(), 64);
+}
+
+// At the 8 px a stud of a zoomed-out map: the importer's thin line fades there.
+TEST(HdStuds, TheOutlinesShowOnAZoomedOutMapOnLightAndDarkPlates) {
+    for (const QColor color : { QColor(0xF4F4F4), QColor(0x8A928D), QColor(0x00852B), QColor(0xB40000), QColor(0x1B2A34) }) {
+        const geom::Mesh m = studded(color);
+        const QImage plain = flat(m, kPlate);
+        const QImage ringed = hdrender::outlineStuds(plain, hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)), kPlate);
+        ASSERT_EQ(ringed.size(), plain.size());
+        const auto contrast = [](const QImage& image) {
+            const QImage map = hdrender::shrunk(image, image.size() / 4);
+            double least = 100.0, most = 0.0;
+            for (int y = 64; y < 72; ++y)
+                for (int x = 64; x < 72; ++x) {
+                    const double l = hdrender::toLab(map.pixel(x, y))[0];
+                    least = std::min(least, l);
+                    most = std::max(most, l);
+                }
+            return most - least;
+        };
+        EXPECT_GT(contrast(ringed), 12.0) << color.name().toStdString();
+        // Only the rings: a stud's middle and the plate between studs keep LDraw's color.
+        EXPECT_EQ(ringed.pixel(16, 16), plain.pixel(16, 16));
+        EXPECT_EQ(ringed.pixel(32, 32), plain.pixel(32, 32));
+    }
+}
+
 // None of this is in what Tools > Import draws.
 TEST(HdRelief, TheImportersPicturesAreUntouched) {
     const auto opt = ui::geometryRasterOptions(32);
@@ -526,6 +612,57 @@ TEST_F(HdRender, SaysWhyAPartIsSkippedOrFailed) {
     is("group.4", Status::Skipped, "a set of other parts");
     is("1.99", Status::Failed, "no color 99");
     is("hole.4", Status::Failed, "nothere.dat");
+}
+
+// "158-1.set": the part library drops the ".set", the files keep it.
+TEST_F(HdRender, DrawsASetThatIsOnePictureAndSkipsOneWithoutAMatch) {
+    addPart(QStringLiteral("158-1.set"));
+    addPart(QStringLiteral("6399-1.train"));
+    addPart(QStringLiteral("7834-1.set"));
+    // A set of other parts has no picture of its own to draw.
+    write(lib(QStringLiteral("6990-1.set.xml")), "<group><Description><en>Set</en></Description></group>");
+    const auto r = run(R"("158-1.set":{"ldraw":"1.dat","color":4,"why":"w"})");
+    const auto drawn = part(r, QStringLiteral("158-1.set"));
+    EXPECT_EQ(drawn.status, hdrender::Status::Rendered) << drawn.reasons.join(QLatin1Char(';')).toStdString();
+    EXPECT_TRUE(drawn.reasons.isEmpty());
+    EXPECT_EQ(QImage(out(QStringLiteral("158-1.set.png"))).size(), QSize(128, 64));
+    EXPECT_TRUE(read(out(QStringLiteral("158-1.set.xml"))).contains("<PixelsPerStud>32</PixelsPerStud>"));
+    for (const char* key : { "6399-1.train", "7834-1.set" }) {
+        const auto p = part(r, QString::fromLatin1(key));
+        EXPECT_EQ(p.status, hdrender::Status::Skipped) << key;
+        EXPECT_TRUE(p.reasons.value(0).startsWith(QStringLiteral("a built LEGO set"))) << key;
+    }
+    EXPECT_TRUE(part(r, QStringLiteral("6990-1.set")).reasons.value(0).startsWith(QStringLiteral("a set of other parts")));
+}
+
+TEST_F(HdRender, ReadsALibraryGivenByARelativePath) {
+    // From inside: on Windows the temporary folder can be on another drive,
+    // where no relative path leads.
+    const QString before = QDir::currentPath();
+    ASSERT_TRUE(QDir::setCurrent(dir_.path()));
+    const auto back = qScopeGuard([&] { QDir::setCurrent(before); });
+    hdrender::Options o;
+    o.library = QStringLiteral("lib");
+    o.ldraw = path(QStringLiteral("ldraw"));
+    o.out = path(QStringLiteral("out"));
+    const auto drawn = part(hdrender::run(o), QStringLiteral("1.4"));
+    EXPECT_EQ(drawn.status, hdrender::Status::Rendered);
+    EXPECT_EQ(drawn.folder, QStringLiteral("Track"));
+    EXPECT_TRUE(QFileInfo::exists(out(QStringLiteral("1.4.png"))));
+}
+
+// LEGO's current grays for the two it retired; one named outright stays.
+TEST_F(HdRender, UsesLegosCurrentGrays) {
+    write(ldraw(QStringLiteral("LDConfig.ldr")),
+          "0 !COLOUR Light_Grey CODE 7 VALUE #8A928D EDGE #333333\r\n0 !COLOUR Dark_Grey CODE 8 VALUE #545955 EDGE #333333\r\n"
+          "0 !COLOUR Light_Bluish_Grey CODE 71 VALUE #969696 EDGE #333333\r\n0 !COLOUR Dark_Bluish_Grey CODE 72 VALUE #646464 EDGE #333333\r\n"
+          "0 !COLOUR Very_Light_Bluish_Grey CODE 151 VALUE #C8C8C8 EDGE #333333\r\n0 !COLOUR White CODE 15 VALUE #F4F4F4 EDGE #333333\r\n");
+    for (const char* key : { "1.7", "1.8", "2.7" }) addPart(QString::fromLatin1(key));
+    run(R"("2.7":{"ldraw":"1.dat","color":151,"why":"w"})");
+    const auto color = [&](const char* key) { return QImage(out(QString::fromLatin1(key) + QStringLiteral(".png"))).pixelColor(100, 50); };
+    EXPECT_EQ(color("1.7"), QColor(0x969696));
+    EXPECT_EQ(color("1.8"), QColor(0x646464));
+    EXPECT_EQ(color("2.7"), QColor(0xC8C8C8));
 }
 
 // A road plate's recess with a tile in it, placed with the plate.

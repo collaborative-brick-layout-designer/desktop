@@ -140,6 +140,8 @@ add_library(bld_hd_render_lib STATIC
     hdrender/HdLab.h
     hdrender/HdRelief.cpp
     hdrender/HdRelief.h
+    hdrender/HdStuds.cpp
+    hdrender/HdStuds.h
     hdrender/HdRender.cpp
     hdrender/HdRender.h)
 target_include_directories(bld_hd_render_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

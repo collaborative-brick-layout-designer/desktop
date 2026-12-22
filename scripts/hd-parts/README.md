@@ -32,6 +32,16 @@ By default `2865.8` is drawn from LDraw's `2865.dat` in color 8, placed by the p
 
 Never guess a match: a part LDraw doesn't have is a `skip`.
 
+A set or a model from one (`158-1.set`, `6392-1.runway`) is skipped unless it has an `ldraw` here, which also needs a `color`. Only pictures of a few parts in plain sight belong here, with the set's inventory as evidence in `why`; buildings, vehicles and trains need a model of the set.
+
+## Colors
+
+Colors are LDraw's, which are LEGO's own. LEGO retired its Grey and Dark Grey (7 and 8), and the old pictures are in the neutral grays that replaced them, so those two are drawn as Medium and Dark Stone Grey (71 and 72). Monorail track is lighter in the old pictures and has Light Stone Grey (151) in the overrides.
+
+## Studs
+
+LDraw's thin stud outlines all but disappear on a zoomed-out map. A part with 16 studs or more in sight gets a wider ring around each, darker than the stud, or lighter on a dark one. Parts in `Track` don't, and the importer doesn't use this.
+
 ## Heights and slopes
 
 A part with a height difference of a brick or more over at least a quarter of it is `raised`: higher levels are a little lighter, slopes darker, and drops have a soft shadow at their foot. A part that climbs from one end to the other is a `ramp`, and gets white arrows pointing uphill. Both come from the mesh, and `report.json` lists them with their rise and direction. Level parts, and level ground, keep LDraw's exact colors. The importer doesn't use any of this.
