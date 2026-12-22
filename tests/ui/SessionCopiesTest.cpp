@@ -7,14 +7,21 @@
 #include "import/LayoutFile.h"
 #include "parts/PartsLibrary.h"
 #include "saveload/BbmReader.h"
+#include "saveload/SidecarIO.h"
 #include "ui/MainWindow.h"
 #include "ui/MapView.h"
 
 #include <gtest/gtest.h>
 
+#include <QDir>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QTemporaryDir>
+#include <QUndoStack>
+
+#include <functional>
+#include <utility>
+#include <vector>
 
 using namespace bld;
 
@@ -83,4 +90,54 @@ TEST(SessionCopies, ASessionIsPausedInACopyAndKeptInTheSameFile) {
     ASSERT_TRUE(import::writeLayoutFile(*map, path, &error)) << error.toStdString();
     ASSERT_TRUE(window.openFile(path));
     EXPECT_EQ(status(*view->currentMap()), QStringLiteral("paused"));
+}
+
+// Save As where the .bbm is written and what goes beside it isn't: the copy
+// is what is open (and unsaved), so its session is paused. Where nothing was
+// written, the layout that was open still is, its session running.
+TEST(SessionCopies, ACopySavedWithAProblemIsPausedAndOneNotSavedChangesNothing) {
+    QTemporaryDir dir;
+    parts::PartsLibrary parts;
+    ui::MainWindow window(parts);
+    const QString path = dir.filePath(QStringLiteral("club.bld-layout"));
+    auto map = saveload::readBbm(QStringLiteral(BLD_BBM_CORPUS_DIR "/tight-corner.bbm")).map;
+    ASSERT_TRUE(map);
+    map->sidecar.opsSessions = QJsonArray{ QJsonObject{ { QStringLiteral("id"), QStringLiteral("os-1") },
+                                                        { QStringLiteral("status"), QStringLiteral("running") },
+                                                        { QStringLiteral("host"), QStringLiteral("hana") },
+                                                        { QStringLiteral("layout"), QString() },
+                                                        { QStringLiteral("startedAt"), 1000 } } };
+    QString error;
+    ASSERT_TRUE(import::writeLayoutFile(*map, path, &error)) << error.toStdString();
+    ASSERT_TRUE(window.openFile(path));
+    auto* view = window.findChild<ui::MapView*>();
+    const auto status = [view] {
+        return view->currentMap()->sidecar.opsSessions.at(0).toObject().value(QStringLiteral("status")).toString();
+    };
+    const auto saveAs = [&window](std::vector<std::function<void(QWidget*)>> steps) {
+        Answers as{ std::move(steps) };
+        bool saved = true;
+        as.during([&] { saved = invoke(window, "onSaveAs"); });
+        EXPECT_EQ(as.unexpected, 0);
+        return saved;
+    };
+    // A folder comes in the way of the file itself, once its name is picked.
+    const QString blocked = dir.filePath(QStringLiteral("blocked.ldr"));
+    EXPECT_FALSE(saveAs({ chooseFile(blocked),
+                          [&](QWidget* w) {
+                              EXPECT_TRUE(QDir().mkpath(blocked + QStringLiteral("/in the way")));
+                              click(QStringLiteral("Yes"))(w);
+                          },
+                          click(QStringLiteral("OK")) }));
+    EXPECT_TRUE(window.windowTitle().startsWith(QStringLiteral("club.bld-layout"))) << window.windowTitle().toStdString();
+    EXPECT_EQ(status(), QStringLiteral("running"));
+    EXPECT_TRUE(view->opsLock());
+    // And one in the way of the file beside it.
+    const QString copy = dir.filePath(QStringLiteral("copy.bbm"));
+    ASSERT_TRUE(QDir().mkpath(saveload::sidecarPathFor(copy) + QStringLiteral("/in the way")));
+    EXPECT_FALSE(saveAs({ chooseFile(copy), click(QStringLiteral("OK")) }));
+    EXPECT_TRUE(window.windowTitle().startsWith(QStringLiteral("copy.bbm *"))) << window.windowTitle().toStdString();
+    EXPECT_EQ(status(), QStringLiteral("paused"));
+    EXPECT_FALSE(view->opsLock());
+    EXPECT_FALSE(view->undoStack()->isClean());
 }

@@ -407,7 +407,9 @@ bool MainWindow::writeMapTo(const QString& path) {
     const QJsonArray sessions = map->sidecar.opsSessions, log = map->sidecar.opsLog;
     saveload::pauseSessions(map->sidecar);
     const bool saved = writeMapFile(path);
-    if (live || !saved) {
+    // (Not saved whole, the copy can still be what is open: its labels,
+    // modules and venue couldn't be written, but the .bbm was.)
+    if (live || QFileInfo(currentFilePath_) != QFileInfo(path)) {
         map->sidecar.opsSessions = sessions;
         map->sidecar.opsLog = log;
     }
