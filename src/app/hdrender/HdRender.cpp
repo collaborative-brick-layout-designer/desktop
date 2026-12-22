@@ -1,5 +1,6 @@
 #include "HdRender.h"
 
+#include "HdStuds.h"
 #include "import/ldraw/LDrawLibrary.h"
 #include "import/ldraw/LDrawMeshLoader.h"
 #include "import/ldraw/LDrawPalette.h"
@@ -332,14 +333,19 @@ PartResult Renderer::draw(const QString& xmlPath) {
 
     import::RasterizeOptions opt = ui::geometryRasterOptions(kHdPxPerStud);
     opt.canvasStuds = canvasFor(gif.size());
-    const QImage hd = import::rasterizeMeshTopDown(mesh, opt).image;
+    QImage hd = import::rasterizeMeshTopDown(mesh, opt).image;
     if (hd.size() != gif.size() * kScale) {
         r.reasons << QStringLiteral("the picture could not be drawn");
         return r;
     }
 
-    // `hd` is what the importer would draw; the picture gets the heights too.
+    // `hd` is what the importer would draw; the picture gets clear studs and
+    // the heights too.
     const QRectF canvas = canvasFor(gif.size());
+    const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
+    // A track's few studs stay as LDraw has them.
+    if (const auto studs = studsOf(mesh, canvas, heights); studs.size() >= kMinPlateStuds && r.folder != QLatin1String("Track"))
+        hd = outlineStuds(hd, studs, canvas);
     r.relief = reliefOf(mesh, canvas);
     if (over.heights && *over.heights != r.relief.kind) {
         r.relief.kind = *over.heights;
@@ -348,7 +354,6 @@ PartResult Renderer::draw(const QString& xmlPath) {
     QImage finished = hd;
     QStringList unseen;
     if (r.relief.kind != Relief::Kind::Level) {
-        const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
         const QImage shaded = shadeRelief(hd, heights, r.relief);
         finished = shaded;
         drawArrows(finished, r.relief.uphill);

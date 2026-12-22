@@ -4,6 +4,7 @@
 
 #include "app/hdrender/HdLab.h"
 #include "app/hdrender/HdRender.h"
+#include "app/hdrender/HdStuds.h"
 #include "core/Brick.h"
 #include "import/GifWriter.h"
 #include "import/mesh/MeshRasterize.h"
@@ -19,6 +20,7 @@
 #include <QPainter>
 #include <QTemporaryDir>
 #include <QTransform>
+#include <QtMath>
 
 #include <gtest/gtest.h>
 
@@ -466,6 +468,66 @@ TEST(HdRelief, TheRiseIsFromTheLowestLevel) {
     ASSERT_EQ(r.kind, hdrender::Relief::Kind::Raised);
     EXPECT_NEAR(r.baseLdu, 72, 0.5);
     EXPECT_NEAR(r.riseLdu, 72, 0.5);
+}
+
+// ----- Studs ------------------------------------------------------------------
+
+namespace {
+// A plate with a stud on each of its 16 x 16 places, as LDraw outlines them.
+geom::Mesh studded(QColor color, double radius = 6.0, double apart = 20.0) {
+    geom::Mesh m;
+    const auto disc = [&m, color, radius](double cx, double cz, double y) {
+        for (int i = 0; i < 16; ++i) {
+            const auto at = [&](int k) {
+                const double a = qDegreesToRadians(22.5 * k);
+                return geom::Vec3{ cx + radius * std::cos(a), y, cz + radius * std::sin(a) };
+            };
+            face(m, { { { cx, y, cz }, at(i), at(i + 1), { cx, y, cz } } }, color);
+            m.edges.push_back({ { at(i), at(i + 1) }, QColor(Qt::black) });
+        }
+    };
+    face(m, { { { -160, 0, -160 }, { 160, 0, -160 }, { 160, 0, 160 }, { -160, 0, 160 } } }, color);
+    for (double x = -160 + apart / 2; x < 160; x += apart)
+        for (double z = -160 + apart / 2; z < 160; z += apart) disc(x, z, 4);
+    return m;
+}
+}  // namespace
+
+TEST(HdStuds, FindsEachStudOnceAndNotTheOnesUnderSomething) {
+    geom::Mesh m = studded(QColor(0x8A928D));
+    const auto all = hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32));
+    ASSERT_EQ(all.size(), 256);
+    EXPECT_NEAR(all[0].radius, 6.0, 0.01);
+    EXPECT_NEAR(all[0].top, 4.0, 0.01);
+    box(m, -160, -160, 0, 160, 24);  // bricks on half of it
+    EXPECT_EQ(hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)).size(), 128);
+    const geom::Mesh duplo = studded(QColor(0x8A928D), 12.0, 40.0);
+    EXPECT_EQ(hdrender::studsOf(duplo, kPlate, hdrender::heightsOf(duplo, kPlate, 32)).size(), 64);
+}
+
+// At the 8 px a stud of a zoomed-out map: the importer's thin line fades there.
+TEST(HdStuds, TheOutlinesShowOnAZoomedOutMapOnLightAndDarkPlates) {
+    for (const QColor color : { QColor(0xF4F4F4), QColor(0x8A928D), QColor(0x00852B), QColor(0xB40000), QColor(0x1B2A34) }) {
+        const geom::Mesh m = studded(color);
+        const QImage plain = flat(m, kPlate);
+        const QImage ringed = hdrender::outlineStuds(plain, hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)), kPlate);
+        ASSERT_EQ(ringed.size(), plain.size());
+        const auto contrast = [](const QImage& image) {
+            const QImage map = hdrender::shrunk(image, image.size() / 4);
+            double least = 100.0, most = 0.0;
+            for (int y = 64; y < 72; ++y)
+                for (int x = 64; x < 72; ++x) {
+                    const double l = hdrender::toLab(map.pixel(x, y))[0];
+                    least = std::min(least, l);
+                    most = std::max(most, l);
+                }
+            return most - least;
+        };
+        EXPECT_GT(contrast(ringed), 12.0) << color.name().toStdString();
+        // Only the rings: a stud's middle and the plate between studs keep LDraw's color.
+        EXPECT_EQ(ringed.pixel(16, 16), plain.pixel(16, 16));
+        EXPECT_EQ(ringed.pixel(32, 32), plain.pixel(32, 32));
+    }
 }
 
 // None of this is in what Tools > Import draws.
