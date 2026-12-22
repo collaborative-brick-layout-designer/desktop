@@ -203,7 +203,8 @@ public:
     // open any more (404).
     void fetchLayoutRole(const QString& layoutId);
     // The people a layout is shared with (GET /api/layouts/:id/collaborators):
-    // collaboratorsReady with each one's user id and name.
+    // collaboratorsReady with each one's user id and name, and a club
+    // layout's club members with them (when you may see them).
     void fetchCollaborators(const QString& layoutId);
     void publishLayout(const QString& title, const QByteArray& bbm, const QByteArray& sidecarJson,
                        const QString& orgSlug);
@@ -264,6 +265,7 @@ private:
     QNetworkReply* del(const QString& path);
     void deleteAt(const QString& path, const QString& id);
     void onPreferencesReply(QNetworkReply* r, bool saved);
+    void addClubMembers(const QString& layoutId, const QList<QPair<QString, QString>>& people);
     void pollToken();
     // The reply's JSON when it is a 200; otherwise emits requestFailed(what).
     std::optional<QJsonObject> okJson(QNetworkReply* r, const QString& what);

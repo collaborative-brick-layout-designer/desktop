@@ -7,8 +7,10 @@
 // back; the past session shows its log and Next session copies the crew.
 
 #include "core/LayerBrick.h"
+#include "core/LayerText.h"
 #include "core/Map.h"
 #include "edit/EditCommands.h"
+#include "edit/OpsCommands.h"
 #include "edit/OpsSessionCommands.h"
 #include "parts/PartsLibrary.h"
 #include "rendering/SceneBuilder.h"
@@ -22,10 +24,12 @@
 
 #include <gtest/gtest.h>
 
+#include <QAction>
 #include <QApplication>
 #include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTest>
@@ -329,4 +333,194 @@ TEST(OpsSessionUi, AYardmasterWorksAllOfALooseYardsTrackToTheCrossover) {
     EXPECT_NEAR(a.middle(QStringLiteral("102")).y(), still.y(), 0.1);
     EXPECT_TRUE(a.saidSomething(QStringLiteral("That car is outside your role’s reach in this session.")))
         << a.said.join(QStringLiteral(" | ")).toStdString();
+}
+
+// A job marked done in one session is work again in the next: "Done" has no
+// button on the board, so a job that kept it could never be sent out again.
+TEST(OpsSessionUi, TheNextSessionStartsWithEveryJobWaiting) {
+    App a;
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Jobs);
+    a.click(QStringLiteral("opsNewJob"));
+    const QString job = a.panel->openJobId();
+    const QString send = QStringLiteral("opsBoardSend_") + job;
+    const QString status = QStringLiteral("opsBoardStatus_") + job;
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
+    a.click(QStringLiteral("opsSessionNew"));
+    a.click(QStringLiteral("opsSessionStart"));
+    a.click(send);
+    a.click(QStringLiteral("opsBoardDone_") + job);
+    EXPECT_EQ(a.text(status), QStringLiteral("Done"));
+    // Pausing and carrying on isn't a new session: what's done stays done.
+    a.click(QStringLiteral("opsSessionPause"));
+    a.click(QStringLiteral("opsSessionStart"));
+    EXPECT_EQ(a.text(status), QStringLiteral("Done"));
+    a.click(QStringLiteral("opsSessionEnd"));
+    a.click(QStringLiteral("opsEndLeave"));
+
+    a.click(QStringLiteral("opsSessionNext"));
+    a.click(QStringLiteral("opsSessionStart"));
+    EXPECT_EQ(a.text(status), QStringLiteral("Waiting"));
+    a.click(send);
+    EXPECT_EQ(a.text(status), QStringLiteral("Out"));
+    // Marked done by mistake: out again.
+    a.click(QStringLiteral("opsBoardDone_") + job);
+    ASSERT_TRUE(a.find<QPushButton>(send));
+    EXPECT_EQ(a.find<QPushButton>(send)->text(), QStringLiteral("Send out again"));
+    a.click(send);
+    EXPECT_EQ(a.text(status), QStringLiteral("Out"));
+}
+
+// A dispatcher who only views the layout moves cars in a session; a car's
+// menu offers only what they can do (Load and Take off the track did nothing).
+TEST(OpsSessionUi, AViewingDispatchersCarMenuHasOnlyWhatWorks) {
+    App a;
+    ASSERT_FALSE(a.ids.isEmpty());
+    track::OpsReach reach;
+    reach.all = true;
+    reach.role = QStringLiteral("dispatcher");
+    a.view->setOpsLock(ui::MapView::OpsLock{ reach, QStringLiteral("os-1"), QStringLiteral("dee"), QStringLiteral("Session 1") });
+    // (Nor does one who edits it, as on the website: only the host does.)
+    const QString car = a.ids.first();
+    const auto offered = [&a, &car](const char* name) {
+        std::unique_ptr<QMenu> menu(a.view->makeCarMenu(car));
+        return menu && menu->findChild<QAction*>(QLatin1String(name)) != nullptr;
+    };
+    EXPECT_FALSE(offered("CarTakeOff"));
+    EXPECT_FALSE(offered("CarLoad.loaded"));
+    a.view->setRunReadOnly(true);
+    EXPECT_FALSE(offered("CarTakeOff"));
+    EXPECT_FALSE(offered("CarLoad.loaded"));
+    EXPECT_TRUE(offered("CarOps"));
+    a.view->setRunReadOnly(false);
+    ui::MapView::OpsLock host = *a.view->opsLock();
+    host.reach.role = QStringLiteral("host");
+    a.view->setOpsLock(host);
+    EXPECT_TRUE(offered("CarTakeOff"));
+    EXPECT_TRUE(offered("CarLoad.loaded"));
+}
+
+namespace {
+QAction* menuItem(App& a, const char* starts) {
+    for (QAction* x : a.w.findChildren<QAction*>())
+        if (x->isVisible() && !x->shortcut().isEmpty() && QString(x->text()).remove(QLatin1Char('&')).startsWith(QLatin1String(starts))) return x;
+    return nullptr;
+}
+} // namespace
+
+// Undo while a session runs (the web's sessions.test.tsx): the car goes
+// back and that is logged as another move; the log is never undone, steps
+// from before the session wait until it is over, and undo never takes the
+// session away.
+TEST(OpsSessionUi, UndoInASessionPutsTheCarBackAndLogsIt) {
+    App a;
+    QAction* undo = menuItem(a, "Undo");
+    QAction* redo = menuItem(a, "Redo");
+    ASSERT_TRUE(undo && redo);
+    // Something from before the session.
+    a.view->addTextAtScenePos(QStringLiteral("Station"), QPointF(0, 0));
+    const auto texts = [&a] {
+        size_t n = 0;
+        for (const auto& l : a.map().layers())
+            if (l->kind() == core::LayerKind::Text) n += static_cast<const core::LayerText&>(*l).textCells.size();
+        return n;
+    };
+    const size_t before = texts();
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
+    a.click(QStringLiteral("opsSessionNew"));
+    EXPECT_TRUE(undo->isEnabled());
+    a.click(QStringLiteral("opsSessionStart"));
+    EXPECT_FALSE(undo->isEnabled());
+    a.view->undoStep();
+    EXPECT_TRUE(a.view->opsLock());
+
+    const QPointF was = a.middle(QStringLiteral("102"));
+    a.drag(QStringLiteral("102"), 14);
+    const QJsonArray logged = a.map().sidecar.opsLog;
+    ASSERT_EQ(logged.size(), 2);
+    ASSERT_TRUE(undo->isEnabled());
+    undo->trigger();
+    QApplication::processEvents();
+    EXPECT_NEAR(a.middle(QStringLiteral("102")).y(), was.y(), 0.1);
+    EXPECT_FALSE(undo->isEnabled());
+    // What was logged is as it was, and the way back is logged too.
+    const QJsonArray after = a.map().sidecar.opsLog;
+    EXPECT_GT(after.size(), logged.size());
+    for (const auto& e : logged) EXPECT_TRUE(after.contains(e));
+    const auto st = edit::sessionState(a.map(), edit::kLocalUser, {}, true);
+    ASSERT_TRUE(st.running && st.running->start);
+    const QJsonObject at = track::replayLog(*st.running->start, st.log, st.running->id);
+    for (const auto& t : a.map().sidecar.trains)
+        if (!t.units.empty()) {
+            EXPECT_EQ(at.value(t.id), st.running->start->trains.value(t.id).toObject().value(QStringLiteral("position")))
+                << t.id.toStdString();
+        }
+    ASSERT_TRUE(redo->isEnabled());
+    redo->trigger();
+    QApplication::processEvents();
+    EXPECT_NEAR(a.middle(QStringLiteral("102")).y() - was.y(), 14, 1);
+    EXPECT_GT(a.map().sidecar.opsLog.size(), after.size());
+
+    // Over: the move can be undone, then what was done before the session,
+    // never the session itself; and nothing more is logged.
+    a.click(QStringLiteral("opsSessionEnd"));
+    a.click(QStringLiteral("opsEndLeave"));
+    const qsizetype entries = a.map().sidecar.opsLog.size();
+    undo->trigger();
+    QApplication::processEvents();
+    EXPECT_NEAR(a.middle(QStringLiteral("102")).y(), was.y(), 0.1);
+    undo->trigger();
+    EXPECT_EQ(texts(), before - 1);
+    while (undo->isEnabled()) undo->trigger();
+    ASSERT_EQ(a.map().sidecar.opsSessions.size(), 1);
+    EXPECT_EQ(edit::sessionsOf(a.map()).front().status, QStringLiteral("ended"));
+    EXPECT_EQ(a.map().sidecar.opsLog.size(), entries);
+}
+
+// "End the session" asks about the session it was pressed on: ended by
+// someone else meanwhile, it isn't still open over the next one.
+TEST(OpsSessionUi, TheEndQuestionGoesWithItsSession) {
+    App a;
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
+    a.click(QStringLiteral("opsSessionNew"));
+    a.click(QStringLiteral("opsSessionStart"));
+    a.click(QStringLiteral("opsSessionEnd"));
+    ASSERT_TRUE(a.find<QWidget>(QStringLiteral("opsEndDialog")));
+    // Someone else ends it and sets up the next, before this panel is drawn again.
+    QJsonObject first = a.map().sidecar.opsSessions.at(0).toObject();
+    QJsonObject next = first;
+    first.insert(QStringLiteral("status"), QStringLiteral("ended"));
+    next.insert(QStringLiteral("id"), QStringLiteral("os-next"));
+    a.map().sidecar.opsSessions = QJsonArray{ first, next };
+    a.panel->setMap(&a.map());
+    ASSERT_TRUE(a.find<QWidget>(QStringLiteral("opsSessionEnd")));
+    EXPECT_FALSE(a.find<QWidget>(QStringLiteral("opsEndDialog")));
+}
+
+// Delivered to a place off the layout takes the car off the track: not
+// offered for a car outside your role's reach in a running session.
+TEST(OpsSessionUi, DeliveringOffTheLayoutIsOnlyForCarsYouReach) {
+    App a;
+    const QString car = a.ids.first();
+    edit::OpsCommand(a.map(), edit::newWaybill(a.map(), QStringLiteral("w1"), car, { { QStringLiteral("yard"), {}, {}, {} } }), QString()).redo();
+    a.map().sidecar.opsSessions = QJsonArray{ QJsonObject{ { QStringLiteral("id"), QStringLiteral("os-1") },
+                                                           { QStringLiteral("name"), QStringLiteral("Session 1") },
+                                                           { QStringLiteral("status"), QStringLiteral("running") },
+                                                           { QStringLiteral("host"), QStringLiteral("hana") },
+                                                           { QStringLiteral("layout"), QStringLiteral("L1") },
+                                                           { QStringLiteral("crew"), QJsonArray() } } };
+    ui::LiveOpsPanel::SessionContext ctx;
+    ctx.userId = QStringLiteral("ed");
+    ctx.layoutId = QStringLiteral("L1");
+    ctx.owner = false;
+    a.panel->setSessionContext(ctx);
+    a.panel->drawNow();  // (the panel opens on a running session the first time)
+    a.panel->openWaybill(QStringLiteral("w1"));
+    EXPECT_FALSE(a.find<QPushButton>(QStringLiteral("opsDelivered")));
+    EXPECT_EQ(a.text(QStringLiteral("opsNotYours")), QStringLiteral("Taking it off the track is another role’s in this session."));
+    a.panel->delivered(car);
+    EXPECT_EQ(edit::pocketOf(a.map(), car), QStringLiteral("w1"));
+    EXPECT_EQ(track::currentSlot(track::asWaybill(a.map().sidecar.waybills.at(0).toObject())), 1);
+    ctx.userId = QStringLiteral("hana");
+    a.panel->setSessionContext(ctx);
+    EXPECT_TRUE(a.find<QPushButton>(QStringLiteral("opsDelivered")));
 }

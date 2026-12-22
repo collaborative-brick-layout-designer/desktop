@@ -214,6 +214,13 @@ SessionStep startSession(const core::Map& map, const QString& id, const QString&
             track::sessionStart(trainRecords(map.sidecar.trains), carRecords(map.sidecar.rollingStock));
         fields.insert(QStringLiteral("start"), QJsonObject{ { QStringLiteral("trains"), start.trains },
                                                             { QStringLiteral("cars"), start.cars } });
+        // A new session's jobs all wait to be sent out: the board has no way
+        // back from Done, so one the last session finished was stuck there.
+        for (const auto& [job, status] : jobsWithStatus(map))
+            if (status != QLatin1String("waiting")) {
+                const OpsChange again = changedJob(map, job.id, { { QStringLiteral("status"), QStringLiteral("waiting") } });
+                step.ops.records.insert(step.ops.records.end(), again.records.begin(), again.records.end());
+            }
     }
     putSession(step.ops, map, id, fields);
     // (Carrying on is logged; the start is the session's startedAt.)
@@ -263,6 +270,15 @@ SessionStep endSession(const core::Map& map, const QString& id, const QString& u
     putSession(step.ops, map, id,
                { { QStringLiteral("status"), QStringLiteral("ended") }, { QStringLiteral("endedAt"), now } });
     return step;
+}
+
+bool turnsSession(const core::Map& map, const OpsChange& change) {
+    const QLatin1String status("status");
+    return std::any_of(change.records.begin(), change.records.end(), [&](const OpsChange::Record& r) {
+        if (r.list != kSessions || !r.after) return false;
+        const auto was = sessionRecord(map, r.id);
+        return was && was->value(status) != r.after->value(status);
+    });
 }
 
 OpsChange setJobStatus(const core::Map& map, const QString& job, const QString& status,

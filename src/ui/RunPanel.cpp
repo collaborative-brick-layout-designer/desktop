@@ -1,4 +1,5 @@
 #include "RunPanel.h"
+#include "PanelFocus.h"
 
 #include "TrainDialogs.h"
 
@@ -38,7 +39,13 @@ QString routeName(const core::Map& map, const QHash<QString, std::optional<RunPi
 
 void clearLayout(QVBoxLayout* box) {
     while (QLayoutItem* it = box->takeAt(0)) {
-        if (QWidget* w = it->widget()) w->deleteLater();
+        // Later (a row's own box may be what changed it), and out of the
+        // panel now, so nothing finds the old row meanwhile.
+        if (QWidget* w = it->widget()) {
+            w->hide();
+            w->setParent(nullptr);
+            w->deleteLater();
+        }
         delete it;
     }
 }
@@ -161,6 +168,7 @@ RunPanel::RunPanel(QWidget* parent) : QFrame(parent) {
 }
 
 void RunPanel::show(const core::Map& map, const RunView& view) {
+    const PanelFocus focus(this);
     filling_ = true;
     playing_ = view.playing;
     play_->setText(view.playing ? tr("❚❚ Pause") : tr("▶ Play"));
@@ -234,7 +242,7 @@ void RunPanel::show(const core::Map& map, const RunView& view) {
             auto* state = new QLabel(text, row);
             state->setObjectName(QStringLiteral("RunState"));
             state->setProperty("state", track::runStateName(st));
-            if (st == track::RunState::Blocked) state->setStyleSheet(QStringLiteral("color: #B91C1C; font-weight: 600;"));
+            if (st == track::RunState::Blocked) state->setProperty("tone", QStringLiteral("bad"));
             rv->addWidget(state);
         }
         trainsBox_->addWidget(row);
@@ -253,8 +261,8 @@ void RunPanel::show(const core::Map& map, const RunView& view) {
         row->setProperty("kind", track::runNoteKindName(n.kind));
         const bool bad = n.kind == track::RunNoteKind::Collision;
         const bool warn = n.kind == track::RunNoteKind::PushedThrough || n.kind == track::RunNoteKind::RouteSet;
-        row->setStyleSheet(bad ? QStringLiteral("QFrame#RunNote { background: #FEE2E2; color: #7F1D1D; border-radius: 4px; }")
-                           : warn ? QStringLiteral("QFrame#RunNote { background: #FEF3C7; color: #78350F; border-radius: 4px; }")
+        row->setStyleSheet(bad ? QStringLiteral("QFrame#RunNote { background: #FEE2E2; border-radius: 4px; } QFrame#RunNote QLabel { color: #7F1D1D; }")
+                           : warn ? QStringLiteral("QFrame#RunNote { background: #FEF3C7; border-radius: 4px; } QFrame#RunNote QLabel { color: #78350F; }")
                                   : QString());
         auto* h = new QHBoxLayout(row);
         h->setContentsMargins(6, 3, 4, 3);
@@ -270,6 +278,7 @@ void RunPanel::show(const core::Map& map, const RunView& view) {
         noteRows_ << row;
     }
     filling_ = false;
+    focus.restore(this);
     adjustSize();
 }
 

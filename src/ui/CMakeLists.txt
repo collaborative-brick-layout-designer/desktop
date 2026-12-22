@@ -20,8 +20,12 @@ add_library(bld_ui_common STATIC
     help/HelpButton.h
     help/SourceLinks.cpp
     help/SourceLinks.h
+    SavePath.cpp
+    SavePath.h
     ConfirmDialog.cpp
     ConfirmDialog.h
+    PanelFocus.cpp
+    PanelFocus.h
     AccessibleNames.cpp
     AccessibleNames.h
 )

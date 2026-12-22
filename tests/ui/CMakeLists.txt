@@ -39,6 +39,7 @@ add_executable(bld_ui_tests
     ActiveSheetShotsTest.cpp
     ThemeColorShotsTest.cpp
     ThemeSwitchTest.cpp
+    StateColorsTest.cpp
     ToursTest.cpp
     RecentFilesTest.cpp
     FileBackupsTest.cpp
@@ -77,6 +78,7 @@ add_executable(bld_ui_tests
     CarsUiTest.cpp
     LiveOpsUiTest.cpp
     OpsSessionUiTest.cpp
+    SessionCopiesTest.cpp
     PaperworkUiTest.cpp
     StockImportUiTest.cpp
     ShellTest.cpp

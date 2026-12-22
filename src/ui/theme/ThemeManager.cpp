@@ -134,6 +134,9 @@ QLabel[rowTitle="true"] { color: @ink; font-weight: 700; }
 QLabel[groupHeader="true"] { color: @muted; font-weight: 700; padding: 6px 2px 0 2px; }
 QLabel[muted="true"] { color: @muted; }
 QLabel[danger="true"] { color: @danger; }
+QLabel[tone="bad"] { color: @danger; font-weight: 600; }
+QLabel[tone="warn"] { color: @warn; font-weight: 600; }
+QLabel[tone="good"] { color: @ok; font-weight: 600; }
 QLabel[pill="true"] { background: @asoft; color: @atext; border-radius: 10px; padding: 2px 8px; font-weight: 700; }
 QWidget#libraryStatus { background: @soft; border-radius: @rcpx; }
 QToolButton[rowMore="true"] { border: 1px solid @border; border-radius: @rcpx; background: @panel; color: @ink; padding: 4px 8px; font-weight: 800; }
@@ -226,7 +229,7 @@ QStatusBar { background: @chrome; border-top: 1px solid @cline; }
     const QList<std::pair<const char*, QColor>> vars{
         { "@panel", n.panel }, { "@line", n.line }, { "@border", n.border }, { "@ink", n.ink },
         { "@muted", n.muted }, { "@soft", n.soft }, { "@tourBg", n.tourBg }, { "@tourInk", n.tourInk },
-        { "@danger", n.danger }, { "@asoft", a.soft(mode) }, { "@atext", a.text(mode) }, { "@amain", a.main }, { "@aon", a.onMain },
+        { "@danger", n.danger }, { "@ok", n.ok }, { "@warn", accent(QStringLiteral("sunny")).text(mode) }, { "@asoft", a.soft(mode) }, { "@atext", a.text(mode) }, { "@amain", a.main }, { "@aon", a.onMain },
     };
     for (const auto& [name, color] : vars) css.replace(QLatin1String(name), color.name());
     css.replace(QLatin1String("@rcpx"), QStringLiteral("%1px").arg(Radius::control));

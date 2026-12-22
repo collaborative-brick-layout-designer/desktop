@@ -814,3 +814,37 @@ TEST(ServerApi, ADownServerOrAWrongAddressIsSaidPlainly) {
                                    "Check the address.")
                         .arg(other.base().host()));
 }
+
+// Who can be crew in an operating session: the people the layout is shared
+// with and, for a club's layout, the club's members.
+TEST(ServerApi, AClubLayoutsPeopleAreItsMembersToo) {
+    FakeHttp http;
+    ServerApi api;
+    api.setBase(http.base());
+    QList<QPair<QString, QString>> people;
+    int ready = 0;
+    QObject::connect(&api, &ServerApi::collaboratorsReady, [&](const QString&, const QList<QPair<QString, QString>>& p) {
+        people = p;
+        ++ready;
+    });
+    const auto person = [](const char* id, const char* name) {
+        return QJsonObject{ { QStringLiteral("userId"), QLatin1String(id) }, { QStringLiteral("displayName"), QLatin1String(name) } };
+    };
+    http.reply("/api/layouts/L1/collaborators", 200, { { QStringLiteral("collaborators"), QJsonArray{ person("vic", "Vic") } } });
+    http.reply("/api/layouts/L1", 200, { { QStringLiteral("layout"), QJsonObject{ { QStringLiteral("ownerOrgId"), QStringLiteral("o1") } } } });
+    http.reply("/api/orgs", 200, { { QStringLiteral("orgs"), QJsonArray{ QJsonObject{ { QStringLiteral("id"), QStringLiteral("o1") }, { QStringLiteral("slug"), QStringLiteral("train-club") } } } } });
+    http.reply("/api/orgs/train-club/members", 200, { { QStringLiteral("members"), QJsonArray{ person("vic", "Vic"), person("mel", "Mel") } } });
+    api.fetchCollaborators(QStringLiteral("L1"));
+    ASSERT_TRUE(waitFor([&] { return ready == 1; }));
+    ASSERT_EQ(people.size(), 2);
+    EXPECT_EQ(people[0].first, QStringLiteral("mel"));
+    EXPECT_EQ(people[1].first, QStringLiteral("vic"));
+
+    // Someone's own layout, or a club you aren't in: those it is shared with.
+    http.reply("/api/layouts/L2/collaborators", 200, { { QStringLiteral("collaborators"), QJsonArray{ person("vic", "Vic") } } });
+    http.reply("/api/layouts/L2", 200, { { QStringLiteral("layout"), QJsonObject{ { QStringLiteral("ownerOrgId"), QStringLiteral("o2") } } } });
+    http.reply("/api/orgs", 200, { { QStringLiteral("orgs"), QJsonArray() } });
+    api.fetchCollaborators(QStringLiteral("L2"));
+    ASSERT_TRUE(waitFor([&] { return ready == 2; }));
+    EXPECT_EQ(people.size(), 1);
+}

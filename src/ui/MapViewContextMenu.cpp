@@ -369,11 +369,11 @@ void MapView::contextMenuEvent(QContextMenuEvent* e) {
     }
 
     auto* undo = menu.addAction(tr("Undo"));
-    undo->setEnabled(undoStack_->canUndo());
-    connect(undo, &QAction::triggered, undoStack_.get(), &QUndoStack::undo);
+    undo->setEnabled(canUndoStep());
+    connect(undo, &QAction::triggered, this, &MapView::undoStep);
     auto* redo = menu.addAction(tr("Redo"));
-    redo->setEnabled(undoStack_->canRedo());
-    connect(redo, &QAction::triggered, undoStack_.get(), &QUndoStack::redo);
+    redo->setEnabled(canRedoStep());
+    connect(redo, &QAction::triggered, this, &MapView::redoStep);
 
     menu.exec(e->globalPos());
     e->accept();

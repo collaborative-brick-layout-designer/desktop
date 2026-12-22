@@ -7096,6 +7096,10 @@
         <translation>Sessão</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>Tirá-lo da via cabe a outra função nesta sessão.</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>Imprimir…</translation>
     </message>
@@ -7670,6 +7674,10 @@
     <message>
         <source>Send out</source>
         <translation>Enviar</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>Enviar de novo</translation>
     </message>
     <message>
         <source>Done</source>
@@ -9984,6 +9992,10 @@ Guardar mesmo assim?</translation>
         <translation>As suas alterações foram enviadas</translation>
     </message>
     <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>Há uma sessão de operação em andamento em “%1”, e ela não permite as alterações que você fez offline, então o servidor não as aceitou. Você está ao vivo de novo. Nada se perde: salve suas alterações como um novo layout ou descarte-as.</translation>
+    </message>
+    <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>
         <translation>Este ficheiro é uma cópia de “%1”. Abra a versão ao vivo para trabalhar nela com toda a gente, ou continue a trabalhar nesta cópia.</translation>
     </message>
@@ -12195,6 +12207,10 @@ Mantenha-o como %2 se ainda o abre noutro programa; Ficheiro › Exportar como m
     <message>
         <source>%1 studs</source>
         <translation>%1 studs</translation>
+    </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Só é possível copiar peças: os textos, as réguas e as etiquetas ficam onde estão.</translation>
     </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>

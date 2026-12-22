@@ -1136,13 +1136,11 @@ void MapView::mousePressEvent(QMouseEvent* e) {
                 break;
             }
         }
-        if (!target) {
-            auto L = std::make_unique<core::LayerArea>();
-            L->guid = core::newBbmId();
-            L->name = tr("Area");
-            target = L.get();
-            map_->layers().push_back(std::move(L));
-            targetLayer = static_cast<int>(map_->layers().size()) - 1;
+        // (Nothing to erase or to move without one.)
+        if (!target && tool_ == Tool::PaintArea && !(e->modifiers() & Qt::ControlModifier)) {
+            targetLayer = static_cast<int>(map_->layers().size());
+            undoStack_->push(new edit::AddLayerCommand(*map_, core::LayerKind::Area, -1, tr("Area")));
+            target = static_cast<core::LayerArea*>(map_->layers()[static_cast<size_t>(targetLayer)].get());
             emit layersChanged();
         }
         if (target && (e->modifiers() & Qt::ControlModifier)) {
@@ -1546,13 +1544,9 @@ void MapView::mouseReleaseEvent(QMouseEvent* e) {
         for (int i = 0; i < static_cast<int>(map_->layers().size()); ++i) {
             if (map_->layers()[i]->kind() == core::LayerKind::Ruler) { targetLayer = i; break; }
         }
-        if (targetLayer < 0) {
-            auto L = std::make_unique<core::LayerRuler>();
-            L->guid = core::newBbmId();
-            L->name = tr("Rulers");
-            map_->layers().push_back(std::move(L));
-            targetLayer = static_cast<int>(map_->layers().size()) - 1;
-        }
+        // (One made here goes with the ruler: one step to undo.)
+        const bool fresh = targetLayer < 0;
+        if (fresh) targetLayer = static_cast<int>(map_->layers().size());
 
         core::LayerRuler::AnyRuler any;
         QPointF p1(rulerStart_.x() / pxPerStud, rulerStart_.y() / pxPerStud);
@@ -1584,7 +1578,14 @@ void MapView::mouseReleaseEvent(QMouseEvent* e) {
             any.circular.displayDistance = true;
             any.circular.displayUnit = true;
         }
-        undoStack_->push(new edit::AddRulerItemCommand(*map_, targetLayer, std::move(any)));  // indexChanged handler rebuilds the scene
+        // (The indexChanged handler rebuilds the scene.)
+        auto* add = new edit::AddRulerItemCommand(*map_, targetLayer, std::move(any));
+        if (fresh) {
+            undoStack_->beginMacro(add->text());
+            undoStack_->push(new edit::AddLayerCommand(*map_, core::LayerKind::Ruler, -1, tr("Rulers")));
+        }
+        undoStack_->push(add);
+        if (fresh) undoStack_->endMacro();
         e->accept();
         return;
     }
@@ -3042,13 +3043,9 @@ void MapView::addTextAtScenePos(const QString& text, QPointF sceneCenterPx) {
     for (int i = 0; i < static_cast<int>(map_->layers().size()); ++i) {
         if (map_->layers()[i]->kind() == core::LayerKind::Text) { targetLayer = i; break; }
     }
-    if (targetLayer < 0) {
-        auto L = std::make_unique<core::LayerText>();
-        L->guid = core::newBbmId();
-        L->name = tr("Labels");
-        map_->layers().push_back(std::move(L));
-        targetLayer = static_cast<int>(map_->layers().size()) - 1;
-    }
+    // (One made here goes with the text: one step to undo.)
+    const bool fresh = targetLayer < 0;
+    if (fresh) targetLayer = static_cast<int>(map_->layers().size());
 
     const double pxPerStud = rendering::SceneBuilder::kPixelsPerStud;
     // The box from the text at 12 pt, as BlueBrick sizes it (rendering/MapText.h textBoxStuds).
@@ -3069,7 +3066,14 @@ void MapView::addTextAtScenePos(const QString& text, QPointF sceneCenterPx) {
     // Its top-left corner on the grid, the corner a drag snaps it by.
     const QPointF corner = gridPoint(sceneCenterPx / pxPerStud - QPointF(widthStuds / 2.0, heightStuds / 2.0));
     c.displayArea = QRectF(corner.x(), corner.y(), widthStuds, heightStuds);
-    undoStack_->push(new edit::AddTextCellCommand(*map_, targetLayer, std::move(c)));  // indexChanged handler rebuilds the scene
+    // (The indexChanged handler rebuilds the scene.)
+    auto* add = new edit::AddTextCellCommand(*map_, targetLayer, std::move(c));
+    if (fresh) {
+        undoStack_->beginMacro(add->text());
+        undoStack_->push(new edit::AddLayerCommand(*map_, core::LayerKind::Text, -1, tr("Labels")));
+    }
+    undoStack_->push(add);
+    if (fresh) undoStack_->endMacro();
 }
 
 void MapView::showDropTargetHint() {

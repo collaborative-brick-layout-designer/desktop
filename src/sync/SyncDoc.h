@@ -101,6 +101,9 @@ public:
     QByteArray redo();
     bool canUndo() const;
     bool canRedo() const;
+    // How many steps there are each way.
+    int undoLength() const;
+    int redoLength() const;
     // What finishing the undo just made took away (edit/SharedSettle.h),
     // kept with its step so that redoing it puts them back: attachSettled
     // right after undo(), takeSettled right after redo().

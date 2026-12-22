@@ -434,8 +434,8 @@ void MapView::refreshTouchBar() {
         connect(touchBar_, &TouchActionBar::remove, this, &MapView::deleteSelected);
         connect(touchBar_, &TouchActionBar::done, this, &MapView::deselectAll);
         connect(touchBar_, &TouchActionBar::addPart, this, &MapView::addPartRequested);
-        connect(touchBar_, &TouchActionBar::undo, this, [this] { undoStack_->undo(); });
-        connect(touchBar_, &TouchActionBar::redo, this, [this] { undoStack_->redo(); });
+        connect(touchBar_, &TouchActionBar::undo, this, &MapView::undoStep);
+        connect(touchBar_, &TouchActionBar::redo, this, &MapView::redoStep);
         connect(touchBar_, &TouchActionBar::cancelPlacing, this, &MapView::cancelPartPlacement);
     }
     if (!touch || !map_) {
@@ -455,8 +455,8 @@ void MapView::refreshTouchBar() {
         for (QGraphicsItem* it : scene()->selectedItems())
             if (!it->data(detail::kBrickDataKind).toString().isEmpty()) { any = true; break; }
         touchBar_->setMode(any ? TouchActionBar::Mode::Selection : TouchActionBar::Mode::Idle);
-        if (auto* u = touchBar_->button(QStringLiteral("touchUndo"))) u->setEnabled(undoStack_->canUndo());
-        if (auto* r = touchBar_->button(QStringLiteral("touchRedo"))) r->setEnabled(undoStack_->canRedo());
+        if (auto* u = touchBar_->button(QStringLiteral("touchUndo"))) u->setEnabled(canUndoStep());
+        if (auto* r = touchBar_->button(QStringLiteral("touchRedo"))) r->setEnabled(canRedoStep());
     }
     touchBar_->place(viewport()->geometry());
     touchBar_->show();

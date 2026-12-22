@@ -29,6 +29,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
+#include <QApplication>
 #include <QTest>
 #include <QUndoStack>
 
@@ -264,4 +265,22 @@ TEST_F(RunTrainsTest, ALayoutWithNoTrainsOffersTheTrainsPanel) {
     QObject::connect(view_.get(), &ui::MapView::openTrainsRequested, [&] { asked = true; });
     open->click();
     EXPECT_TRUE(asked);
+}
+
+// Keyboard only: ticking a train draws the panel again, and the focus stays
+// on that train's box.
+TEST_F(RunTrainsTest, TickingATrainWithTheKeyboardKeepsThePlace) {
+    addTrain(QStringLiteral("a"), QStringLiteral("Alpha"), at(180, true));
+    addTrain(QStringLiteral("b"), QStringLiteral("Bravo"), at(210, true));
+    view_->setRunMode(true);
+    view_->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(view_.get()));
+    const auto box = [&] { return row(QStringLiteral("b"))->findChild<QCheckBox*>(QStringLiteral("RunOn")); };
+    box()->setFocus();
+    ASSERT_TRUE(box()->hasFocus());
+    const bool was = box()->isChecked();
+    QTest::keyClick(box(), Qt::Key_Space);
+    QApplication::processEvents();
+    EXPECT_NE(box()->isChecked(), was);
+    EXPECT_TRUE(box()->hasFocus());
 }

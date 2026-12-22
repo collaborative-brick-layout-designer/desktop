@@ -1,4 +1,5 @@
 #include "SharePictureDialog.h"
+#include "SavePath.h"
 
 #include "help/HelpButton.h"
 
@@ -214,8 +215,8 @@ SharePictureDialog::SharePictureDialog(Input input, QWidget* parent) : QDialog(p
     connect(saveBtn_, &QPushButton::clicked, this, [this] {
         QSettings s;
         const QString dir = s.value(kPictureFolderKey, picturesFolder()).toString();
-        const QString path = QFileDialog::getSaveFileName(this, tr("Save picture"), QDir(dir).filePath(fileName()),
-                                                          tr("PNG picture (*.png)"));
+        const QString path = withEnding(this, QFileDialog::getSaveFileName(this, tr("Save picture"), QDir(dir).filePath(fileName()),
+                                                                           tr("PNG picture (*.png)")), QStringLiteral(".png"));
         if (path.isEmpty()) return;
         if (savePictureTo(path)) s.setValue(kPictureFolderKey, QFileInfo(path).absolutePath());
     });

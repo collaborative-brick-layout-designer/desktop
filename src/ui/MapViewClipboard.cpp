@@ -15,6 +15,7 @@
 #include "../core/LayerBrick.h"
 #include "../core/Map.h"
 #include "../edit/EditCommands.h"
+#include "../edit/LayerCommands.h"
 #include "../edit/ModuleCommands.h"
 #include "../parts/BrickPlacement.h"
 #include "../rendering/SceneBuilder.h"
@@ -35,11 +36,8 @@ namespace bld::ui {
 using detail::kBrickDataGuid;
 using detail::isBrickItem;
 
-void MapView::copySelection() {
-    clipboard_.clear();
-    clipboardGroups_.clear();
-    clipboardModule_.reset();
-    if (!map_) return;
+bool MapView::copySelection() {
+    if (!map_) return false;
     // selectedItems() returns items in no particular order. Copying in
     // that order would scramble back-to-front z-ordering within the
     // source layer on paste. Collect the selected guids, then walk each
@@ -49,7 +47,14 @@ void MapView::copySelection() {
     for (QGraphicsItem* it : scene()->selectedItems()) {
         if (isBrickItem(it)) selectedGuids.insert(it->data(kBrickDataGuid).toString());
     }
-    if (selectedGuids.isEmpty()) return;
+    // Only parts go on the clipboard: said, and what was copied before stays.
+    const auto picked = scene()->selectedItems();
+    if (std::any_of(picked.begin(), picked.end(), [](QGraphicsItem* it) { return !isBrickItem(it); }))
+        showStatus(tr("Only parts can be copied: text, rulers and labels stay where they are."), 5000);
+    if (selectedGuids.isEmpty()) return false;
+    clipboard_.clear();
+    clipboardGroups_.clear();
+    clipboardModule_.reset();
     // Exactly one whole module (outside Edit module): a paste copies the module too.
     if (editingModuleId_.isEmpty())
         if (const core::Module* m = core::wholeModule(map_->sidecar.modules, selectedGuids))
@@ -74,10 +79,14 @@ void MapView::copySelection() {
             if (std::none_of(groups.cbegin(), groups.cend(), [&](const core::Group& k) { return k.guid == g.guid; }))
                 groups.push_back(g);
     }
+    return true;
 }
 
 void MapView::cutSelection() {
-    copySelection();
+    if (!copySelection()) return;
+    // What isn't on the clipboard stays: it couldn't be pasted back.
+    for (QGraphicsItem* it : scene()->selectedItems())
+        if (!isBrickItem(it)) it->setSelected(false);
     deleteSelected();
 }
 
@@ -158,11 +167,10 @@ void MapView::pasteClipboard() {
             auto* L = map_->layers()[i].get();
             if (L && L->kind() == core::LayerKind::Brick && L->name == name) return i;
         }
-        auto L = std::make_unique<core::LayerBrick>();
-        L->guid = core::newBbmId();
-        L->name = name.isEmpty() ? QStringLiteral("Bricks") : name;
+        // Part of the paste's own undo step.
         const int idx = static_cast<int>(map_->layers().size());
-        map_->layers().push_back(std::move(L));
+        undoStack_->push(new edit::AddLayerCommand(*map_, core::LayerKind::Brick, -1,
+                                                   name.isEmpty() ? QStringLiteral("Bricks") : name));
         return idx;
     };
 
@@ -222,8 +230,7 @@ void MapView::pasteClipboard() {
 }
 
 void MapView::duplicateSelection() {
-    copySelection();
-    pasteClipboard();
+    if (copySelection()) pasteClipboard();
 }
 
 }  // namespace bld::ui

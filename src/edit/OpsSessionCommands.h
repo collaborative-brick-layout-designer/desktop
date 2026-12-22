@@ -70,6 +70,8 @@ SessionStep startSession(const core::Map& map, const QString& id, const QString&
 OpsChange pauseSession(const core::Map& map, const QString& id, const QString& userId, double now);
 SessionStep endSession(const core::Map& map, const QString& id, const QString& userId, bool carsBack,
                        double now);
+// Whether a change starts, pauses, carries on or ends a session.
+bool turnsSession(const core::Map& map, const OpsChange& change);
 // Send a job out, or mark it done (or waiting again); logged for `session` when given.
 OpsChange setJobStatus(const core::Map& map, const QString& job, const QString& status,
                        const QString& session, const QString& userId, double now);

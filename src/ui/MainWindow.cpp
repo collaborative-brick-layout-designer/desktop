@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "SavePath.h"
 #include "SharedUpdatesDialog.h"
 #include "SheetNames.h"
 #include "ConfirmDialog.h"
@@ -861,8 +862,8 @@ QString MainWindow::saveModuleLocally(const core::Map& module, int partCount, co
             startDir.isEmpty() ? defaultName + ".bbm" : QDir(startDir).filePath(defaultName + ".bbm"),
             tr("BlueBrick map (*.bbm)"));
     }
+    target = withEnding(this, target, QStringLiteral(".bbm"));
     if (target.isEmpty()) return {};
-    if (!target.endsWith(QStringLiteral(".bbm"), Qt::CaseInsensitive)) target += QStringLiteral(".bbm");
 
     auto r = saveload::writeBbm(module, target);
     if (r.ok) r.ok = saveload::writeModulePlaces(target, module, &r.error);

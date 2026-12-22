@@ -14,6 +14,7 @@
 #include <QPainterPath>
 #include <QPdfWriter>
 #include <QPrinter>
+#include <QSaveFile>
 
 #include <algorithm>
 #include <cmath>
@@ -300,19 +301,23 @@ void Paperwork::paint(QPainter& p, QPagedPaintDevice& device, Kind kind, const Q
 }
 
 bool Paperwork::savePdf(const QString& path, Kind kind, const QString& paperName, const Source& s, const MapPainter& map, QString* why) {
-    QPdfWriter pdf(path);
+    const auto refused = [why] {
+        if (why) *why = tr("The PDF couldn’t be written there. Pick another folder.");
+        return false;
+    };
+    // Whole or not at all: a full disk is said, and the PDF that was there stays.
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) return refused();
+    QPdfWriter pdf(&file);
     pdf.setCreator(QCoreApplication::applicationName());
     pdf.setResolution(300);
     pdf.setPageLayout(QPageLayout(pageSizeOf(paperName), QPageLayout::Portrait, QMarginsF(0, 0, 0, 0), QPageLayout::Millimeter));
     QPainter p;
-    if (!p.begin(&pdf)) {
-        if (why) *why = tr("The PDF couldn’t be written there. Pick another folder.");
-        return false;
-    }
+    if (!p.begin(&pdf)) return refused();
     p.setRenderHint(QPainter::Antialiasing);
     p.setRenderHint(QPainter::SmoothPixmapTransform);
     paint(p, pdf, kind, paperName, s, map);
-    return p.end();
+    return (p.end() && file.commit()) || refused();
 }
 
 void Paperwork::setUpPrinter(QPrinter& printer, const QString& paperName) {

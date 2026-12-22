@@ -83,7 +83,7 @@ PartUsagePanel::PartUsagePanel(parts::PartsLibrary& lib, QWidget* parent)
     col->addWidget(table_);
 
     summary_ = new QLabel(host);
-    summary_->setStyleSheet(QStringLiteral("color: #606060;"));
+    summary_->setProperty("muted", true);
     col->addWidget(summary_);
 
     setWidget(host);
@@ -216,8 +216,11 @@ void PartUsagePanel::refresh() {
             overItem->setForeground(QBrush(QColor(170, 40, 40)));
             // Pink row background for the over-budget case.
             const QColor bg(255, 220, 220);
-            for (auto* it : { iconItem, countItem, descItem, budgetItem, overItem })
+            // (With dark words: the dark theme's own are light.)
+            for (auto* it : { iconItem, countItem, descItem, budgetItem, overItem }) {
                 it->setBackground(bg);
+                if (it != overItem) it->setForeground(QColor(0x1E, 0x21, 0x24));
+            }
         }
         overItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
 

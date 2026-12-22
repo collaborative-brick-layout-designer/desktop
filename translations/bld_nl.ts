@@ -7096,6 +7096,10 @@
         <translation>Sessie</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>Hem van het spoor halen is in deze sessie aan een andere rol.</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>Afdrukken…</translation>
     </message>
@@ -7670,6 +7674,10 @@
     <message>
         <source>Send out</source>
         <translation>Laten vertrekken</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>Opnieuw laten vertrekken</translation>
     </message>
     <message>
         <source>Done</source>
@@ -9984,6 +9992,10 @@ Toch opslaan?</translation>
         <translation>Je wijzigingen zijn verzonden</translation>
     </message>
     <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>In “%1” is een rijsessie bezig, en die staat de wijzigingen die je offline maakte niet toe, dus de server heeft ze niet overgenomen. Je bent weer live. Er gaat niets verloren: sla je wijzigingen op als nieuwe layout, of laat ze gaan.</translation>
+    </message>
+    <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>
         <translation>Dit bestand is een kopie van ‘%1’. Open de live versie om er met iedereen aan te werken, of werk verder aan deze kopie.</translation>
     </message>
@@ -12195,6 +12207,10 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
     <message>
         <source>%1 studs</source>
         <translation>%1 noppen</translation>
+    </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Alleen onderdelen kunnen worden gekopieerd: tekst, linialen en labels blijven waar ze zijn.</translation>
     </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>

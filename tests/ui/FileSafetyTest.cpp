@@ -31,6 +31,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFrame>
+#include <QImage>
+#include <QLineEdit>
 #include <QLabel>
 #include <QListWidget>
 #include <QSettings>
@@ -397,4 +399,135 @@ TEST_F(FileSafety, SavingALayoutAgainChangesNothing) {
         ASSERT_TRUE(invoke(*window_, "onSave"));
         EXPECT_TRUE(bytesOf(path) == first) << "saving after opening it again differs";
     }
+}
+
+// A .bbm saved without its labels, modules and venue isn't saved: they are
+// only in the app then, so it says unsaved and its autosave stays.
+TEST_F(FileSafety, ABbmWhoseLabelsCouldNotBeSavedIsStillUnsaved) {
+    ASSERT_TRUE(window_->openFile(bbm_));
+    core::AnchoredLabel label;
+    label.id = QStringLiteral("l1");
+    label.text = QStringLiteral("Station");
+    window_->findChild<ui::MapView*>()->currentMap()->sidecar.anchoredLabels.push_back(label);
+    makeAnEdit(*window_);
+    ASSERT_TRUE(waitForAutosave(*window_));
+    // Something in the way of the file beside it (as a full or read-only disk would be).
+    ASSERT_TRUE(QDir().mkpath(saveload::sidecarPathFor(bbm_) + QStringLiteral("/in the way")));
+    QString said;
+    Answers answers{ { click(QStringLiteral("Keep .bbm")), [&](QWidget* w) {
+        if (auto* box = qobject_cast<QMessageBox*>(w)) said = box->text();
+        click(QStringLiteral("OK"))(w);
+    } } };
+    bool saved = true;
+    answers.during([&] { saved = invoke(*window_, "onSave"); });
+    EXPECT_TRUE(said.contains(QStringLiteral("couldn't be"))) << said.toStdString();
+    EXPECT_FALSE(saved);
+    EXPECT_FALSE(window_->findChild<ui::MapView*>()->undoStack()->isClean());
+    EXPECT_TRUE(window_->windowTitle().contains(QStringLiteral(" *"))) << window_->windowTitle().toStdString();
+    EXPECT_TRUE(QFile::exists(window_->autosavePath()));
+}
+
+// Opening a file that can't be read leaves the open layout as it was, where
+// it came from included: the next save used to forget its server.
+TEST_F(FileSafety, AFailedOpenKeepsWhereTheOpenLayoutCameFrom) {
+    auto map = saveload::readBbm(bbm_).map;
+    ASSERT_TRUE(map);
+    const QString path = dir_.filePath(QStringLiteral("club.bld-layout"));
+    import::LayoutManifestExtras extras;
+    extras.keep.insert(QStringLiteral("fromLater"), QStringLiteral("kept"));
+    extras.source = import::LayoutSource{ QStringLiteral("https://club.example"), QStringLiteral("layout-1"),
+                                          QStringLiteral("Club"), QStringLiteral("2026-12-01T10:00:00.000Z") };
+    QString error;
+    ASSERT_TRUE(import::writeLayoutFile(*map, path, &error, nullptr, {}, extras)) << error.toStdString();
+    ASSERT_TRUE(window_->openFile(path));
+    for (const char* name : { "broken.bbm", "broken.bld-layout", "broken.ldr" }) {
+        const QString broken = dir_.filePath(QLatin1String(name));
+        if (!broken.endsWith(QLatin1String(".ldr"))) writeBytes(broken, "not a layout");
+        Answers ok{ { click(QStringLiteral("OK")) } };
+        bool opened = true;
+        ok.during([&] { opened = window_->openFile(broken); });
+        EXPECT_FALSE(opened) << name;
+    }
+    ASSERT_TRUE(invoke(*window_, "onSave"));
+    const auto back = import::readLayoutFile(path, dir_.path());
+    ASSERT_TRUE(back.ok()) << back.error.toStdString();
+    ASSERT_TRUE(back.source);
+    EXPECT_EQ(back.source->layoutId, QStringLiteral("layout-1"));
+    EXPECT_EQ(back.manifest.value(QStringLiteral("fromLater")).toString(), QStringLiteral("kept"));
+}
+
+// "Show 2026.12" has a dot in it, not a file type: it is saved as a layout,
+// not as a BlueBrick map without an ending.
+TEST_F(FileSafety, SaveAsWithADotInTheNameIsStillALayout) {
+    ASSERT_TRUE(window_->openFile(bbm_));
+    const QString typed = dir_.filePath(QStringLiteral("Show 2026.12"));
+    const QString path = typed + QStringLiteral(".bld-layout");
+    Answers as{ { chooseFile(typed) } };
+    bool saved = false;
+    as.during([&] { saved = invoke(*window_, "onSaveAs"); });
+    EXPECT_EQ(as.unexpected, 0);
+    EXPECT_TRUE(saved);
+    EXPECT_FALSE(QFile::exists(typed));
+    EXPECT_TRUE(import::readLayoutFile(path, dir_.path()).ok());
+
+    // The file dialog asked about the name typed, not the one with the
+    // ending added: a layout already there is asked about before it goes.
+    writeBytes(path, "someone's layout");
+    Answers no{ { chooseFile(typed), click(QStringLiteral("No")) } };
+    no.during([&] { saved = invoke(*window_, "onSaveAs"); });
+    EXPECT_FALSE(saved);
+    EXPECT_EQ(bytesOf(path), QByteArray("someone's layout"));
+}
+
+// The picture under the layout is part of it: setting it is a change to
+// save, and Undo takes it off again.
+TEST_F(FileSafety, ABackgroundImageIsAChangeToSaveAndUndo) {
+    ASSERT_TRUE(window_->openFile(bbm_));
+    const QString picture = dir_.filePath(QStringLiteral("floor.png"));
+    QImage floor(8, 8, QImage::Format_RGB32);
+    floor.fill(Qt::red);
+    ASSERT_TRUE(floor.save(picture));
+    QAction* act = nullptr;
+    for (QAction* x : window_->findChildren<QAction*>())
+        if (QString(x->text()).remove(QLatin1Char('&')) == QStringLiteral("Background Image…")) act = x;
+    ASSERT_NE(act, nullptr);
+    auto* view = window_->findChild<ui::MapView*>();
+    const auto set = [&](const QString& path) {
+        Answers answer{ { clickIn(QStringLiteral("OK"), [&](QWidget* w) {
+            for (auto* e : w->findChildren<QLineEdit*>())
+                if (e->accessibleName() == QStringLiteral("Picture")) e->setText(path);
+        }) } };
+        answer.during([&] { act->trigger(); });
+    };
+    set(picture);
+    EXPECT_EQ(view->currentMap()->sidecar.backgroundImagePath, picture);
+    EXPECT_FALSE(view->undoStack()->isClean());
+    EXPECT_TRUE(window_->windowTitle().contains(QStringLiteral(" *"))) << window_->windowTitle().toStdString();
+    view->undoStack()->undo();
+    EXPECT_TRUE(view->currentMap()->sidecar.backgroundImagePath.isEmpty());
+    EXPECT_TRUE(view->undoStack()->isClean());
+    view->undoStack()->redo();
+    EXPECT_EQ(view->currentMap()->sidecar.backgroundImagePath, picture);
+    // OK with nothing changed is no change.
+    const int steps = view->undoStack()->count();
+    set(picture);
+    EXPECT_EQ(view->undoStack()->count(), steps);
+}
+
+// A picture's name without an ending gets one, as the Save dialogs give it.
+TEST_F(FileSafety, ExportingAPictureWithoutAnEndingMakesAPng) {
+    ASSERT_TRUE(window_->openFile(bbm_));
+    const QString typed = dir_.filePath(QStringLiteral("My layout v1.2"));
+    QAction* act = nullptr;
+    for (QAction* x : window_->findChildren<QAction*>())
+        if (QString(x->text()).remove(QLatin1Char('&')) == QStringLiteral("Export as Image…")) act = x;
+    ASSERT_NE(act, nullptr);
+    Answers answer{ { clickIn(QStringLiteral("OK"), [&](QWidget* w) {
+        auto* path = w->findChild<QLineEdit*>(QStringLiteral("exportImagePath"));
+        ASSERT_NE(path, nullptr);
+        path->setText(typed);
+    }) } };
+    answer.during([&] { act->trigger(); });
+    EXPECT_EQ(answer.unexpected, 0);
+    EXPECT_FALSE(QImage(typed + QStringLiteral(".png")).isNull());
 }

@@ -819,6 +819,98 @@ TEST_F(MapViewTest, AnUndoThatBringsNothingBackKeepsThePick) {
     EXPECT_EQ(selectedBrickGuids(*view_->scene()), QStringList{ loose });
 }
 
+// A sheet made for the first text, ruler, area or paste is part of that step:
+// Undo takes it away too (it used to leave an empty sheet, in no undo step).
+TEST_F(MapViewTest, UndoTakesAwayTheSheetMadeForTheFirstTextRulerAreaOrPaste) {
+    threePartsAndAModule(*view_);
+    const auto sheets = [&] { return view_->currentMap()->layers().size(); };
+    const auto undoAll = [&] {
+        while (view_->undoStack()->canUndo()) view_->undoStack()->undo();
+    };
+    ASSERT_EQ(sheets(), 1u);
+
+    view_->addTextAtScenePos(QStringLiteral("Station"), QPointF(100, 100));
+    ASSERT_EQ(sheets(), 2u);
+    ASSERT_EQ(static_cast<const core::LayerText&>(*view_->currentMap()->layers()[1]).textCells.size(), 1u);
+    view_->undoStack()->undo();
+    EXPECT_EQ(sheets(), 1u) << "text";
+    view_->undoStack()->redo();
+    ASSERT_EQ(sheets(), 2u);
+    EXPECT_EQ(static_cast<const core::LayerText&>(*view_->currentMap()->layers()[1]).textCells.size(), 1u);
+    undoAll();
+    EXPECT_EQ(sheets(), 1u);
+
+    view_->resize(600, 400);
+    view_->show();
+    const QPoint from(200, 200), to(320, 200);
+    for (const auto& [tool, name] : { std::pair{ ui::MapView::Tool::DrawLinearRuler, "ruler" },
+                                      std::pair{ ui::MapView::Tool::PaintArea, "area" } }) {
+        view_->setTool(tool);
+        QTest::mousePress(view_->viewport(), Qt::LeftButton, {}, from);
+        QTest::mouseMove(view_->viewport(), to);
+        QTest::mouseRelease(view_->viewport(), Qt::LeftButton, {}, to);
+        view_->setTool(ui::MapView::Tool::Select);
+        ASSERT_EQ(sheets(), 2u) << name;
+        undoAll();
+        EXPECT_EQ(sheets(), 1u) << name;
+    }
+
+    // Pasted into another layout, which has no sheet of that name.
+    pick(*view_, { sheet(*view_).bricks[2].guid });
+    view_->copySelection();
+    auto other = std::make_unique<core::Map>();
+    other->layers().push_back(std::make_unique<core::LayerBrick>());
+    other->layers().back()->name = QStringLiteral("Roads");
+    other->layers().back()->guid = core::newBbmId();
+    view_->loadMap(std::move(other));
+    view_->pasteClipboard();
+    ASSERT_EQ(sheets(), 2u);
+    EXPECT_EQ(view_->currentMap()->layers()[1]->name, QStringLiteral("Track"));
+    view_->undoStack()->undo();
+    EXPECT_EQ(sheets(), 1u) << "paste";
+    EXPECT_FALSE(view_->undoStack()->canUndo());
+    view_->undoStack()->redo();
+    ASSERT_EQ(sheets(), 2u);
+    EXPECT_EQ(static_cast<const core::LayerBrick&>(*view_->currentMap()->layers()[1]).bricks.size(), 1u);
+}
+
+// Only parts go on the clipboard. Cut took the picked text away for good,
+// and copying text emptied the clipboard without a word.
+TEST_F(MapViewTest, CutLeavesWhatItCannotCopy) {
+    threePartsAndAModule(*view_);
+    const QString part = sheet(*view_).bricks[2].guid;
+    pick(*view_, { part });
+    view_->copySelection();
+    view_->addTextAtScenePos(QStringLiteral("Station"), QPointF(100, 100));
+    const auto texts = [&] {
+        return static_cast<const core::LayerText&>(*view_->currentMap()->layers()[1]).textCells.size();
+    };
+    const auto pickText = [&](bool andThePart) {
+        view_->scene()->clearSelection();
+        for (QGraphicsItem* it : view_->scene()->items()) {
+            const QString kind = it->data(2).toString();
+            if (kind == QLatin1String("text") || (andThePart && it->data(1).toString() == part && kind == QLatin1String("brick")))
+                it->setSelected(true);
+        }
+        ASSERT_FALSE(view_->scene()->selectedItems().isEmpty());
+    };
+    ASSERT_EQ(texts(), 1u);
+    pickText(false);
+    view_->cutSelection();
+    EXPECT_EQ(texts(), 1u);
+    // What was copied before is still there to paste.
+    view_->pasteClipboard();
+    EXPECT_EQ(sheet(*view_).bricks.size(), 4u);
+    view_->undoStack()->undo();
+    // A part and a text: the part is cut, the text stays.
+    pickText(true);
+    view_->cutSelection();
+    EXPECT_EQ(sheet(*view_).bricks.size(), 2u);
+    EXPECT_EQ(texts(), 1u);
+    view_->pasteClipboard();
+    EXPECT_EQ(sheet(*view_).bricks.size(), 3u);
+}
+
 TEST(ModuleLabels, TheHoverNameSaysPartlyHidden) {
     EXPECT_EQ(rendering::moduleHoverName(QStringLiteral("Harbour"), true, false),
               QStringLiteral("Harbour (partly hidden)"));

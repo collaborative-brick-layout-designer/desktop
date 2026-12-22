@@ -48,6 +48,10 @@ public:
     void setServerLibrary(ServerLibrary* library);
     // May the layout be changed here (a view-only live layout can't).
     void setReadOnly(bool readOnly);
+    // An operating session runs and you aren't its host: cars and trains
+    // move on the map, within your role; what the session would refuse
+    // isn't offered here.
+    void setTrackHeld(bool held);
 
     // Dialogs, replaceable (tests): a car made or changed, a train's cars, and Yes / No.
     void setEditStock(std::function<std::optional<core::RollingStock>(const core::RollingStock&, bool isNew)> f) { editStock_ = std::move(f); }
@@ -113,6 +117,7 @@ private:
     const core::Map* map_ = nullptr;
     ServerLibrary* library_ = nullptr;
     bool readOnly_ = false;
+    bool trackHeld_ = false;
     QString placing_;
     QStringList ticked_;
     QHash<QString, sync::RosterStock> roster_;

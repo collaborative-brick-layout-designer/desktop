@@ -7096,6 +7096,10 @@
         <translation>Session</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>Le retirer de la voie revient à un autre rôle dans cette session.</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>Imprimer…</translation>
     </message>
@@ -7670,6 +7674,10 @@
     <message>
         <source>Send out</source>
         <translation>Lancer</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>Relancer</translation>
     </message>
     <message>
         <source>Done</source>
@@ -9984,6 +9992,10 @@ Enregistrer quand même ?</translation>
         <translation>Vos modifications ont été envoyées</translation>
     </message>
     <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>Une session d’exploitation est en cours dans « %1 » et elle n’autorise pas les modifications que vous avez faites hors ligne : le serveur ne les a donc pas prises en compte. Vous êtes de nouveau en direct. Rien n’est perdu : enregistrez vos modifications comme nouvelle disposition, ou abandonnez-les.</translation>
+    </message>
+    <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>
         <translation>Ce fichier est une copie de « %1 ». Ouvrez la version en direct pour y travailler avec tout le monde, ou continuez sur cette copie.</translation>
     </message>
@@ -12195,6 +12207,10 @@ Gardez-le en %2 si vous l’ouvrez encore dans un autre programme ; Fichier › 
     <message>
         <source>%1 studs</source>
         <translation>%1 tenons</translation>
+    </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Seules les pièces peuvent être copiées : les textes, les règles et les étiquettes restent où ils sont.</translation>
     </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>

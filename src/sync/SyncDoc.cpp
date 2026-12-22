@@ -1731,8 +1731,8 @@ QByteArray SyncDoc::writeOps(const core::Map& before, const core::Map& after) {
     d.absorb();
     const QJsonObject curMeta = d.currentJson().value(QLatin1String("meta")).toObject();
     d.ops = 0;
-    // Not an undo step: while a session runs nothing is taken back (an undo
-    // would take a log entry away, which the server refuses).
+    // Not one of yrs's undo steps: undoing it would take a log entry away,
+    // which the server refuses (SyncSession keeps these steps itself).
     d.txn = ydoc_write_transaction(d.doc, 0, nullptr);
     const core::Sidecar& b = before.sidecar;
     const core::Sidecar& a = after.sidecar;
@@ -1849,5 +1849,7 @@ QByteArray SyncDoc::stampKeepIds() {
 
 bool SyncDoc::canUndo() const { return yundo_manager_undo_stack_len(d_->undo) > 0; }
 bool SyncDoc::canRedo() const { return yundo_manager_redo_stack_len(d_->undo) > 0; }
+int SyncDoc::undoLength() const { return static_cast<int>(yundo_manager_undo_stack_len(d_->undo)); }
+int SyncDoc::redoLength() const { return static_cast<int>(yundo_manager_redo_stack_len(d_->undo)); }
 
 }  // namespace bld::sync

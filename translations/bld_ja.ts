@@ -7050,6 +7050,10 @@
         <translation>セッション</translation>
     </message>
     <message>
+        <source>Taking it off the track is another role’s in this session.</source>
+        <translation>このセッションでは、線路から外すのは別の役割の担当です。</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>印刷…</translation>
     </message>
@@ -7624,6 +7628,10 @@
     <message>
         <source>Send out</source>
         <translation>出発</translation>
+    </message>
+    <message>
+        <source>Send out again</source>
+        <translation>もう一度出発</translation>
     </message>
     <message>
         <source>Done</source>
@@ -9930,6 +9938,10 @@ Save anyway?</source>
         <translation>変更を送信しました</translation>
     </message>
     <message>
+        <source>An operating session is running in “%1”, and it doesn&apos;t allow the changes you made while you were offline, so the server didn&apos;t take them. You&apos;re live again. Nothing is lost: save your changes as a new layout, or let them go.</source>
+        <translation>「%1」では運転会セッションが進行中で、オフライン中の変更は許可されていないため、サーバーは受け付けませんでした。ライブに戻りました。失われたものはありません。変更を新しいレイアウトとして保存するか、破棄してください。</translation>
+    </message>
+    <message>
         <source>This file is a copy of “%1”. Open the live version to work on it with everyone, or keep working on this copy.</source>
         <translation>このファイルは「%1」のコピーです。みんなと作業するにはライブ版を開くか、このコピーで作業を続けてください。</translation>
     </message>
@@ -12114,6 +12126,10 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
     <message>
         <source>%1 studs</source>
         <translation>%1 スタッド</translation>
+    </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>コピーできるのはパーツだけです。テキスト、定規、ラベルはそのまま残ります。</translation>
     </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>

@@ -29,6 +29,24 @@ namespace bld::sync {
 namespace {
 constexpr char kDocCache[] = "layout.ydoc";
 
+QMap<QString, QJsonObject> sessionsById(const core::Map& map) {
+    QMap<QString, QJsonObject> out;
+    for (const auto& v : map.sidecar.opsSessions) {
+        const QJsonObject o = v.toObject();
+        out.insert(o.value(QLatin1String("id")).toString(), o);
+    }
+    return out;
+}
+
+// Whether a session was started, paused, carried on or ended.
+bool sessionTurned(const core::Map& before, const core::Map& after) {
+    const auto was = sessionsById(before), is = sessionsById(after);
+    const QLatin1String status("status");
+    return std::any_of(is.keyBegin(), is.keyEnd(), [&](const QString& id) {
+        return was.contains(id) && was.value(id).value(status) != is.value(id).value(status);
+    });
+}
+
 }  // namespace
 
 SyncSession::SyncSession(QObject* parent)
@@ -118,6 +136,7 @@ void SyncSession::reloadFromServer() {
     client_.close();
     newClientId();
     loaded_ = false;
+    forgetSteps();
     pending_ = false;
     held_ = false;
     client_.holdIncoming(false);
@@ -155,7 +174,9 @@ void SyncSession::open(const QUrl& socketUrl, const QString& token, bool readOnl
     client_.holdIncoming(false);
     offline_.reset();
     peers_.clear();
+    forgetSteps();
     loadCache();
+    followSession();
     client_.open(socketUrl, token);
 }
 
@@ -180,6 +201,7 @@ void SyncSession::setReadOnly(bool readOnly) {
     client_.close();
     newClientId();
     loaded_ = false;
+    forgetSteps();
     pending_ = false;
     client_.open(socketUrl_, token_);
 }
@@ -195,9 +217,24 @@ void SyncSession::checkNothingDropped() {
     mine.applyUpdate(before.state);
     if (!before.offline && mine.toJson() == server) return;
     notTaken_ = before.shown;
+    notTakenForSession_ = false;
     // The window keeps them from here, as an unsaved copy.
     if (before.offline && !offline_) saveOffline();
     QTimer::singleShot(0, this, [this] {
+        if (notTaken_) emit editsNotTaken();
+    });
+}
+
+void SyncSession::holdOfflineBack() {
+    if (!offline_) return;
+    announceSent_ = false;
+    notTaken_ = offline_->mine;
+    notTakenForSession_ = true;
+    offline_.reset();
+    // The window keeps them from here, as an unsaved copy.
+    saveOffline();
+    QTimer::singleShot(0, this, [this] {
+        emit mapChanged();
         if (notTaken_) emit editsNotTaken();
     });
 }
@@ -307,11 +344,7 @@ void SyncSession::localEdit(const core::Map& map) {
         }
         const auto before = currentMap();
         if (!before) return;
-        const QByteArray update = doc_.writeOps(*before, map);
-        if (!update.isEmpty()) {
-            client_.sendLocal(update);
-            saveDocTimer_->start();
-        }
+        sendOps(*before, map, !sessionTurned(*before, map), false);
         // Anything else the edit changed: put back, and said.
         const auto now = currentMap();
         if (now && !merge::sameLockedPart(merge::lockedPart(*now), merge::lockedPart(map))) {
@@ -339,14 +372,108 @@ void SyncSession::localEdit(const core::Map& map) {
             QTimer::singleShot(0, this, [this] { reconcileOffline(); });
         return;
     }
+    // Starting a session (or carrying on, or ending one that is paused) is
+    // no undo step; setting one up is, until it runs.
+    if (!map.sidecar.opsSessions.isEmpty() || followedSessions_) {
+        const auto before = currentMap();
+        followedSessions_ = !map.sidecar.opsSessions.isEmpty();
+        if (before && sessionsById(*before) != sessionsById(map)
+            && merge::sameLockedPart(merge::lockedPart(*before), merge::lockedPart(map))) {
+            const bool turned = sessionTurned(*before, map);
+            sendOps(*before, map, !turned, !turned);
+            return;
+        }
+    }
     const QByteArray update = doc_.writeMap(map);
     if (update.isEmpty()) return;
+    opsRedo_.clear();
+    deadRedo_ = 0;
     client_.sendLocal(update);
     saveDocTimer_->start();
 }
 
+void SyncSession::sendOps(const core::Map& before, const core::Map& map, bool step, bool setup) {
+    const QByteArray update = doc_.writeOps(before, map);
+    if (!update.isEmpty()) {
+        client_.sendLocal(update);
+        saveDocTimer_->start();
+        if (const auto now = step ? currentMap() : nullptr) {
+            saveload::OpsStep made = saveload::opsStepOf(before.sidecar, now->sidecar, setup,
+                                                         static_cast<double>(QDateTime::currentMSecsSinceEpoch()));
+            if (!made.isEmpty()) {
+                opsUndo_.push_back({ std::move(made), setup, doc_.undoLength() });
+                // (What was undone before it can't be redone, as after any edit.)
+                opsRedo_.clear();
+                opsRedoWaiting_ = 0;
+                deadRedo_ = doc_.redoLength();
+            }
+        }
+    }
+    followSession();
+}
+
+void SyncSession::forgetSteps() {
+    opsUndo_.clear();
+    opsRedo_.clear();
+    opsUndoWaiting_ = opsRedoWaiting_ = 0;
+    ranBefore_ = false;
+    deadRedo_ = 0;
+}
+
+void SyncSession::followSession() {
+    const bool runs = sessionRuns();
+    if (runs == ranBefore_) return;
+    ranBefore_ = runs;
+    if (runs) {
+        // (An undo never takes away a session that has run.)
+        std::erase_if(opsUndo_, [](const OpsPast& p) { return p.setup; });
+        std::erase_if(opsRedo_, [](const OpsPast& p) { return p.setup; });
+    }
+    opsUndoWaiting_ = runs ? opsUndo_.size() : 0;
+    opsRedoWaiting_ = runs ? opsRedo_.size() : 0;
+}
+
+bool SyncSession::opsUndoNext() const {
+    return opsUndo_.size() > opsUndoWaiting_ && opsUndo_.back().depth >= doc_.undoLength();
+}
+
+bool SyncSession::opsRedoNext() const {
+    return opsRedo_.size() > opsRedoWaiting_ && opsRedo_.back().depth <= doc_.undoLength();
+}
+
+bool SyncSession::canUndo() const {
+    if (offline_) return false;
+    if (sessionRuns()) return (!readOnly_ || opsCrew_) && client_.status() == SyncClient::Status::Synced && opsUndoNext();
+    return !readOnly_ && (opsUndoNext() || doc_.canUndo());
+}
+
+bool SyncSession::canRedo() const {
+    if (offline_) return false;
+    if (sessionRuns()) return (!readOnly_ || opsCrew_) && client_.status() == SyncClient::Status::Synced && opsRedoNext();
+    return !readOnly_ && (opsRedoNext() || doc_.redoLength() > deadRedo_);
+}
+
+bool SyncSession::stepOps(bool redo) {
+    auto& from = redo ? opsRedo_ : opsUndo_;
+    OpsPast past = std::move(from.back());
+    from.pop_back();
+    const auto before = currentMap(), after = currentMap();
+    if (!before || !after || !saveload::applyOpsStep(after->sidecar, past.step, redo)) return false;
+    // In the session: logged as any move is.
+    saveload::logPutBack(before->sidecar, after->sidecar, saveload::runningSession(before->sidecar), opsUser_,
+                         static_cast<double>(QDateTime::currentMSecsSinceEpoch()));
+    sendOps(*before, *after, false, false);
+    (redo ? opsUndo_ : opsRedo_).push_back(std::move(past));
+    emit mapChanged();
+    return true;
+}
+
 int SyncSession::reconcileOffline() {
     if (!offline_ || readOnly_ || held_ || client_.status() != SyncClient::Status::Synced) return 0;
+    if (sessionRuns()) {
+        holdOfflineBack();
+        return 0;
+    }
     const auto server = currentMap();
     if (!server) return 0;
     // Only the first step after a reconnect says what it sent.
@@ -426,6 +553,10 @@ int SyncSession::reconcileOffline() {
 
 void SyncSession::resolveOffline(const core::Map* result) {
     if (!offline_) return;
+    if (result && sessionRuns()) {
+        holdOfflineBack();
+        return;
+    }
     if (result) stampOfflineKeep();
     offline_.reset();
     saveOffline();
@@ -434,7 +565,8 @@ void SyncSession::resolveOffline(const core::Map* result) {
 }
 
 bool SyncSession::undo() {
-    if (readOnly_ || offline_) return false;
+    if (!canUndo()) return false;
+    if (opsUndoNext()) return stepOps(false);
     const QByteArray sv = doc_.stateVector();
     const auto before = finish_ ? currentMap() : nullptr;
     if (doc_.undo().isEmpty()) return false;
@@ -444,7 +576,8 @@ bool SyncSession::undo() {
 }
 
 bool SyncSession::redo() {
-    if (readOnly_ || offline_) return false;
+    if (!canRedo()) return false;
+    if (opsRedoNext()) return stepOps(true);
     const QByteArray sv = doc_.stateVector();
     const auto before = finish_ ? currentMap() : nullptr;
     if (doc_.redo().isEmpty()) return false;
@@ -511,6 +644,7 @@ void SyncSession::remoteArrived() {
         return;
     }
     loaded_ = true;
+    followSession();
     saveDocTimer_->start();
     if (held_) {
         pending_ = true;

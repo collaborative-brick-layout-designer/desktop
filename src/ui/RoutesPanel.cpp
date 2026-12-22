@@ -1,5 +1,6 @@
 #include "RoutesPanel.h"
 #include "FitChecksList.h"
+#include "PanelFocus.h"
 
 #include "../core/Map.h"
 #include "../edit/venue/VenueUnits.h"
@@ -154,6 +155,7 @@ bool RoutesPanel::remove(const QString& id) {
 }
 
 void RoutesPanel::rebuild() {
+    const PanelFocus focus(widget());
     while (list_->count() > 1) {
         QLayoutItem* it = list_->takeAt(0);
         // Later (a row's own button may be what changed the routes), and out
@@ -221,14 +223,14 @@ void RoutesPanel::rebuild() {
         status->setWordWrap(true);
         if (st.broken) {
             status->setText(tr("Broken: the track under it changed."));
-            status->setStyleSheet(QStringLiteral("color: #B91C1C; font-weight: 600;"));
+            status->setProperty("tone", QStringLiteral("bad"));
         } else {
             QString t = st.setAgainst.isEmpty() ? tr("OK") : tr("%n switch(es) set the other way", nullptr, static_cast<int>(st.setAgainst.size()));
             t += QStringLiteral(" · ") + edit::venue::formatLength(st.length, unit);
             if (!st.turnsAround.isEmpty()) t += QStringLiteral(" · ") + tr("Turns the train around");
             if (!st.bothWays.isEmpty()) t += QStringLiteral(" · ") + tr("Flip a switch on the way: it runs through it twice");
             status->setText(t);
-            if (!st.setAgainst.isEmpty()) status->setStyleSheet(QStringLiteral("color: #B45309; font-weight: 600;"));
+            if (!st.setAgainst.isEmpty()) status->setProperty("tone", QStringLiteral("warn"));
         }
         v->addWidget(st.broken ? help::withHelp(status, QStringLiteral("routes.broken"), row) : status);
         auto* actions = new QHBoxLayout;
@@ -258,6 +260,7 @@ void RoutesPanel::rebuild() {
         v->addLayout(actions);
         list_->insertWidget(at++, row);
     }
+    focus.restore(widget());
 }
 
 }  // namespace bld::ui

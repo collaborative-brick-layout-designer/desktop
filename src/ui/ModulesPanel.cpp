@@ -10,6 +10,7 @@
 #include "../core/Sidecar.h"
 
 #include <QContextMenuEvent>
+#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
@@ -28,6 +29,12 @@
 #include <QWidget>
 
 namespace bld::ui {
+
+namespace {
+// A row's module (none: the line saying there are no modules).
+constexpr int kModuleId = Qt::UserRole + 10;
+QString idOf(const QListWidgetItem* item) { return item->data(kModuleId).toString(); }
+}  // namespace
 
 ModulesPanel::ModulesPanel(QWidget* parent)
     : QDockWidget(tr("Modules"), parent) {
@@ -101,27 +108,27 @@ ModulesPanel::ModulesPanel(QWidget* parent)
     connect(deleteBtn, &QPushButton::clicked, this, [this]{
         auto* sel = list_->currentItem();
         if (!sel) return;
-        const QString id = sel->toolTip();
+        const QString id = idOf(sel);
         if (!id.isEmpty()) emit moduleDeleteRequested(id);
     });
     connect(saveLibBtn, &QPushButton::clicked, this, [this]{
         auto* sel = list_->currentItem();
         if (!sel) return;
-        const QString id = sel->toolTip();
+        const QString id = idOf(sel);
         if (!id.isEmpty()) emit libraryActionRequested(id, QStringLiteral("save"));
     });
     // Delete + Save-to-library buttons enable only when a valid module row
     // is selected.
     connect(list_, &QListWidget::currentItemChanged, this, [this, deleteBtn, saveLibBtn](QListWidgetItem* cur, QListWidgetItem*){
-        const bool valid = cur && !cur->toolTip().isEmpty();
+        const bool valid = cur && !idOf(cur).isEmpty();
         deleteBtn->setEnabled(valid);
         saveLibBtn->setEnabled(valid);
         more_->setEnabled(valid);
     });
     connect(more_, &QToolButton::clicked, this, [this] {
         auto* sel = list_->currentItem();
-        if (!sel || sel->toolTip().isEmpty()) return;
-        showMenu(sel->toolTip(), more_->mapToGlobal(QPoint(0, more_->height())));
+        if (!sel || idOf(sel).isEmpty()) return;
+        showMenu(idOf(sel), more_->mapToGlobal(QPoint(0, more_->height())));
     });
     // itemClicked (not currentItemChanged) fires on EVERY click, including
     // repeat clicks on the already-current row. MainWindow treats this as
@@ -131,14 +138,14 @@ ModulesPanel::ModulesPanel(QWidget* parent)
     // scene selection.
     connect(list_, &QListWidget::itemClicked, this, [this](QListWidgetItem* item){
         if (!item) return;
-        const QString id = item->toolTip();
+        const QString id = idOf(item);
         if (!id.isEmpty()) emit selectMembersRequested(id);
     });
 
     connect(list_, &QWidget::customContextMenuRequested, this, [this](const QPoint& pos) {
         auto* item = list_->itemAt(pos);
         if (!item) return;
-        const QString id = item->toolTip();  // we stash the module id in the tooltip
+        const QString id = idOf(item);
         if (id.isEmpty()) return;
         showMenu(id, list_->mapToGlobal(pos));
     });
@@ -241,6 +248,8 @@ QString ModulesPanel::summaryText() const {
 
 void ModulesPanel::setMap(const core::Map* map) {
     map_ = map;
+    // Filled again after every change: the module picked stays picked.
+    const QString picked = list_->currentItem() ? idOf(list_->currentItem()) : QString();
     list_->clear();
     const std::vector<core::Module> none;
     const auto& modules = map ? map->sidecar.modules : none;
@@ -260,9 +269,10 @@ void ModulesPanel::setMap(const core::Map* map) {
         // Some or all of its parts on hidden sheets: says so.
         const QString hidden = edit::hiddenSheetsNote(edit::moduleSheetsUsed(*map, m.memberIds));
         auto* item = new QListWidgetItem(
-            QStringLiteral("%1 (%2 members%3)%4%5")
+            QStringLiteral("%1 (%2%3)%4%5")
                 .arg(m.name.isEmpty() ? tr("[unnamed]") : m.name)
-                .arg(m.memberIds.size())
+                .arg(QCoreApplication::translate("bld::ui::VersionHistoryDialog", "%n part(s)", nullptr,
+                                                 static_cast<int>(m.memberIds.size())))
                 .arg(suffix)
                 .arg(m.pinned ? QStringLiteral(" 📌") : QString())
                 .arg(hidden.isEmpty() ? QString() : QStringLiteral(" — %1").arg(hidden)));
@@ -275,7 +285,9 @@ void ModulesPanel::setMap(const core::Map* map) {
         item->setData(Qt::UserRole + 9, placesLine);
         item->setData(Qt::UserRole + 7, hidden);
         item->setData(Qt::UserRole + 8, setupLine);
-        item->setToolTip(m.id);
+        item->setData(kModuleId, m.id);
+        // A long name is cut off in a narrow panel.
+        item->setToolTip(item->text());
         if (!m.outlineColor.isEmpty() || !m.nameColor.isEmpty()) {
             QPixmap dot(12, 12);
             dot.fill(Qt::transparent);
@@ -288,6 +300,7 @@ void ModulesPanel::setMap(const core::Map* map) {
             item->setIcon(QIcon(dot));
         }
         list_->addItem(item);
+        if (m.id == picked) list_->setCurrentItem(item);
     }
     if (list_->count() == 0) {
         auto* empty = new QListWidgetItem(tr("(no modules)"));

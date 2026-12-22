@@ -224,7 +224,8 @@ public:
     bool snapBypassed() const;
 
     // Clipboard / selection ops.
-    void copySelection();            // copy selected bricks to the internal clipboard
+    // Copies the picked parts to the internal clipboard; false: there are none.
+    bool copySelection();
     void cutSelection();             // copy + delete
     void pasteClipboard();           // insert clipboard bricks with fresh guids + offset
     void duplicateSelection();       // copy + paste in one command
@@ -363,6 +364,18 @@ public:
         }
     };
     void setOpsLock(const std::optional<OpsLock>& lock);
+    // Undo and Redo, for a layout on this computer (a live one's go through
+    // the shared document). While a session runs only what was done in it
+    // can be undone, and that is logged as another move; the steps from
+    // before it wait until it is paused or over.
+    bool canUndoStep() const;
+    bool canRedoStep() const;
+    void undoStep();
+    void redoStep();
+    // A session runs here (`on`), or no longer does.
+    void holdUndo(bool on);
+    // The steps that set a session up are never undone once it has run.
+    void endSessionSetupSteps();
     const std::optional<OpsLock>& opsLock() const { return opsLock_; }
     QWidget* opsBanner() const { return opsBar_; }
     // Why a car move or flip isn't yours (the reach's own words, or a default), translated.
@@ -671,6 +684,13 @@ private:
     bool runRealSpeed_ = false;
     bool runReadOnly_ = false;
     std::optional<OpsLock> opsLock_;
+    // Whether you may change a car's load or take it off the track.
+    bool carsChange() const;
+    // While a session runs here: the undo stack's place when it started, and
+    // how far redo goes.
+    std::optional<int> undoFloor_;
+    int redoTop_ = 0;
+    void stepUndo(bool redo);
     QWidget* opsBar_ = nullptr;
     class QLabel* opsBarText_ = nullptr;
     void placeOpsBar();
