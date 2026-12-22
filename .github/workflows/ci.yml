@@ -72,7 +72,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+      - uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           scan-args: |-
             --recursive
@@ -104,7 +104,7 @@ jobs:
           toolchain: stable
 
       - name: Compiler cache
-        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: sanitizers
           max-size: 1G
@@ -160,7 +160,7 @@ jobs:
           toolchain: stable
 
       - name: Compiler cache
-        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: fuzz
           max-size: 1G
@@ -208,7 +208,7 @@ jobs:
           toolchain: stable
 
       - name: Compiler cache
-        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: bluebrick-compat
           max-size: 500M
@@ -267,7 +267,7 @@ jobs:
           toolchain: stable
 
       - name: Compiler cache
-        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: lint
           max-size: 1G
@@ -321,7 +321,7 @@ jobs:
           toolchain: stable
 
       - name: Compiler cache
-        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: coverage
           max-size: 1G
