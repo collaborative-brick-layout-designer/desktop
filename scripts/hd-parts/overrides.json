@@ -65,7 +65,7 @@
       "ldraw": "2869c02.dat",
       "why": "LDraw's own keywords give BrickLink 2868b; its sloping face is a control panel, not a ramp",
       "z": 132.5,
-      "look": "The vent lines and the LEGO logo are missing: LDraw's part has neither",
+      "look": "The red LEGO label is missing: LDraw's part has only its outline",
       "heights": "level"
     },
     "2889.7": {
