@@ -112,8 +112,12 @@ std::optional<double> climb(const HeightMap& m, bool alongX) {
     // From middle to middle of the outer steps: 7/8 of the way.
     const double whole = rise * kSteps / (kSteps - 1);
     if (std::abs(whole) < kMinRiseLdu) return std::nullopt;
-    for (size_t s = 1; s < kSteps; ++s)
-        if ((step[s] - step[s - 1]) * (rise > 0 ? 1 : -1) < -0.1 * std::abs(rise)) return std::nullopt;
+    // Steadily: never back down, and not all at once (a signal or a box at
+    // one side of a level track).
+    for (size_t s = 1; s < kSteps; ++s) {
+        const double up = (step[s] - step[s - 1]) * (rise > 0 ? 1 : -1) / std::abs(rise);
+        if (up < -0.1 || up > 0.5) return std::nullopt;
+    }
     // Most of each step is that high: not a hill beside a plain.
     for (size_t s = 0; s < kSteps; ++s) {
         size_t near = 0;

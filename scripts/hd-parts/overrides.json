@@ -285,7 +285,9 @@
       "why": "LDraw's origin is at one end; moved so the ends sit on the part's connections"
     },
     "U9058C02.7": {
-      "look": "The scale on the black dial is missing: LDraw's part has no print there"
+      "look": "The scale on the black dial is missing: LDraw's part has no print there",
+      "heights": "level",
+      "why": "A transformer: its top is its ground, and the low strip beside it is where the plugs go"
     },
     "U9230C01.7": {
       "look": "The decoupler plates between the rails are missing: LDraw's part is the inactive one"

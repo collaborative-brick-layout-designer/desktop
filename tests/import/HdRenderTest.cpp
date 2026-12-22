@@ -383,6 +383,16 @@ TEST(HdRelief, ArrowsShowOnAWhitePart) {
     EXPECT_EQ(hdrender::readArrows(part, before, 32), hdrender::Uphill::Left);
 }
 
+// A level track with a tall box across one end doesn't climb.
+TEST(HdRelief, ABoxAtOneEndIsNotARamp) {
+    geom::Mesh m;
+    box(m, -160, -40, 160, 40, 0);
+    box(m, 125, -40, 160, 40, 100);
+    const auto r = hdrender::reliefOf(m, kRampAlong);
+    EXPECT_EQ(r.kind, hdrender::Relief::Kind::Level);
+    EXPECT_EQ(r.uphill, hdrender::Uphill::None);
+}
+
 // The old monorail ramps' arrows: halves, either side of the rail.
 TEST(HdRelief, ReadsTheOldPicturesArrows) {
     QImage gif = picture(256, 32, { { QRect(0, 0, 256, 32), QColor(194, 194, 194) } });
