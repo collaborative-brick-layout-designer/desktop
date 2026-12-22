@@ -91,6 +91,13 @@ QString fieldOf(const char* name, int slot) { return QLatin1String(name) + QStri
 
 }  // namespace
 
+// The print boxes (open, or closed and waiting to be deleted) go first, while
+// this panel is whole: their destroyed signal reaches forget() above.
+LiveOpsPanel::~LiveOpsPanel() {
+    const auto boxes = findChildren<PrintPaperworkDialog*>(Qt::FindDirectChildrenOnly);
+    for (PrintPaperworkDialog* d : boxes) delete d;
+}
+
 LiveOpsPanel::LiveOpsPanel(parts::PartsLibrary& parts, QWidget* parent) : QDockWidget(tr("Live Ops"), parent), parts_(parts) {
     setObjectName(QStringLiteral("dock.liveops"));
     scroll_ = new QScrollArea(this);
@@ -1390,9 +1397,11 @@ void LiveOpsPanel::openPrint() {
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     // (Closed: it is deleted later, and a new one opens next time. The old one
     // can be deleted after the next has opened, so each forgets only itself.)
-    connect(dialog, &QDialog::finished, this, [this, dialog] {
+    const auto forget = [this, dialog] {
         if (print_ == dialog) print_ = nullptr;
-    });
+    };
+    connect(dialog, &QDialog::finished, this, forget);
+    connect(dialog, &QObject::destroyed, this, forget);
     connect(print_, &PrintPaperworkDialog::openTrainsRequested, this, &LiveOpsPanel::openTrainsRequested);
     connect(print_, &PrintPaperworkDialog::openWaybillsRequested, this, [this] { showTab(Tab::Waybills); });
     connect(print_, &PrintPaperworkDialog::openJobsRequested, this, [this] { showTab(Tab::Jobs); });

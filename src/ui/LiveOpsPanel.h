@@ -14,12 +14,10 @@
 #include "../edit/OpsSessionCommands.h"
 #include "../track/OpsView.h"
 #include "Paperwork.h"
-#include "PrintPaperworkDialog.h"
 
 #include <QDockWidget>
 #include <QDateTime>
 #include <QPointF>
-#include <QPointer>
 #include <QString>
 
 #include <functional>
@@ -55,6 +53,9 @@ public:
     void setPeople(const QList<QPair<QString, QString>>& people);
 
     explicit LiveOpsPanel(parts::PartsLibrary& parts, QWidget* parent = nullptr);
+    ~LiveOpsPanel() override;
+    LiveOpsPanel(const LiveOpsPanel&) = delete;
+    LiveOpsPanel& operator=(const LiveOpsPanel&) = delete;
 
     // The layout it is about (null: none). Call again after any change.
     void setMap(const core::Map* map);
@@ -96,7 +97,7 @@ public:
     // Print… (phase 5 spec 1): car cards, waybills and switch lists. The
     // dialog stays up to date while it is open (null: not open).
     void openPrint();
-    PrintPaperworkDialog* printDialog() const { return print_; }
+    class PrintPaperworkDialog* printDialog() const { return print_; }
     // Draws the track plan on a switch list (the main window's map).
     void setMapPainter(Paperwork::MapPainter f) { mapPainter_ = std::move(f); }
     // The layout's title, for the switch lists' footer.
@@ -168,9 +169,7 @@ private:
     QString job_;
     QScrollArea* scroll_ = nullptr;
     std::function<bool(const QString&)> confirm_;
-    // (A QPointer: it forgets the dialog when the dialog is deleted, also
-    // while this panel is itself being taken down.)
-    QPointer<PrintPaperworkDialog> print_;
+    class PrintPaperworkDialog* print_ = nullptr;
     Paperwork::MapPainter mapPainter_;
     std::function<QString()> layoutTitle_;
     std::function<QDateTime()> now_;
