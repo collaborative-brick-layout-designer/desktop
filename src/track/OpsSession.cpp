@@ -1,5 +1,6 @@
 #include "OpsSession.h"
 
+#include <QHash>
 #include <QJsonDocument>
 
 #include <algorithm>
@@ -25,7 +26,94 @@ bool same(const QJsonValue& a, const QJsonValue& b) {
     return compact(n(a)) == compact(n(b));
 }
 
+// The pieces of track a place's spots are on.
+QStringList anchorsOf(const QJsonObject& place) {
+    QStringList out;
+    for (const auto& s : place.value(QLatin1String("spots")).toArray()) {
+        const QJsonValue brick = s.toObject().value(QLatin1String("track")).toObject().value(QLatin1String("brick"));
+        if (brick.isString()) out << brick.toString();
+    }
+    return out;
+}
+
+// Which parts are joined to which, by their links.
+class PartLinks {
+public:
+    explicit PartLinks(const std::vector<LinkedPart>& parts) {
+        for (const auto& p : parts) {
+            if (const auto had = parts_.find(p.id); had != parts_.end()) {
+                *had = nullptr;
+                continue;
+            }
+            parts_.insert(p.id, &p);
+            for (const auto& [id, to] : p.connexions) {
+                if (id.isEmpty()) continue;
+                if (const auto had = owner_.find(id); had != owner_.end()) *had = {};
+                else owner_.insert(id, { &p, to });
+            }
+        }
+    }
+    // The part, or null when none or more than one has the id.
+    const LinkedPart* part(const QString& id) const { return parts_.value(id, nullptr); }
+    // The parts joined to it, in its connections' order.
+    QStringList joined(const LinkedPart& p) const {
+        QStringList out;
+        for (const auto& [id, to] : p.connexions) {
+            if (id.isEmpty() || to.isEmpty() || !owner_.value(id).part) continue;
+            const Owner other = owner_.value(to);
+            if (other.part && other.to == id && other.part->id != p.id && part(other.part->id)) out << other.part->id;
+        }
+        return out;
+    }
+
+private:
+    struct Owner {
+        const LinkedPart* part = nullptr;  // null: more than one connection has the id
+        QString to;
+    };
+    QHash<QString, const LinkedPart*> parts_;
+    QHash<QString, Owner> owner_;
+};
+
 }  // namespace
+
+std::vector<ReachPlace> reachPlaces(const std::vector<ModuleReach>& modules, const QJsonArray& layoutPlaces, const std::vector<LinkedPart>& parts, int limit) {
+    std::vector<ReachPlace> out;
+    // Whose each piece is: a layout place's (its number here), or -1 (a module's, or more than one place's).
+    QHash<QString, int> whose;
+    for (const auto& m : modules) {
+        if (m.places.isEmpty()) continue;
+        for (const auto& b : m.members) whose.insert(b, -1);
+        for (const auto& p : m.places) {
+            for (const auto& b : anchorsOf(p.toObject())) whose.insert(b, -1);
+            if (const QString id = text(p.toObject().value(QLatin1String("id"))); !id.isEmpty()) out.push_back({ id, m.members });
+        }
+    }
+    std::vector<QStringList> anchors;
+    for (int i = 0; i < layoutPlaces.size(); ++i) {
+        anchors.push_back(anchorsOf(layoutPlaces.at(i).toObject()));
+        for (const auto& b : anchors.back()) whose.insert(b, whose.value(b, i) == i ? i : -1);
+    }
+    const PartLinks links(parts);
+    for (int i = 0; i < layoutPlaces.size(); ++i) {
+        QStringList covered = anchors[static_cast<size_t>(i)];
+        covered.removeDuplicates();
+        QSet<QString> seen(covered.begin(), covered.end());
+        const qsizetype most = covered.size() + limit;
+        // (The list grows as it is walked.)
+        for (qsizetype k = 0; k < covered.size() && covered.size() < most; ++k) {
+            const LinkedPart* at = links.part(covered.at(k));
+            if (!at || at->connexions.size() >= 3 || whose.value(at->id, i) != i) continue;
+            for (const auto& next : links.joined(*at)) {
+                if (covered.size() >= most || whose.value(next, i) != i || seen.contains(next)) continue;
+                seen.insert(next);
+                covered << next;
+            }
+        }
+        out.push_back({ text(layoutPlaces.at(i).toObject().value(QLatin1String("id"))), covered });
+    }
+    return out;
+}
 
 OpsSession asSession(const QJsonObject& r) {
     OpsSession s;
