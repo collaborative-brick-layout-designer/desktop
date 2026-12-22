@@ -79,6 +79,11 @@ public:
             QImage img(size.value("w").toInt(), size.value("h").toInt(), QImage::Format_ARGB32);
             img.fill(Qt::red);
             img.save(dir_.filePath(it.key() + QStringLiteral(".png")));
+            // Sized by the 8 px a stud .gif beside its sharper .png (only that it is there counts).
+            if (p.value("sizedByGif").toBool()) {
+                QFile gif(dir_.filePath(it.key() + QStringLiteral(".gif")));
+                if (!gif.open(QIODevice::WriteOnly)) ADD_FAILURE() << "can't write " << gif.fileName().toStdString();
+            }
             QString xml = QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<part>\n  <Author>t</Author>\n"
                                          "  <Description><en>%1</en></Description>\n  <PixelsPerStud>%2</PixelsPerStud>\n")
                               .arg(it.key())

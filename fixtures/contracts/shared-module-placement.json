@@ -1,5 +1,5 @@
 {
-  "about": "Where a library version of a module sits in a layout (docs/shared-modules.md; web packages/modules placement.ts, desktop src/edit/SharedModulePlacement.cpp). A placement {degrees, x, y} turns the version's own coordinates by `degrees` about its origin, then moves them to (x, y); each part turns about its pivot (its sprite centre: the box centre plus the footprint's image offset, which is non-zero only for a part with a hull) and its box is its footprint at the new angle (a part no catalog knows keeps its box size). `parts`: the geometry of each part number (lower case; `mystery.1` is in no catalog). `place`: a version's parts, a placement, and the parts as placed. `move`, `turn`, `drop`: the placement after the placed module is moved, turned about a point, or dropped (moved by dx, dy, then turned by a connection snap about `pivot` onto `to`). `align`: the placement worked out from the parts, and how many agree. `matches`: whether the placed parts are exactly the version's. `resolve`: the placement to use, the one kept while at least half the parts are where it puts them, else the one worked out. Numbers agree within `tolerance`; angles also across 0/360.",
+  "about": "Where a library version of a module sits in a layout (docs/shared-modules.md; web packages/modules placement.ts, desktop src/edit/SharedModulePlacement.cpp). A placement {degrees, x, y} turns the version's own coordinates by `degrees` about its origin, then moves them to (x, y); each part turns about its pivot (its sprite centre: the box centre plus the footprint's image offset, which is non-zero only for a part with a hull) and its box is its footprint at the new angle (a part no catalog knows keeps its box size). `parts`: the geometry of each part number (lower case; `mystery.1` is in no catalog); one that is `sizedByGif` draws a .png sharper than the 8 px a stud .gif beside it, and its box and hull are the .gif's. `place`: a version's parts, a placement, and the parts as placed. `move`, `turn`, `drop`: the placement after the placed module is moved, turned about a point, or dropped (moved by dx, dy, then turned by a connection snap about `pivot` onto `to`). `align`: the placement worked out from the parts, and how many agree. `matches`: whether the placed parts are exactly the version's. `resolve`: the placement to use, the one kept while at least half the parts are where it puts them, else the one worked out. Numbers agree within `tolerance`; angles also across 0/360.",
   "tolerance": 0.0001,
   "parts": {
     "straight.1": {
@@ -65,6 +65,44 @@
           "y": 47
         }
       ]
+    },
+    "hdswitch.1": {
+      "pxPerStud": 32,
+      "spriteSize": {
+        "w": 1024,
+        "h": 384
+      },
+      "hullPts": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 255,
+          "y": 0
+        },
+        {
+          "x": 255,
+          "y": 31
+        },
+        {
+          "x": 128,
+          "y": 95
+        },
+        {
+          "x": 0,
+          "y": 31
+        }
+      ],
+      "sizedByGif": true
+    },
+    "hdtile.1": {
+      "pxPerStud": 32,
+      "spriteSize": {
+        "w": 256,
+        "h": 256
+      },
+      "sizedByGif": true
     }
   },
   "place": [
@@ -1061,6 +1099,222 @@
             "height": 5.693465
           },
           "orientation": 225
+        }
+      ]
+    },
+    {
+      "name": "a part sized by its GIF, any angle",
+      "bricks": [
+        {
+          "partNumber": "switch.1",
+          "displayArea": {
+            "x": 16,
+            "y": -2,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 0
+        },
+        {
+          "partNumber": "hdswitch.1",
+          "displayArea": {
+            "x": 16,
+            "y": -2,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 0
+        },
+        {
+          "partNumber": "hdtile.1",
+          "displayArea": {
+            "x": -4,
+            "y": 10,
+            "width": 8,
+            "height": 8
+          },
+          "orientation": 0
+        }
+      ],
+      "placement": {
+        "degrees": 22.5,
+        "x": 40,
+        "y": -12
+      },
+      "expect": [
+        {
+          "partNumber": "switch.1",
+          "displayArea": {
+            "x": 54.035867,
+            "y": -7.705664,
+            "width": 31.056557,
+            "height": 17.219004
+          },
+          "orientation": 22.5
+        },
+        {
+          "partNumber": "hdswitch.1",
+          "displayArea": {
+            "x": 54.035867,
+            "y": -7.705664,
+            "width": 31.056557,
+            "height": 17.219004
+          },
+          "orientation": 22.5
+        },
+        {
+          "partNumber": "hdtile.1",
+          "displayArea": {
+            "x": 29.435341,
+            "y": -4.272778,
+            "width": 10.414183,
+            "height": 10.414183
+          },
+          "orientation": 22.5
+        }
+      ]
+    },
+    {
+      "name": "a part sized by its GIF, another angle",
+      "bricks": [
+        {
+          "partNumber": "switch.1",
+          "displayArea": {
+            "x": 16,
+            "y": -2,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 0
+        },
+        {
+          "partNumber": "hdswitch.1",
+          "displayArea": {
+            "x": 16,
+            "y": -2,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 0
+        },
+        {
+          "partNumber": "hdtile.1",
+          "displayArea": {
+            "x": -4,
+            "y": 10,
+            "width": 8,
+            "height": 8
+          },
+          "orientation": 0
+        }
+      ],
+      "placement": {
+        "degrees": -137,
+        "x": 3,
+        "y": 7
+      },
+      "expect": [
+        {
+          "partNumber": "switch.1",
+          "displayArea": {
+            "x": -33.44314,
+            "y": -27.172795,
+            "width": 26.079643,
+            "height": 24.697693
+          },
+          "orientation": 223
+        },
+        {
+          "partNumber": "hdswitch.1",
+          "displayArea": {
+            "x": -33.44314,
+            "y": -27.172795,
+            "width": 26.079643,
+            "height": 24.697693
+          },
+          "orientation": 223
+        },
+        {
+          "partNumber": "hdtile.1",
+          "displayArea": {
+            "x": 6.920403,
+            "y": -8.866526,
+            "width": 11.255148,
+            "height": 11.255148
+          },
+          "orientation": 223
+        }
+      ]
+    },
+    {
+      "name": "a part sized by its GIF, half a turn",
+      "bricks": [
+        {
+          "partNumber": "switch.1",
+          "displayArea": {
+            "x": 16,
+            "y": -2,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 0
+        },
+        {
+          "partNumber": "hdswitch.1",
+          "displayArea": {
+            "x": 16,
+            "y": -2,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 0
+        },
+        {
+          "partNumber": "hdtile.1",
+          "displayArea": {
+            "x": -4,
+            "y": 10,
+            "width": 8,
+            "height": 8
+          },
+          "orientation": 0
+        }
+      ],
+      "placement": {
+        "degrees": 180,
+        "x": 0,
+        "y": 0
+      },
+      "expect": [
+        {
+          "partNumber": "switch.1",
+          "displayArea": {
+            "x": -48,
+            "y": -10,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 180
+        },
+        {
+          "partNumber": "hdswitch.1",
+          "displayArea": {
+            "x": -48,
+            "y": -10,
+            "width": 32,
+            "height": 12
+          },
+          "orientation": 180
+        },
+        {
+          "partNumber": "hdtile.1",
+          "displayArea": {
+            "x": -4,
+            "y": -18,
+            "width": 8,
+            "height": 8
+          },
+          "orientation": 180
         }
       ]
     }
