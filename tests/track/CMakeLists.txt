@@ -7,6 +7,7 @@ add_executable(bld_track_tests
     PlacesOnTrackTest.cpp
     OpsTest.cpp
     OpsSessionTest.cpp
+    PaperworkTest.cpp
     AnimationTest.cpp
     StockGuessTest.cpp
 )

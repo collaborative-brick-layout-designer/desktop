@@ -137,6 +137,10 @@ add_library(bld_ui STATIC
     MainWindowOps.cpp
     OpsText.cpp
     OpsText.h
+    Paperwork.cpp
+    Paperwork.h
+    PrintPaperworkDialog.cpp
+    PrintPaperworkDialog.h
     PlacesPanel.cpp
     PlacesPanel.h
     PlacesText.cpp

@@ -311,6 +311,31 @@
       "short": "The dispatcher sets any switch and sends jobs out; a yardmaster works their yard; a crew works their job’s stops once it is out.",
       "more": "The host (who started the session) and the layout’s owner may move any car. While a session runs nobody changes the track, and a move outside your role is refused with the reason. The main line between stops is the dispatcher’s."
     },
+    "ops.print": {
+      "title": "Print the paperwork",
+      "short": "Print car cards, waybills or switch lists on Letter or A4, laid out to cut apart and hand out.",
+      "more": "Car cards come 8 to a page and waybills 4, with dashed lines to cut along; a switch list takes a page or more per job, with a small map of its stops. Each card carries a short id like C-3 or W-2, which the Live Ops lists show too. Letter is picked for feet and inches, A4 otherwise; change it in the print box."
+    },
+    "ops.carCard": {
+      "title": "Car cards",
+      "short": "A car’s card: its number, short id, type, owner, home, and the waybill in its pocket.",
+      "more": "Print one for each car, 8 to a page, and slip the car’s waybill into its pocket. The short id (C-3) finds the car in the Cars list."
+    },
+    "ops.waybillCard": {
+      "title": "Printed waybills",
+      "short": "A printed waybill has up to four legs, each a place, spot and load; the leg the car is on now has a heavy border.",
+      "more": "When a leg is done, turn the waybill in the car card’s pocket so the next leg shows. Via names the yard where the car changes jobs. The short id (W-2) finds it in the Waybills list."
+    },
+    "ops.phone": {
+      "title": "On a phone",
+      "short": "On a phone, each person in a running session’s crew gets their own switch list, kept up to date as cars move.",
+      "more": "Open the layout on the phone, signed in as yourself; people who only view the layout get it too. Tap the bar for each stop’s set-outs and pick-ups: a change shows “updated” and lights up the rows that changed. Show me finds a car on the map."
+    },
+    "ops.clock": {
+      "title": "Fast clock",
+      "short": "A fast clock runs faster than real time, such as four minutes a minute, and shows while the session runs.",
+      "more": "Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it."
+    },
     "module.setupSummary": {
       "title": "Tables and power",
       "short": "What all of this layout’s modules need together: outlets and watts, and the table heights by type.",

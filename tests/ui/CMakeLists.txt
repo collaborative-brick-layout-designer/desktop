@@ -77,6 +77,7 @@ add_executable(bld_ui_tests
     CarsUiTest.cpp
     LiveOpsUiTest.cpp
     OpsSessionUiTest.cpp
+    PaperworkUiTest.cpp
     StockImportUiTest.cpp
     ShellTest.cpp
     TranslationsTest.cpp
@@ -105,6 +106,14 @@ target_link_libraries(bld_ui_tests
         Qt6::Network
         Qt6::Test
 )
+
+# The paperwork test reads its PDFs back with Qt PDF where it is installed
+# (else it counts their pages and checks the laid-out boxes).
+find_package(Qt6 6.8 QUIET COMPONENTS Pdf)
+if(TARGET Qt6::Pdf)
+    target_link_libraries(bld_ui_tests PRIVATE Qt6::Pdf)
+    target_compile_definitions(bld_ui_tests PRIVATE BLD_HAVE_QT_PDF=1)
+endif()
 
 # The website's converter: its library, and the program itself (ImportServerTest).
 target_link_libraries(bld_ui_tests PRIVATE bld_import_server_lib)

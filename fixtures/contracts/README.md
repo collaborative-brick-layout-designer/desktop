@@ -102,6 +102,19 @@ change in one repo fails until the other has the same copy.
   played again and a session's summary. The web's
   `BLD_WRITE_CONTRACTS=1 vitest run src/track/opsSession.test.ts` writes
   the `expect` values.
+- `ops-paperwork.json`: Live Ops paperwork and the fast clock (Live Ops
+  design 5, phase 5; web packages/parts-catalog/src/track/paperwork.ts,
+  desktop src/track/Paperwork.cpp): the page table (paper sizes and every
+  size in mm, type in pt), where each car card (8 to a page) and waybill
+  (4 to a page) goes, a car card's lines and a waybill's parts, the
+  switch list's columns and pages (a list `shape` is a list of that many
+  meta lines, rows per stop, train rows and places, its words empty), the
+  C-/W- ids, what each car card, waybill and switch list says (with a
+  session, and `noSession` without), the printed stamp and footer, and the
+  fast clock (`time`, `text`, and `ranMs`: the time the session ran) from
+  a session, its log and the time now. The web's
+  `BLD_WRITE_CONTRACTS=1 vitest run src/track/paperwork.test.ts` writes
+  the `expect` values.
 - `train-geometry.json`: trains on the route-search network (trains design
   3.3): rolling stock records, and where each car's trucks, middle and
   couplers sit for a train's head on the track, through switches as set,
@@ -137,7 +150,7 @@ change in one repo fails until the other has the same copy.
 
 To change them: edit (or, for the imported part, run the desktop's
 `bld_sync_tests --gtest_filter='Contracts.*'` with `BLD_WRITE_CONTRACTS=1`),
-then `sha256sum cuts.json doc-shape.json imported-part.json imported-part.xml module-members.json module-setup.json ops-routing.json ops-session.json part-naming.json places.json presence-colors.json route-search.json shared-module-keep.json shared-module-placement.json shared-module-settle.json sidecar-hash.json track-kinds.json track-network.json track-paths.json train-animation.json train-geometry.json truck-guess.json truck-guess-10014-1.mpd truck-guess-10016-1.mpd truck-guess-10020-1.mpd update-guard.json > MANIFEST.sha256`
+then `sha256sum cuts.json doc-shape.json imported-part.json imported-part.xml module-members.json module-setup.json ops-paperwork.json ops-routing.json ops-session.json part-naming.json places.json presence-colors.json route-search.json shared-module-keep.json shared-module-placement.json shared-module-settle.json sidecar-hash.json track-kinds.json track-network.json track-paths.json train-animation.json train-geometry.json truck-guess.json truck-guess-10014-1.mpd truck-guess-10016-1.mpd truck-guess-10020-1.mpd update-guard.json > MANIFEST.sha256`
 and copy the folder to the other repo.
 - `presence-colors.json`: each person's first-choice presence color on a
   layout, and the colors a group of people here get (web

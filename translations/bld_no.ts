@@ -1990,6 +1990,66 @@
         <source>The checks are worked out again whenever the track, a train or a switch changes; nothing is stopped. Show me brings the spot into view. View › Siding lengths labels every stretch of track with the length a train can stand in, between its switches and ends.</source>
         <translation>Kontrollene regnes ut på nytt hver gang sporet, et tog eller en sporveksel endres; ingenting stoppes. Vis meg viser stedet. Vis › Sporlengder merker hvert sporstykke med lengden et tog kan stå på, mellom sporvekslene og endene.</translation>
     </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>Skriv ut papirene</translation>
+    </message>
+    <message>
+        <source>Print car cards, waybills or switch lists on Letter or A4, laid out to cut apart and hand out.</source>
+        <translation>Skriv ut vognkort, fraktbrev eller skiftelister på Letter eller A4, klare til å klippe ut og dele ut.</translation>
+    </message>
+    <message>
+        <source>Car cards come 8 to a page and waybills 4, with dashed lines to cut along; a switch list takes a page or more per job, with a small map of its stops. Each card carries a short id like C-3 or W-2, which the Live Ops lists show too. Letter is picked for feet and inches, A4 otherwise; change it in the print box.</source>
+        <translation>Vognkort kommer 8 per side og fraktbrev 4, med stiplede linjer å klippe langs; en skifteliste tar en side eller mer per oppdrag, med et lite kart over stoppene. Hvert kort har en kort id som C-3 eller W-2, som Live Ops-listene også viser. Letter velges for fot og tommer, ellers A4; du kan endre det i utskriftsvinduet.</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>Vognkort</translation>
+    </message>
+    <message>
+        <source>A car’s card: its number, short id, type, owner, home, and the waybill in its pocket.</source>
+        <translation>Kortet til en vogn: nummer, kort id, type, eier, hjemsted og fraktbrevet i lommen.</translation>
+    </message>
+    <message>
+        <source>Print one for each car, 8 to a page, and slip the car’s waybill into its pocket. The short id (C-3) finds the car in the Cars list.</source>
+        <translation>Skriv ut ett for hver vogn, 8 per side, og stikk vognens fraktbrev i lommen. Den korte id-en (C-3) finner vognen i vognlisten.</translation>
+    </message>
+    <message>
+        <source>Printed waybills</source>
+        <translation>Utskrevne fraktbrev</translation>
+    </message>
+    <message>
+        <source>A printed waybill has up to four legs, each a place, spot and load; the leg the car is on now has a heavy border.</source>
+        <translation>Et utskrevet fraktbrev har opptil fire etapper, hver med sted, plass og last; etappen vognen er på nå har tykk ramme.</translation>
+    </message>
+    <message>
+        <source>When a leg is done, turn the waybill in the car card’s pocket so the next leg shows. Via names the yard where the car changes jobs. The short id (W-2) finds it in the Waybills list.</source>
+        <translation>Når en etappe er ferdig, snu fraktbrevet i lommen på vognkortet så neste etappe vises. Via er stasjonen der vognen bytter oppdrag. Den korte id-en (W-2) finner det i fraktbrevlisten.</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>På en telefon</translation>
+    </message>
+    <message>
+        <source>On a phone, each person in a running session’s crew gets their own switch list, kept up to date as cars move.</source>
+        <translation>På en telefon får hver person i mannskapet i en pågående økt sin egen skifteliste, holdt oppdatert mens vognene flyttes.</translation>
+    </message>
+    <message>
+        <source>Open the layout on the phone, signed in as yourself; people who only view the layout get it too. Tap the bar for each stop’s set-outs and pick-ups: a change shows “updated” and lights up the rows that changed. Show me finds a car on the map.</source>
+        <translation>Åpne layouten på telefonen, logget inn som deg selv; de som bare ser på layouten, får den også. Trykk på linjen for hvert stopps utsettinger og hentinger: en endring viser «oppdatert» og lyser opp radene som endret seg. Vis meg finner en vogn på kartet.</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>Hurtigklokke</translation>
+    </message>
+    <message>
+        <source>A fast clock runs faster than real time, such as four minutes a minute, and shows while the session runs.</source>
+        <translation>En hurtigklokke går fortere enn virkelig tid, for eksempel fire minutter per minutt, og vises mens økten pågår.</translation>
+    </message>
+    <message>
+        <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
+        <translation>Still inn farten og starttiden mens økten settes opp. Den teller fra økten starter og står stille mens den er satt på pause. Den bare vises: ingenting i økten venter på den.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -3936,18 +3996,6 @@
         <translation>Dit vogner går</translation>
     </message>
     <message>
-        <source>Places are the industries, yards, staging and interchanges along your track. Open this list from Panels.</source>
-        <translation>Steder er industriene, skiftetomtene, ventesporene og utvekslingene langs sporet. Åpne denne listen fra Paneler.</translation>
-    </message>
-    <message>
-        <source>Name a place</source>
-        <translation>Gi et sted navn</translation>
-    </message>
-    <message>
-        <source>Press New place, then click the track where the cars stand. Give it a name and kind, and the cars it takes and sends.</source>
-        <translation>Trykk Nytt sted, og klikk på sporet der vognene står. Gi det navn og type, og hvilke vogner det tar imot og sender.</translation>
-    </message>
-    <message>
         <source>Spots</source>
         <translation>Plasser</translation>
     </message>
@@ -3962,22 +4010,6 @@
     <message>
         <source>Drag a car along the track to move it or uncouple it; one that meets another couples. Click a car for its load.</source>
         <translation>Dra en vogn langs sporet for å flytte den eller koble den fra; møter den en annen, kobles den til. Klikk på en vogn for lasten.</translation>
-    </message>
-    <message>
-        <source>Where each car goes</source>
-        <translation>Hvor hver vogn skal</translation>
-    </message>
-    <message>
-        <source>Open Live Ops from Panels. Make waybills gives every car somewhere to go, and you can change any of them.</source>
-        <translation>Åpne Live Ops fra Paneler. Lag fraktbrev gir hver vogn et mål, og du kan endre alle.</translation>
-    </message>
-    <message>
-        <source>Jobs and switch lists</source>
-        <translation>Oppdrag og skiftelister</translation>
-    </message>
-    <message>
-        <source>A job is one crew&apos;s work: the places it stops at. Its switch list says what to set out and pick up.</source>
-        <translation>Et oppdrag er ett lags arbeid: stedene det stopper. Skiftelisten sier hva som skal settes ut og hentes.</translation>
     </message>
     <message>
         <source>Run a session</source>
@@ -4158,6 +4190,34 @@
     <message>
         <source>Checks lists what doesn&apos;t fit: a train too long for its track, a curve too tight. Show me finds the spot.</source>
         <translation>Kontroller viser det som ikke passer: et for langt tog, en for krapp sving. Vis meg finner stedet.</translation>
+    </message>
+    <message>
+        <source>Industries, yards, staging and interchanges. Open Places from Panels, press New place, then click the track.</source>
+        <translation>Industrier, skiftestasjoner, hensettingsspor og utvekslingspunkter. Åpne Steder fra Paneler, trykk Nytt sted og klikk så på sporet.</translation>
+    </message>
+    <message>
+        <source>Waybills and jobs</source>
+        <translation>Fraktbrev og oppdrag</translation>
+    </message>
+    <message>
+        <source>Make waybills (Live Ops, in Panels) gives every car somewhere to go. A job&apos;s switch list says what to do.</source>
+        <translation>Lag fraktbrev (Live Ops, i Paneler) gir hver vogn et sted å dra. Skiftelisten til et oppdrag sier hva som skal gjøres.</translation>
+    </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>Skriv ut papirene</translation>
+    </message>
+    <message>
+        <source>Print… makes car cards, waybills and switch lists, on Letter or A4, ready to cut apart and hand out.</source>
+        <translation>Skriv ut… lager vognkort, fraktbrev og skiftelister på Letter eller A4, klare til å klippe ut og dele ut.</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>På en telefon</translation>
+    </message>
+    <message>
+        <source>Crews can use their phones instead: each gets their own switch list, kept up to date as cars move.</source>
+        <translation>Mannskapene kan bruke telefonen i stedet: hver får sin egen skifteliste, holdt oppdatert mens vognene flyttes.</translation>
     </message>
 </context>
 <context>
@@ -5283,6 +5343,225 @@
     <message>
         <source>Train &quot;%1&quot;</source>
         <translation>Tog «%1»</translation>
+    </message>
+</context>
+<context>
+    <name>bld::track::Paperwork</name>
+    <message>
+        <source>Loaded</source>
+        <translation>Lastet</translation>
+    </message>
+    <message>
+        <source>Empty</source>
+        <translation>Tom</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>Lokaltog</translation>
+    </message>
+    <message>
+        <source>Yard job</source>
+        <translation>Skifteoppdrag</translation>
+    </message>
+    <message>
+        <source>Through freight</source>
+        <translation>Gjennomgående godstog</translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation>Tur-retur</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>Togekspeditør</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>Skiftemester</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Mannskap</translation>
+    </message>
+    <message>
+        <source>A place that was deleted</source>
+        <translation>Et slettet sted</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>(uten navn)</translation>
+    </message>
+    <message>
+        <source>A spot</source>
+        <translation>En plass</translation>
+    </message>
+    <message>
+        <source>A car that was deleted</source>
+        <translation>En slettet vogn</translation>
+    </message>
+    <message>
+        <source>A car</source>
+        <translation>En vogn</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Type: %1</translation>
+    </message>
+    <message>
+        <source>Owner: %1</source>
+        <translation>Eier: %1</translation>
+    </message>
+    <message>
+        <source>Tags: %1</source>
+        <translation>Merker: %1</translation>
+    </message>
+    <message>
+        <source>Home: %1</source>
+        <translation>Hjemsted: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>ingen</translation>
+    </message>
+    <message>
+        <source>No waybill</source>
+        <translation>Ikke noe fraktbrev</translation>
+    </message>
+    <message>
+        <source>Waybill: %1</source>
+        <translation>Fraktbrev: %1</translation>
+    </message>
+    <message>
+        <source>Leg %1</source>
+        <translation>Etappe %1</translation>
+    </message>
+    <message>
+        <source>Leg %1 · Now</source>
+        <translation>Etappe %1 · Nå</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>Til: %1</translation>
+    </message>
+    <message>
+        <source>Spot: %1</source>
+        <translation>Plass: %1</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>hvilken som helst</translation>
+    </message>
+    <message>
+        <source>Load: %1</source>
+        <translation>Last: %1</translation>
+    </message>
+    <message>
+        <source>Via: %1</source>
+        <translation>Via: %1</translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation>Merknad: %1</translation>
+    </message>
+    <message>
+        <source>For %1 %2</source>
+        <translation>For %1 %2</translation>
+    </message>
+    <message>
+        <source>Waiting for a car</source>
+        <translation>Venter på en vogn</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation>Fra %1</translation>
+    </message>
+    <message>
+        <source>Set out</source>
+        <translation>Sett ut</translation>
+    </message>
+    <message>
+        <source>Pick up</source>
+        <translation>Hent</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>A job</source>
+        <translation>Et oppdrag</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Økt</translation>
+    </message>
+    <message>
+        <source>%1 · fast clock from %2 (×%3)</source>
+        <translation>%1 · hurtigklokke fra %2 (×%3)</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>Noen</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Crew: nobody yet</source>
+        <translation>Mannskap: ingen ennå</translation>
+    </message>
+    <message>
+        <source>Train</source>
+        <translation>Tog</translation>
+    </message>
+    <message>
+        <source>Any spot</source>
+        <translation>Hvilken som helst plass</translation>
+    </message>
+    <message>
+        <source>Nothing to do here.</source>
+        <translation>Ingenting å gjøre her.</translation>
+    </message>
+    <message>
+        <source>Cars in train order: %1</source>
+        <translation>Vogner i togrekkefølge: %1</translation>
+    </message>
+    <message>
+        <source>Cars in train order</source>
+        <translation>Vogner i togrekkefølge</translation>
+    </message>
+    <message>
+        <source>No train yet: give this job a train on the Jobs tab.</source>
+        <translation>Ikke noe tog ennå: gi dette oppdraget et tog i fanen Oppdrag.</translation>
+    </message>
+    <message>
+        <source>Its train was deleted.</source>
+        <translation>Toget er slettet.</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>Lokomotiv</translation>
+    </message>
+    <message>
+        <source>Its train has no cars yet.</source>
+        <translation>Toget har ingen vogner ennå.</translation>
+    </message>
+    <message>
+        <source>Printed %1 · %2 · page %3 of %4</source>
+        <translation>Skrevet ut %1 · %2 · side %3 av %4</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2) · paused</source>
+        <translation>Hurtigklokke %1 (×%2) · på pause</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2)</source>
+        <translation>Hurtigklokke %1 (×%2)</translation>
     </message>
 </context>
 <context>
@@ -6817,6 +7096,14 @@
         <translation>Økt</translation>
     </message>
     <message>
+        <source>Print…</source>
+        <translation>Skriv ut…</translation>
+    </message>
+    <message>
+        <source>Car cards, waybills and switch lists, as a PDF or on paper</source>
+        <translation>Vognkort, fraktbrev og skiftelister, som PDF eller på papir</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>Vogner går til steder: industrier, skiftetomter, oppstilling og utveksling. Det er ingen på dette anlegget ennå.</translation>
     </message>
@@ -7443,6 +7730,34 @@
     <message>
         <source>%1 %2: the session %3</source>
         <translation>%1 %2: økten %3</translation>
+    </message>
+    <message>
+        <source>Set the fast clock</source>
+        <translation>Still hurtigklokken</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>Hurtigklokke</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Av</translation>
+    </message>
+    <message>
+        <source>×%1 (%1 minutes a minute)</source>
+        <translation>×%1 (%1 minutter per minutt)</translation>
+    </message>
+    <message>
+        <source>starts at</source>
+        <translation>starter</translation>
+    </message>
+    <message>
+        <source>Fast clock starts at</source>
+        <translation>Hurtigklokken starter</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets the clock.</source>
+        <translation>Eieren av layouten eller en redigerer stiller klokken.</translation>
     </message>
 </context>
 <context>
@@ -11279,6 +11594,22 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
         <translation>Sporlen&amp;gder</translation>
     </message>
     <message>
+        <source>Saved the paperwork to %1</source>
+        <translation>Papirene er lagret i %1</translation>
+    </message>
+    <message>
+        <source>Sent 1 page to the printer</source>
+        <translation>Sendte 1 side til skriveren</translation>
+    </message>
+    <message>
+        <source>Sent %1 pages to the printer</source>
+        <translation>Sendte %1 sider til skriveren</translation>
+    </message>
+    <message>
+        <source>The session’s fast clock, set in Live Ops › Session before the session starts.</source>
+        <translation>Øktens hurtigklokke, stilt i Live Ops › Økt før økten starter.</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>En økt pågår, så sporet er låst: verten setter den på pause for å endre sporet.</translation>
     </message>
@@ -13545,6 +13876,25 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
     </message>
 </context>
 <context>
+    <name>bld::ui::Paperwork</name>
+    <message>
+        <source>%1 (continued)</source>
+        <translation>%1 (fortsatt)</translation>
+    </message>
+    <message>
+        <source>%1 → %2</source>
+        <translation>%1 → %2</translation>
+    </message>
+    <message>
+        <source>No map: the places it stops at aren’t on the track.</source>
+        <translation>Ikke noe kart: stedene den stopper ved, ligger ikke ved sporet.</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be written there. Pick another folder.</source>
+        <translation>PDF-en kunne ikke skrives der. Velg en annen mappe.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::PartDifferencesDialog</name>
     <message>
         <source>Parts That Differ</source>
@@ -14131,6 +14481,137 @@ Behold begge: layoutens legges til under et nytt delenummer, og denne layouten b
     <message>
         <source>%1 cars</source>
         <translation>%1 vogner</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::PrintPaperworkDialog</name>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>Skriv ut papirene</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>Vognkort</translation>
+    </message>
+    <message>
+        <source>There are no cars on this layout yet.</source>
+        <translation>Det er ingen vogner på denne layouten ennå.</translation>
+    </message>
+    <message>
+        <source>Open Trains</source>
+        <translation>Åpne Tog</translation>
+    </message>
+    <message>
+        <source>Waybills</source>
+        <translation>Fraktbrev</translation>
+    </message>
+    <message>
+        <source>No waybills yet.</source>
+        <translation>Ingen fraktbrev ennå.</translation>
+    </message>
+    <message>
+        <source>Open Waybills</source>
+        <translation>Åpne Fraktbrev</translation>
+    </message>
+    <message>
+        <source>Switch lists</source>
+        <translation>Skiftelister</translation>
+    </message>
+    <message>
+        <source>No jobs yet.</source>
+        <translation>Ingen oppdrag ennå.</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>Åpne Oppdrag</translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation>Papir</translation>
+    </message>
+    <message>
+        <source>Letter (8.5 × 11 in)</source>
+        <translation>Letter (8,5 × 11 in)</translation>
+    </message>
+    <message>
+        <source>A4 (210 × 297 mm)</source>
+        <translation>A4 (210 × 297 mm)</translation>
+    </message>
+    <message>
+        <source>Letter, because your units are feet and inches.</source>
+        <translation>Letter, fordi enhetene dine er fot og tommer.</translation>
+    </message>
+    <message>
+        <source>A4, because your units aren’t feet and inches.</source>
+        <translation>A4, fordi enhetene dine ikke er fot og tommer.</translation>
+    </message>
+    <message>
+        <source>Change it here for this print.</source>
+        <translation>Endre det her for denne utskriften.</translation>
+    </message>
+    <message>
+        <source>Open the PDF after saving it</source>
+        <translation>Åpne PDF-en etter at den er lagret</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>Skriv ut…</translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation>Lagre som PDF…</translation>
+    </message>
+    <message>
+        <source>Save the paperwork as a PDF</source>
+        <translation>Lagre papirene som PDF</translation>
+    </message>
+    <message>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>1 page</source>
+        <translation>1 side</translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation>%1 sider</translation>
+    </message>
+    <message>
+        <source>1 car, 8 to a page: %1</source>
+        <translation>1 vogn, 8 per side: %1</translation>
+    </message>
+    <message>
+        <source>%1 cars, 8 to a page: %2</source>
+        <translation>%1 vogner, 8 per side: %2</translation>
+    </message>
+    <message>
+        <source>1 waybill, 4 to a page: %1</source>
+        <translation>1 fraktbrev, 4 per side: %1</translation>
+    </message>
+    <message>
+        <source>%1 waybills, 4 to a page: %2</source>
+        <translation>%1 fraktbrev, 4 per side: %2</translation>
+    </message>
+    <message>
+        <source>1 job, a page or more each: %1</source>
+        <translation>1 oppdrag, en side eller mer hver: %1</translation>
+    </message>
+    <message>
+        <source>%1 jobs, a page or more each: %2</source>
+        <translation>%1 oppdrag, en side eller mer hver: %2</translation>
+    </message>
+    <message>
+        <source>There is nothing to print yet: add cars, waybills or jobs first.</source>
+        <translation>Det er ingenting å skrive ut ennå: legg til vogner, fraktbrev eller oppdrag først.</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>The printer couldn’t be started. Check that it is on, or save a PDF instead.</source>
+        <translation>Skriveren kunne ikke startes. Sjekk at den er på, eller lagre en PDF i stedet.</translation>
     </message>
 </context>
 <context>

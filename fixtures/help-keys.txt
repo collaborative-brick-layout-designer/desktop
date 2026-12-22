@@ -61,6 +61,11 @@ ops.spot
 ops.session
 ops.crew
 ops.roles
+ops.print
+ops.carCard
+ops.waybillCard
+ops.phone
+ops.clock
 module.setupSummary
 module.edit
 module.make

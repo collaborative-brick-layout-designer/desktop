@@ -1990,6 +1990,66 @@
         <source>The checks are worked out again whenever the track, a train or a switch changes; nothing is stopped. Show me brings the spot into view. View › Siding lengths labels every stretch of track with the length a train can stand in, between its switches and ends.</source>
         <translation>De controles worden opnieuw berekend zodra het spoor, een trein of een wissel verandert; niets wordt tegengehouden. Laat zien brengt de plek in beeld. Beeld › Spoorlengtes zet bij elk stuk spoor de lengte waarin een trein past, tussen zijn wissels en uiteinden.</translation>
     </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>De papieren afdrukken</translation>
+    </message>
+    <message>
+        <source>Print car cards, waybills or switch lists on Letter or A4, laid out to cut apart and hand out.</source>
+        <translation>Druk wagonkaarten, vrachtbrieven of rangeerlijsten af op Letter of A4, klaar om uit te knippen en uit te delen.</translation>
+    </message>
+    <message>
+        <source>Car cards come 8 to a page and waybills 4, with dashed lines to cut along; a switch list takes a page or more per job, with a small map of its stops. Each card carries a short id like C-3 or W-2, which the Live Ops lists show too. Letter is picked for feet and inches, A4 otherwise; change it in the print box.</source>
+        <translation>Wagonkaarten passen 8 op een pagina en vrachtbrieven 4, met stippellijnen om langs te knippen; een rangeerlijst neemt per opdracht een pagina of meer, met een kleine kaart van de stops. Elke kaart heeft een korte id zoals C-3 of W-2, die de Live Ops-lijsten ook tonen. Letter wordt gekozen bij voet en inch, anders A4; je kunt het in het afdrukvenster wijzigen.</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>Wagonkaarten</translation>
+    </message>
+    <message>
+        <source>A car’s card: its number, short id, type, owner, home, and the waybill in its pocket.</source>
+        <translation>De kaart van een wagon: nummer, korte id, type, eigenaar, thuisplaats en de vrachtbrief in het vakje.</translation>
+    </message>
+    <message>
+        <source>Print one for each car, 8 to a page, and slip the car’s waybill into its pocket. The short id (C-3) finds the car in the Cars list.</source>
+        <translation>Druk er een af voor elke wagon, 8 op een pagina, en stop de vrachtbrief van de wagon in het vakje. Met de korte id (C-3) vind je de wagon in de wagonlijst.</translation>
+    </message>
+    <message>
+        <source>Printed waybills</source>
+        <translation>Afgedrukte vrachtbrieven</translation>
+    </message>
+    <message>
+        <source>A printed waybill has up to four legs, each a place, spot and load; the leg the car is on now has a heavy border.</source>
+        <translation>Een afgedrukte vrachtbrief heeft tot vier trajecten, elk met plaats, spoor en lading; het traject waar de wagon nu op zit heeft een dikke rand.</translation>
+    </message>
+    <message>
+        <source>When a leg is done, turn the waybill in the car card’s pocket so the next leg shows. Via names the yard where the car changes jobs. The short id (W-2) finds it in the Waybills list.</source>
+        <translation>Is een traject klaar, draai dan de vrachtbrief in het vakje van de wagonkaart zodat het volgende traject zichtbaar is. Via noemt het emplacement waar de wagon van opdracht wisselt. Met de korte id (W-2) vind je hem in de vrachtbrievenlijst.</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>Op een telefoon</translation>
+    </message>
+    <message>
+        <source>On a phone, each person in a running session’s crew gets their own switch list, kept up to date as cars move.</source>
+        <translation>Op een telefoon krijgt iedereen van de ploeg in een lopende sessie een eigen rangeerlijst, die bijblijft als wagons bewegen.</translation>
+    </message>
+    <message>
+        <source>Open the layout on the phone, signed in as yourself; people who only view the layout get it too. Tap the bar for each stop’s set-outs and pick-ups: a change shows “updated” and lights up the rows that changed. Show me finds a car on the map.</source>
+        <translation>Open de baan op de telefoon, ingelogd met je eigen account; wie de baan alleen bekijkt, krijgt hem ook. Tik op de balk voor wat er bij elke stop uitgezet en opgehaald wordt: een wijziging toont “bijgewerkt” en licht de gewijzigde rijen op. Laat zien vindt een wagon op de kaart.</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>Snelklok</translation>
+    </message>
+    <message>
+        <source>A fast clock runs faster than real time, such as four minutes a minute, and shows while the session runs.</source>
+        <translation>Een snelklok loopt sneller dan de echte tijd, bijvoorbeeld vier minuten per minuut, en is te zien zolang de sessie loopt.</translation>
+    </message>
+    <message>
+        <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
+        <translation>Stel de snelheid en de begintijd in terwijl de sessie wordt voorbereid. Hij telt vanaf het begin van de sessie en staat stil zolang die gepauzeerd is. Hij wordt alleen getoond: niets in de sessie wacht erop.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -3936,18 +3996,6 @@
         <translation>Waar wagons heen gaan</translation>
     </message>
     <message>
-        <source>Places are the industries, yards, staging and interchanges along your track. Open this list from Panels.</source>
-        <translation>Plaatsen zijn de industrieën, rangeerterreinen, opstelsporen en uitwisselpunten langs je spoor. Open deze lijst via Panelen.</translation>
-    </message>
-    <message>
-        <source>Name a place</source>
-        <translation>Een plaats een naam geven</translation>
-    </message>
-    <message>
-        <source>Press New place, then click the track where the cars stand. Give it a name and kind, and the cars it takes and sends.</source>
-        <translation>Druk op Nieuwe plaats en klik op het spoor waar de wagons staan. Geef naam en soort, en welke wagons er komen en gaan.</translation>
-    </message>
-    <message>
         <source>Spots</source>
         <translation>Standplaatsen</translation>
     </message>
@@ -3962,22 +4010,6 @@
     <message>
         <source>Drag a car along the track to move it or uncouple it; one that meets another couples. Click a car for its load.</source>
         <translation>Sleep een wagon langs het spoor om hem te verplaatsen of los te koppelen; raakt hij een andere, dan koppelt hij. Klik op een wagon voor zijn lading.</translation>
-    </message>
-    <message>
-        <source>Where each car goes</source>
-        <translation>Waar elke wagon heen gaat</translation>
-    </message>
-    <message>
-        <source>Open Live Ops from Panels. Make waybills gives every car somewhere to go, and you can change any of them.</source>
-        <translation>Open Live Ops via Panelen. Vrachtbrieven maken geeft elke wagon een bestemming, en je kunt ze allemaal wijzigen.</translation>
-    </message>
-    <message>
-        <source>Jobs and switch lists</source>
-        <translation>Diensten en rangeerlijsten</translation>
-    </message>
-    <message>
-        <source>A job is one crew&apos;s work: the places it stops at. Its switch list says what to set out and pick up.</source>
-        <translation>Een dienst is het werk van één ploeg: de plaatsen waar ze stopt. De rangeerlijst zegt wat je uitzet en ophaalt.</translation>
     </message>
     <message>
         <source>Run a session</source>
@@ -4158,6 +4190,34 @@
     <message>
         <source>Checks lists what doesn&apos;t fit: a train too long for its track, a curve too tight. Show me finds the spot.</source>
         <translation>Controles toont wat niet past: een te lange trein, een te krappe bocht. Laat zien vindt de plek.</translation>
+    </message>
+    <message>
+        <source>Industries, yards, staging and interchanges. Open Places from Panels, press New place, then click the track.</source>
+        <translation>Industrieën, emplacementen, opstelsporen en overgangen. Open Plaatsen via Panelen, druk op Nieuwe plaats en klik dan op het spoor.</translation>
+    </message>
+    <message>
+        <source>Waybills and jobs</source>
+        <translation>Vrachtbrieven en opdrachten</translation>
+    </message>
+    <message>
+        <source>Make waybills (Live Ops, in Panels) gives every car somewhere to go. A job&apos;s switch list says what to do.</source>
+        <translation>Vrachtbrieven maken (Live Ops, in Panelen) geeft elke wagon een bestemming. De rangeerlijst van een opdracht zegt wat er moet gebeuren.</translation>
+    </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>De papieren afdrukken</translation>
+    </message>
+    <message>
+        <source>Print… makes car cards, waybills and switch lists, on Letter or A4, ready to cut apart and hand out.</source>
+        <translation>Afdrukken… maakt wagonkaarten, vrachtbrieven en rangeerlijsten op Letter of A4, klaar om uit te knippen en uit te delen.</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>Op een telefoon</translation>
+    </message>
+    <message>
+        <source>Crews can use their phones instead: each gets their own switch list, kept up to date as cars move.</source>
+        <translation>Ploegen kunnen ook hun telefoon gebruiken: iedereen krijgt een eigen rangeerlijst, die bijblijft als wagons bewegen.</translation>
     </message>
 </context>
 <context>
@@ -5283,6 +5343,225 @@
     <message>
         <source>Train &quot;%1&quot;</source>
         <translation>Trein &quot;%1&quot;</translation>
+    </message>
+</context>
+<context>
+    <name>bld::track::Paperwork</name>
+    <message>
+        <source>Loaded</source>
+        <translation>Geladen</translation>
+    </message>
+    <message>
+        <source>Empty</source>
+        <translation>Leeg</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>Buurtgoederentrein</translation>
+    </message>
+    <message>
+        <source>Yard job</source>
+        <translation>Rangeerdienst</translation>
+    </message>
+    <message>
+        <source>Through freight</source>
+        <translation>Doorgaande goederentrein</translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation>Heen en terug</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>Treindienstleider</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>Rangeermeester</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Bemanning</translation>
+    </message>
+    <message>
+        <source>A place that was deleted</source>
+        <translation>Een verwijderde plaats</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>(geen naam)</translation>
+    </message>
+    <message>
+        <source>A spot</source>
+        <translation>Een standplaats</translation>
+    </message>
+    <message>
+        <source>A car that was deleted</source>
+        <translation>Een verwijderde wagon</translation>
+    </message>
+    <message>
+        <source>A car</source>
+        <translation>Een wagon</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Soort: %1</translation>
+    </message>
+    <message>
+        <source>Owner: %1</source>
+        <translation>Eigenaar: %1</translation>
+    </message>
+    <message>
+        <source>Tags: %1</source>
+        <translation>Labels: %1</translation>
+    </message>
+    <message>
+        <source>Home: %1</source>
+        <translation>Thuis: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>geen</translation>
+    </message>
+    <message>
+        <source>No waybill</source>
+        <translation>Geen vrachtbrief</translation>
+    </message>
+    <message>
+        <source>Waybill: %1</source>
+        <translation>Vrachtbrief: %1</translation>
+    </message>
+    <message>
+        <source>Leg %1</source>
+        <translation>Traject %1</translation>
+    </message>
+    <message>
+        <source>Leg %1 · Now</source>
+        <translation>Traject %1 · Nu</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>Naar: %1</translation>
+    </message>
+    <message>
+        <source>Spot: %1</source>
+        <translation>Standplaats: %1</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>elke</translation>
+    </message>
+    <message>
+        <source>Load: %1</source>
+        <translation>Lading: %1</translation>
+    </message>
+    <message>
+        <source>Via: %1</source>
+        <translation>Via: %1</translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation>Opmerking: %1</translation>
+    </message>
+    <message>
+        <source>For %1 %2</source>
+        <translation>Voor %1 %2</translation>
+    </message>
+    <message>
+        <source>Waiting for a car</source>
+        <translation>Wacht op een wagon</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation>Van %1</translation>
+    </message>
+    <message>
+        <source>Set out</source>
+        <translation>Uitzetten</translation>
+    </message>
+    <message>
+        <source>Pick up</source>
+        <translation>Ophalen</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>A job</source>
+        <translation>Een dienst</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Sessie</translation>
+    </message>
+    <message>
+        <source>%1 · fast clock from %2 (×%3)</source>
+        <translation>%1 · snelklok vanaf %2 (×%3)</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>Iemand</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Crew: nobody yet</source>
+        <translation>Bemanning: nog niemand</translation>
+    </message>
+    <message>
+        <source>Train</source>
+        <translation>Trein</translation>
+    </message>
+    <message>
+        <source>Any spot</source>
+        <translation>Elke standplaats</translation>
+    </message>
+    <message>
+        <source>Nothing to do here.</source>
+        <translation>Hier niets te doen.</translation>
+    </message>
+    <message>
+        <source>Cars in train order: %1</source>
+        <translation>Wagons in treinvolgorde: %1</translation>
+    </message>
+    <message>
+        <source>Cars in train order</source>
+        <translation>Wagons in treinvolgorde</translation>
+    </message>
+    <message>
+        <source>No train yet: give this job a train on the Jobs tab.</source>
+        <translation>Nog geen trein: geef deze dienst een trein op het tabblad Diensten.</translation>
+    </message>
+    <message>
+        <source>Its train was deleted.</source>
+        <translation>Zijn trein is verwijderd.</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>Locomotief</translation>
+    </message>
+    <message>
+        <source>Its train has no cars yet.</source>
+        <translation>Zijn trein heeft nog geen wagons.</translation>
+    </message>
+    <message>
+        <source>Printed %1 · %2 · page %3 of %4</source>
+        <translation>Afgedrukt %1 · %2 · pagina %3 van %4</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2) · paused</source>
+        <translation>Snelklok %1 (×%2) · gepauzeerd</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2)</source>
+        <translation>Snelklok %1 (×%2)</translation>
     </message>
 </context>
 <context>
@@ -6817,6 +7096,14 @@
         <translation>Sessie</translation>
     </message>
     <message>
+        <source>Print…</source>
+        <translation>Afdrukken…</translation>
+    </message>
+    <message>
+        <source>Car cards, waybills and switch lists, as a PDF or on paper</source>
+        <translation>Wagonkaarten, vrachtbrieven en rangeerlijsten, als pdf of op papier</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>Wagons gaan naar plaatsen: industrieën, rangeerterreinen, opstelplaatsen en uitwisselpunten. Op deze baan zijn er nog geen.</translation>
     </message>
@@ -7443,6 +7730,34 @@
     <message>
         <source>%1 %2: the session %3</source>
         <translation>%1 %2: de sessie is %3</translation>
+    </message>
+    <message>
+        <source>Set the fast clock</source>
+        <translation>De snelklok instellen</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>Snelklok</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Uit</translation>
+    </message>
+    <message>
+        <source>×%1 (%1 minutes a minute)</source>
+        <translation>×%1 (%1 minuten per minuut)</translation>
+    </message>
+    <message>
+        <source>starts at</source>
+        <translation>begint om</translation>
+    </message>
+    <message>
+        <source>Fast clock starts at</source>
+        <translation>Snelklok begint om</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets the clock.</source>
+        <translation>De eigenaar van de layout of een bewerker stelt de klok in.</translation>
     </message>
 </context>
 <context>
@@ -11279,6 +11594,22 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
         <translation>Spoorlen&amp;gtes</translation>
     </message>
     <message>
+        <source>Saved the paperwork to %1</source>
+        <translation>Papieren opgeslagen in %1</translation>
+    </message>
+    <message>
+        <source>Sent 1 page to the printer</source>
+        <translation>1 pagina naar de printer gestuurd</translation>
+    </message>
+    <message>
+        <source>Sent %1 pages to the printer</source>
+        <translation>%1 pagina’s naar de printer gestuurd</translation>
+    </message>
+    <message>
+        <source>The session’s fast clock, set in Live Ops › Session before the session starts.</source>
+        <translation>De snelklok van de sessie, ingesteld in Live Ops › Sessie voordat de sessie begint.</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>Er loopt een sessie, dus het spoor is vergrendeld: de gastheer pauzeert die om het spoor te wijzigen.</translation>
     </message>
@@ -13545,6 +13876,25 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
     </message>
 </context>
 <context>
+    <name>bld::ui::Paperwork</name>
+    <message>
+        <source>%1 (continued)</source>
+        <translation>%1 (vervolg)</translation>
+    </message>
+    <message>
+        <source>%1 → %2</source>
+        <translation>%1 → %2</translation>
+    </message>
+    <message>
+        <source>No map: the places it stops at aren’t on the track.</source>
+        <translation>Geen kaart: de plaatsen waar hij stopt liggen niet aan het spoor.</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be written there. Pick another folder.</source>
+        <translation>De pdf kon daar niet worden opgeslagen. Kies een andere map.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::PartDifferencesDialog</name>
     <message>
         <source>Parts That Differ</source>
@@ -14131,6 +14481,137 @@ Allebei houden: die van de layout wordt toegevoegd onder een nieuw onderdeelnumm
     <message>
         <source>%1 cars</source>
         <translation>%1 wagons</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::PrintPaperworkDialog</name>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>De papieren afdrukken</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>Wagonkaarten</translation>
+    </message>
+    <message>
+        <source>There are no cars on this layout yet.</source>
+        <translation>Er zijn nog geen wagons op deze layout.</translation>
+    </message>
+    <message>
+        <source>Open Trains</source>
+        <translation>Treinen openen</translation>
+    </message>
+    <message>
+        <source>Waybills</source>
+        <translation>Vrachtbrieven</translation>
+    </message>
+    <message>
+        <source>No waybills yet.</source>
+        <translation>Nog geen vrachtbrieven.</translation>
+    </message>
+    <message>
+        <source>Open Waybills</source>
+        <translation>Vrachtbrieven openen</translation>
+    </message>
+    <message>
+        <source>Switch lists</source>
+        <translation>Rangeerlijsten</translation>
+    </message>
+    <message>
+        <source>No jobs yet.</source>
+        <translation>Nog geen diensten.</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>Diensten openen</translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation>Papier</translation>
+    </message>
+    <message>
+        <source>Letter (8.5 × 11 in)</source>
+        <translation>Letter (8,5 × 11 in)</translation>
+    </message>
+    <message>
+        <source>A4 (210 × 297 mm)</source>
+        <translation>A4 (210 × 297 mm)</translation>
+    </message>
+    <message>
+        <source>Letter, because your units are feet and inches.</source>
+        <translation>Letter, omdat je eenheden voet en duim zijn.</translation>
+    </message>
+    <message>
+        <source>A4, because your units aren’t feet and inches.</source>
+        <translation>A4, omdat je eenheden geen voet en duim zijn.</translation>
+    </message>
+    <message>
+        <source>Change it here for this print.</source>
+        <translation>Wijzig het hier voor deze afdruk.</translation>
+    </message>
+    <message>
+        <source>Open the PDF after saving it</source>
+        <translation>De pdf openen na het opslaan</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>Afdrukken…</translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation>Opslaan als pdf…</translation>
+    </message>
+    <message>
+        <source>Save the paperwork as a PDF</source>
+        <translation>De papieren opslaan als pdf</translation>
+    </message>
+    <message>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>1 page</source>
+        <translation>1 pagina</translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation>%1 pagina’s</translation>
+    </message>
+    <message>
+        <source>1 car, 8 to a page: %1</source>
+        <translation>1 wagon, 8 per pagina: %1</translation>
+    </message>
+    <message>
+        <source>%1 cars, 8 to a page: %2</source>
+        <translation>%1 wagons, 8 per pagina: %2</translation>
+    </message>
+    <message>
+        <source>1 waybill, 4 to a page: %1</source>
+        <translation>1 vrachtbrief, 4 per pagina: %1</translation>
+    </message>
+    <message>
+        <source>%1 waybills, 4 to a page: %2</source>
+        <translation>%1 vrachtbrieven, 4 per pagina: %2</translation>
+    </message>
+    <message>
+        <source>1 job, a page or more each: %1</source>
+        <translation>1 dienst, elk een pagina of meer: %1</translation>
+    </message>
+    <message>
+        <source>%1 jobs, a page or more each: %2</source>
+        <translation>%1 diensten, elk een pagina of meer: %2</translation>
+    </message>
+    <message>
+        <source>There is nothing to print yet: add cars, waybills or jobs first.</source>
+        <translation>Er is nog niets om af te drukken: voeg eerst wagons, vrachtbrieven of diensten toe.</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>The printer couldn’t be started. Check that it is on, or save a PDF instead.</source>
+        <translation>De printer kon niet worden gestart. Controleer of hij aanstaat, of sla in plaats daarvan een pdf op.</translation>
     </message>
 </context>
 <context>
