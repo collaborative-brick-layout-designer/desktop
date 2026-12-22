@@ -13,7 +13,7 @@ QString withEnding(QWidget* parent, const QString& path, const QString& ending, 
         || std::any_of(endings.begin(), endings.end(),
                        [&](const QString& e) { return path.endsWith(e, Qt::CaseInsensitive); }))
         return path;
-    const QString full = path + ending;
+    QString full = path + ending;
     if (QFileInfo::exists(full)
         && QMessageBox::question(parent, QCoreApplication::translate("bld::ui::MainWindow", "Save layout"),
                                  QCoreApplication::translate("bld::ui::MainWindow", "%1 already exists. Replace it?").arg(full))
