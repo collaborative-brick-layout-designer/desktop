@@ -122,14 +122,12 @@ void MainWindow::setupMapMenu() {
         connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
         if (dlg.exec() != QDialog::Accepted) return;
 
-        m->sidecar.backgroundImagePath = pathEdit->text();
-        m->sidecar.backgroundImageOpacity = opacitySpin->value();
-        if (wSpin->value() > 0 && hSpin->value() > 0) {
-            m->sidecar.backgroundImageRectStuds = QRectF(
-                xSpin->value(), ySpin->value(), wSpin->value(), hSpin->value());
-        } else {
-            m->sidecar.backgroundImageRectStuds = QRectF();
-        }
+        edit::BackgroundImage next{ pathEdit->text(), opacitySpin->value(), {} };
+        if (wSpin->value() > 0 && hSpin->value() > 0)
+            next.rectStuds = QRectF(xSpin->value(), ySpin->value(), wSpin->value(), hSpin->value());
+        if (next == edit::backgroundImageOf(*m)) return;
+        // A step like any other: it is saved, undone and shared with the rest.
+        mapView_->undoStack()->push(new edit::SetBackgroundImageCommand(*m, std::move(next), tr("Background image")));
         mapView_->viewport()->update();
     });
     auto* infoAct = mapMenu->addAction(tr("&General Info…"));

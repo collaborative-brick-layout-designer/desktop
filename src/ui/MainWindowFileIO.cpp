@@ -30,6 +30,7 @@
 #include "PartDifferencesDialog.h"
 #include "PartsBrowser.h"
 #include "RecoverDialog.h"
+#include "SavePath.h"
 #include "EarlierSavesDialog.h"
 #include "ServerList.h"
 
@@ -170,12 +171,15 @@ void openOnAPartsSheet(core::Map& map) {
 
 bool MainWindow::openFile(const QString& path) {
     if (!maybeSave()) return false;
-    forgetFileSource();
-    // Another layout replaces the live one: leave the server session.
-    if (live_ && live_->active()) {
-        live_->close();
-        updateLiveUi();
-    }
+    // Another layout replaces this one, once it is read: a file that can't
+    // be opened leaves the open layout as it is, live and where it came from.
+    const auto leaveThisLayout = [this] {
+        forgetFileSource();
+        if (live_ && live_->active()) {
+            live_->close();
+            updateLiveUi();
+        }
+    };
     mapView_->showOpening(tr("Reading the layout file."));
     if (isOtherMapFormat(path)) {
         auto ldraw = isTrackDesignerMap(path) ? import::readTrackDesignerMap(path, parts_)
@@ -187,6 +191,7 @@ bool MainWindow::openFile(const QString& path) {
                                  tr("%1 couldn't be opened.\n\n%2").arg(fileNameOf(path), ldraw.error));
             return false;
         }
+        leaveThisLayout();
         const int layerCount = static_cast<int>(ldraw.map->layers().size());
         clearActiveView();
         mapView_->loadMap(std::move(ldraw.map));
@@ -213,6 +218,7 @@ bool MainWindow::openFile(const QString& path) {
                                  tr("%1 couldn't be opened.\n\n%2").arg(fileNameOf(path), layout.error));
             return false;
         }
+        leaveThisLayout();
         // Before the map, so its bricks find their parts.
         auto taken = takeInLayoutParts(layout.partFiles);
         QList<QPair<QString, QString>> renames;
@@ -243,6 +249,7 @@ bool MainWindow::openFile(const QString& path) {
                              tr("%1 couldn't be opened.\n\n%2").arg(fileNameOf(path), result.error));
         return false;
     }
+    leaveThisLayout();
     QStringList warnings;
     if (!result.error.isEmpty()) warnings << result.error;
     // A sheet left out would be lost by saving over the file: it's copied first.
@@ -463,20 +470,31 @@ bool MainWindow::writeMapTo(const QString& path) {
     // Sidecar: always write when the map carries fork-only metadata; clean up
     // any stale sidecar if the map no longer has any (one that couldn't be
     // read was copied above).
+    bool all = true;
     if (!map->sidecar.isEmpty()) {
         QFile bf(path);
-        if (bf.open(QIODevice::ReadOnly)) {
-            const QByteArray bbmBytes = bf.readAll();
-            QString err;
-            if (!saveload::writeSidecar(sidecarPath, bbmBytes, map->sidecar, &err)) {
-                QMessageBox::warning(
-                    this, tr("Saved with a problem"),
-                    tr("%1 was saved, but its labels, modules and venue (%2) couldn't be:\n%3")
-                        .arg(fileNameOf(path), fileNameOf(sidecarPath), err));
-            }
-        }
+        QString err;
+        all = bf.open(QIODevice::ReadOnly);
+        if (!all) err = bf.errorString();
+        else all = saveload::writeSidecar(sidecarPath, bf.readAll(), map->sidecar, &err);
+        if (!all)
+            QMessageBox::warning(
+                this, tr("Saved with a problem"),
+                tr("%1 was saved, but its labels, modules and venue (%2) couldn't be:\n%3")
+                    .arg(fileNameOf(path), fileNameOf(sidecarPath), err));
     } else if (QFile::exists(sidecarPath)) {
         QFile::remove(sidecarPath);
+    }
+
+    if (!all) {
+        // Half of it is only in the app still: not saved, so closing asks,
+        // and the autosave goes on keeping it.
+        currentFilePath_ = path;
+        mapView_->undoStack()->resetClean();
+        updateTitle();
+        performAutosaveThrottled();
+        saidKept();
+        return false;
     }
 
     currentFilePath_ = path;
@@ -663,7 +681,8 @@ void MainWindow::onExportBbm() {
     QString path = QFileDialog::getSaveFileName(this, tr("Export BlueBrick map"), suggested,
                                                 tr("BlueBrick map (*.bbm)"));
     if (path.isEmpty()) return;
-    if (!path.endsWith(QStringLiteral(".bbm"), Qt::CaseInsensitive)) path += QStringLiteral(".bbm");
+    path = withEnding(this, path, QStringLiteral(".bbm"));
+    if (path.isEmpty()) return;
     // BlueBrick has no labels, modules, venues or background images.
     QStringList lost;
     if (!map->sidecar.anchoredLabels.empty()) lost << tr("anchored labels");
@@ -710,14 +729,16 @@ bool MainWindow::onSaveAs() {
     QString path = QFileDialog::getSaveFileName(
         this, tr("Save map"), suggested, tr(kSaveFilter), &selectedFilter);
     if (path.isEmpty()) return false;
-    if (QFileInfo(path).suffix().isEmpty()) {
-        path += selectedFilter.contains(QStringLiteral("*.mpd")) ? QStringLiteral(".mpd")
-              : selectedFilter.contains(QStringLiteral("*.ldr")) ? QStringLiteral(".ldr")
-              : selectedFilter.contains(QStringLiteral("*.tdl")) ? QStringLiteral(".tdl")
-              : selectedFilter.contains(QStringLiteral("*.ncp")) ? QStringLiteral(".ncp")
-              : selectedFilter.contains(QStringLiteral("*.bbm")) ? QStringLiteral(".bbm")
-                                                                  : QStringLiteral(".bld-layout");
-    }
+    path = withEnding(this, path,
+                      selectedFilter.contains(QStringLiteral("*.mpd"))   ? QStringLiteral(".mpd")
+                      : selectedFilter.contains(QStringLiteral("*.ldr")) ? QStringLiteral(".ldr")
+                      : selectedFilter.contains(QStringLiteral("*.tdl")) ? QStringLiteral(".tdl")
+                      : selectedFilter.contains(QStringLiteral("*.ncp")) ? QStringLiteral(".ncp")
+                      : selectedFilter.contains(QStringLiteral("*.bbm")) ? QStringLiteral(".bbm")
+                                                                         : QStringLiteral(".bld-layout"),
+                      { QStringLiteral(".bld-layout"), QStringLiteral(".bbm"), QStringLiteral(".ldr"),
+                        QStringLiteral(".mpd"), QStringLiteral(".tdl"), QStringLiteral(".ncp") });
+    if (path.isEmpty()) return false;
     // As in BlueBrick: other formats can't hold everything a .bbm does.
     const QString warnKey = QStringLiteral("general/warnNonBbmSave");
     if (!path.endsWith(QStringLiteral(".bbm"), Qt::CaseInsensitive) && !import::isLayoutFile(path)
@@ -878,11 +899,12 @@ void MainWindow::onExportPartList() {
         this, tr("Export part list"), base + QStringLiteral(".html"),
         tr("HTML (*.html *.htm);;Text (*.txt);;CSV (*.csv)"), &selectedFilter);
     if (path.isEmpty()) return;
-    if (QFileInfo(path).suffix().isEmpty()) {
-        path += selectedFilter.contains(QStringLiteral("*.txt")) ? QStringLiteral(".txt")
-              : selectedFilter.contains(QStringLiteral("*.csv")) ? QStringLiteral(".csv")
-                                                                  : QStringLiteral(".html");
-    }
+    path = withEnding(this, path,
+                      selectedFilter.contains(QStringLiteral("*.txt"))   ? QStringLiteral(".txt")
+                      : selectedFilter.contains(QStringLiteral("*.csv")) ? QStringLiteral(".csv")
+                                                                         : QStringLiteral(".html"),
+                      { QStringLiteral(".html"), QStringLiteral(".htm"), QStringLiteral(".txt"), QStringLiteral(".csv") });
+    if (path.isEmpty()) return;
     const QString suffix = QFileInfo(path).suffix().toLower();
     const QString mapName = currentFilePath_.isEmpty() ? tr("Untitled.bbm") : QFileInfo(currentFilePath_).fileName();
     const QString title = tr("Part List for file \"%1\"").arg(mapName);

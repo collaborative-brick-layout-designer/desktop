@@ -224,7 +224,8 @@ public:
     bool snapBypassed() const;
 
     // Clipboard / selection ops.
-    void copySelection();            // copy selected bricks to the internal clipboard
+    // Copies the picked parts to the internal clipboard; false: there are none.
+    bool copySelection();
     void cutSelection();             // copy + delete
     void pasteClipboard();           // insert clipboard bricks with fresh guids + offset
     void duplicateSelection();       // copy + paste in one command

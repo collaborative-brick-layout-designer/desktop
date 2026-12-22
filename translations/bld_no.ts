@@ -12196,6 +12196,10 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
         <source>%1 studs</source>
         <translation>%1 knotter</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Bare deler kan kopieres: tekst, linjaler og etiketter blir der de er.</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>

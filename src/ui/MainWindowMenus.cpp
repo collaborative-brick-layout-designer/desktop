@@ -4,6 +4,7 @@
 
 #include "MainWindow.h"
 #include "LiveLayout.h"
+#include "SavePath.h"
 #include "StatusMessages.h"
 #include "UpdateCheck.h"
 
@@ -211,7 +212,11 @@ void MainWindow::setupMenus() {
         connect(pathEdit, &QLineEdit::textChanged, okBtn, updateOk);
         updateOk();
         if (dlg.exec() != QDialog::Accepted) return;
-        const QString path = pathEdit->text().trimmed();
+        // (Without an ending the picture has no format, and couldn't be written.)
+        const QString path = withEnding(this, pathEdit->text().trimmed(), QStringLiteral(".png"),
+                                        { QStringLiteral(".png"), QStringLiteral(".jpg"), QStringLiteral(".jpeg"),
+                                          QStringLiteral(".bmp"), QStringLiteral(".webp"), QStringLiteral(".tif"),
+                                          QStringLiteral(".tiff"), QStringLiteral(".gif") });
         if (path.isEmpty()) return;
 
         const int width  = widthSpin->value();
@@ -280,8 +285,8 @@ void MainWindow::setupMenus() {
         const QString suggested = currentFilePath_.isEmpty()
             ? QStringLiteral("layout.pdf")
             : QFileInfo(currentFilePath_).baseName() + QStringLiteral(".pdf");
-        const QString path = QFileDialog::getSaveFileName(this,
-            tr("Export map as PDF"), suggested, tr("PDF (*.pdf)"));
+        const QString path = withEnding(this, QFileDialog::getSaveFileName(this,
+            tr("Export map as PDF"), suggested, tr("PDF (*.pdf)")), QStringLiteral(".pdf"));
         if (path.isEmpty()) return;
 
         // A3 at 300dpi is plenty for typical BlueBrick layouts; the

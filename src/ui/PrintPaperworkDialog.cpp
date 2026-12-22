@@ -1,5 +1,6 @@
 #include "PrintPaperworkDialog.h"
 
+#include "SavePath.h"
 #include "help/HelpButton.h"
 
 #include <QButtonGroup>
@@ -245,8 +246,8 @@ QString PrintPaperworkDialog::suggestedName() const {
 bool PrintPaperworkDialog::savePdf() {
     if (!hasKind()) return false;
     QString path = askPath_ ? askPath_(suggestedName()) : QString();
+    path = withEnding(this, path, QStringLiteral(".pdf"));
     if (path.isEmpty()) return false;
-    if (QFileInfo(path).suffix().isEmpty()) path += QStringLiteral(".pdf");
     QString why;
     if (!Paperwork::savePdf(path, kind(), paper(), source_, map_, &why)) {
         error_->setText(why);

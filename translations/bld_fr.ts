@@ -12196,6 +12196,10 @@ Gardez-le en %2 si vous l’ouvrez encore dans un autre programme ; Fichier › 
         <source>%1 studs</source>
         <translation>%1 tenons</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Seules les pièces peuvent être copiées : les textes, les règles et les étiquettes restent où ils sont.</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>

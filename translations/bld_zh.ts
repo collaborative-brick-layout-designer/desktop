@@ -12115,6 +12115,10 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
         <source>%1 studs</source>
         <translation>%1 颗粒</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>只能复制零件：文字、标尺和标签会留在原处。</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>

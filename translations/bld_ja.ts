@@ -12115,6 +12115,10 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
         <source>%1 studs</source>
         <translation>%1 スタッド</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>コピーできるのはパーツだけです。テキスト、定規、ラベルはそのまま残ります。</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>

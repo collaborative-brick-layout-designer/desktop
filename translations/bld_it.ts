@@ -12196,6 +12196,10 @@ Tienilo come %2 se lo apri ancora in un altro programma; File › Esporta come m
         <source>%1 studs</source>
         <translation>%1 stud</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Si possono copiare solo i pezzi: testi, righelli ed etichette restano dove sono.</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>

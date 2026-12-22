@@ -12196,6 +12196,10 @@ Behalte sie als %2, wenn du sie noch in einem anderen Programm Ã¶ffnest; Datei â
         <source>%1 studs</source>
         <translation>%1 Noppen</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Nur Teile lassen sich kopieren: Texte, Lineale und Beschriftungen bleiben, wo sie sind.</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>

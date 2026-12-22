@@ -12196,6 +12196,10 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
         <source>%1 studs</source>
         <translation>%1 noppen</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Alleen onderdelen kunnen worden gekopieerd: tekst, linialen en labels blijven waar ze zijn.</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>

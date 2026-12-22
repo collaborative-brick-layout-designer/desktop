@@ -4,6 +4,7 @@
 
 #include <QColor>
 #include <QDate>
+#include <QRectF>
 #include <QString>
 #include <QUndoCommand>
 
@@ -121,6 +122,25 @@ private:
     core::Map& map_;
     core::ColorSpec oldColor_;
     core::ColorSpec newColor_;
+};
+
+// The picture under the layout: which, how see-through, and where.
+struct BackgroundImage {
+    QString path;
+    double opacity = 0.5;
+    QRectF rectStuds;  // null: its own size
+    bool operator==(const BackgroundImage&) const = default;
+};
+BackgroundImage backgroundImageOf(const core::Map& map);
+
+class SetBackgroundImageCommand : public QUndoCommand {
+public:
+    SetBackgroundImageCommand(core::Map& map, BackgroundImage next, const QString& text, QUndoCommand* parent = nullptr);
+    void undo() override;
+    void redo() override;
+private:
+    core::Map& map_;
+    BackgroundImage before_, after_;
 };
 
 class ChangeGeneralInfoCommand : public QUndoCommand {

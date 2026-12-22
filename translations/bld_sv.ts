@@ -12196,6 +12196,10 @@ Behåll den som %2 om du fortfarande öppnar den i ett annat program; Arkiv › 
         <source>%1 studs</source>
         <translation>%1 knoppar</translation>
     </message>
+    <message>
+        <source>Only parts can be copied: text, rulers and labels stay where they are.</source>
+        <translation>Bara delar kan kopieras: text, linjaler och etiketter blir kvar där de är.</translation>
+    </message>
     <message numerus="yes">
         <source>Paste (%1 parts on %n sheet(s))</source>
         <translation>
