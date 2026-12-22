@@ -16,8 +16,17 @@
 #include "../sync/ServerApi.h"
 #include "NoticeArea.h"
 #include "OpsText.h"
+#include "StatusMessages.h"
 
+#include "../rendering/SceneBuilder.h"
+#include "../track/Paperwork.h"
+
+#include <QDateTime>
+#include <QGraphicsScene>
+#include <QLabel>
+#include <QPainter>
 #include <QStatusBar>
+#include <QTimer>
 
 #include <QUndoStack>
 
@@ -27,6 +36,31 @@ void MainWindow::setupOps() {
     opsPanel_ = new LiveOpsPanel(parts_, this);
     addDockWidget(Qt::RightDockWidgetArea, opsPanel_);
     opsPanel_->hide();  // Panels > Live Ops, a car's menu, or the tour, shows it
+    // A switch list's map: the part of the layout round the job's places, as File > Export as PDF draws it.
+    opsPanel_->setMapPainter([this](QPainter& p, const QRectF& target, const QRectF& region) {
+        QGraphicsScene* scene = mapView_->scene();
+        if (!scene || target.isEmpty() || region.isEmpty()) return;
+        constexpr double k = rendering::SceneBuilder::kPixelsPerStud;
+        const MapView::SheetFadeOff unfaded(mapView_);
+        p.fillRect(target, Qt::white);
+        scene->render(&p, target, QRectF(region.topLeft() * k, region.size() * k), Qt::KeepAspectRatio);
+    });
+    opsPanel_->setLayoutTitle([this] { return layoutTitle(); });
+    connect(opsPanel_, &LiveOpsPanel::paperworkSaved, this, [this](const QString& path) {
+        showFileMessage(statusBar(), tr("Saved the paperwork to %1").arg(fileNameOf(path)), path, 6000);
+    });
+    connect(opsPanel_, &LiveOpsPanel::paperworkPrinted, this, [this](int pages) {
+        statusBar()->showMessage(pages == 1 ? tr("Sent 1 page to the printer") : tr("Sent %1 pages to the printer").arg(pages), 6000);
+    });
+    // The fast clock: frozen while paused, so it ticks only while a session runs.
+    opsClock_ = new QLabel(this);
+    opsClock_->setObjectName(QStringLiteral("opsClock"));
+    opsClock_->setToolTip(tr("The session’s fast clock, set in Live Ops › Session before the session starts."));
+    opsClock_->hide();
+    statusBar()->addPermanentWidget(opsClock_);
+    opsClockTimer_ = new QTimer(this);
+    opsClockTimer_->setInterval(1000);
+    connect(opsClockTimer_, &QTimer::timeout, this, &MainWindow::refreshOpsClock);
     connect(opsPanel_, &LiveOpsPanel::changed, this, [this](const edit::OpsChange& change, const QString& what) {
         if (core::Map* map = mapView_->currentMap()) mapView_->undoStack()->push(new edit::OpsCommand(*map, change, what));
     });
@@ -96,8 +130,44 @@ void MainWindow::setupOps() {
     refreshOps();
 }
 
+void MainWindow::setOpsClockNow(std::function<double()> now) {
+    opsClockNow_ = now;
+    if (opsPanel_) opsPanel_->setClockNow(std::move(now));
+    refreshOpsClock();
+}
+
+void MainWindow::refreshOpsClock() {
+    if (!opsClock_) return;
+    QString text;
+    bool ticking = false;
+    if (const core::Map* map = mapView_->currentMap()) {
+        const double now = opsClockNow_ ? opsClockNow_() : static_cast<double>(QDateTime::currentMSecsSinceEpoch());
+        for (const auto& v : map->sidecar.opsSessions) {
+            const track::OpsSession s = track::asSession(v.toObject());
+            const bool running = s.status == QLatin1String("running");
+            if ((!running && s.status != QLatin1String("paused")) || s.clockFast <= 0) continue;
+            std::vector<track::LogEntry> log;
+            for (const auto& e : map->sidecar.opsLog) {
+                const QJsonObject o = e.toObject();
+                if (o.value(QLatin1String("kind")).toString() == QLatin1String("status") && o.value(QLatin1String("session")).toString() == s.id)
+                    log.push_back(track::asLogEntry(o));
+            }
+            const QString t = track::paper::fastClockText(s, log, now);
+            if (t.isEmpty()) continue;
+            text = t;
+            ticking = running;
+            if (running) break;  // (the one running, before one paused)
+        }
+    }
+    opsClock_->setText(text);
+    opsClock_->setVisible(!text.isEmpty());
+    if (ticking && !opsClockTimer_->isActive()) opsClockTimer_->start();
+    else if (!ticking) opsClockTimer_->stop();
+}
+
 void MainWindow::refreshOps() {
     if (!opsPanel_) return;
+    refreshOpsClock();
     const bool live = live_ && live_->active();
     opsPanel_->setMap(mapView_->currentMap());
     opsPanel_->setReadOnly(live && live_->readOnly());

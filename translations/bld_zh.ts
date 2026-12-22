@@ -1990,6 +1990,66 @@
         <source>The checks are worked out again whenever the track, a train or a switch changes; nothing is stopped. Show me brings the spot into view. View › Siding lengths labels every stretch of track with the length a train can stand in, between its switches and ends.</source>
         <translation>每当轨道、列车或道岔改变，检查都会重新计算，不会阻止任何操作。“显示位置”会把那个地方移到视图中。“视图 › 线路长度”会在每段轨道上标出列车能停放的长度（道岔和端点之间）。</translation>
     </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>打印单据</translation>
+    </message>
+    <message>
+        <source>Print car cards, waybills or switch lists on Letter or A4, laid out to cut apart and hand out.</source>
+        <translation>在 Letter 或 A4 纸上打印车厢卡、运单或调车单，排好版便于剪开分发。</translation>
+    </message>
+    <message>
+        <source>Car cards come 8 to a page and waybills 4, with dashed lines to cut along; a switch list takes a page or more per job, with a small map of its stops. Each card carries a short id like C-3 or W-2, which the Live Ops lists show too. Letter is picked for feet and inches, A4 otherwise; change it in the print box.</source>
+        <translation>车厢卡每页 8 张，运单每页 4 张，带虚线方便剪开；调车单每个任务占一页或更多，附有停靠点的小地图。每张卡片都有一个短编号，如 C-3 或 W-2，Live Ops 列表中也会显示。使用英尺和英寸时选 Letter，否则选 A4；可在打印窗口中更改。</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>车厢卡</translation>
+    </message>
+    <message>
+        <source>A car’s card: its number, short id, type, owner, home, and the waybill in its pocket.</source>
+        <translation>车厢的卡片：编号、短编号、类型、所有者、所属地，以及插在卡袋里的运单。</translation>
+    </message>
+    <message>
+        <source>Print one for each car, 8 to a page, and slip the car’s waybill into its pocket. The short id (C-3) finds the car in the Cars list.</source>
+        <translation>每节车厢打印一张，每页 8 张，并把这节车厢的运单插进卡袋。用短编号（C-3）可在车厢列表中找到这节车厢。</translation>
+    </message>
+    <message>
+        <source>Printed waybills</source>
+        <translation>打印的运单</translation>
+    </message>
+    <message>
+        <source>A printed waybill has up to four legs, each a place, spot and load; the leg the car is on now has a heavy border.</source>
+        <translation>打印的运单最多有四段行程，每段包括地点、停放位和货物；车厢当前所在的那段有粗边框。</translation>
+    </message>
+    <message>
+        <source>When a leg is done, turn the waybill in the car card’s pocket so the next leg shows. Via names the yard where the car changes jobs. The short id (W-2) finds it in the Waybills list.</source>
+        <translation>一段行程完成后，转动车厢卡卡袋里的运单，露出下一段。经由是车厢换任务的编组站。用短编号（W-2）可在运单列表中找到它。</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>在手机上</translation>
+    </message>
+    <message>
+        <source>On a phone, each person in a running session’s crew gets their own switch list, kept up to date as cars move.</source>
+        <translation>在手机上，进行中会话的每位乘务员都会收到自己的调车单，车厢移动时随时更新。</translation>
+    </message>
+    <message>
+        <source>Open the layout on the phone, signed in as yourself; people who only view the layout get it too. Tap the bar for each stop’s set-outs and pick-ups: a change shows “updated” and lights up the rows that changed. Show me finds a car on the map.</source>
+        <translation>在手机上打开布局，用你自己的账号登录；只查看布局的人也会收到。点击横条查看每个停靠点要甩下和挂上的车厢：有变化时会显示“已更新”，并点亮变化的行。“带我看看”可在地图上找到车厢。</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>快钟</translation>
+    </message>
+    <message>
+        <source>A fast clock runs faster than real time, such as four minutes a minute, and shows while the session runs.</source>
+        <translation>快钟比真实时间走得快，例如每分钟走四分钟，会在会话进行时显示。</translation>
+    </message>
+    <message>
+        <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
+        <translation>在准备会话时设置它的速度和起始时间。它从会话开始时计时，会话暂停时停止。它只用于显示：会话中没有任何事情等待它。</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -3916,18 +3976,6 @@
         <translation>车辆去哪里</translation>
     </message>
     <message>
-        <source>Places are the industries, yards, staging and interchanges along your track. Open this list from Panels.</source>
-        <translation>地点是轨道沿线的工厂、编组场、待避线和交换站。从“面板”打开此列表。</translation>
-    </message>
-    <message>
-        <source>Name a place</source>
-        <translation>命名地点</translation>
-    </message>
-    <message>
-        <source>Press New place, then click the track where the cars stand. Give it a name and kind, and the cars it takes and sends.</source>
-        <translation>按“新地点”，然后点击车辆停放的轨道。填写名称和类型，以及它接收和发出的车辆。</translation>
-    </message>
-    <message>
         <source>Spots</source>
         <translation>停车位</translation>
     </message>
@@ -3942,22 +3990,6 @@
     <message>
         <source>Drag a car along the track to move it or uncouple it; one that meets another couples. Click a car for its load.</source>
         <translation>沿轨道拖动车厢可移动或摘开；碰到另一节就会挂上。点击车厢可设置载货。</translation>
-    </message>
-    <message>
-        <source>Where each car goes</source>
-        <translation>每辆车厢的去处</translation>
-    </message>
-    <message>
-        <source>Open Live Ops from Panels. Make waybills gives every car somewhere to go, and you can change any of them.</source>
-        <translation>从面板打开 Live Ops。“制作运单”会给每辆车厢一个去处，您可以更改任何一张。</translation>
-    </message>
-    <message>
-        <source>Jobs and switch lists</source>
-        <translation>作业与调车单</translation>
-    </message>
-    <message>
-        <source>A job is one crew&apos;s work: the places it stops at. Its switch list says what to set out and pick up.</source>
-        <translation>作业是一个班组的工作：停靠的地点。调车单说明要甩下和挂上哪些车厢。</translation>
     </message>
     <message>
         <source>Run a session</source>
@@ -4138,6 +4170,34 @@
     <message>
         <source>Checks lists what doesn&apos;t fit: a train too long for its track, a curve too tight. Show me finds the spot.</source>
         <translation>“检查”列出不合适的地方：列车太长、弯道太急。“显示位置”帮你找到它。</translation>
+    </message>
+    <message>
+        <source>Industries, yards, staging and interchanges. Open Places from Panels, press New place, then click the track.</source>
+        <translation>工厂、编组站、存车线和交接点。从面板打开地点，按新地点，然后点击轨道。</translation>
+    </message>
+    <message>
+        <source>Waybills and jobs</source>
+        <translation>运单和任务</translation>
+    </message>
+    <message>
+        <source>Make waybills (Live Ops, in Panels) gives every car somewhere to go. A job&apos;s switch list says what to do.</source>
+        <translation>制作运单（在面板的 Live Ops 中）会给每节车厢一个去处。任务的调车单说明要做什么。</translation>
+    </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>打印单据</translation>
+    </message>
+    <message>
+        <source>Print… makes car cards, waybills and switch lists, on Letter or A4, ready to cut apart and hand out.</source>
+        <translation>打印…可在 Letter 或 A4 纸上制作车厢卡、运单和调车单，可直接剪开分发。</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>在手机上</translation>
+    </message>
+    <message>
+        <source>Crews can use their phones instead: each gets their own switch list, kept up to date as cars move.</source>
+        <translation>乘务员也可以用手机：每人都会收到自己的调车单，车厢移动时随时更新。</translation>
     </message>
 </context>
 <context>
@@ -5255,6 +5315,225 @@
     <message>
         <source>Train &quot;%1&quot;</source>
         <translation>列车“%1”</translation>
+    </message>
+</context>
+<context>
+    <name>bld::track::Paperwork</name>
+    <message>
+        <source>Loaded</source>
+        <translation>重车</translation>
+    </message>
+    <message>
+        <source>Empty</source>
+        <translation>空车</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>区间小运转</translation>
+    </message>
+    <message>
+        <source>Yard job</source>
+        <translation>编组场作业</translation>
+    </message>
+    <message>
+        <source>Through freight</source>
+        <translation>直通货运</translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation>往返</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>调度员</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>调车场主任</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>乘务组</translation>
+    </message>
+    <message>
+        <source>A place that was deleted</source>
+        <translation>已删除的地点</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>（无名称）</translation>
+    </message>
+    <message>
+        <source>A spot</source>
+        <translation>一个停车位</translation>
+    </message>
+    <message>
+        <source>A car that was deleted</source>
+        <translation>已删除的车厢</translation>
+    </message>
+    <message>
+        <source>A car</source>
+        <translation>一节车厢</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>类型：%1</translation>
+    </message>
+    <message>
+        <source>Owner: %1</source>
+        <translation>所有者：%1</translation>
+    </message>
+    <message>
+        <source>Tags: %1</source>
+        <translation>标签：%1</translation>
+    </message>
+    <message>
+        <source>Home: %1</source>
+        <translation>归属：%1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>No waybill</source>
+        <translation>无运单</translation>
+    </message>
+    <message>
+        <source>Waybill: %1</source>
+        <translation>运单：%1</translation>
+    </message>
+    <message>
+        <source>Leg %1</source>
+        <translation>行程 %1</translation>
+    </message>
+    <message>
+        <source>Leg %1 · Now</source>
+        <translation>行程 %1 · 当前</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>到：%1</translation>
+    </message>
+    <message>
+        <source>Spot: %1</source>
+        <translation>停车位：%1</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>任意</translation>
+    </message>
+    <message>
+        <source>Load: %1</source>
+        <translation>载货：%1</translation>
+    </message>
+    <message>
+        <source>Via: %1</source>
+        <translation>经由：%1</translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation>备注：%1</translation>
+    </message>
+    <message>
+        <source>For %1 %2</source>
+        <translation>给 %1 %2</translation>
+    </message>
+    <message>
+        <source>Waiting for a car</source>
+        <translation>等待车厢</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation>从 %1</translation>
+    </message>
+    <message>
+        <source>Set out</source>
+        <translation>甩下</translation>
+    </message>
+    <message>
+        <source>Pick up</source>
+        <translation>挂上</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>A job</source>
+        <translation>一个作业</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>运营场次</translation>
+    </message>
+    <message>
+        <source>%1 · fast clock from %2 (×%3)</source>
+        <translation>%1 · 快钟从 %2 开始 (×%3)</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>有人</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>Crew: nobody yet</source>
+        <translation>乘务组：还没有人</translation>
+    </message>
+    <message>
+        <source>Train</source>
+        <translation>列车</translation>
+    </message>
+    <message>
+        <source>Any spot</source>
+        <translation>任意停车位</translation>
+    </message>
+    <message>
+        <source>Nothing to do here.</source>
+        <translation>这里没有要做的。</translation>
+    </message>
+    <message>
+        <source>Cars in train order: %1</source>
+        <translation>按列车顺序的车厢：%1</translation>
+    </message>
+    <message>
+        <source>Cars in train order</source>
+        <translation>按列车顺序的车厢</translation>
+    </message>
+    <message>
+        <source>No train yet: give this job a train on the Jobs tab.</source>
+        <translation>还没有列车：在“作业”选项卡中给这个作业指定一列列车。</translation>
+    </message>
+    <message>
+        <source>Its train was deleted.</source>
+        <translation>它的列车已被删除。</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>机车</translation>
+    </message>
+    <message>
+        <source>Its train has no cars yet.</source>
+        <translation>它的列车还没有车厢。</translation>
+    </message>
+    <message>
+        <source>Printed %1 · %2 · page %3 of %4</source>
+        <translation>打印于 %1 · %2 · 第 %3 页，共 %4 页</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>布局</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2) · paused</source>
+        <translation>快钟 %1 (×%2) · 已暂停</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2)</source>
+        <translation>快钟 %1 (×%2)</translation>
     </message>
 </context>
 <context>
@@ -6771,6 +7050,14 @@
         <translation>运营场次</translation>
     </message>
     <message>
+        <source>Print…</source>
+        <translation>打印…</translation>
+    </message>
+    <message>
+        <source>Car cards, waybills and switch lists, as a PDF or on paper</source>
+        <translation>车厢卡、运单和调车单，可存为 PDF 或打印到纸上</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>车厢前往各地点：工厂、编组场、待避区和交接点。此布局还没有任何地点。</translation>
     </message>
@@ -7397,6 +7684,34 @@
     <message>
         <source>%1 %2: the session %3</source>
         <translation>%1 %2：场次%3</translation>
+    </message>
+    <message>
+        <source>Set the fast clock</source>
+        <translation>设置快钟</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>快钟</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关</translation>
+    </message>
+    <message>
+        <source>×%1 (%1 minutes a minute)</source>
+        <translation>×%1（每分钟 %1 分钟）</translation>
+    </message>
+    <message>
+        <source>starts at</source>
+        <translation>开始于</translation>
+    </message>
+    <message>
+        <source>Fast clock starts at</source>
+        <translation>快钟开始于</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets the clock.</source>
+        <translation>时钟由布局的所有者或编辑者设置。</translation>
     </message>
 </context>
 <context>
@@ -11201,6 +11516,22 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
         <translation>线路长度(&amp;G)</translation>
     </message>
     <message>
+        <source>Saved the paperwork to %1</source>
+        <translation>单据已保存到 %1</translation>
+    </message>
+    <message>
+        <source>Sent 1 page to the printer</source>
+        <translation>已将 1 页发送到打印机</translation>
+    </message>
+    <message>
+        <source>Sent %1 pages to the printer</source>
+        <translation>已将 %1 页发送到打印机</translation>
+    </message>
+    <message>
+        <source>The session’s fast clock, set in Live Ops › Session before the session starts.</source>
+        <translation>运营场次的快钟，在场次开始前于 Live Ops › 运营场次 中设置。</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>有场次正在进行，因此轨道已锁定：主持人暂停场次后才能修改轨道。</translation>
     </message>
@@ -13454,6 +13785,25 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
     </message>
 </context>
 <context>
+    <name>bld::ui::Paperwork</name>
+    <message>
+        <source>%1 (continued)</source>
+        <translation>%1（续）</translation>
+    </message>
+    <message>
+        <source>%1 → %2</source>
+        <translation>%1 → %2</translation>
+    </message>
+    <message>
+        <source>No map: the places it stops at aren’t on the track.</source>
+        <translation>没有地图：它停靠的地点不在轨道上。</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be written there. Pick another folder.</source>
+        <translation>无法在那里写入 PDF。请选择其他文件夹。</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::PartDifferencesDialog</name>
     <message>
         <source>Parts That Differ</source>
@@ -14036,6 +14386,137 @@ Keep both: the layout&apos;s is added under a new part number, and this layout u
     <message>
         <source>%1 cars</source>
         <translation>%1 辆</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::PrintPaperworkDialog</name>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>打印单据</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>车厢卡</translation>
+    </message>
+    <message>
+        <source>There are no cars on this layout yet.</source>
+        <translation>这个布局上还没有车厢。</translation>
+    </message>
+    <message>
+        <source>Open Trains</source>
+        <translation>打开列车</translation>
+    </message>
+    <message>
+        <source>Waybills</source>
+        <translation>运单</translation>
+    </message>
+    <message>
+        <source>No waybills yet.</source>
+        <translation>还没有运单。</translation>
+    </message>
+    <message>
+        <source>Open Waybills</source>
+        <translation>打开运单</translation>
+    </message>
+    <message>
+        <source>Switch lists</source>
+        <translation>调车单</translation>
+    </message>
+    <message>
+        <source>No jobs yet.</source>
+        <translation>还没有作业。</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>打开作业</translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation>纸张</translation>
+    </message>
+    <message>
+        <source>Letter (8.5 × 11 in)</source>
+        <translation>Letter (8.5 × 11 in)</translation>
+    </message>
+    <message>
+        <source>A4 (210 × 297 mm)</source>
+        <translation>A4 (210 × 297 mm)</translation>
+    </message>
+    <message>
+        <source>Letter, because your units are feet and inches.</source>
+        <translation>Letter，因为你的单位是英尺和英寸。</translation>
+    </message>
+    <message>
+        <source>A4, because your units aren’t feet and inches.</source>
+        <translation>A4，因为你的单位不是英尺和英寸。</translation>
+    </message>
+    <message>
+        <source>Change it here for this print.</source>
+        <translation>可在这里为本次打印更改。</translation>
+    </message>
+    <message>
+        <source>Open the PDF after saving it</source>
+        <translation>保存后打开 PDF</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>打印…</translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation>存为 PDF…</translation>
+    </message>
+    <message>
+        <source>Save the paperwork as a PDF</source>
+        <translation>将单据存为 PDF</translation>
+    </message>
+    <message>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF 文件 (*.pdf)</translation>
+    </message>
+    <message>
+        <source>1 page</source>
+        <translation>1 页</translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation>%1 页</translation>
+    </message>
+    <message>
+        <source>1 car, 8 to a page: %1</source>
+        <translation>1 节车厢，每页 8 张：%1</translation>
+    </message>
+    <message>
+        <source>%1 cars, 8 to a page: %2</source>
+        <translation>%1 节车厢，每页 8 张：%2</translation>
+    </message>
+    <message>
+        <source>1 waybill, 4 to a page: %1</source>
+        <translation>1 张运单，每页 4 张：%1</translation>
+    </message>
+    <message>
+        <source>%1 waybills, 4 to a page: %2</source>
+        <translation>%1 张运单，每页 4 张：%2</translation>
+    </message>
+    <message>
+        <source>1 job, a page or more each: %1</source>
+        <translation>1 个作业，每个一页或更多：%1</translation>
+    </message>
+    <message>
+        <source>%1 jobs, a page or more each: %2</source>
+        <translation>%1 个作业，每个一页或更多：%2</translation>
+    </message>
+    <message>
+        <source>There is nothing to print yet: add cars, waybills or jobs first.</source>
+        <translation>还没有可打印的内容：请先添加车厢、运单或作业。</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>布局</translation>
+    </message>
+    <message>
+        <source>The printer couldn’t be started. Check that it is on, or save a PDF instead.</source>
+        <translation>无法启动打印机。请检查它是否已开机，或改为保存 PDF。</translation>
     </message>
 </context>
 <context>

@@ -1990,6 +1990,66 @@
         <source>The checks are worked out again whenever the track, a train or a switch changes; nothing is stopped. Show me brings the spot into view. View › Siding lengths labels every stretch of track with the length a train can stand in, between its switches and ends.</source>
         <translation>チェックは線路、列車、ポイントが変わるたびに計算し直され、何も止められません。「表示する」でその場所を画面に出します。「表示 › 線路の長さ」は、ポイントと端の間で列車が止まれる長さを各区間に表示します。</translation>
     </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>書類を印刷</translation>
+    </message>
+    <message>
+        <source>Print car cards, waybills or switch lists on Letter or A4, laid out to cut apart and hand out.</source>
+        <translation>車票、運送状、入換表をレターまたはA4に印刷します。切り分けて配れるレイアウトです。</translation>
+    </message>
+    <message>
+        <source>Car cards come 8 to a page and waybills 4, with dashed lines to cut along; a switch list takes a page or more per job, with a small map of its stops. Each card carries a short id like C-3 or W-2, which the Live Ops lists show too. Letter is picked for feet and inches, A4 otherwise; change it in the print box.</source>
+        <translation>車票は1ページに8枚、運送状は4枚で、切り取り用の破線が入ります。入換表は仕業ごとに1ページ以上で、停車地の小さな地図が付きます。各カードにはC-3やW-2のような短いIDがあり、Live Opsの一覧にも表示されます。フィートとインチならレター、それ以外はA4が選ばれます。印刷画面で変更できます。</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>車票</translation>
+    </message>
+    <message>
+        <source>A car’s card: its number, short id, type, owner, home, and the waybill in its pocket.</source>
+        <translation>車両のカード:番号、短いID、種類、所有者、所属地、ポケットに入れる運送状。</translation>
+    </message>
+    <message>
+        <source>Print one for each car, 8 to a page, and slip the car’s waybill into its pocket. The short id (C-3) finds the car in the Cars list.</source>
+        <translation>車両ごとに1枚、1ページに8枚印刷し、その車両の運送状をポケットに入れます。短いID(C-3)で車両一覧からその車両を探せます。</translation>
+    </message>
+    <message>
+        <source>Printed waybills</source>
+        <translation>印刷した運送状</translation>
+    </message>
+    <message>
+        <source>A printed waybill has up to four legs, each a place, spot and load; the leg the car is on now has a heavy border.</source>
+        <translation>印刷した運送状には最大4つの区間があり、それぞれ場所、留置位置、積荷が書かれます。車両がいま走っている区間は太枠です。</translation>
+    </message>
+    <message>
+        <source>When a leg is done, turn the waybill in the car card’s pocket so the next leg shows. Via names the yard where the car changes jobs. The short id (W-2) finds it in the Waybills list.</source>
+        <translation>区間が終わったら、車票のポケットの運送状を回して次の区間が見えるようにします。経由は車両が仕業を乗り換える操車場です。短いID(W-2)で運送状一覧から探せます。</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>スマートフォンで</translation>
+    </message>
+    <message>
+        <source>On a phone, each person in a running session’s crew gets their own switch list, kept up to date as cars move.</source>
+        <translation>スマートフォンでは、進行中のセッションの乗務員それぞれに自分の入換表が届き、車両が動くと更新されます。</translation>
+    </message>
+    <message>
+        <source>Open the layout on the phone, signed in as yourself; people who only view the layout get it too. Tap the bar for each stop’s set-outs and pick-ups: a change shows “updated” and lights up the rows that changed. Show me finds a car on the map.</source>
+        <translation>スマートフォンでレイアウトを開き、自分のアカウントでサインインします。レイアウトを閲覧するだけの人にも届きます。バーをタップすると各停車地の切り離しと連結が表示されます。変更があると「更新」と表示され、変わった行が光ります。「見せて」で地図上の車両を探せます。</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>ファストクロック</translation>
+    </message>
+    <message>
+        <source>A fast clock runs faster than real time, such as four minutes a minute, and shows while the session runs.</source>
+        <translation>ファストクロックは実時間より速く進む時計で、たとえば1分で4分進み、セッション中に表示されます。</translation>
+    </message>
+    <message>
+        <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
+        <translation>セッションの準備中に速さと開始時刻を設定します。セッションの開始から数え、一時停止中は止まります。表示されるだけで、セッションの中で時計を待つものはありません。</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -3916,18 +3976,6 @@
         <translation>車両の行き先</translation>
     </message>
     <message>
-        <source>Places are the industries, yards, staging and interchanges along your track. Open this list from Panels.</source>
-        <translation>場所は線路沿いの工場、操車場、待機線、接続駅です。「パネル」からこの一覧を開きます。</translation>
-    </message>
-    <message>
-        <source>Name a place</source>
-        <translation>場所に名前を付ける</translation>
-    </message>
-    <message>
-        <source>Press New place, then click the track where the cars stand. Give it a name and kind, and the cars it takes and sends.</source>
-        <translation>「新しい場所」を押し、車両が止まる線路をクリックします。名前と種類、受け入れる車両と送り出す車両を決めます。</translation>
-    </message>
-    <message>
         <source>Spots</source>
         <translation>停車位置</translation>
     </message>
@@ -3942,22 +3990,6 @@
     <message>
         <source>Drag a car along the track to move it or uncouple it; one that meets another couples. Click a car for its load.</source>
         <translation>車両を線路に沿ってドラッグすると、移動や切り離しができ、別の車両に触れると連結します。車両をクリックすると積荷を選べます。</translation>
-    </message>
-    <message>
-        <source>Where each car goes</source>
-        <translation>車両の行き先</translation>
-    </message>
-    <message>
-        <source>Open Live Ops from Panels. Make waybills gives every car somewhere to go, and you can change any of them.</source>
-        <translation>パネルから Live Ops を開きます。「運送状を作る」で全車両に行き先ができ、どれでも変更できます。</translation>
-    </message>
-    <message>
-        <source>Jobs and switch lists</source>
-        <translation>仕業と入換表</translation>
-    </message>
-    <message>
-        <source>A job is one crew&apos;s work: the places it stops at. Its switch list says what to set out and pick up.</source>
-        <translation>仕業は 1 組の乗務員の仕事で、停まる場所を並べたものです。入換表に切り離しと連結が出ます。</translation>
     </message>
     <message>
         <source>Run a session</source>
@@ -4138,6 +4170,34 @@
     <message>
         <source>Checks lists what doesn&apos;t fit: a train too long for its track, a curve too tight. Show me finds the spot.</source>
         <translation>チェックは合わないものを示します。長すぎる列車やきつすぎるカーブ。「表示する」で場所が分かります。</translation>
+    </message>
+    <message>
+        <source>Industries, yards, staging and interchanges. Open Places from Panels, press New place, then click the track.</source>
+        <translation>工場、操車場、留置線、乗換点。パネルから場所を開き、新しい場所を押して線路をクリックします。</translation>
+    </message>
+    <message>
+        <source>Waybills and jobs</source>
+        <translation>運送状と仕業</translation>
+    </message>
+    <message>
+        <source>Make waybills (Live Ops, in Panels) gives every car somewhere to go. A job&apos;s switch list says what to do.</source>
+        <translation>運送状を作る(パネルのLive Ops)で、すべての車両に行き先ができます。仕業の入換表に何をするかが書かれます。</translation>
+    </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>書類を印刷</translation>
+    </message>
+    <message>
+        <source>Print… makes car cards, waybills and switch lists, on Letter or A4, ready to cut apart and hand out.</source>
+        <translation>印刷…で車票、運送状、入換表をレターまたはA4で作れます。切り分けてすぐ配れます。</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>スマートフォンで</translation>
+    </message>
+    <message>
+        <source>Crews can use their phones instead: each gets their own switch list, kept up to date as cars move.</source>
+        <translation>乗務員はスマートフォンも使えます。それぞれに自分の入換表が届き、車両が動くと更新されます。</translation>
     </message>
 </context>
 <context>
@@ -5255,6 +5315,225 @@
     <message>
         <source>Train &quot;%1&quot;</source>
         <translation>列車「%1」</translation>
+    </message>
+</context>
+<context>
+    <name>bld::track::Paperwork</name>
+    <message>
+        <source>Loaded</source>
+        <translation>積車</translation>
+    </message>
+    <message>
+        <source>Empty</source>
+        <translation>空車</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>区間貨物</translation>
+    </message>
+    <message>
+        <source>Yard job</source>
+        <translation>操車場の仕業</translation>
+    </message>
+    <message>
+        <source>Through freight</source>
+        <translation>直通貨物</translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation>往復</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>指令員</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>ヤードマスター</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>クルー</translation>
+    </message>
+    <message>
+        <source>A place that was deleted</source>
+        <translation>削除された場所</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>（名前なし）</translation>
+    </message>
+    <message>
+        <source>A spot</source>
+        <translation>停車位置</translation>
+    </message>
+    <message>
+        <source>A car that was deleted</source>
+        <translation>削除された車両</translation>
+    </message>
+    <message>
+        <source>A car</source>
+        <translation>車両</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>種類: %1</translation>
+    </message>
+    <message>
+        <source>Owner: %1</source>
+        <translation>所有者: %1</translation>
+    </message>
+    <message>
+        <source>Tags: %1</source>
+        <translation>タグ: %1</translation>
+    </message>
+    <message>
+        <source>Home: %1</source>
+        <translation>所属: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>No waybill</source>
+        <translation>運送状なし</translation>
+    </message>
+    <message>
+        <source>Waybill: %1</source>
+        <translation>運送状: %1</translation>
+    </message>
+    <message>
+        <source>Leg %1</source>
+        <translation>区間 %1</translation>
+    </message>
+    <message>
+        <source>Leg %1 · Now</source>
+        <translation>区間 %1 · 現在</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>行き先: %1</translation>
+    </message>
+    <message>
+        <source>Spot: %1</source>
+        <translation>停車位置: %1</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>どれでも</translation>
+    </message>
+    <message>
+        <source>Load: %1</source>
+        <translation>積荷: %1</translation>
+    </message>
+    <message>
+        <source>Via: %1</source>
+        <translation>経由: %1</translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation>メモ: %1</translation>
+    </message>
+    <message>
+        <source>For %1 %2</source>
+        <translation>%1 %2 用</translation>
+    </message>
+    <message>
+        <source>Waiting for a car</source>
+        <translation>車両待ち</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation>%1 から</translation>
+    </message>
+    <message>
+        <source>Set out</source>
+        <translation>切り離す</translation>
+    </message>
+    <message>
+        <source>Pick up</source>
+        <translation>連結する</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>A job</source>
+        <translation>仕業</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>セッション</translation>
+    </message>
+    <message>
+        <source>%1 · fast clock from %2 (×%3)</source>
+        <translation>%1 · ファストクロック %2 から (×%3)</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>誰か</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Crew: nobody yet</source>
+        <translation>クルー: まだいません</translation>
+    </message>
+    <message>
+        <source>Train</source>
+        <translation>列車</translation>
+    </message>
+    <message>
+        <source>Any spot</source>
+        <translation>どの停車位置でも</translation>
+    </message>
+    <message>
+        <source>Nothing to do here.</source>
+        <translation>ここでの作業はありません。</translation>
+    </message>
+    <message>
+        <source>Cars in train order: %1</source>
+        <translation>列車順の車両: %1</translation>
+    </message>
+    <message>
+        <source>Cars in train order</source>
+        <translation>列車順の車両</translation>
+    </message>
+    <message>
+        <source>No train yet: give this job a train on the Jobs tab.</source>
+        <translation>まだ列車がありません: 仕業タブでこの仕業に列車を割り当ててください。</translation>
+    </message>
+    <message>
+        <source>Its train was deleted.</source>
+        <translation>その列車は削除されました。</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>機関車</translation>
+    </message>
+    <message>
+        <source>Its train has no cars yet.</source>
+        <translation>その列車にはまだ車両がありません。</translation>
+    </message>
+    <message>
+        <source>Printed %1 · %2 · page %3 of %4</source>
+        <translation>印刷 %1 · %2 · %3 / %4 ページ</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>レイアウト</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2) · paused</source>
+        <translation>ファストクロック %1 (×%2) · 一時停止中</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2)</source>
+        <translation>ファストクロック %1 (×%2)</translation>
     </message>
 </context>
 <context>
@@ -6771,6 +7050,14 @@
         <translation>セッション</translation>
     </message>
     <message>
+        <source>Print…</source>
+        <translation>印刷…</translation>
+    </message>
+    <message>
+        <source>Car cards, waybills and switch lists, as a PDF or on paper</source>
+        <translation>車票、運送状、入換表を PDF または紙で</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>車両は場所へ行きます。工場、操車場、留置線、受け渡し場所です。このレイアウトにはまだありません。</translation>
     </message>
@@ -7397,6 +7684,34 @@
     <message>
         <source>%1 %2: the session %3</source>
         <translation>%1 %2：セッションが%3しました</translation>
+    </message>
+    <message>
+        <source>Set the fast clock</source>
+        <translation>ファストクロックを設定</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>ファストクロック</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>×%1 (%1 minutes a minute)</source>
+        <translation>×%1 (1 分で %1 分)</translation>
+    </message>
+    <message>
+        <source>starts at</source>
+        <translation>開始時刻</translation>
+    </message>
+    <message>
+        <source>Fast clock starts at</source>
+        <translation>ファストクロックの開始時刻</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets the clock.</source>
+        <translation>時計はレイアウトの所有者か編集者が設定します。</translation>
     </message>
 </context>
 <context>
@@ -11201,6 +11516,22 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
         <translation>線路の長さ(&amp;G)</translation>
     </message>
     <message>
+        <source>Saved the paperwork to %1</source>
+        <translation>書類を %1 に保存しました</translation>
+    </message>
+    <message>
+        <source>Sent 1 page to the printer</source>
+        <translation>1 ページをプリンターに送りました</translation>
+    </message>
+    <message>
+        <source>Sent %1 pages to the printer</source>
+        <translation>%1 ページをプリンターに送りました</translation>
+    </message>
+    <message>
+        <source>The session’s fast clock, set in Live Ops › Session before the session starts.</source>
+        <translation>セッションのファストクロック。セッション開始前に Live Ops › セッション で設定します。</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>セッション中のため線路はロックされています。線路を変更するにはホストが一時停止します。</translation>
     </message>
@@ -13454,6 +13785,25 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
     </message>
 </context>
 <context>
+    <name>bld::ui::Paperwork</name>
+    <message>
+        <source>%1 (continued)</source>
+        <translation>%1 (続き)</translation>
+    </message>
+    <message>
+        <source>%1 → %2</source>
+        <translation>%1 → %2</translation>
+    </message>
+    <message>
+        <source>No map: the places it stops at aren’t on the track.</source>
+        <translation>地図なし: 停車する場所が線路上にありません。</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be written there. Pick another folder.</source>
+        <translation>そこには PDF を書き込めませんでした。別のフォルダーを選んでください。</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::PartDifferencesDialog</name>
     <message>
         <source>Parts That Differ</source>
@@ -14036,6 +14386,137 @@ Keep both: the layout&apos;s is added under a new part number, and this layout u
     <message>
         <source>%1 cars</source>
         <translation>%1 両</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::PrintPaperworkDialog</name>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>書類を印刷</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>車票</translation>
+    </message>
+    <message>
+        <source>There are no cars on this layout yet.</source>
+        <translation>このレイアウトにはまだ車両がありません。</translation>
+    </message>
+    <message>
+        <source>Open Trains</source>
+        <translation>列車を開く</translation>
+    </message>
+    <message>
+        <source>Waybills</source>
+        <translation>運送状</translation>
+    </message>
+    <message>
+        <source>No waybills yet.</source>
+        <translation>まだ運送状がありません。</translation>
+    </message>
+    <message>
+        <source>Open Waybills</source>
+        <translation>運送状を開く</translation>
+    </message>
+    <message>
+        <source>Switch lists</source>
+        <translation>入換表</translation>
+    </message>
+    <message>
+        <source>No jobs yet.</source>
+        <translation>まだ仕業がありません。</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>仕業を開く</translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation>用紙</translation>
+    </message>
+    <message>
+        <source>Letter (8.5 × 11 in)</source>
+        <translation>レター (8.5 × 11 in)</translation>
+    </message>
+    <message>
+        <source>A4 (210 × 297 mm)</source>
+        <translation>A4 (210 × 297 mm)</translation>
+    </message>
+    <message>
+        <source>Letter, because your units are feet and inches.</source>
+        <translation>単位がフィートとインチなので、レターです。</translation>
+    </message>
+    <message>
+        <source>A4, because your units aren’t feet and inches.</source>
+        <translation>単位がフィートとインチではないので、A4 です。</translation>
+    </message>
+    <message>
+        <source>Change it here for this print.</source>
+        <translation>この印刷だけここで変更できます。</translation>
+    </message>
+    <message>
+        <source>Open the PDF after saving it</source>
+        <translation>保存後に PDF を開く</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>印刷…</translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation>PDF として保存…</translation>
+    </message>
+    <message>
+        <source>Save the paperwork as a PDF</source>
+        <translation>書類を PDF として保存</translation>
+    </message>
+    <message>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>1 page</source>
+        <translation>1 ページ</translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation>%1 ページ</translation>
+    </message>
+    <message>
+        <source>1 car, 8 to a page: %1</source>
+        <translation>車両 1 両、1 ページに 8 枚: %1</translation>
+    </message>
+    <message>
+        <source>%1 cars, 8 to a page: %2</source>
+        <translation>車両 %1 両、1 ページに 8 枚: %2</translation>
+    </message>
+    <message>
+        <source>1 waybill, 4 to a page: %1</source>
+        <translation>運送状 1 枚、1 ページに 4 枚: %1</translation>
+    </message>
+    <message>
+        <source>%1 waybills, 4 to a page: %2</source>
+        <translation>運送状 %1 枚、1 ページに 4 枚: %2</translation>
+    </message>
+    <message>
+        <source>1 job, a page or more each: %1</source>
+        <translation>仕業 1 件、それぞれ 1 ページ以上: %1</translation>
+    </message>
+    <message>
+        <source>%1 jobs, a page or more each: %2</source>
+        <translation>仕業 %1 件、それぞれ 1 ページ以上: %2</translation>
+    </message>
+    <message>
+        <source>There is nothing to print yet: add cars, waybills or jobs first.</source>
+        <translation>まだ印刷するものがありません: 先に車両、運送状、仕業を追加してください。</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>レイアウト</translation>
+    </message>
+    <message>
+        <source>The printer couldn’t be started. Check that it is on, or save a PDF instead.</source>
+        <translation>プリンターを開始できませんでした。電源が入っているか確認するか、代わりに PDF を保存してください。</translation>
     </message>
 </context>
 <context>

@@ -22,6 +22,8 @@ add_library(bld_track STATIC
     Ops.h
     OpsSession.cpp
     OpsSession.h
+    Paperwork.cpp
+    Paperwork.h
     OpsView.cpp
     OpsView.h
     PlacesOnTrack.cpp

@@ -1,10 +1,12 @@
 #include "LiveOpsPanel.h"
 
 #include "OpsText.h"
+#include "PrintPaperworkDialog.h"
 #include "TrainDialogs.h"
 
 #include "../core/Ids.h"
 #include "../core/Map.h"
+#include "../edit/venue/VenueUnits.h"
 #include "help/HelpButton.h"
 
 #include <QButtonGroup>
@@ -24,6 +26,7 @@
 #include <QRandomGenerator>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QTimeEdit>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -87,6 +90,13 @@ int moves(const std::vector<track::ListStop>* list) {
 QString fieldOf(const char* name, int slot) { return QLatin1String(name) + QString::number(slot); }
 
 }  // namespace
+
+// The print boxes (open, or closed and waiting to be deleted) go first, while
+// this panel is whole: their destroyed signal reaches forget() above.
+LiveOpsPanel::~LiveOpsPanel() {
+    const auto boxes = findChildren<PrintPaperworkDialog*>(Qt::FindDirectChildrenOnly);
+    for (PrintPaperworkDialog* d : boxes) delete d;
+}
 
 LiveOpsPanel::LiveOpsPanel(parts::PartsLibrary& parts, QWidget* parent) : QDockWidget(tr("Live Ops"), parent), parts_(parts) {
     setObjectName(QStringLiteral("dock.liveops"));
@@ -249,6 +259,7 @@ void LiveOpsPanel::rebuild() {
         tab_ = Tab::Session;
     }
     if (!session_.current) ending_ = false;
+    if (print_) print_->setSource(paperSource());
     // The field being typed in: kept, with what's typed, when it is still there.
     QString focused;
     QString typed;
@@ -298,6 +309,15 @@ void LiveOpsPanel::build(QVBoxLayout* v) {
         tabs->addWidget(b);
     }
     v->addLayout(tabs);
+    if (map_) {
+        auto* print = button(tr("Print…"), QStringLiteral("opsPrint"), page);
+        print->setToolTip(tr("Car cards, waybills and switch lists, as a PDF or on paper"));
+        connect(print, &QPushButton::clicked, this, &LiveOpsPanel::openPrint);
+        auto* row = new QHBoxLayout;
+        row->addWidget(help::withHelp(print, QStringLiteral("ops.print"), page));
+        row->addStretch(1);
+        v->addLayout(row);
+    }
     if (tab_ == Tab::Session) {
         buildSession(v);
         return;
@@ -999,6 +1019,7 @@ void LiveOpsPanel::buildSession(QVBoxLayout* v) {
     col->addWidget(note(status, head, QStringLiteral("opsSessionStatus")));
     if (running && !session_.reach.why.isEmpty())
         col->addWidget(note(OpsText::why(session_.reach.why), head, QStringLiteral("opsSessionWhy")));
+    buildClock(col, head, s, canEdit && hostish);
     if (canEdit) {
         auto* row = new QHBoxLayout;
         if (!running) {
@@ -1274,6 +1295,119 @@ QString LiveOpsPanel::logLine(const track::OpsSession& s, const track::LogEntry&
                           : to == QLatin1String("paused") ? tr("paused")
                                                           : tr("ended");
     return tr("%1 %2: the session %3").arg(when, who, state);
+}
+
+// ---- The fast clock (phase 5 spec 4) and Print… (spec 1)
+
+void LiveOpsPanel::setClock(int fast, const QString& start) {
+    const auto s = currentSession();
+    if (!map_ || !s || readOnly_ || !ctx_.canEdit || s->status != QLatin1String("setup")) return;
+    fast = std::clamp(fast, 0, track::kMaxClockFast);
+    QJsonObject fields;
+    if (fast != s->clockFast) fields.insert(QStringLiteral("clockFast"), fast);
+    // (A clock turned on with no start begins at 06:00, as most sessions do.)
+    QString from = start;
+    if (from.isEmpty() && fast > 0 && !track::paper::parseClock(s->clockStart)) from = QStringLiteral("06:00");
+    if (!from.isEmpty() && from != s->clockStart) fields.insert(QStringLiteral("clockStart"), from);
+    if (fields.isEmpty()) return;
+    change(edit::setSession(*map_, s->id, fields), tr("Set the fast clock"));
+}
+
+namespace {
+// The fast clock's speeds to pick from (the web's CLOCK_SPEEDS).
+constexpr int kClockSpeeds[] = { 2, 3, 4, 6, 8, 10, 12 };
+}  // namespace
+
+void LiveOpsPanel::buildClock(QVBoxLayout* col, QWidget* head, const track::OpsSession& s, bool canEdit) {
+    // While it runs or is paused, the clock's time shows (and ticks) instead.
+    if (s.status == QLatin1String("running") || s.status == QLatin1String("paused")) {
+        if (s.clockFast <= 0) return;
+        auto* now = note(QString(), head, QStringLiteral("opsSessionClock"));
+        now->setStyleSheet(QStringLiteral("font-weight: 600;"));
+        const auto tick = [this, now, id = s.id] {
+            const auto cur = currentSession();
+            if (!cur || cur->id != id) return;
+            now->setText(track::paper::fastClockText(*cur, session_.log, clockNow_ ? clockNow_() : nowMs()));
+        };
+        tick();
+        if (s.status == QLatin1String("running")) {
+            auto* timer = new QTimer(now);
+            timer->setInterval(1000);
+            connect(timer, &QTimer::timeout, now, tick);
+            timer->start();
+        }
+        col->addWidget(now);
+        return;
+    }
+    if (s.status != QLatin1String("setup") || (!canEdit && s.clockFast <= 0)) return;
+    auto* row = new QHBoxLayout;
+    row->addWidget(note(tr("Fast clock"), head));
+    auto* fast = new QComboBox(head);
+    fast->setObjectName(QStringLiteral("opsClockFast"));
+    fast->setAccessibleName(tr("Fast clock"));
+    fast->addItem(tr("Off"), 0);
+    bool listed = s.clockFast <= 0;
+    for (const int n : kClockSpeeds) listed = listed || n == s.clockFast;
+    if (!listed) fast->addItem(QStringLiteral("×%1").arg(s.clockFast), s.clockFast);
+    for (const int n : kClockSpeeds) fast->addItem(tr("×%1 (%1 minutes a minute)").arg(n), n);
+    fast->setCurrentIndex(std::max(0, fast->findData(s.clockFast)));
+    fast->setEnabled(canEdit);
+    connect(fast, &QComboBox::activated, this, [this, fast] { setClock(fast->currentData().toInt(), QString()); });
+    row->addWidget(fast);
+    if (s.clockFast > 0) {
+        row->addWidget(note(tr("starts at"), head));
+        auto* start = new QTimeEdit(head);
+        start->setObjectName(QStringLiteral("opsClockStart"));
+        start->setAccessibleName(tr("Fast clock starts at"));
+        start->setDisplayFormat(QStringLiteral("HH:mm"));
+        if (const auto at = track::paper::parseClock(s.clockStart)) start->setTime(QTime(*at / 60, *at % 60));
+        start->setReadOnly(!canEdit);
+        connect(start, &QTimeEdit::editingFinished, this, [this, start, was = s.clockStart, n = s.clockFast] {
+            const QString t = start->time().toString(QStringLiteral("HH:mm"));
+            if (t != was) setClock(n, t);
+        });
+        row->addWidget(start);
+    }
+    row->addWidget(new help::HelpButton(QStringLiteral("ops.clock"), head, fast));
+    row->addStretch(1);
+    col->addLayout(row);
+    if (!canEdit) col->addWidget(note(tr("The layout’s owner or an editor sets the clock."), head, QStringLiteral("opsClockWhy")));
+}
+
+Paperwork::Source LiveOpsPanel::paperSource() const {
+    if (!map_) return {};
+    const track::TrackNetwork net = track::trackNetworkOf(*map_, parts_);
+    Paperwork::Source src = Paperwork::source(*map_, view_, net, track::trackRuns(net), session_.current);
+    src.title = layoutTitle_ ? layoutTitle_() : QString();
+    src.printed = now_ ? now_() : QDateTime::currentDateTime();
+    return src;
+}
+
+void LiveOpsPanel::openPrint() {
+    if (!map_) return;
+    if (print_) {
+        print_->raise();
+        print_->activateWindow();
+        return;
+    }
+    rebuild();  // (the view as it is now)
+    auto* dialog = new PrintPaperworkDialog(paperSource(), mapPainter_,
+                                            edit::venue::accountLengthUnit() == edit::venue::LengthUnit::FeetInches, this);
+    print_ = dialog;
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    // (Closed: it is deleted later, and a new one opens next time. The old one
+    // can be deleted after the next has opened, so each forgets only itself.)
+    const auto forget = [this, dialog] {
+        if (print_ == dialog) print_ = nullptr;
+    };
+    connect(dialog, &QDialog::finished, this, forget);
+    connect(dialog, &QObject::destroyed, this, forget);
+    connect(print_, &PrintPaperworkDialog::openTrainsRequested, this, &LiveOpsPanel::openTrainsRequested);
+    connect(print_, &PrintPaperworkDialog::openWaybillsRequested, this, [this] { showTab(Tab::Waybills); });
+    connect(print_, &PrintPaperworkDialog::openJobsRequested, this, [this] { showTab(Tab::Jobs); });
+    connect(print_, &PrintPaperworkDialog::saved, this, &LiveOpsPanel::paperworkSaved);
+    connect(print_, &PrintPaperworkDialog::printed, this, &LiveOpsPanel::paperworkPrinted);
+    print_->open();
 }
 
 }  // namespace bld::ui

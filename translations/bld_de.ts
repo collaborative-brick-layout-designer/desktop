@@ -1990,6 +1990,66 @@
         <source>The checks are worked out again whenever the track, a train or a switch changes; nothing is stopped. Show me brings the spot into view. View › Siding lengths labels every stretch of track with the length a train can stand in, between its switches and ends.</source>
         <translation>Die Prüfungen werden bei jeder Änderung an Gleis, Zug oder Weiche neu berechnet; nichts wird blockiert. Zeig mir holt die Stelle ins Bild. Ansicht › Abstellgleislängen beschriftet jedes Gleisstück mit der Länge, die ein Zug zwischen Weichen und Enden darauf stehen kann.</translation>
     </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>Papiere drucken</translation>
+    </message>
+    <message>
+        <source>Print car cards, waybills or switch lists on Letter or A4, laid out to cut apart and hand out.</source>
+        <translation>Druck Wagenkarten, Frachtbriefe oder Rangierlisten auf Letter oder A4, zum Ausschneiden und Verteilen.</translation>
+    </message>
+    <message>
+        <source>Car cards come 8 to a page and waybills 4, with dashed lines to cut along; a switch list takes a page or more per job, with a small map of its stops. Each card carries a short id like C-3 or W-2, which the Live Ops lists show too. Letter is picked for feet and inches, A4 otherwise; change it in the print box.</source>
+        <translation>Wagenkarten kommen zu 8 auf eine Seite und Frachtbriefe zu 4, mit gestrichelten Linien zum Schneiden; eine Rangierliste braucht pro Auftrag eine Seite oder mehr, mit einer kleinen Karte ihrer Halte. Jede Karte trägt eine kurze ID wie C-3 oder W-2, die auch die Live-Ops-Listen zeigen. Letter wird für Fuß und Zoll gewählt, sonst A4; du kannst es im Druckfenster ändern.</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>Wagenkarten</translation>
+    </message>
+    <message>
+        <source>A car’s card: its number, short id, type, owner, home, and the waybill in its pocket.</source>
+        <translation>Die Karte eines Wagens: Nummer, kurze ID, Art, Besitzer, Heimat und der Frachtbrief in ihrer Tasche.</translation>
+    </message>
+    <message>
+        <source>Print one for each car, 8 to a page, and slip the car’s waybill into its pocket. The short id (C-3) finds the car in the Cars list.</source>
+        <translation>Druck eine für jeden Wagen, 8 auf eine Seite, und steck den Frachtbrief des Wagens in ihre Tasche. Mit der kurzen ID (C-3) findest du den Wagen in der Wagenliste.</translation>
+    </message>
+    <message>
+        <source>Printed waybills</source>
+        <translation>Gedruckte Frachtbriefe</translation>
+    </message>
+    <message>
+        <source>A printed waybill has up to four legs, each a place, spot and load; the leg the car is on now has a heavy border.</source>
+        <translation>Ein gedruckter Frachtbrief hat bis zu vier Etappen, jede mit Ort, Stellplatz und Ladung; die Etappe, auf der der Wagen gerade ist, hat einen dicken Rahmen.</translation>
+    </message>
+    <message>
+        <source>When a leg is done, turn the waybill in the car card’s pocket so the next leg shows. Via names the yard where the car changes jobs. The short id (W-2) finds it in the Waybills list.</source>
+        <translation>Ist eine Etappe erledigt, dreh den Frachtbrief in der Tasche der Wagenkarte, damit die nächste Etappe zu sehen ist. „Über“ nennt den Bahnhof, in dem der Wagen den Auftrag wechselt. Mit der kurzen ID (W-2) findest du ihn in der Frachtbriefliste.</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>Auf dem Handy</translation>
+    </message>
+    <message>
+        <source>On a phone, each person in a running session’s crew gets their own switch list, kept up to date as cars move.</source>
+        <translation>Auf dem Handy bekommt jede Person der Mannschaft einer laufenden Sitzung ihre eigene Rangierliste, die beim Bewegen der Wagen aktuell bleibt.</translation>
+    </message>
+    <message>
+        <source>Open the layout on the phone, signed in as yourself; people who only view the layout get it too. Tap the bar for each stop’s set-outs and pick-ups: a change shows “updated” and lights up the rows that changed. Show me finds a car on the map.</source>
+        <translation>Öffne das Layout auf dem Handy, mit deinem eigenen Konto angemeldet; wer das Layout nur ansieht, bekommt sie auch. Tipp auf die Leiste, um die Abstell- und Abholaufträge jedes Halts zu sehen: eine Änderung zeigt „aktualisiert“ und hebt die geänderten Zeilen hervor. „Zeig es mir“ findet einen Wagen auf der Karte.</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>Modellzeituhr</translation>
+    </message>
+    <message>
+        <source>A fast clock runs faster than real time, such as four minutes a minute, and shows while the session runs.</source>
+        <translation>Eine Modellzeituhr läuft schneller als die echte Zeit, etwa vier Minuten pro Minute, und wird angezeigt, solange die Sitzung läuft.</translation>
+    </message>
+    <message>
+        <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
+        <translation>Stell ihre Geschwindigkeit und die Startzeit ein, während die Sitzung vorbereitet wird. Sie zählt ab dem Start der Sitzung und hält an, solange die Sitzung pausiert. Sie wird nur angezeigt: nichts in der Sitzung wartet auf sie.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -3936,18 +3996,6 @@
         <translation>Wohin Wagen fahren</translation>
     </message>
     <message>
-        <source>Places are the industries, yards, staging and interchanges along your track. Open this list from Panels.</source>
-        <translation>Orte sind die Industrien, Rangierbahnhöfe, Abstellanlagen und Übergabestellen an deinem Gleis. Öffne die Liste über Bereiche.</translation>
-    </message>
-    <message>
-        <source>Name a place</source>
-        <translation>Einen Ort benennen</translation>
-    </message>
-    <message>
-        <source>Press New place, then click the track where the cars stand. Give it a name and kind, and the cars it takes and sends.</source>
-        <translation>Drück „Neuer Ort“ und klick auf das Gleis, auf dem die Wagen stehen. Gib Name und Art an und welche Wagen er annimmt und abschickt.</translation>
-    </message>
-    <message>
         <source>Spots</source>
         <translation>Stellplätze</translation>
     </message>
@@ -3962,22 +4010,6 @@
     <message>
         <source>Drag a car along the track to move it or uncouple it; one that meets another couples. Click a car for its load.</source>
         <translation>Zieh einen Wagen am Gleis entlang, um ihn zu bewegen oder abzukuppeln; trifft er auf einen anderen, kuppelt er an. Klick einen Wagen an für seine Ladung.</translation>
-    </message>
-    <message>
-        <source>Where each car goes</source>
-        <translation>Wohin jeder Wagen fährt</translation>
-    </message>
-    <message>
-        <source>Open Live Ops from Panels. Make waybills gives every car somewhere to go, and you can change any of them.</source>
-        <translation>Öffne Live Ops unter Fenster. „Frachtbriefe erstellen“ gibt jedem Wagen ein Ziel, und du kannst jeden davon ändern.</translation>
-    </message>
-    <message>
-        <source>Jobs and switch lists</source>
-        <translation>Aufträge und Rangierlisten</translation>
-    </message>
-    <message>
-        <source>A job is one crew&apos;s work: the places it stops at. Its switch list says what to set out and pick up.</source>
-        <translation>Ein Auftrag ist die Arbeit einer Mannschaft: die Orte, an denen sie hält. Die Rangierliste sagt, was abzustellen und abzuholen ist.</translation>
     </message>
     <message>
         <source>Run a session</source>
@@ -4158,6 +4190,34 @@
     <message>
         <source>Checks lists what doesn&apos;t fit: a train too long for its track, a curve too tight. Show me finds the spot.</source>
         <translation>Prüfungen zeigt, was nicht passt: einen zu langen Zug, eine zu enge Kurve. Zeig mir findet die Stelle.</translation>
+    </message>
+    <message>
+        <source>Industries, yards, staging and interchanges. Open Places from Panels, press New place, then click the track.</source>
+        <translation>Industrien, Rangierbahnhöfe, Abstellanlagen und Übergabestellen. Öffne Orte über Fenster, drück „Neuer Ort“ und klick dann auf das Gleis.</translation>
+    </message>
+    <message>
+        <source>Waybills and jobs</source>
+        <translation>Frachtbriefe und Aufträge</translation>
+    </message>
+    <message>
+        <source>Make waybills (Live Ops, in Panels) gives every car somewhere to go. A job&apos;s switch list says what to do.</source>
+        <translation>„Frachtbriefe erstellen“ (Live Ops, unter Fenster) gibt jedem Wagen ein Ziel. Die Rangierliste eines Auftrags sagt, was zu tun ist.</translation>
+    </message>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>Papiere drucken</translation>
+    </message>
+    <message>
+        <source>Print… makes car cards, waybills and switch lists, on Letter or A4, ready to cut apart and hand out.</source>
+        <translation>„Drucken…“ erstellt Wagenkarten, Frachtbriefe und Rangierlisten auf Letter oder A4, fertig zum Ausschneiden und Verteilen.</translation>
+    </message>
+    <message>
+        <source>On a phone</source>
+        <translation>Auf dem Handy</translation>
+    </message>
+    <message>
+        <source>Crews can use their phones instead: each gets their own switch list, kept up to date as cars move.</source>
+        <translation>Mannschaften können stattdessen ihr Handy nutzen: jede Person bekommt ihre eigene Rangierliste, die beim Bewegen der Wagen aktuell bleibt.</translation>
     </message>
 </context>
 <context>
@@ -5283,6 +5343,225 @@
     <message>
         <source>Train &quot;%1&quot;</source>
         <translation>Zug „%1“</translation>
+    </message>
+</context>
+<context>
+    <name>bld::track::Paperwork</name>
+    <message>
+        <source>Loaded</source>
+        <translation>Beladen</translation>
+    </message>
+    <message>
+        <source>Empty</source>
+        <translation>Leer</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>Nahgüterzug</translation>
+    </message>
+    <message>
+        <source>Yard job</source>
+        <translation>Rangierdienst</translation>
+    </message>
+    <message>
+        <source>Through freight</source>
+        <translation>Durchgangsgüterzug</translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation>Hin und zurück</translation>
+    </message>
+    <message>
+        <source>Dispatcher</source>
+        <translation>Fahrdienstleiter</translation>
+    </message>
+    <message>
+        <source>Yardmaster</source>
+        <translation>Rangiermeister</translation>
+    </message>
+    <message>
+        <source>Crew</source>
+        <translation>Mannschaft</translation>
+    </message>
+    <message>
+        <source>A place that was deleted</source>
+        <translation>Ein gelöschter Ort</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>(ohne Namen)</translation>
+    </message>
+    <message>
+        <source>A spot</source>
+        <translation>Ein Stellplatz</translation>
+    </message>
+    <message>
+        <source>A car that was deleted</source>
+        <translation>Ein gelöschter Wagen</translation>
+    </message>
+    <message>
+        <source>A car</source>
+        <translation>Ein Wagen</translation>
+    </message>
+    <message>
+        <source>Type: %1</source>
+        <translation>Art: %1</translation>
+    </message>
+    <message>
+        <source>Owner: %1</source>
+        <translation>Besitzer: %1</translation>
+    </message>
+    <message>
+        <source>Tags: %1</source>
+        <translation>Schlagwörter: %1</translation>
+    </message>
+    <message>
+        <source>Home: %1</source>
+        <translation>Heimat: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <source>No waybill</source>
+        <translation>Kein Frachtbrief</translation>
+    </message>
+    <message>
+        <source>Waybill: %1</source>
+        <translation>Frachtbrief: %1</translation>
+    </message>
+    <message>
+        <source>Leg %1</source>
+        <translation>Etappe %1</translation>
+    </message>
+    <message>
+        <source>Leg %1 · Now</source>
+        <translation>Etappe %1 · Jetzt</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>Nach: %1</translation>
+    </message>
+    <message>
+        <source>Spot: %1</source>
+        <translation>Stellplatz: %1</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>beliebig</translation>
+    </message>
+    <message>
+        <source>Load: %1</source>
+        <translation>Ladung: %1</translation>
+    </message>
+    <message>
+        <source>Via: %1</source>
+        <translation>Über: %1</translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation>Hinweis: %1</translation>
+    </message>
+    <message>
+        <source>For %1 %2</source>
+        <translation>Für %1 %2</translation>
+    </message>
+    <message>
+        <source>Waiting for a car</source>
+        <translation>Wartet auf einen Wagen</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation>Von %1</translation>
+    </message>
+    <message>
+        <source>Set out</source>
+        <translation>Abstellen</translation>
+    </message>
+    <message>
+        <source>Pick up</source>
+        <translation>Abholen</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>A job</source>
+        <translation>Ein Auftrag</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Sitzung</translation>
+    </message>
+    <message>
+        <source>%1 · fast clock from %2 (×%3)</source>
+        <translation>%1 · Modellzeit ab %2 (×%3)</translation>
+    </message>
+    <message>
+        <source>Someone</source>
+        <translation>Jemand</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Crew: nobody yet</source>
+        <translation>Mannschaft: noch niemand</translation>
+    </message>
+    <message>
+        <source>Train</source>
+        <translation>Zug</translation>
+    </message>
+    <message>
+        <source>Any spot</source>
+        <translation>Beliebiger Stellplatz</translation>
+    </message>
+    <message>
+        <source>Nothing to do here.</source>
+        <translation>Hier gibt es nichts zu tun.</translation>
+    </message>
+    <message>
+        <source>Cars in train order: %1</source>
+        <translation>Wagen in Zugreihenfolge: %1</translation>
+    </message>
+    <message>
+        <source>Cars in train order</source>
+        <translation>Wagen in Zugreihenfolge</translation>
+    </message>
+    <message>
+        <source>No train yet: give this job a train on the Jobs tab.</source>
+        <translation>Noch kein Zug: Gib diesem Auftrag im Tab Aufträge einen Zug.</translation>
+    </message>
+    <message>
+        <source>Its train was deleted.</source>
+        <translation>Sein Zug wurde gelöscht.</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>Lok</translation>
+    </message>
+    <message>
+        <source>Its train has no cars yet.</source>
+        <translation>Sein Zug hat noch keine Wagen.</translation>
+    </message>
+    <message>
+        <source>Printed %1 · %2 · page %3 of %4</source>
+        <translation>Gedruckt %1 · %2 · Seite %3 von %4</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2) · paused</source>
+        <translation>Modellzeit %1 (×%2) · pausiert</translation>
+    </message>
+    <message>
+        <source>Fast clock %1 (×%2)</source>
+        <translation>Modellzeit %1 (×%2)</translation>
     </message>
 </context>
 <context>
@@ -6817,6 +7096,14 @@
         <translation>Sitzung</translation>
     </message>
     <message>
+        <source>Print…</source>
+        <translation>Drucken…</translation>
+    </message>
+    <message>
+        <source>Car cards, waybills and switch lists, as a PDF or on paper</source>
+        <translation>Wagenkarten, Frachtbriefe und Rangierlisten, als PDF oder auf Papier</translation>
+    </message>
+    <message>
         <source>Cars go to places: industries, yards, staging and interchanges. There are none on this layout yet.</source>
         <translation>Wagen fahren zu Orten: Industrien, Rangierbahnhöfe, Abstellanlagen und Übergabestellen. Auf dieser Anlage gibt es noch keine.</translation>
     </message>
@@ -7443,6 +7730,34 @@
     <message>
         <source>%1 %2: the session %3</source>
         <translation>%1 %2: Die Sitzung wurde %3</translation>
+    </message>
+    <message>
+        <source>Set the fast clock</source>
+        <translation>Modellzeituhr einstellen</translation>
+    </message>
+    <message>
+        <source>Fast clock</source>
+        <translation>Modellzeituhr</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>×%1 (%1 minutes a minute)</source>
+        <translation>×%1 (%1 Minuten pro Minute)</translation>
+    </message>
+    <message>
+        <source>starts at</source>
+        <translation>beginnt um</translation>
+    </message>
+    <message>
+        <source>Fast clock starts at</source>
+        <translation>Modellzeituhr beginnt um</translation>
+    </message>
+    <message>
+        <source>The layout’s owner or an editor sets the clock.</source>
+        <translation>Der Besitzer des Layouts oder jemand, der es bearbeiten darf, stellt die Uhr.</translation>
     </message>
 </context>
 <context>
@@ -11279,6 +11594,22 @@ Behalte sie als %2, wenn du sie noch in einem anderen Programm öffnest; Datei �
         <translation>Abstell&amp;gleislängen</translation>
     </message>
     <message>
+        <source>Saved the paperwork to %1</source>
+        <translation>Papiere gespeichert unter %1</translation>
+    </message>
+    <message>
+        <source>Sent 1 page to the printer</source>
+        <translation>1 Seite an den Drucker gesendet</translation>
+    </message>
+    <message>
+        <source>Sent %1 pages to the printer</source>
+        <translation>%1 Seiten an den Drucker gesendet</translation>
+    </message>
+    <message>
+        <source>The session’s fast clock, set in Live Ops › Session before the session starts.</source>
+        <translation>Die Modellzeituhr der Sitzung, eingestellt unter Live Ops › Sitzung, bevor die Sitzung beginnt.</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>Eine Sitzung läuft, daher ist das Gleis gesperrt: Der Gastgeber pausiert sie, um das Gleis zu ändern.</translation>
     </message>
@@ -13545,6 +13876,25 @@ Behalte sie als %2, wenn du sie noch in einem anderen Programm öffnest; Datei �
     </message>
 </context>
 <context>
+    <name>bld::ui::Paperwork</name>
+    <message>
+        <source>%1 (continued)</source>
+        <translation>%1 (Fortsetzung)</translation>
+    </message>
+    <message>
+        <source>%1 → %2</source>
+        <translation>%1 → %2</translation>
+    </message>
+    <message>
+        <source>No map: the places it stops at aren’t on the track.</source>
+        <translation>Keine Karte: Die Orte, an denen er hält, liegen nicht am Gleis.</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be written there. Pick another folder.</source>
+        <translation>Das PDF konnte dort nicht geschrieben werden. Wähle einen anderen Ordner.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::PartDifferencesDialog</name>
     <message>
         <source>Parts That Differ</source>
@@ -14131,6 +14481,137 @@ Beide behalten: Die des Layouts kommt unter einer neuen Teilenummer hinzu, und d
     <message>
         <source>%1 cars</source>
         <translation>%1 Wagen</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::PrintPaperworkDialog</name>
+    <message>
+        <source>Print the paperwork</source>
+        <translation>Papiere drucken</translation>
+    </message>
+    <message>
+        <source>Car cards</source>
+        <translation>Wagenkarten</translation>
+    </message>
+    <message>
+        <source>There are no cars on this layout yet.</source>
+        <translation>Auf diesem Layout gibt es noch keine Wagen.</translation>
+    </message>
+    <message>
+        <source>Open Trains</source>
+        <translation>Züge öffnen</translation>
+    </message>
+    <message>
+        <source>Waybills</source>
+        <translation>Frachtbriefe</translation>
+    </message>
+    <message>
+        <source>No waybills yet.</source>
+        <translation>Noch keine Frachtbriefe.</translation>
+    </message>
+    <message>
+        <source>Open Waybills</source>
+        <translation>Frachtbriefe öffnen</translation>
+    </message>
+    <message>
+        <source>Switch lists</source>
+        <translation>Rangierlisten</translation>
+    </message>
+    <message>
+        <source>No jobs yet.</source>
+        <translation>Noch keine Aufträge.</translation>
+    </message>
+    <message>
+        <source>Open Jobs</source>
+        <translation>Aufträge öffnen</translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation>Papier</translation>
+    </message>
+    <message>
+        <source>Letter (8.5 × 11 in)</source>
+        <translation>Letter (8,5 × 11 in)</translation>
+    </message>
+    <message>
+        <source>A4 (210 × 297 mm)</source>
+        <translation>A4 (210 × 297 mm)</translation>
+    </message>
+    <message>
+        <source>Letter, because your units are feet and inches.</source>
+        <translation>Letter, weil deine Einheiten Fuß und Zoll sind.</translation>
+    </message>
+    <message>
+        <source>A4, because your units aren’t feet and inches.</source>
+        <translation>A4, weil deine Einheiten nicht Fuß und Zoll sind.</translation>
+    </message>
+    <message>
+        <source>Change it here for this print.</source>
+        <translation>Hier kannst du es für diesen Druck ändern.</translation>
+    </message>
+    <message>
+        <source>Open the PDF after saving it</source>
+        <translation>Das PDF nach dem Speichern öffnen</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>Drucken…</translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation>Als PDF speichern…</translation>
+    </message>
+    <message>
+        <source>Save the paperwork as a PDF</source>
+        <translation>Die Papiere als PDF speichern</translation>
+    </message>
+    <message>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>1 page</source>
+        <translation>1 Seite</translation>
+    </message>
+    <message>
+        <source>%1 pages</source>
+        <translation>%1 Seiten</translation>
+    </message>
+    <message>
+        <source>1 car, 8 to a page: %1</source>
+        <translation>1 Wagen, 8 pro Seite: %1</translation>
+    </message>
+    <message>
+        <source>%1 cars, 8 to a page: %2</source>
+        <translation>%1 Wagen, 8 pro Seite: %2</translation>
+    </message>
+    <message>
+        <source>1 waybill, 4 to a page: %1</source>
+        <translation>1 Frachtbrief, 4 pro Seite: %1</translation>
+    </message>
+    <message>
+        <source>%1 waybills, 4 to a page: %2</source>
+        <translation>%1 Frachtbriefe, 4 pro Seite: %2</translation>
+    </message>
+    <message>
+        <source>1 job, a page or more each: %1</source>
+        <translation>1 Auftrag, je eine Seite oder mehr: %1</translation>
+    </message>
+    <message>
+        <source>%1 jobs, a page or more each: %2</source>
+        <translation>%1 Aufträge, je eine Seite oder mehr: %2</translation>
+    </message>
+    <message>
+        <source>There is nothing to print yet: add cars, waybills or jobs first.</source>
+        <translation>Es gibt noch nichts zu drucken: Lege zuerst Wagen, Frachtbriefe oder Aufträge an.</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>The printer couldn’t be started. Check that it is on, or save a PDF instead.</source>
+        <translation>Der Drucker konnte nicht gestartet werden. Prüfe, ob er eingeschaltet ist, oder speichere stattdessen ein PDF.</translation>
     </message>
 </context>
 <context>

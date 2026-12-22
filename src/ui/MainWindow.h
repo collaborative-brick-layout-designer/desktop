@@ -83,6 +83,9 @@ public:
     // and silent-fail bugs (e.g. add-layer doing nothing) appear.
     void ensureDocument();
 
+    // What time the fast clock takes as now, ms since the epoch (tests; default: the wall clock).
+    void setOpsClockNow(std::function<double()> now);
+
 protected:
     void closeEvent(QCloseEvent* e) override;
     // Redraws the toolbar's icons when the theme (palette) changes.
@@ -303,6 +306,8 @@ private:
     void refreshPlaces();
     void setupOps();
     void refreshOps();
+    // The fast clock in the status bar while a session runs or stands paused (phase 5 spec 4).
+    void refreshOpsClock();
     void setupOpsSessions(); // (after live_ is made)
     void showModulePlaces(const QString& moduleId);
     // Shows a saved view on this screen only: its sheets, grid and labels,
@@ -326,6 +331,9 @@ private:
     class TrainsPanel* trainsPanel_ = nullptr;
     class PlacesPanel* placesPanel_ = nullptr;
     class LiveOpsPanel* opsPanel_ = nullptr;
+    class QLabel* opsClock_ = nullptr;
+    class QTimer* opsClockTimer_ = nullptr;
+    std::function<double()> opsClockNow_;
     class ViewIndicator* viewIndicator_ = nullptr;
     QString activeViewId_;
     QAction* exportImageAct_ = nullptr;  // File > Export as Image ("More options…")
