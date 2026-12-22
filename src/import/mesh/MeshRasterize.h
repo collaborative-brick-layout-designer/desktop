@@ -51,6 +51,12 @@ struct RasterizeOptions {
     // top-down rather than a flat fill. A line shows only where it lies
     // on the visible surface: not under a brick, faint under a window.
     bool    wireframe = false;
+
+    // The canvas, in mesh stud coords, instead of the layout above: exactly
+    // this area is drawn, whatever sticks out of it is cut off, and it need
+    // not be whole studs, only whole pixels at pxPerStud. For drawing a part
+    // to the size of a picture it already has (src/app/hdrender).
+    std::optional<QRectF> canvasStuds;
 };
 
 struct RasterizeResult {

@@ -54,6 +54,8 @@ Format formatOf(const QString& path) {
     return Format::LDraw;
 }
 
+}  // namespace
+
 import::RasterizeOptions geometryRasterOptions(int pxPerStud) {
     import::RasterizeOptions opt;
     // Rendered at pxPerStud (32 by default, 4x the map's 8) so studs and
@@ -66,6 +68,8 @@ import::RasterizeOptions geometryRasterOptions(int pxPerStud) {
     opt.wireframe = true;
     return opt;
 }
+
+namespace {
 
 void fillFromRaster(PreparedPart& out, const import::RasterizeResult& rast) {
     out.sprite      = rast.image;

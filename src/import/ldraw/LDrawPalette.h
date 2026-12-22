@@ -42,6 +42,9 @@ public:
 
     bool isTransparent(int code) const;
 
+    // Whether the loaded LDConfig has this code (color() falls back when not).
+    bool contains(int code) const { return entries_.contains(code); }
+
     int  size() const { return entries_.size(); }
     bool isEmpty() const { return entries_.isEmpty(); }
 
