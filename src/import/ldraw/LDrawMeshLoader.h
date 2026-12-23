@@ -9,6 +9,8 @@
 #include <QStringList>
 
 #include <memory>
+#include <unordered_map>
+#include <vector>
 
 namespace bld::import {
 
@@ -52,6 +54,10 @@ public:
     const QStringList& errors() const { return errors_; }
     void clearErrors() { errors_.clear(); }
 
+    // True when the parts nest and repeat into more than any real model
+    // holds (a damaged file); what was loaded then isn't whole.
+    bool tooBig() const { return tooBig_; }
+
     // Reset the parsed-file cache. Call after switching libraries.
     void clearCache() { cache_.clear(); }
 
@@ -91,9 +97,17 @@ private:
                      const geom::Mat4& parentXform,
                      int                parentColor);
 
+    // The files being baked, outermost first: one that comes back to
+    // itself is left out instead of going round for ever.
+    std::vector<const ParsedDat*> baking_;
+    std::size_t baked_ = 0;   // subfiles, faces and lines so far, all parts
+    bool tooBig_ = false;
+
     const LDrawLibrary& lib_;
     const LDrawPalette& palette_;
-    QHash<QString, ParsedDat> cache_;  // keyed on absolute path
+    // Keyed on absolute path. unique_ptr: a part stays where it is while
+    // the files it uses are added.
+    std::unordered_map<QString, std::unique_ptr<const ParsedDat>> cache_;
     // Memoised final-mesh cache keyed by (absolute path, top color
     // code). Same part in the same color gets baked once even if a
     // model references it thousands of times.

@@ -39,6 +39,7 @@
 #include <QTest>
 #include <QTemporaryDir>
 
+#include <cstring>
 #include <iostream>
 
 using namespace bld;
@@ -127,6 +128,113 @@ TEST(ImportPipeline, ComposesFromPartsLibraryWithoutLDraw) {
     ASSERT_EQ(part.connections.size(), 2);
     EXPECT_NEAR(part.connections[0].xStuds, -4.0, 1e-6);
     EXPECT_NEAR(part.connections[1].xStuds, 4.0, 1e-6);
+}
+
+// A file without a single part or shape in it says so, with or without an
+// LDraw library.
+TEST(ImportPipeline, AnEmptyModelSaysItIsEmpty) {
+    TrackLibrary track;
+    QTemporaryDir ldraw, models;
+    writeFile(ldraw.filePath(QStringLiteral("LDConfig.ldr")), "0 stub\n");
+    writeFile(ldraw.filePath(QStringLiteral("parts/tt.dat")), "3 16 0 0 0 10 0 0 0 0 10\n");
+    ui::ImportSettings withLibrary;
+    withLibrary.ldrawLibrary = ldraw.path();
+    const QList<QPair<QString, QByteArray>> files{ { QStringLiteral("zero.ldr"), "" },
+                                                   { QStringLiteral("note.ldr"), "0 Just a title\n" },
+                                                   { QStringLiteral("picture.ldr"), QByteArray("\x89PNG\r\n\x1a\n\0\0\0\rIHDR", 16) },
+                                                   { QStringLiteral("other.lxfml"), "<html><body/></html>" } };
+    for (const auto& [name, body] : files) {
+        writeFile(models.filePath(name), body);
+        for (const auto& settings : { ui::ImportSettings{}, withLibrary }) {
+            const auto part = ui::prepareImport(models.filePath(name), settings, track.lib, kInline);
+            EXPECT_FALSE(part.ok());
+            EXPECT_EQ(part.error, QStringLiteral("The model is empty.")) << name.toStdString();
+        }
+    }
+}
+
+// What the person reads for a file that isn't a model: plain words, without
+// the folder it is in or the reader's own terms.
+TEST(ImportPipeline, ADamagedLddFileSaysSoInPlainWords) {
+    TrackLibrary track;
+    QTemporaryDir models;
+    const auto say = [&](const char* name, const QByteArray& body) {
+        const QString path = models.filePath(QString::fromLatin1(name));
+        if (!body.isNull()) writeFile(path, body);
+        const auto part = ui::prepareImport(path, {}, track.lib, kInline);
+        EXPECT_FALSE(part.ok()) << name;
+        EXPECT_FALSE(part.error.contains(models.path())) << part.error.toStdString();
+        return part.error;
+    };
+    const QString damaged = QStringLiteral("This isn't an LDD model, or the file is damaged.");
+    EXPECT_TRUE(say("empty.lxfml", "").contains(damaged));
+    EXPECT_TRUE(say("cut.lxfml", "<LXFML><Bricks><Brick designID=\"3001\">").contains(damaged));
+    EXPECT_TRUE(say("text.lxf", "not a zip").contains(damaged));
+    EXPECT_EQ(say("gone.lxf", QByteArray()), QStringLiteral("The file isn't there any more."));
+}
+
+// Numbers no model has: the parts are there, but nothing can be drawn.
+TEST(ImportPipeline, AModelWithImpossiblePlacesSaysItIsDamaged) {
+    TrackLibrary track;
+    QTemporaryDir ldraw, models;
+    writeFile(ldraw.filePath(QStringLiteral("LDConfig.ldr")), "0 stub\n");
+    writeFile(ldraw.filePath(QStringLiteral("parts/tt.dat")), "3 16 0 0 0 10 0 0 0 0 10\n");
+    ui::ImportSettings settings;
+    settings.ldrawLibrary = ldraw.path();
+    for (const char* x : { "nan", "1e30" }) {
+        const QString path = models.filePath(QStringLiteral("far.ldr"));
+        writeFile(path, QByteArray("1 4 0 0 0 1 0 0 0 1 0 0 0 1 tt.dat\n1 4 ") + x + " 0 0 1 0 0 0 1 0 0 0 1 tt.dat\n");
+        const auto part = ui::prepareImport(path, settings, track.lib, kInline);
+        EXPECT_FALSE(part.ok());
+        EXPECT_TRUE(part.error.contains(QStringLiteral("its file is damaged"))) << part.error.toStdString();
+    }
+}
+
+// The same for LDD's shapes: a heavy one many times over.
+TEST(ImportPipeline, AnLddModelTooBigToDrawSaysSo) {
+    TrackLibrary track;
+    QTemporaryDir ldd, models;
+    writeFile(ldd.filePath(QStringLiteral("db/Materials.xml")), "<Materials><Material MatID=\"21\" Red=\"200\" Green=\"0\" Blue=\"0\"/></Materials>");
+    const quint32 kFaces = 50000;
+    QByteArray g("10GB", 4);
+    const auto u32 = [&g](quint32 v) { for (int i = 0; i < 4; ++i) g.append(static_cast<char>(v >> (8 * i))); };
+    const auto f32 = [&u32](float v) { quint32 raw = 0; std::memcpy(&raw, &v, 4); u32(raw); };
+    u32(3);
+    u32(kFaces * 3);
+    u32(0);
+    for (const float v : { 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 0.f, 0.f }) f32(v);  // three points
+    for (int i = 0; i < 3; ++i) { f32(0); f32(1); f32(0); }                         // facing up
+    for (quint32 i = 0; i < kFaces; ++i) { u32(0); u32(1); u32(2); }
+    writeFile(ldd.filePath(QStringLiteral("db/Primitives/LOD0/3001.g")), g);
+    const QByteArray brick = "<Brick designID=\"3001\"><Part designID=\"3001\" materials=\"21\"><Bone transformation=\"1,0,0,0,1,0,0,0,1,0,0,0\"/></Part></Brick>";
+    ui::ImportSettings settings;
+    settings.lddPath = ldd.path();
+    const QString path = models.filePath(QStringLiteral("m.lxfml"));
+    writeFile(path, "<LXFML><Bricks>" + brick.repeated(2) + "</Bricks></LXFML>");
+    const auto two = ui::prepareImport(path, settings, track.lib, kInline);
+    ASSERT_TRUE(two.ok()) << two.error.toStdString();
+    EXPECT_EQ(two.stats.lddRendered, 2);
+    // (2,000 of them: a hundred million faces.)
+    writeFile(path, "<LXFML><Bricks>" + brick.repeated(2000) + "</Bricks></LXFML>");
+    const auto many = ui::prepareImport(path, settings, track.lib, kInline);
+    EXPECT_FALSE(many.ok());
+    EXPECT_TRUE(many.error.contains(QStringLiteral("too big"))) << many.error.toStdString();
+}
+
+// One heavy part placed a thousand times over is refused before any memory
+// is taken for it.
+TEST(ImportPipeline, AModelTooBigToDrawSaysSo) {
+    TrackLibrary track;
+    QTemporaryDir ldraw, models;
+    writeFile(ldraw.filePath(QStringLiteral("LDConfig.ldr")), "0 stub\n");
+    writeFile(ldraw.filePath(QStringLiteral("parts/heavy.dat")), QByteArray("3 16 0 0 0 10 0 0 0 0 10\n").repeated(20000));
+    const QString path = models.filePath(QStringLiteral("heavy.ldr"));
+    writeFile(path, QByteArray("1 4 0 0 0 1 0 0 0 1 0 0 0 1 heavy.dat\n").repeated(5000));
+    ui::ImportSettings settings;
+    settings.ldrawLibrary = ldraw.path();
+    const auto part = ui::prepareImport(path, settings, track.lib, kInline);
+    EXPECT_FALSE(part.ok());
+    EXPECT_TRUE(part.error.contains(QStringLiteral("too big"))) << part.error.toStdString();
 }
 
 TEST(ImportPipeline, UnknownPartsReportAnError) {

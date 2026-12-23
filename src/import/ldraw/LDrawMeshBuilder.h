@@ -33,6 +33,7 @@ struct BakedModel {
     QStringList   errors;
     int           resolvedRefs   = 0;
     int           unresolvedRefs = 0;
+    bool          tooBig = false;  // more than can be drawn: no mesh
 };
 
 BakedModel bakeMeshFromLDraw(const LDrawReadResult& src,

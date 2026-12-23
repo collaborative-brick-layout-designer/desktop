@@ -5,9 +5,11 @@
 #include "../../core/Map.h"
 #include "../../parts/BrickPlacement.h"
 #include "../../parts/PartsLibrary.h"
+#include "LDrawColors.h"
 #include "LDrawLibrary.h"
 #include "LDrawMeshLoader.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QHash>
 #include <QRegularExpression>
@@ -25,6 +27,9 @@ namespace bld::import {
 namespace {
 
 constexpr double kLduPerStud = 20.0;
+
+// lupdate reads the context from Q_DECLARE_TR_FUNCTIONS; call Text::tr().
+struct Text { Q_DECLARE_TR_FUNCTIONS(bld::import::LDrawReader) };
 
 // Extract rotation around Y axis (up) from the 3x3 matrix. For flat layouts
 // this is the dominant rotation; tilted parts will approximate here.
@@ -95,7 +100,9 @@ public:
             const QString key = ref.filename.trimmed().toLower();
             const auto sub = blocks_.find(key);
             if (sub != blocks_.end() && !stack.contains(key)) {
-                if (depth >= kMaxSubmodelDepth) return false;
+                // Submodels count too: ones that place nothing but each other
+                // add up without ever adding a part.
+                if (depth >= kMaxSubmodelDepth || ++items_ > kMaxFlattenedItems) return false;
                 stack << key;
                 const bool ok = add(sub->second, at.then(ref), depth + 1, stack);
                 stack.removeLast();
@@ -203,7 +210,7 @@ LDrawReadResult readLDraw(const QString& path) {
             if (parts.size() < 15) continue;
 
             LDrawPartRef p;
-            p.colorCode = parts[1].toInt();
+            p.colorCode = parseLDrawColor(parts[1]).value_or(0);
             p.x = parts[2].toDouble();
             p.y = parts[3].toDouble();
             p.z = parts[4].toDouble();
@@ -224,7 +231,7 @@ LDrawReadResult readLDraw(const QString& path) {
             if (parts.size() < 2 + 3 * nVerts) continue;
             LDrawPrimitive p;
             p.kind = code;
-            p.colorCode = parts[1].toInt();
+            p.colorCode = parseLDrawColor(parts[1]).value_or(0);
             for (int i = 0; i < nVerts; ++i) {
                 p.v[i][0] = parts[2 + i * 3 + 0].toDouble();
                 p.v[i][1] = parts[2 + i * 3 + 1].toDouble();
@@ -244,14 +251,14 @@ LDrawReadResult readLDraw(const QString& path) {
     QStringList stack;
     Flattener flat(blocks, r);
     if (!flat.add(single, Placement(), 0, stack)) {
-        r.error = QStringLiteral("The model is too large or its submodels nest too deeply.");
+        r.error = Text::tr("The model is too big, or its submodels are nested too deeply.");
         return r;
     }
     stack << mainKey;
     if (!flat.add(*main, Placement(), 0, stack)) {
         r.parts.clear();
         r.primitives.clear();
-        r.error = QStringLiteral("The model is too large or its submodels nest too deeply.");
+        r.error = Text::tr("The model is too big, or its submodels are nested too deeply.");
         return r;
     }
     r.ok = true;
@@ -322,27 +329,29 @@ QString resolvePartKey(const LDrawPartRef& ref, const QString& partNumber, int c
     return {};
 }
 
-struct GeometryCentre {
-    QPointF centre;  // top-down, BlueBrick frame (y = -z), LDU
-    double  size;    // larger side of the part's footprint, LDU
+// The middle of a part's own top-down bounding box.
+struct PartCentre {
+    double x, z;  // in the part, LDU
+    double size;  // larger side of its footprint, LDU
 };
 
-// Centre of the part's own top-down bounding box, placed by `ref`.
-std::optional<GeometryCentre> geometryCentre(const LDrawPartRef& ref, LDrawMeshLoader& loader) {
-    const geom::Mesh mesh = loader.loadPart(ref.filename, ref.colorCode);
-    if (mesh.tris.empty()) return std::nullopt;
+std::optional<PartCentre> partCentre(const LDrawPartRef& ref, LDrawMeshLoader& loader) {
+    const auto mesh = loader.loadPartShared(ref.filename, ref.colorCode);
+    if (!mesh || mesh->tris.empty()) return std::nullopt;
     double xmin = 1e300, xmax = -1e300, zmin = 1e300, zmax = -1e300;
-    for (const auto& t : mesh.tris) {
+    for (const auto& t : mesh->tris) {
         for (const auto& v : t.v) {
             xmin = std::min(xmin, v.x); xmax = std::max(xmax, v.x);
             zmin = std::min(zmin, v.z); zmax = std::max(zmax, v.z);
         }
     }
-    const double cx = (xmin + xmax) / 2.0, cz = (zmin + zmax) / 2.0;
-    // Local (x, 0, z) through the ref's rotation + translation.
-    const double wx = ref.m[0] * cx + ref.m[2] * cz + ref.x;
-    const double wz = ref.m[6] * cx + ref.m[8] * cz + ref.z;
-    return GeometryCentre{ QPointF(wx, -wz), std::max(xmax - xmin, zmax - zmin) };
+    return PartCentre{ (xmin + xmax) / 2.0, (zmin + zmax) / 2.0, std::max(xmax - xmin, zmax - zmin) };
+}
+
+// Where `ref` puts it: (x, 0, z) through its rotation and place, in
+// BlueBrick's top-down frame (y = -z), LDU.
+QPointF placedCentre(const LDrawPartRef& ref, const PartCentre& c) {
+    return { ref.m[0] * c.x + ref.m[2] * c.z + ref.x, -(ref.m[6] * c.x + ref.m[8] * c.z + ref.z) };
 }
 
 }  // namespace
@@ -359,6 +368,9 @@ std::unique_ptr<core::Map> toBlueBrickMap(const LDrawReadResult& src,
     layer->guid = core::newBbmId();
     layer->name = QStringLiteral("Imported");
 
+    // Every part of a model again and again: looked up once.
+    QHash<QPair<QString, int>, QString> keys;
+    QHash<QString, std::optional<PartCentre>> centres;
     for (const auto& ref : src.parts) {
         core::Brick b;
         b.guid = core::newBbmId();
@@ -390,7 +402,10 @@ std::unique_ptr<core::Map> toBlueBrickMap(const LDrawReadResult& src,
             }
         }
         if (lib && !src.lddAxes) {
-            const QString key = resolvePartKey(ref, pn, ref.colorCode, *lib, ldraw);
+            const QPair<QString, int> part{ ref.filename + QLatin1Char('\n') + ref.aliases.join(QLatin1Char('\n')), ref.colorCode };
+            const auto known = keys.constFind(part);
+            const QString key = known != keys.cend() ? *known : resolvePartKey(ref, pn, ref.colorCode, *lib, ldraw);
+            if (known == keys.cend()) keys.insert(part, key);
             if (!key.isEmpty()) {
                 const auto meta = lib->metadata(key);
                 b.partNumber = meta->colorCode.isEmpty()
@@ -406,9 +421,12 @@ std::unique_ptr<core::Map> toBlueBrickMap(const LDrawReadResult& src,
                     y += -t.x() * s + t.y() * c;
                 }
                 if (geometry) {
-                    if (const auto g = geometryCentre(ref, *geometry)) {
-                        const double dist = std::hypot(g->centre.x() - x, g->centre.y() - y);
-                        if (dist > 0.25 * g->size) { x = g->centre.x(); y = g->centre.y(); }
+                    auto own = centres.constFind(ref.filename);
+                    if (own == centres.cend()) own = centres.insert(ref.filename, partCentre(ref, *geometry));
+                    if (own->has_value()) {
+                        const QPointF centre = placedCentre(ref, **own);
+                        const double dist = std::hypot(centre.x() - x, centre.y() - y);
+                        if (dist > 0.25 * (*own)->size) { x = centre.x(); y = centre.y(); }
                     }
                 }
             }

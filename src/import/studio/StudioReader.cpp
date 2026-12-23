@@ -1,6 +1,7 @@
 #include "StudioReader.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -8,6 +9,7 @@
 #include <QString>
 #include <QTemporaryDir>
 
+#include <algorithm>
 #include <memory>
 
 #include "../zip/SafeZip.h"
@@ -19,28 +21,32 @@ namespace {
 // Limits for untrusted archives. A big set's model.ldr is under a megabyte;
 // the cap leaves room for the model2.ldr fallback (72 MB in LEGO 70620).
 constexpr qint64 kMaxModelBytes = qint64(128) << 20;
+constexpr qint64 kMaxModelsTotal = 2 * kMaxModelBytes;  // every .ldr looked at
 constexpr qint64 kMaxCustomPartBytes = qint64(64) << 20;
 constexpr qint64 kMaxCustomPartsTotal = qint64(512) << 20;
 constexpr int kMaxCustomParts = 5000;
 
-QString friendly(SafeZip::ReadError why, const QString& entry) {
+// lupdate reads the context from Q_DECLARE_TR_FUNCTIONS; call Text::tr().
+struct Text { Q_DECLARE_TR_FUNCTIONS(bld::import::StudioReader) };
+
+QString friendly(SafeZip::ReadError why) {
     switch (why) {
     case SafeZip::ReadError::AesEncrypted:
-        return QStringLiteral("This Studio file is locked with a password (AES encryption), so it can't be opened. "
-                              "Save it again in Studio without a password and import that copy.");
+        return Text::tr("This Studio file is locked with a password, so it can't be opened. "
+                        "Save it again in Studio without a password and import that copy.");
     case SafeZip::ReadError::WrongPassword:
-        return QStringLiteral("This Studio file is encrypted in a way we don't recognise. "
-                              "Open it in a current version of Studio, save it again and import that copy.");
+        return Text::tr("This Studio file is encrypted in a way the app doesn't recognize. "
+                        "Open it in a current version of Studio, save it again and import that copy.");
     case SafeZip::ReadError::TooBig:
-        return QStringLiteral("The model in this Studio file (%1) is too large to import.").arg(entry);
+        return Text::tr("The model in this Studio file is too big to import.");
     case SafeZip::ReadError::Unsupported:
-        return QStringLiteral("This Studio file uses a compression method we can't read (%1). "
-                              "Save it again in Studio and import that copy.").arg(entry);
+        return Text::tr("This Studio file is packed in a way the app can't read. "
+                        "Save it again in Studio and import that copy.");
     case SafeZip::ReadError::Damaged:
     case SafeZip::ReadError::None:
         break;
     }
-    return QStringLiteral("The model in this Studio file is damaged (%1 failed its check).").arg(entry);
+    return Text::tr("The model in this Studio file is damaged.");
 }
 
 // The entry holding the model: model.ldr at the root (any case), else any
@@ -69,9 +75,13 @@ QByteArray cutAtNul(QByteArray data) {
 
 bool hasContent(const QByteArray& ldr) {
     // Anything beyond comments: a reference or geometry line.
-    for (const QByteArray& line : ldr.split('\n')) {
-        const QByteArray t = line.trimmed();
-        if (!t.isEmpty() && t.at(0) >= '1' && t.at(0) <= '5') return true;
+    bool lineStart = true;
+    for (const char c : ldr) {
+        if (c == '\n') lineStart = true;
+        else if (lineStart && !(c == ' ' || (c >= '\t' && c <= '\r'))) {
+            if (c >= '1' && c <= '5') return true;
+            lineStart = false;
+        }
     }
     return false;
 }
@@ -102,25 +112,27 @@ LDrawReadResult readStudioIo(const QString& path) {
     LDrawReadResult out;
     QFileInfo fi(path);
     if (!fi.exists() || !fi.isFile()) {
-        out.error = QStringLiteral("File not found: %1").arg(path);
+        out.error = Text::tr("The file isn't there any more.");
         return out;
     }
     const auto zip = SafeZip::open(path, studioPasswords());
     if (!zip) {
-        out.error = QStringLiteral("This isn't a Studio model, or the file is damaged: "
-                                   "Studio .io files are ZIP archives and this one can't be opened.");
+        out.error = Text::tr("This isn't a Studio model, or the file is damaged.");
         return out;
     }
 
     QByteArray ldr;
     SafeZip::ReadError firstError = SafeZip::ReadError::None;
-    QString firstEntry;
+    qint64 looked = 0;
     const auto candidates = modelCandidates(*zip);
     for (const SafeZip::Entry* entry : candidates) {
         SafeZip::ReadError why = SafeZip::ReadError::None;
-        auto data = zip->read(*entry, kMaxModelBytes, &why);
+        // A damaged file can list thousands of empty models.
+        const qint64 room = std::min(kMaxModelBytes, kMaxModelsTotal - looked);
+        auto data = zip->read(*entry, room, &why);
+        looked += std::min(entry->size, room);
         if (!data) {
-            if (firstError == SafeZip::ReadError::None) { firstError = why; firstEntry = entry->name; }
+            if (firstError == SafeZip::ReadError::None) firstError = why;
             // Every entry of an AES file is AES; no point trying the rest.
             if (why == SafeZip::ReadError::AesEncrypted || why == SafeZip::ReadError::WrongPassword) break;
             continue;
@@ -129,18 +141,17 @@ LDrawReadResult readStudioIo(const QString& path) {
         if (hasContent(text)) { ldr = std::move(text); break; }
     }
     if (ldr.isEmpty()) {
-        if (firstError != SafeZip::ReadError::None) out.error = friendly(firstError, firstEntry);
+        if (firstError != SafeZip::ReadError::None) out.error = friendly(firstError);
         else if (candidates.isEmpty())
-            out.error = QStringLiteral("This Studio file has no model in it (model.ldr is missing).");
+            out.error = Text::tr("This Studio file has no model in it.");
         else
-            out.error = QStringLiteral("The model in this Studio file is empty.");
+            out.error = Text::tr("The model in this Studio file is empty.");
         return out;
     }
 
     auto dir = std::make_shared<QTemporaryDir>(QDir::tempPath() + QStringLiteral("/bld-studio-XXXXXX"));
     if (!dir->isValid()) {
-        out.error = QStringLiteral("Can't unpack the Studio file: no room in the temporary folder (%1).")
-                        .arg(dir->errorString());
+        out.error = Text::tr("The Studio file couldn't be unpacked: %1").arg(dir->errorString());
         return out;
     }
 
@@ -154,7 +165,7 @@ LDrawReadResult readStudioIo(const QString& path) {
         const QString name = customPartName(e);
         if (name.isEmpty()) continue;
         if (++customParts > kMaxCustomParts || customBytes + e.size > kMaxCustomPartsTotal) {
-            out.warnings << QStringLiteral("This Studio file has more custom parts than we unpack; some may be missing.");
+            out.warnings << Text::tr("This Studio file has more custom parts than the app unpacks, so some may be missing.");
             break;
         }
         auto data = zip->read(e, kMaxCustomPartBytes);
@@ -162,12 +173,12 @@ LDrawReadResult readStudioIo(const QString& path) {
         customBytes += data->size();
         QFile f(QDir(partsDir).filePath(name));
         if (!f.open(QIODevice::WriteOnly) || f.write(*data) != data->size()) {
-            out.error = QStringLiteral("Can't unpack the Studio file's custom parts: %1").arg(f.errorString());
+            out.error = Text::tr("The Studio file couldn't be unpacked: %1").arg(f.errorString());
             return out;
         }
     }
     if (!unreadable.isEmpty())
-        out.warnings << QStringLiteral("Some custom parts in this Studio file couldn't be unpacked and won't show: %1")
+        out.warnings << Text::tr("Some custom parts in this Studio file couldn't be unpacked, so they're left out: %1")
                             .arg(unreadable.join(QStringLiteral(", ")));
 
     // The model goes through readLDraw() so it shares every line handler.
@@ -175,14 +186,14 @@ LDrawReadResult readStudioIo(const QString& path) {
     {
         QFile tmp(modelPath);
         if (!tmp.open(QIODevice::WriteOnly) || tmp.write(ldr) != ldr.size()) {
-            out.error = QStringLiteral("Can't unpack the Studio file: %1").arg(tmp.errorString());
+            out.error = Text::tr("The Studio file couldn't be unpacked: %1").arg(tmp.errorString());
             return out;
         }
     }
     LDrawReadResult nested = readLDraw(modelPath);
     QFile::remove(modelPath);
     if (!nested.ok) {
-        if (nested.error.isEmpty()) nested.error = QStringLiteral("The model in this Studio file can't be read.");
+        if (nested.error.isEmpty()) nested.error = Text::tr("The model in this Studio file is damaged.");
         return nested;
     }
     nested.warnings = out.warnings + nested.warnings;

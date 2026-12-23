@@ -99,3 +99,30 @@ TEST(LDrawReader, EmptyFileReturnsOkWithNoParts) {
     EXPECT_TRUE(r.ok);
     EXPECT_TRUE(r.parts.empty());
 }
+
+TEST(LDrawReader, ColorsWrittenOutKeepTheirValue) {
+    QTemporaryDir dir;
+    const auto r = import::readLDraw(writeTempLDraw(dir, "0 x\n1 0x2FF8000 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n"
+                                                         "3 0x3112233 0 0 0 10 0 0 0 0 10\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n"));
+    ASSERT_TRUE(r.ok);
+    ASSERT_EQ(r.parts.size(), 2u);
+    EXPECT_EQ(r.parts[0].colorCode, 0x2FF8000);
+    EXPECT_EQ(r.parts[1].colorCode, 4);
+    ASSERT_EQ(r.primitives.size(), 1u);
+    EXPECT_EQ(r.primitives[0].colorCode, 0x3112233);
+}
+
+// Submodels that place each other twice, thirty deep, and hold no part:
+// 2^30 steps to find nothing.
+TEST(LDrawReader, SubmodelsThatOnlyPlaceEachOtherAreRefused) {
+    QString body;
+    for (int i = 0; i < 30; ++i) {
+        const QString use = QStringLiteral("1 16 0 0 0 1 0 0 0 1 0 0 0 1 m%1.ldr\n").arg(i + 1);
+        body += QStringLiteral("0 FILE m%1.ldr\n").arg(i) + use + use;
+    }
+    body += QStringLiteral("0 FILE m30.ldr\n0 nothing\n");
+    QTemporaryDir dir;
+    const auto r = import::readLDraw(writeTempLDraw(dir, body, "nest.mpd"));
+    EXPECT_FALSE(r.ok);
+    EXPECT_FALSE(r.error.isEmpty());
+}

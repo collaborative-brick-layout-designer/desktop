@@ -223,6 +223,18 @@ private:
     }
 
     void parseMeta(const QString& line, const QStringList& t, int i) {
+        // "0 MLCAD HIDE 0 ...": a hidden comment, read as if it weren't.
+        bool hidden = false;
+        while (t.value(i) == QLatin1String("MLCAD") && t.value(i + 1) == QLatin1String("HIDE")
+               && t.value(i + 2) == QLatin1String("0")) {
+            hidden = true;
+            i += 3;
+        }
+        readMeta(line, t, i);
+        if (hidden && layer_) layer_->visible = false;
+    }
+
+    void readMeta(const QString& line, const QStringList& t, int i) {
         if (i >= t.size()) return;
         const QString& key = t[i];
         if (key.startsWith(QStringLiteral("Author"))) {
@@ -241,8 +253,7 @@ private:
             else map_->comment += line.mid(5) + QLatin1Char('\n');
         } else if (key == QLatin1String("MLCAD")) {
             if (t.value(i + 1) == QLatin1String("HIDE")) {
-                if (t.value(i + 2) == QLatin1String("0")) parseMeta(line, t, i + 3);
-                else if (t.value(i + 2) == QLatin1String("1")) parseBrick(t, i + 3);
+                if (t.value(i + 2) == QLatin1String("1")) parseBrick(t, i + 3);
                 if (layer_) layer_->visible = false;
             } else if (t.value(i + 1) == QLatin1String("BTG") && t.size() > 3) {
                 pendingGroup_ = groupNamed(line.mid(line.indexOf(t[3])).trimmed()).guid;

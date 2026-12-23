@@ -112,6 +112,11 @@ PreparedPart fromLDrawGeometry(PreparedPart out, const import::LDrawReadResult& 
     out.warnings = friendlyImportWarnings(read.warnings + baked.errors, false);
     out.stats.ldrawResolved = baked.resolvedRefs;
     out.stats.unresolved    = baked.unresolvedRefs;
+    // Parts there are, but no picture: numbers no model has (a damaged file).
+    if (baked.tooBig || (!baked.mesh.tris.empty() && rast.image.isNull())) {
+        out.error = Text::tr("This model is too big to draw, or its file is damaged.");
+        return out;
+    }
     if (baked.mesh.tris.empty() || rast.image.isNull()) {
         out.error = Text::tr("The LDraw library at %1 has no geometry for any part in this model.")
                         .arg(settings.ldrawLibrary);
@@ -216,6 +221,10 @@ PreparedPart fromLDDGeometry(PreparedPart out, const import::LDrawReadResult& re
     out.warnings = friendlyImportWarnings(baked.errors, true);
     out.stats.lddRendered = baked.rendered;
     out.stats.unresolved  = baked.skipped;
+    if (baked.tooBig || (!baked.mesh.tris.empty() && rast.image.isNull())) {
+        out.error = Text::tr("This model is too big to draw, or its file is damaged.");
+        return out;
+    }
     if (baked.mesh.tris.empty() || rast.image.isNull()) {
         out.error = Text::tr("LDD's brick database (%1) has no geometry for this model.").arg(assets.source());
         return out;
@@ -249,7 +258,7 @@ PreparedPart fromLDDGeometry(PreparedPart out, const import::LDrawReadResult& re
 
 QStringList friendlyImportWarnings(const QStringList& raw, bool fromLdd) {
     static const QRegularExpression missing(QStringLiteral("^Unresolved (?:part|subfile) (.+)$"));
-    static const QRegularExpression noGeometry(QStringLiteral("^missing \\.g for designID (.+)$"));
+    static const QRegularExpression noGeometry(QStringLiteral("^(?:missing \\.g for designID|bad \\.g for) ([^:]+)(?::.*)?$"));
     static const QRegularExpression cantOpen(QStringLiteral("^Could not open (.+)$"));
     QStringList order; // missing parts, first seen first
     QHash<QString, int> times;
@@ -347,11 +356,19 @@ PreparedPart prepareImport(const QString& path, const ImportSettings& settings,
                   : format == Format::LDD    ? Text::tr("LDD import")
                                              : Text::tr("LDraw import");
 
+    if (!QFileInfo::exists(path)) {
+        out.error = Text::tr("The file isn't there any more.");
+        return out;
+    }
     import::LDrawReadResult read = format == Format::Studio ? import::readStudioIo(path)
                                  : format == Format::LDD    ? import::readLDD(path)
                                                             : import::readLDraw(path);
     if (!read.ok) {
         out.error = Text::tr("Could not read %1: %2").arg(QFileInfo(path).fileName(), read.error);
+        return out;
+    }
+    if (read.parts.empty() && read.primitives.empty()) {
+        out.error = Text::tr("The model is empty.");
         return out;
     }
     out.title = read.title.trimmed();

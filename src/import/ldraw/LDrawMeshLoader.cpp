@@ -1,9 +1,13 @@
 #include "LDrawMeshLoader.h"
 
+#include "LDrawColors.h"
+
 #include <QFile>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QTextStream>
+
+#include <algorithm>
 
 namespace bld::import {
 
@@ -29,9 +33,7 @@ LDrawMeshLoader::LDrawMeshLoader(const LDrawLibrary& library, const LDrawPalette
     : lib_(library), palette_(palette) {}
 
 const LDrawMeshLoader::ParsedDat* LDrawMeshLoader::parse(const QString& absolutePath) {
-    if (auto it = cache_.constFind(absolutePath); it != cache_.constEnd()) {
-        return &it.value();
-    }
+    if (const auto it = cache_.find(absolutePath); it != cache_.end()) return it->second.get();
     QFile f(absolutePath);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         errors_.append(QStringLiteral("Could not open %1").arg(absolutePath));
@@ -54,13 +56,12 @@ const LDrawMeshLoader::ParsedDat* LDrawMeshLoader::parse(const QString& absolute
             case 1: {
                 // 1 <c> x y z a b c d e f g h i <file...>
                 if (toks.size() < 15) continue;
-                bool colorOk = false;
-                const int color = toks[1].toInt(&colorOk);
-                if (!colorOk) continue;
+                const auto color = parseLDrawColor(toks[1]);
+                if (!color) continue;
                 auto vals = readDoubles(toks, 2, 12);
                 if (!vals) continue;
                 ParsedDat::SubRef ref;
-                ref.color = color;
+                ref.color = *color;
                 // Filename can have spaces / a path prefix; rejoin from
                 // index 14 to end.
                 ref.child = toks.mid(14).join(QChar(' ')).trimmed();
@@ -75,13 +76,12 @@ const LDrawMeshLoader::ParsedDat* LDrawMeshLoader::parse(const QString& absolute
             case 3: {
                 // 3 <c> x1 y1 z1 x2 y2 z2 x3 y3 z3
                 if (toks.size() < 11) continue;
-                bool colorOk = false;
-                const int color = toks[1].toInt(&colorOk);
-                if (!colorOk) continue;
+                const auto color = parseLDrawColor(toks[1]);
+                if (!color) continue;
                 auto vals = readDoubles(toks, 2, 9);
                 if (!vals) continue;
                 ParsedDat::RawTri rt;
-                rt.color = color;
+                rt.color = *color;
                 rt.v[0] = { (*vals)[0], (*vals)[1], (*vals)[2] };
                 rt.v[1] = { (*vals)[3], (*vals)[4], (*vals)[5] };
                 rt.v[2] = { (*vals)[6], (*vals)[7], (*vals)[8] };
@@ -92,9 +92,8 @@ const LDrawMeshLoader::ParsedDat* LDrawMeshLoader::parse(const QString& absolute
                 // 4 <c> v0 v1 v2 v3 — split into triangles (0,1,2) and
                 // (0,2,3). Same color for both halves.
                 if (toks.size() < 14) continue;
-                bool colorOk = false;
-                const int color = toks[1].toInt(&colorOk);
-                if (!colorOk) continue;
+                const auto color = parseLDrawColor(toks[1]);
+                if (!color) continue;
                 auto vals = readDoubles(toks, 2, 12);
                 if (!vals) continue;
                 geom::Vec3 p[4] = {
@@ -103,8 +102,8 @@ const LDrawMeshLoader::ParsedDat* LDrawMeshLoader::parse(const QString& absolute
                     { (*vals)[6],  (*vals)[7],  (*vals)[8] },
                     { (*vals)[9],  (*vals)[10], (*vals)[11] },
                 };
-                ParsedDat::RawTri t1{ color, { p[0], p[1], p[2] } };
-                ParsedDat::RawTri t2{ color, { p[0], p[2], p[3] } };
+                ParsedDat::RawTri t1{ *color, { p[0], p[1], p[2] } };
+                ParsedDat::RawTri t2{ *color, { p[0], p[2], p[3] } };
                 parsed.primitives.push_back(t1);
                 parsed.primitives.push_back(t2);
                 break;
@@ -112,13 +111,12 @@ const LDrawMeshLoader::ParsedDat* LDrawMeshLoader::parse(const QString& absolute
             case 2: {
                 // 2 <c> x1 y1 z1 x2 y2 z2 — a wireframe edge.
                 if (toks.size() < 8) continue;
-                bool colorOk = false;
-                const int color = toks[1].toInt(&colorOk);
-                if (!colorOk) continue;
+                const auto color = parseLDrawColor(toks[1]);
+                if (!color) continue;
                 auto vals = readDoubles(toks, 2, 6);
                 if (!vals) continue;
                 ParsedDat::RawEdge re;
-                re.color = color;
+                re.color = *color;
                 re.v[0] = { (*vals)[0], (*vals)[1], (*vals)[2] };
                 re.v[1] = { (*vals)[3], (*vals)[4], (*vals)[5] };
                 parsed.edges.push_back(re);
@@ -129,14 +127,23 @@ const LDrawMeshLoader::ParsedDat* LDrawMeshLoader::parse(const QString& absolute
             default: break;
         }
     }
-    auto inserted = cache_.insert(absolutePath, std::move(parsed));
-    return &inserted.value();
+    return cache_.emplace(absolutePath, std::make_unique<const ParsedDat>(std::move(parsed))).first->second.get();
 }
 
 void LDrawMeshLoader::appendBaked(geom::Mesh& out,
                                    const ParsedDat& dat,
                                    const geom::Mat4& parentXform,
                                    int parentColor) {
+    // A damaged file can nest and repeat its subfiles without end. The
+    // biggest sets bake a few million faces, a dozen files deep.
+    constexpr std::size_t kMaxDepth = 64;
+    constexpr std::size_t kMaxBaked = 40'000'000;
+    // A file costs more than a face, even an empty one.
+    baked_ += 20 + dat.primitives.size() + dat.edges.size();
+    if (baked_ > kMaxBaked || baking_.size() >= kMaxDepth) tooBig_ = true;
+    if (tooBig_) return;
+    baking_.push_back(&dat);
+
     // Resolve color code -> final QColor. 16 = inherit parent. 24 is
     // for edges (which we don't render here); fall through to grey.
     // Cache resolutions per call so a part with thousands of
@@ -186,13 +193,19 @@ void LDrawMeshLoader::appendBaked(geom::Mesh& out,
         }
         const ParsedDat* childDat = parse(absChild);
         if (!childDat) continue;
+        if (std::find(baking_.cbegin(), baking_.cend(), childDat) != baking_.cend()) {
+            errors_.append(QStringLiteral("Unresolved subfile %1").arg(ref.child));
+            continue;
+        }
         // Inherited color: child's own ref color 16 means "use my
         // parent's color", which here is `parentColor` after we
         // resolve through ref.color.
         const int inherited = (ref.color == 16) ? parentColor : ref.color;
         const geom::Mat4 composed = parentXform * ref.transform;
         appendBaked(out, *childDat, composed, inherited);
+        if (tooBig_) break;
     }
+    baking_.pop_back();
 }
 
 geom::Mesh LDrawMeshLoader::loadPart(const QString& datRef, int topColor) {

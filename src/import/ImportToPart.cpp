@@ -3,6 +3,7 @@
 #include "GifWriter.h"
 #include "../parts/PartsLibrary.h"
 
+#include <QCoreApplication>
 #include <QDate>
 #include <QDir>
 #include <QFile>
@@ -17,6 +18,9 @@
 namespace bld::import {
 
 namespace {
+
+// lupdate reads the context from Q_DECLARE_TR_FUNCTIONS; call Text::tr().
+struct Text { Q_DECLARE_TR_FUNCTIONS(bld::import::ImportToPart) };
 
 // Safe part-key from an arbitrary source path: filename stem with every
 // non-alphanumeric / non-underscore / non-dash / non-dot char replaced
@@ -84,7 +88,7 @@ QString writeImportedModelAsLibraryPart(
     }
     QDir dir(destLibraryDir);
     if (!dir.exists() && !QDir().mkpath(destLibraryDir)) {
-        if (error) *error = QStringLiteral("Could not create library dir: %1").arg(destLibraryDir);
+        if (error) *error = Text::tr("Couldn't write %1.").arg(QDir::toNativeSeparators(destLibraryDir));
         return {};
     }
 
@@ -115,7 +119,7 @@ QString writeImportedModelAsLibraryPart(
     if (pxPerStud != 8) {
         const QString pngPath = dir.filePath(key + QStringLiteral(".png"));
         if (!renderedSprite.save(pngPath, "PNG")) {
-            if (error) *error = QStringLiteral("Could not write sprite to %1").arg(pngPath);
+            if (error) *error = Text::tr("Couldn't write %1.").arg(QDir::toNativeSeparators(pngPath));
             return {};
         }
         const QImage vanilla = renderedSprite.scaled(widthStuds * 8, heightStuds * 8,
@@ -130,7 +134,7 @@ QString writeImportedModelAsLibraryPart(
     // Description, and a ConnexionList when the model has free ends.
     QSaveFile xf(xmlPath);
     if (!xf.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        if (error) *error = QStringLiteral("Could not open %1 for write").arg(xmlPath);
+        if (error) *error = Text::tr("Couldn't write %1.").arg(QDir::toNativeSeparators(xmlPath));
         return {};
     }
     QXmlStreamWriter w(&xf);
@@ -253,7 +257,7 @@ QString writeImportedModelAsLibraryPart(
     w.writeEndElement();  // part
     w.writeEndDocument();
     if (!xf.commit()) {
-        if (error) *error = QStringLiteral("Could not commit XML to %1").arg(xmlPath);
+        if (error) *error = Text::tr("Couldn't write %1.").arg(QDir::toNativeSeparators(xmlPath));
         return {};
     }
     return key;
