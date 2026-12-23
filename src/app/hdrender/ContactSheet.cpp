@@ -73,6 +73,7 @@ article.first { border: 2px solid var(--bad); }
 <span id="count" class="soft" role="status"></span>
 </div>
 </header>
+<p id="left" class="soft" style="padding: 0 16px"></p>
 <main id="list"></main>
 <script id="data" type="application/json">@DATA@</script>
 <script>
@@ -143,6 +144,9 @@ function card(p) {
   c.append(el('div', { className: 'tag ' + kind, textContent: tag }));
   c.append(el('h2', { textContent: `${p.folder} / ${p.part}` }), el('div', { textContent: p.name }));
   if (p.ldraw) c.append(el('div', { className: 'soft', textContent: `LDraw ${p.ldraw}: ${p.ldrawTitle}` }));
+  if (p.stl) c.append(el('div', { className: 'soft', textContent: `4DBrix model files: ${p.stl.join(', ')}` }));
+  if (p.svg) c.append(el('div', { className: 'soft', textContent: 'Redrawn by hand as a vector drawing' }));
+  if (p.detail) c.append(el('div', { textContent: `More detail than the old picture: ${p.detail}` }));
   if (p.why) c.append(el('div', { className: 'soft', textContent: `Why this one: ${p.why}` }));
   if (p.old) {
     const pair = el('div', { className: 'pair' }, picture(p, p.old, 'old', 'Old (x4)'));
@@ -150,7 +154,7 @@ function card(p) {
     const bigger = el('button', { type: 'button', textContent: 'Bigger' });
     bigger.onclick = () => { bigger.textContent = c.classList.toggle('big') ? 'Smaller' : 'Bigger'; };
     c.append(pair);
-    if (p.heights) c.append(el('div', { className: 'map' }, mapSize(p, p.old, 'Old'), mapSize(p, p.hd, 'HD')));
+    if (p.heights || p.stl || p.svg) c.append(el('div', { className: 'map' }, mapSize(p, p.old, 'Old'), mapSize(p, p.hd, 'HD')));
     c.append(bigger);
   }
   if (p.heights) c.append(el('div', { textContent: p.heights.kind === 'ramp'
@@ -186,6 +190,7 @@ for (const f of Object.keys(report.folders)) folder.append(el('option', { value:
 const heads = groups.map(g => el('h2', { className: 'group', textContent: g }));
 const demo = turns();
 groups.forEach((g, i) => list.append(heads[i], ...(i === 0 && demo ? [demo] : []), ...cards.filter(c => rank(c[0]) === i).map(c => c[1])));
+document.getElementById('left').textContent = Object.entries(report.skippedFolders).map(([f, why]) => `${f}: not drawn, ${why}`).join(' · ');
 let shown = 0;
 function count() {
   const all = Object.values(choices);

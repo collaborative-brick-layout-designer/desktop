@@ -9,6 +9,9 @@
 // library shows the .png when the part's XML has <PixelsPerStud>
 // (PartsLibrary::scanFile); vanilla BlueBrick ignores both.
 //
+// A part LDraw doesn't have is drawn from its maker's STL files (HdStl.h) or
+// from a drawing of our own, an .svg (HdSvg.h).
+//
 // The library read is never changed: everything is written to another folder.
 
 #include "HdRelief.h"
@@ -19,6 +22,7 @@
 #include <QHash>
 #include <QImage>
 #include <QJsonObject>
+#include <QMap>
 #include <QPointF>
 #include <QRectF>
 #include <QString>
@@ -79,14 +83,31 @@ QByteArray withPixelsPerStud(const QByteArray& xml, QString* error = nullptr);
 // What the overrides file says about one part ("2889.7"). See
 // scripts/hd-parts/README.md for the file.
 struct Override {
-    // Another LDraw part on this one: a tile in a road plate's recess. Placed
-    // in the main part's own LDraw coordinates, in its color unless it has one.
+    // Another part on this one: a tile in a road plate's recess, a switch's
+    // lever. Placed in the main part's own LDraw coordinates, in its color
+    // unless it has one.
+    // A track LEGO never made can be put together from pieces of ones it did:
+    // what lies past a cut is left out.
+    struct Cut {
+        QPointF point;       // studs from the picture's center, x right, y down
+        double angle = 0.0;  // of "past", as in cutPast()
+    };
     struct Piece {
         QString ldraw;
+        QString stl;               // instead of `ldraw`: a file in the STL folder
         std::optional<int> color;
+        std::optional<int> rails;  // of an STL: the color of its railheads
+        double roll = 0.0;         // of an STL: degrees, as in StlLook
+        double tilt = 0.0;
+        QVector<Cut> cuts;
         Placement at;
     };
     QString ldraw;                    // the LDraw file to draw instead of <part>.dat
+    QString stl;                      // the STL file to draw instead; with `rails`, `roll` and `tilt` as in Piece
+    std::optional<int> rails;
+    double roll = 0.0;
+    double tilt = 0.0;
+    QVector<Cut> cuts;
     std::optional<int> color;         // LDraw color code instead of the one in the name
     std::optional<Placement> place;   // instead of the <LDraw> block's
     std::optional<QString> sleeper;   // instead of <SleeperID>; "" for none
@@ -94,9 +115,14 @@ struct Override {
     std::optional<Relief::Kind> heights;  // instead of what the mesh says; needs `why`
     QString skip;                     // not drawn, and why
     QString why;                      // how the match was confirmed
+    // Drawn with more detail than the old picture, and what: only the outer box,
+    // the connections and that nothing sticks out are compared, not every gap.
+    QString detail;
     QString look;                     // what looked wrong to whoever compared the pictures
 };
-using Overrides = QHash<QString, Override>;  // by lower-case part key
+struct Overrides : QHash<QString, Override> {  // by lower-case part key
+    QHash<QString, QString> skippedFolders;    // by lower-case name, and why
+};
 
 // Reads the overrides; nothing, with the reason in *error, when the file
 // isn't valid (an unknown field is an error: a typo must not go unnoticed).
@@ -137,6 +163,10 @@ struct MaskCheck {
 // The shape of the HD picture, brought down to the .gif's pixels, against the
 // .gif's.
 MaskCheck compareMasks(const QImage& hd, const QImage& gif);
+
+// How much of the HD picture lies on the .gif's shape, give or take one of its
+// pixels: 1 when nothing sticks out.
+double shareInside(const QImage& hd, const QImage& gif);
 
 // From a point (studs, from the picture's center) to the picture's nearest
 // opaque pixel, in studs; a big number for an empty picture.
@@ -185,12 +215,16 @@ struct PartResult {
     QStringList reasons;  // why it was skipped, or what failed
     QString ldrawFile;
     QString ldrawTitle;
-    QString why;   // the override's
-    QString look;  // the override's
+    QStringList stl;  // the STL files it is drawn from
+    bool svg = false;  // drawn from our own .svg
+    QString why;     // the override's
+    QString detail;  // the override's
+    QString look;    // the override's
     QSize gifSize;
     qint64 pngBytes = 0;
     bool checked = false;
     MaskCheck mask;
+    double inside = 0.0;
     int seeThrough = 0;
     double deltaE = 0.0;
     OrientationCheck orientation;
@@ -202,6 +236,8 @@ struct PartResult {
 struct Options {
     QString library;
     QString ldraw;
+    QString stl;        // the folder with the overrides' STL files, or empty
+    QString svg;        // the folder with <folder>/<key>.svg drawings, or empty
     QString overrides;  // a file, or empty
     QString out;
     QStringList folders;  // of the library; empty for all
@@ -213,6 +249,7 @@ struct Report {
     QString error;  // nothing was done
     QString ldrawVersion;
     QVector<PartResult> parts;
+    QMap<QString, QString> skippedFolders;  // left out whole, and why
     int count(Status status) const;
     QJsonObject toJson() const;
 };

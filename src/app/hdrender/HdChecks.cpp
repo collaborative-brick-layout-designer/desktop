@@ -181,6 +181,25 @@ MaskCheck compareMasks(const QImage& hd, const QImage& gif) {
     return out;
 }
 
+double shareInside(const QImage& hd, const QImage& gif) {
+    const QImage a = shrunk(hd, gif.size()), b = argb(gif);
+    double all = 0, inside = 0;
+    for (int y = 0; y < b.height(); ++y) {
+        const auto* row = reinterpret_cast<const QRgb*>(a.constScanLine(y));
+        for (int x = 0; x < b.width(); ++x) {
+            if (qAlpha(row[x]) < kOpaque) continue;
+            all += 1;
+            bool close = false;
+            for (int j = std::max(0, y - 1); j <= std::min(b.height() - 1, y + 1); ++j) {
+                const auto* old = reinterpret_cast<const QRgb*>(b.constScanLine(j));
+                for (int i = std::max(0, x - 1); i <= std::min(b.width() - 1, x + 1); ++i) close = close || qAlpha(old[i]) >= kOpaque;
+            }
+            if (close) inside += 1;
+        }
+    }
+    return all > 0 ? inside / all : 0.0;
+}
+
 int seeThroughPixels(const QImage& hd, const QImage& gif) {
     const QImage a = shrunk(hd, gif.size()), b = argb(gif);
     const int w = b.width(), h = b.height();
