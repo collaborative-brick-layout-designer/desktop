@@ -9,6 +9,7 @@
 //   - Update from Module library: a newer version comes in where the module sits,
 //     each part on its sheet; it asks first when the module was changed here.
 
+#include "../core/PathPlace.h"
 #include "../core/Places.h"
 #include "../saveload/SidecarIO.h"
 #include "MainWindow.h"
@@ -39,6 +40,7 @@
 #include "ModuleDoc.h"
 #include "WhileAlive.h"
 
+#include <QFileDialog>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QGraphicsItem>
@@ -94,11 +96,13 @@ void centre(core::Map& module) {
             for (auto& b : static_cast<core::LayerBrick&>(*layer).bricks) b.displayArea.translate(shift);
 }
 
+bool isBbmFile(const core::Module& m) {
+    return !m.sourceFile.contains(QLatin1String("://")) && m.sourceFile.endsWith(QLatin1String(".bbm"), Qt::CaseInsensitive);
+}
+
 // A module linked to a .bbm file (saved to this computer, or imported from one).
 QString libraryFileOf(const core::Module& m) {
-    if (m.sourceFile.isEmpty() || m.sourceFile.contains(QLatin1String("://"))) return {};
-    if (!m.sourceFile.endsWith(QLatin1String(".bbm"), Qt::CaseInsensitive)) return {};
-    return QFileInfo::exists(m.sourceFile) ? m.sourceFile : QString();
+    return isBbmFile(m) && core::paths::exists(m.sourceFile) ? m.sourceFile : QString();
 }
 
 }  // namespace
@@ -313,14 +317,35 @@ ModuleLibraryInfo MainWindow::moduleLibraryInfo(const core::Module& m) const {
                      << save;
         return info;
     }
+    // Its file is on another computer: choosing it again links the two.
+    if (const auto there = core::paths::elsewhere(m.sourceFile); there && isBbmFile(m) && !core::paths::mayOpen(m.sourceFile)) {
+        info.note = tr("from %1").arg(core::paths::fileNameOf(m.sourceFile));
+        info.entries << ModuleLibraryEntry{ QStringLiteral("choose-file"), tr("Choose Its Module library File Again…"), true,
+                                            tr("%1 is on another computer (%2). Choose it again to update from it or write over it.")
+                                                .arg(core::paths::fileNameOf(m.sourceFile), there->name) };
+    }
     info.entries << save;
     return info;
+}
+
+void MainWindow::chooseModuleFile(const QString& moduleId) {
+    const QString title = tr("Choose the module's file");
+    const QString path = askModuleFile ? askModuleFile(title)
+                                       : QFileDialog::getOpenFileName(this, title, {}, tr("BlueBrick map (*.bbm)"));
+    if (path.isEmpty()) return;
+    core::paths::rememberChosen(path);
+    const auto* map = mapView_->currentMap();
+    const core::Module* mod = map ? core::findModule(map->sidecar.modules, moduleId) : nullptr;
+    if (!mod) return;
+    if (mod->sourceFile != path) linkModule(moduleId, QString(), 0, path);
+    else modulesPanel_->setMap(map);
 }
 
 void MainWindow::onModuleLibraryAction(const QString& moduleId, const QString& action) {
     if (action == QLatin1String("save")) saveModuleToLibrary(moduleId);
     else if (action == QLatin1String("publish")) publishModule(moduleId);
     else if (action == QLatin1String("pull")) pullModule(moduleId);
+    else if (action == QLatin1String("choose-file")) chooseModuleFile(moduleId);
     else if (action.startsWith(QLatin1String("shared-"))) sharedModuleAction(moduleId, action);
 }
 

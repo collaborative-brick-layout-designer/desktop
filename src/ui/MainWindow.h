@@ -160,6 +160,9 @@ protected:
     // Which model file to import (empty: cancelled), starting in `dir`;
     // tests answer instead of the file picker.
     std::function<QString(const QString& title, const QString& dir)> askModelFile;
+    // Which .bbm file a module goes with (empty: cancelled); tests answer
+    // instead of the file picker.
+    std::function<QString(const QString& title)> askModuleFile;
     // Which model files Batch Import reads (empty: cancelled); tests answer
     // instead of the file picker.
     std::function<QStringList(const QString& title)> askModelFiles;
@@ -628,8 +631,12 @@ private:
     // Save mine as a new version (the same choice as a module being changed here).
     void publishChangedElsewhere(const QString& moduleId, const QString& libraryId, const QString& title,
                                  const std::shared_ptr<core::Map>& module, const QString& note);
+protected:
     void onModuleLibraryAction(const QString& moduleId, const QString& action);
+    // Its file is on another computer: choose it again (or another one).
+    void chooseModuleFile(const QString& moduleId);
     ModuleLibraryInfo moduleLibraryInfo(const core::Module& m) const;
+private:
     // Saves `module` (the parts of placed module `moduleId`) to the library
     // (or this computer), then links the placed module to what was saved.
     // `baseDocVersion` (>= 0): the library module's docVersion this copy was made from (Update Module

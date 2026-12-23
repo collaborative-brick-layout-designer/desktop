@@ -6,6 +6,7 @@
 #include "TranslationCoverage.h"
 #include "help/HelpButton.h"
 
+#include "../core/PathPlace.h"
 #include "../core/GridSnap.h"
 #include "../import/ArchivePath.h"
 #include "../import/zip/SafeZip.h"
@@ -103,6 +104,7 @@ QWidget* pathPicker(QWidget* parent, const QString& key, const QString& title, b
         const QString p = folder ? QFileDialog::getExistingDirectory(wrap, title, edit->text())
                                  : QFileDialog::getOpenFileName(wrap, title, edit->text(), filter);
         if (p.isEmpty()) return;
+        core::paths::rememberChosen(p);
         edit->setText(p);
         save();
     });

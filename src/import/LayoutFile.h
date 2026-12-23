@@ -53,15 +53,16 @@ LayoutFileResult readLayoutFile(const QString& path, const QString& assetDir);
 LayoutFileResult readLayoutFileBytes(const QByteArray& bytes, const QString& assetDir);
 
 // The file's bytes: the background image is read from its path and embedded
-// (a warning names it when it can't be read). Empty on failure.
+// (a warning names it when it isn't a picture that can be read). Empty on failure.
 // `partFiles` (from layoutPartFiles) go in as parts/<name>.
 // `extras` adds the kept manifest fields and the source (none: a local layout).
+// `picture`, when given, gets the path of the background image that went in.
 QByteArray layoutFileBytes(const core::Map& map, QString* error, QStringList* warnings = nullptr,
                            const QMap<QString, QByteArray>& partFiles = {},
-                           const LayoutManifestExtras& extras = {});
+                           const LayoutManifestExtras& extras = {}, QString* picture = nullptr);
 bool writeLayoutFile(const core::Map& map, const QString& path, QString* error,
                      QStringList* warnings = nullptr, const QMap<QString, QByteArray>& partFiles = {},
-                     const LayoutManifestExtras& extras = {});
+                     const LayoutManifestExtras& extras = {}, QString* picture = nullptr);
 
 // The files of the parts `map` uses (sets with their subparts) that aren't
 // under `standardRoot`, the bundled BlueBrick library: each part's XML and

@@ -3,6 +3,7 @@
 #include "zip/SafeZip.h"
 #include "zip/ZipWriter.h"
 
+#include "../core/PathPlace.h"
 #include "../core/LayerBrick.h"
 #include "../core/Map.h"
 #include "../parts/PartsLibrary.h"
@@ -39,7 +40,7 @@ constexpr qint64 kMiB = qint64(1) << 20;
 constexpr qint64 kMaxManifest = 1 * kMiB;
 constexpr qint64 kMaxLayout = 256 * kMiB;
 constexpr qint64 kMaxSidecar = 64 * kMiB;
-constexpr qint64 kMaxBackground = 256 * kMiB;
+constexpr qint64 kMaxBackground = core::paths::kMaxPictureBytes;
 constexpr qint64 kMaxPartFile = 64 * kMiB;
 constexpr qint64 kMaxPartFiles = 512 * kMiB;  // all of them together
 const QStringList kSpriteSuffixes{ QStringLiteral("png"), QStringLiteral("gif"), QStringLiteral("jpg"),
@@ -61,7 +62,8 @@ struct Text { Q_DECLARE_TR_FUNCTIONS(bld::import::LayoutFile) };
 // The image's extension as an entry name: short and plain, else "bin".
 QString imageSuffix(const QString& path) {
     static const QRegularExpression plain(QStringLiteral("^[a-z0-9]{1,5}$"));
-    const QString s = QFileInfo(path).suffix().toLower();
+    const QString name = core::paths::fileNameOf(path);
+    const QString s = name.mid(name.lastIndexOf(QLatin1Char('.')) + 1).toLower();
     return plain.match(s).hasMatch() ? s : QStringLiteral("bin");
 }
 
@@ -390,7 +392,7 @@ int renamePartInMap(core::Map& map, const QString& from, const QString& to) {
 }
 
 QByteArray layoutFileBytes(const core::Map& map, QString* error, QStringList* warnings,
-                           const QMap<QString, QByteArray>& partFiles, const LayoutManifestExtras& extras) {
+                           const QMap<QString, QByteArray>& partFiles, const LayoutManifestExtras& extras, QString* picture) {
     QBuffer bbm;
     bbm.open(QIODevice::WriteOnly);
     const auto written = saveload::writeBbm(map, bbm);
@@ -419,16 +421,18 @@ QByteArray layoutFileBytes(const core::Map& map, QString* error, QStringList* wa
         root.remove(QStringLiteral("bbmHashSha256"));  // the layout is in the same file
         const QString imagePath = map.sidecar.backgroundImagePath;
         if (!imagePath.isEmpty()) {
-            QFile image(imagePath);
-            if (image.open(QIODevice::ReadOnly)) {
+            // Only a picture goes along, whatever the file is called.
+            QByteArray image;
+            if (core::paths::readPicture(imagePath, &image)) {
                 const QString name = QStringLiteral("background.") + imageSuffix(imagePath);
                 QJsonObject bg = root.value(QLatin1String("backgroundImage")).toObject();
                 bg.remove(QStringLiteral("path"));
                 bg[QStringLiteral("file")] = name;
                 root[QStringLiteral("backgroundImage")] = bg;
                 // Images are compressed already.
-                zip.add(name, image.readAll(), ZipWriter::Method::Stored);
-            } else if (warnings) {
+                zip.add(name, image, ZipWriter::Method::Stored);
+                if (picture) *picture = imagePath;
+            } else if (warnings && core::paths::mayOpen(imagePath)) {
                 *warnings << Text::tr("The background image %1 could not be read, so the file only "
                                 "keeps its path.")
                                  .arg(imagePath);
@@ -445,8 +449,8 @@ QByteArray layoutFileBytes(const core::Map& map, QString* error, QStringList* wa
 }
 
 bool writeLayoutFile(const core::Map& map, const QString& path, QString* error, QStringList* warnings,
-                     const QMap<QString, QByteArray>& partFiles, const LayoutManifestExtras& extras) {
-    const QByteArray bytes = layoutFileBytes(map, error, warnings, partFiles, extras);
+                     const QMap<QString, QByteArray>& partFiles, const LayoutManifestExtras& extras, QString* picture) {
+    const QByteArray bytes = layoutFileBytes(map, error, warnings, partFiles, extras, picture);
     if (bytes.isEmpty()) return false;
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit()) {

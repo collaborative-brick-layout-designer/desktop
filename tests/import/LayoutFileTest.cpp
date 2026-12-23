@@ -84,6 +84,15 @@ QString writeImage(const QTemporaryDir& dir, const QByteArray& bytes) {
     return path;
 }
 
+QByteArray pictureBytes(const char* format) {
+    QImage img(4, 4, QImage::Format_RGB32);
+    img.fill(QColor(200, 180, 90));
+    QBuffer b;
+    b.open(QIODevice::WriteOnly);
+    EXPECT_TRUE(img.save(&b, format));
+    return b.data();
+}
+
 }  // namespace
 
 TEST(ZipWriter, SafeZipReadsWhatItWrites) {
@@ -120,7 +129,7 @@ TEST(LayoutFile, KeepsTheWholeLayoutInOneFile) {
     QTemporaryDir dir;
     auto map = fixtureMap();
     ASSERT_TRUE(map);
-    const QByteArray png = QByteArray("\x89PNG\r\n\x1a\n", 8) + QByteArray("pixels").repeated(40);
+    const QByteArray png = pictureBytes("PNG");
     addEverything(*map, writeImage(dir, png));
 
     const QString path = dir.filePath(QStringLiteral("layout.bld-layout"));
@@ -168,7 +177,7 @@ TEST(LayoutFile, EntriesAreTheDocumentedOnes) {
     EXPECT_EQ(manifest.value(QLatin1String("version")).toInt(), 1);
     EXPECT_EQ(*plain.read(plain.entries()[1]), bbmOf(*map));
 
-    addEverything(*map, writeImage(dir, QByteArray("GIF89a")));
+    addEverything(*map, writeImage(dir, pictureBytes("PNG")));
     SafeZip full(layoutFileBytes(*map, &error));
     ASSERT_NE(full.find(QStringLiteral("sidecar.json")), nullptr);
     ASSERT_NE(full.find(QStringLiteral("background.png")), nullptr);
@@ -193,6 +202,53 @@ TEST(LayoutFile, AMissingBackgroundImageKeepsItsPathAndWarns) {
     const auto read = readLayoutFileBytes(bytes, dir.filePath(QStringLiteral("assets")));
     ASSERT_TRUE(read.ok());
     EXPECT_EQ(read.map->sidecar.backgroundImagePath, map->sidecar.backgroundImagePath);
+}
+
+// The background goes into the file when it is a picture, whatever its name
+// ends in; the caller is told which one went in.
+TEST(LayoutFile, OnlyAPictureIsPackedAsTheBackground) {
+    QTemporaryDir dir;
+    auto map = fixtureMap();
+    ASSERT_TRUE(map);
+    const auto pack = [&](const QString& path, QStringList* warnings, QString* picture) {
+        map->sidecar.backgroundImagePath = path;
+        QString error;
+        SafeZip zip(layoutFileBytes(*map, &error, warnings, {}, {}, picture));
+        QStringList names;
+        for (const auto& e : zip.entries()) names << e.name;
+        return names;
+    };
+    const auto put = [&](const QString& name, const QByteArray& bytes) {
+        QFile f(dir.filePath(name));
+        EXPECT_TRUE(f.open(QIODevice::WriteOnly));
+        f.write(bytes);
+        return f.fileName();
+    };
+    const QString jpegCalledPng = put(QStringLiteral("hall.png"), pictureBytes("JPG"));
+    const QString unnamed = put(QStringLiteral("hall"), pictureBytes("PNG"));
+    for (const QString& path : { jpegCalledPng, unnamed }) {
+        QStringList warnings;
+        QString picture;
+        const QStringList names = pack(path, &warnings, &picture);
+        EXPECT_EQ(names.filter(QStringLiteral("background.")).size(), 1) << path.toStdString();
+        EXPECT_EQ(picture, path);
+        EXPECT_TRUE(warnings.isEmpty());
+    }
+    QDir(dir.path()).mkdir(QStringLiteral("folder.png"));
+    for (const QString& path : { put(QStringLiteral("notes.txt"), "Setup starts at nine.\n"),
+                                 put(QStringLiteral("notes.png"), "Setup starts at nine.\n"),
+                                 put(QStringLiteral("empty.png"), ""),
+                                 put(QStringLiteral("half.png"), pictureBytes("PNG").left(20)),
+                                 put(QStringLiteral("drawing.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"9\" height=\"9\"/>"),
+                                 dir.filePath(QStringLiteral("folder.png")) }) {
+        QStringList warnings;
+        QString picture;
+        const QStringList names = pack(path, &warnings, &picture);
+        EXPECT_TRUE(names.filter(QStringLiteral("background")).isEmpty()) << path.toStdString();
+        EXPECT_TRUE(picture.isEmpty());
+        ASSERT_EQ(warnings.size(), 1) << path.toStdString();
+        EXPECT_TRUE(warnings.front().contains(path));
+    }
 }
 
 TEST(LayoutFile, RefusesWhatIsNotALayoutFile) {

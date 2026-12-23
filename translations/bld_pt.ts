@@ -8107,6 +8107,18 @@ Guardar a minha como nova versão: a cópia deste layout passa a ser o módulo; 
         <translation>Substituir as peças deste módulo pelo que %1 contém agora</translation>
     </message>
     <message>
+        <source>Choose Its Module library File Again…</source>
+        <translation>Escolher novamente o arquivo da biblioteca de módulos…</translation>
+    </message>
+    <message>
+        <source>%1 is on another computer (%2). Choose it again to update from it or write over it.</source>
+        <translation>%1 está em outro computador (%2). Escolha-o novamente para atualizar a partir dele ou sobrescrevê-lo.</translation>
+    </message>
+    <message>
+        <source>Choose the module&apos;s file</source>
+        <translation>Escolher o arquivo do módulo</translation>
+    </message>
+    <message>
         <source>Write over %1?</source>
         <translation>Escrever por cima de %1?</translation>
     </message>
@@ -9411,6 +9423,18 @@ Guardar mesmo assim?</translation>
     <message>
         <source>A picture shown under the layout, such as a floor plan. It&apos;s kept with the layout in this app; BlueBrick doesn&apos;t show it.</source>
         <translation>Uma imagem mostrada por baixo do layout, como uma planta. Fica guardada com o layout nesta aplicação; o BlueBrick não a mostra.</translation>
+    </message>
+    <message>
+        <source>The background picture isn&apos;t shown</source>
+        <translation>A imagem de fundo não está sendo mostrada</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
+        <translation>A imagem de fundo deste layout está em outro computador (%1). Para mostrá-la, escolha-a novamente.</translation>
+    </message>
+    <message>
+        <source>Choose the Picture…</source>
+        <translation>Escolher a imagem…</translation>
     </message>
     <message>
         <source>Background image</source>
@@ -11041,8 +11065,16 @@ Não voltaremos a perguntar. Para o trazer mais tarde para este ou outro layout,
         <translation>Não foi possível atualizar “%1” em %2: %3</translation>
     </message>
     <message>
+        <source>The original file for “%1” is on another computer.</source>
+        <translation>O arquivo original de “%1” está em outro computador.</translation>
+    </message>
+    <message>
         <source>The original file for “%1” has moved or been deleted.</source>
         <translation>O ficheiro original de “%1” mudou de lugar ou foi eliminado.</translation>
+    </message>
+    <message>
+        <source>It is %1. Choose it again, and the part is made again from it.</source>
+        <translation>É %1. Escolha-o novamente e a peça será refeita a partir dele.</translation>
     </message>
     <message>
         <source>It was %1. Choose where it is now, and the part is made again from it.</source>
@@ -11078,6 +11110,10 @@ Não voltaremos a perguntar. Para o trazer mais tarde para este ou outro layout,
     <message>
         <source>Original files moved</source>
         <translation>Ficheiros originais mudaram de lugar</translation>
+    </message>
+    <message>
+        <source>The original files of these parts have moved, been deleted or are on another computer. Choose where each one is now to re-import it, or skip them.</source>
+        <translation>Os arquivos originais destas peças foram movidos, excluídos ou estão em outro computador. Escolha onde cada um está agora para importá-lo novamente, ou pule-os.</translation>
     </message>
     <message>
         <source>The original files of these parts have moved or been deleted. Choose where each one is now to re-import it, or skip them.</source>
@@ -11340,6 +11376,10 @@ Não voltaremos a perguntar. Para o trazer mais tarde para este ou outro layout,
     <message>
         <source>Saved with a problem</source>
         <translation>Guardado com um problema</translation>
+    </message>
+    <message>
+        <source>Saved %1 with its background picture %2 (from %3)</source>
+        <translation>%1 foi salvo com a imagem de fundo %2 (de %3)</translation>
     </message>
     <message>
         <source>%1 was saved, but its labels, modules and venue (%2) couldn&apos;t be:
@@ -14127,6 +14167,10 @@ Manter ambas: a do layout é adicionada com um novo número de peça, e este lay
     <message>
         <source>Read %1 again</source>
         <translation>Ler %1 de novo</translation>
+    </message>
+    <message>
+        <source>The original file is on another computer (%1). You can choose it again.</source>
+        <translation>O arquivo original está em outro computador (%1). Você pode escolhê-lo novamente.</translation>
     </message>
     <message>
         <source>The original file has moved. You can choose where it is now.</source>

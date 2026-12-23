@@ -14,6 +14,7 @@
 #include "parts/PartsLibrary.h"
 #include "rendering/SceneBuilder.h"
 #include "core/Map.h"
+#include "core/PathPlace.h"
 
 #include <gtest/gtest.h>
 
@@ -387,6 +388,48 @@ TEST_F(ImportReplace, AMovedOriginalFileCanBeFoundAgain) {
     EXPECT_EQ(originalFile(QStringLiteral("Station")), QFileInfo(back).absoluteFilePath());
     EXPECT_EQ(widthStuds(QStringLiteral("Station")), 8);
     EXPECT_TRUE(waitFor([&] { return placed(QStringLiteral("Station")).size() == 1; }));
+}
+
+// The model was on another computer: nothing asks about it there, and
+// choosing it again makes the part from it.
+TEST_F(ImportReplace, AnOriginalOnAnotherComputerIsChosenAgain) {
+    importAs(twoStraights(models_.path()), QStringLiteral("Station"));
+    // As a part from someone else's folder says it.
+    const auto meta = lib_.metadata(QStringLiteral("Station"));
+    ASSERT_TRUE(meta && meta->importSource);
+    QFile xml(meta->xmlFilePath);
+    ASSERT_TRUE(xml.open(QIODevice::ReadOnly));
+    QByteArray text = xml.readAll();
+    xml.close();
+    const qsizetype from = text.indexOf("<SourcePath>"), to = text.indexOf("</SourcePath>");
+    ASSERT_TRUE(from > 0 && to > from);
+    text.replace(from, to - from, "<SourcePath>//clubhouse.invalid/Models/loop.ldr");
+    writeFile(meta->xmlFilePath, text);
+    lib_.forget(QStringLiteral("Station"));
+    ASSERT_FALSE(lib_.scanFile(meta->xmlFilePath).isEmpty());
+    ASSERT_EQ(lib_.metadata(QStringLiteral("Station"))->importSource->path, QStringLiteral("//clubhouse.invalid/Models/loop.ldr"));
+
+    core::paths::openProbe() = [](const QString& path) {
+        EXPECT_FALSE(core::paths::elsewhere(path)) << path.toStdString();
+    };
+    const QString model = oneStraight(models_.path());
+    QString startedIn = QStringLiteral("unset");
+    window_->askModelFile = [&](const QString&, const QString& dir) {
+        startedIn = dir;
+        return model;
+    };
+    {
+        Person me;
+        me.buttons = { QStringLiteral("chooseFile") };
+        partsPanelMenu(QStringLiteral("Station"), QStringLiteral("act.part.reimport"));
+        ASSERT_EQ(me.asked.size(), 1);
+        EXPECT_TRUE(me.asked.front().contains(QStringLiteral("on another computer"))) << me.asked.front().toStdString();
+        EXPECT_EQ(me.previews, 1);
+    }
+    core::paths::openProbe() = nullptr;
+    EXPECT_EQ(startedIn, QString());
+    EXPECT_EQ(widthStuds(QStringLiteral("Station")), 4);
+    EXPECT_EQ(originalFile(QStringLiteral("Station")), QFileInfo(model).absoluteFilePath());
 }
 
 TEST_F(ImportReplace, BatchImportAsksAboutTakenNamesOnceWhenToldToDoTheSame) {

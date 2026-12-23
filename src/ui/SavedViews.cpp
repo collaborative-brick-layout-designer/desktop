@@ -1,5 +1,6 @@
 #include "SavedViews.h"
 
+#include "../core/PathPlace.h"
 #include "../core/AnchoredLabel.h"
 #include "../core/Layer.h"
 #include "../core/LayerArea.h"
@@ -258,9 +259,13 @@ std::vector<ExportSize> exportSizes() {
     return { { 1280, Text::tr("Small") }, { kDefaultExportMaxSide, Text::tr("Medium") }, { 5120, Text::tr("Large") } };
 }
 
+QImage backgroundPicture(const QString& path) {
+    return core::paths::readPicture(path).value_or(QImage());
+}
+
 void paintBackgroundImage(QPainter& p, const core::Sidecar& side, const QRectF& target, const QRectF& source,
                           Qt::AspectRatioMode aspect) {
-    const QImage image = side.backgroundImagePath.isEmpty() ? QImage() : QImage(side.backgroundImagePath);
+    const QImage image = backgroundPicture(side.backgroundImagePath);
     if (image.isNull() || source.isEmpty()) return;
     double sx = target.width() / source.width(), sy = target.height() / source.height();
     if (aspect == Qt::KeepAspectRatio) sx = sy = std::min(sx, sy);

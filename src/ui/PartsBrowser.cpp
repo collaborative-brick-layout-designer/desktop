@@ -3,6 +3,7 @@
 #include "LoadingCard.h"
 #include "BudgetSession.h"
 
+#include "../core/PathPlace.h"
 #include "../core/Map.h"
 
 #include "../parts/PartsLibrary.h"
@@ -405,8 +406,13 @@ void PartsBrowser::showPartMenu(const QPoint& pos) {
         // Moved or deleted, it still asks: the next step offers to find it.
         auto* again = menu.addAction(tr("Re-import from Original File…"));
         again->setObjectName(QStringLiteral("act.part.reimport"));
-        const bool there = QFileInfo::exists(meta->importSource->path);
-        again->setToolTip(there ? tr("Read %1 again").arg(QDir::toNativeSeparators(meta->importSource->path))
+        const QString& original = meta->importSource->path;
+        const bool there = core::paths::exists(original);
+        const auto elsewhere = core::paths::elsewhere(original);
+        again->setToolTip(there ? tr("Read %1 again").arg(QDir::toNativeSeparators(original))
+                                : elsewhere && !core::paths::mayOpen(original)
+                                    ? tr("The original file is on another computer (%1). You can choose it again.")
+                                          .arg(elsewhere->name)
                                 : tr("The original file has moved. You can choose where it is now."));
         connect(again, &QAction::triggered, this, [this, key]{ emit reimportRequested(key); });
         auto* other = menu.addAction(tr("Replace with Another File…"));

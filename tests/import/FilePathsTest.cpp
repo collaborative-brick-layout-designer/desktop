@@ -20,6 +20,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 
@@ -117,12 +118,16 @@ TEST(FilePaths, ALayoutFileAndItsPictureSaveAndOpenAnywhere) {
         auto map = sampleMap();
         ASSERT_TRUE(map);
         // The floor picture lives there too.
-        const QByteArray png = QByteArray("\x89PNG\r\n\x1a\n", 8) + QByteArray("pixels").repeated(40);
+        QBuffer png;
+        png.open(QIODevice::WriteOnly);
+        QImage floor(4, 4, QImage::Format_RGB32);
+        floor.fill(Qt::yellow);
+        ASSERT_TRUE(floor.save(&png, "PNG"));
         const QString picture = p.folder + QStringLiteral("/Hallenplan Ü.png");
         {
             QFile f(picture);
             ASSERT_TRUE(f.open(QIODevice::WriteOnly)) << f.errorString().toStdString();
-            f.write(png);
+            f.write(png.data());
         }
         map->sidecar.backgroundImagePath = picture;
         map->sidecar.backgroundImageRectStuds = QRectF(0, 0, 100, 50);
@@ -141,7 +146,7 @@ TEST(FilePaths, ALayoutFileAndItsPictureSaveAndOpenAnywhere) {
         EXPECT_TRUE(QDir::cleanPath(extracted).startsWith(QDir::cleanPath(assets))) << extracted.toStdString();
         QFile f(extracted);
         ASSERT_TRUE(f.open(QIODevice::ReadOnly)) << extracted.toStdString();
-        EXPECT_EQ(f.readAll(), png);
+        EXPECT_EQ(f.readAll(), png.data());
     }
 }
 

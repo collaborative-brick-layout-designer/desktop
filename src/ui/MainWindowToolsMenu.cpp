@@ -15,6 +15,7 @@
 #include "ModuleLibraryPanel.h"
 #include "PartsBrowser.h"
 
+#include "../core/PathPlace.h"
 #include "../parts/PartsLibrary.h"
 
 #include "DownloadCenterDialog.h"
@@ -82,6 +83,7 @@ void MainWindow::setupToolsMenu() {
         act->setToolTip(tip);
         connect(act, &QAction::triggered, this, [this, title, filter]{
             const QString in = QFileDialog::getOpenFileName(this, title, {}, filter);
+            core::paths::rememberChosen(in);
             if (!in.isEmpty()) importModelFile(in);
         });
     };

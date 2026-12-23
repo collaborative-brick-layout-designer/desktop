@@ -8115,6 +8115,18 @@ Lagre min som ny versjon: denne layoutens kopi blir modulen; deres blir liggende
         <translation>Erstatt denne modulens deler med det %1 inneholder nå</translation>
     </message>
     <message>
+        <source>Choose Its Module library File Again…</source>
+        <translation>Velg filen i modulbiblioteket på nytt…</translation>
+    </message>
+    <message>
+        <source>%1 is on another computer (%2). Choose it again to update from it or write over it.</source>
+        <translation>%1 ligger på en annen datamaskin (%2). Velg den på nytt for å oppdatere fra den eller skrive over den.</translation>
+    </message>
+    <message>
+        <source>Choose the module&apos;s file</source>
+        <translation>Velg modulens fil</translation>
+    </message>
+    <message>
         <source>Write over %1?</source>
         <translation>Skrive over %1?</translation>
     </message>
@@ -9676,8 +9688,16 @@ Lagre likevel?</translation>
         <translation>Kunne ikke oppdatere «%1» på %2: %3</translation>
     </message>
     <message>
+        <source>The original file for “%1” is on another computer.</source>
+        <translation>Originalfilen for «%1» ligger på en annen datamaskin.</translation>
+    </message>
+    <message>
         <source>The original file for “%1” has moved or been deleted.</source>
         <translation>Originalfilen for «%1» er flyttet eller slettet.</translation>
+    </message>
+    <message>
+        <source>It is %1. Choose it again, and the part is made again from it.</source>
+        <translation>Den er %1. Velg den på nytt, så lages delen på nytt fra den.</translation>
     </message>
     <message>
         <source>It was %1. Choose where it is now, and the part is made again from it.</source>
@@ -9713,6 +9733,10 @@ Lagre likevel?</translation>
     <message>
         <source>Original files moved</source>
         <translation>Originalfiler er flyttet</translation>
+    </message>
+    <message>
+        <source>The original files of these parts have moved, been deleted or are on another computer. Choose where each one is now to re-import it, or skip them.</source>
+        <translation>Originalfilene for disse delene er flyttet, slettet eller ligger på en annen datamaskin. Velg hvor hver av dem er nå for å importere på nytt, eller hopp over dem.</translation>
     </message>
     <message>
         <source>The original files of these parts have moved or been deleted. Choose where each one is now to re-import it, or skip them.</source>
@@ -9827,6 +9851,18 @@ Lagre likevel?</translation>
     <message>
         <source>A picture shown under the layout, such as a floor plan. It&apos;s kept with the layout in this app; BlueBrick doesn&apos;t show it.</source>
         <translation>Et bilde som vises under layouten, for eksempel en plantegning. Det lagres med layouten i denne appen; BlueBrick viser det ikke.</translation>
+    </message>
+    <message>
+        <source>The background picture isn&apos;t shown</source>
+        <translation>Bakgrunnsbildet vises ikke</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
+        <translation>Bakgrunnsbildet i denne layouten ligger på en annen datamaskin (%1). Velg det på nytt for å vise det.</translation>
+    </message>
+    <message>
+        <source>Choose the Picture…</source>
+        <translation>Velg bildet…</translation>
     </message>
     <message>
         <source>Background image</source>
@@ -11340,6 +11376,10 @@ De frakoblede endringene dine er tatt vare på; Fil › Gå gjennom frakoblede e
     <message>
         <source>Saved with a problem</source>
         <translation>Lagret med et problem</translation>
+    </message>
+    <message>
+        <source>Saved %1 with its background picture %2 (from %3)</source>
+        <translation>Lagret %1 med bakgrunnsbildet %2 (fra %3)</translation>
     </message>
     <message>
         <source>%1 was saved, but its labels, modules and venue (%2) couldn&apos;t be:
@@ -14127,6 +14167,10 @@ Behold begge: layoutens legges til under et nytt delenummer, og denne layouten b
     <message>
         <source>Read %1 again</source>
         <translation>Les %1 på nytt</translation>
+    </message>
+    <message>
+        <source>The original file is on another computer (%1). You can choose it again.</source>
+        <translation>Originalfilen ligger på en annen datamaskin (%1). Du kan velge den på nytt.</translation>
     </message>
     <message>
         <source>The original file has moved. You can choose where it is now.</source>
