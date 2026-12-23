@@ -69,8 +69,10 @@ add_library(bld_import STATIC
     mapformats/TrackDesignerMap.cpp
     mapformats/TrackDesignerMap.h
 
-    # Zip-slip guard shared by every archive extractor.
+    # Entry and part names, shared by every reader.
     ArchivePath.cpp
+    PartName.cpp
+    PartName.h
     PartsZip.cpp
     PartsZip.h
     zip/SafeZip.cpp
