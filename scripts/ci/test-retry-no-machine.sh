@@ -4,7 +4,11 @@
 # from real runs of December 2026, each with what the rule must say.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-rule=$(python3 -c 'import yaml; print(yaml.safe_load(open(".github/workflows/retry-no-machine.yml"))["jobs"]["retry"]["env"]["DECIDE"])')
+# The lines under "DECIDE: |" (its own indentation; CI's Python has no yaml module).
+rule=$(awk '/^ +DECIDE: \|$/ { match($0, /^ +/); at = RLENGTH; on = 1; next }
+            on && NF { match($0, /^ +/); if (RLENGTH <= at) exit }
+            on' .github/workflows/retry-no-machine.yml)
+[ -n "$rule" ] || { echo "No DECIDE in retry-no-machine.yml"; exit 1; }
 failed=0
 for f in scripts/ci/fixtures/no-machine/*.json; do
     want=$(jq -r .expect "$f")
