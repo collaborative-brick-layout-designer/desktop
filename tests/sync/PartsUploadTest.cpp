@@ -25,6 +25,7 @@
 #include <QJsonDocument>
 #include <QListWidget>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QTemporaryDir>
 
 #include <functional>
@@ -531,8 +532,9 @@ TEST(PartsUpload, TheLocalPathOfAnImportStaysOnThisComputer) {
     fine.write("<part><PixelsPerStud>32</PixelsPerStud><ImportSource><SourcePath>/home/aaron/secret/q.io</SourcePath></ImportSource></part>");
     fine.close();
     QImage noise(256, 256, QImage::Format_RGB32);
+    QRandomGenerator rng(11);
     for (int y = 0; y < 256; ++y)
-        for (int x = 0; x < 256; ++x) noise.setPixel(x, y, static_cast<uint>((x * 7919 + y * 104729) * 2654435761u));
+        for (int x = 0; x < 256; ++x) noise.setPixel(x, y, rng.generate());
     noise.save(dir.filePath(QStringLiteral("q.png")));
     for (const auto& p : PartsUpload::scanFolder(dir.path())) {
         if (p.key != QStringLiteral("q")) continue;

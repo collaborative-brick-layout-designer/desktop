@@ -87,12 +87,12 @@ void MainWindow::takeInPartOriginals() {
     const QString cameAlong =
         QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/layout-parts"))
         + QLatin1Char('/');
-    QStringList others;
+    QStringList others;  // keys and their files, in turn
     for (const QString& key : parts_.keys()) {
         const auto meta = parts_.metadata(key);
         if (!meta || !meta->importSource || !core::originals::isPath(meta->importSource->path)) continue;
         if (QDir::cleanPath(meta->xmlFilePath).startsWith(cameAlong, Qt::CaseInsensitive)) {
-            others << key;
+            others << key << meta->xmlFilePath;
             continue;
         }
         const auto& src = *meta->importSource;
@@ -100,10 +100,9 @@ void MainWindow::takeInPartOriginals() {
                                   src.path);
     }
     core::originals::setPartsAreIn();
-    for (const QString& key : std::as_const(others)) {
-        const QString xml = parts_.metadata(key)->xmlFilePath;
-        parts_.forget(key);
-        parts_.scanFile(xml);
+    for (qsizetype i = 0; i + 1 < others.size(); i += 2) {
+        parts_.forget(others[i]);
+        parts_.scanFile(others[i + 1]);
     }
 }
 

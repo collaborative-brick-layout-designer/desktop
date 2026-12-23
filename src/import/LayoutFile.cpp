@@ -128,9 +128,10 @@ QJsonObject LayoutSource::toJson() const {
 
 bool readLayoutSidecar(const QString& path, core::Sidecar& out) {
     const auto zip = SafeZip::open(path);
-    const auto* e = zip ? zip->find(kSidecar) : nullptr;
-    const auto bytes = e ? zip->read(*e, kMaxSidecar) : std::nullopt;
-    const QJsonDocument doc = bytes ? QJsonDocument::fromJson(*bytes) : QJsonDocument();
+    if (!zip) return false;
+    const auto* e = zip->find(kSidecar);
+    if (!e) return false;
+    const QJsonDocument doc = QJsonDocument::fromJson(zip->read(*e, kMaxSidecar).value_or(QByteArray()));
     if (!doc.isObject()) return false;
     saveload::sidecarFromJson(doc.object(), out);
     return true;

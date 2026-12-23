@@ -142,7 +142,7 @@ QString pictureScopeOfLive(const QString& address) { return address.isEmpty() ? 
 
 void remember(const QString& key, const QString& path) {
     if (key.isEmpty() || !isPath(path)) return;
-    constexpr qint64 kDay = 24 * 60 * 60;
+    constexpr qint64 kDay = qint64{ 24 } * 60 * 60;
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     Store& s = store();
     const QMutexLocker lock(&s.mutex);

@@ -830,7 +830,10 @@ TEST(SyncDocSidecar, AModulesFileGoesInByItsName) {
     core::Module yard;
     yard.id = QStringLiteral("yard");
     yard.name = QStringLiteral("Yard");
-    yard.memberIds = { static_cast<const core::LayerBrick&>(*map->layers().front()).bricks.front().guid };
+    for (const auto& l : map->layers())
+        if (l->kind() == core::LayerKind::Brick)
+            for (const auto& b : static_cast<const core::LayerBrick&>(*l).bricks) yard.memberIds.insert(b.guid);
+    ASSERT_FALSE(yard.memberIds.isEmpty());
     yard.sourceFile = QStringLiteral("/home/kim/Quillfolder/yard.bbm");
     map->sidecar.modules = { yard };
     map->sidecar.backgroundImagePath = QStringLiteral("D:\\Quillfolder\\hall.png");
