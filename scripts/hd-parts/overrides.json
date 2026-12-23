@@ -1,5 +1,15 @@
 {
   "about": "What bld-hd-render draws instead of <part>.dat, and what it leaves out. See README.md.",
+  "colors": {
+    "4DBrix railheads": 71,
+    "4DBrix narrow railheads": 72,
+    "4DBrix lever": 14
+  },
+  "folders": {
+    "Logo": {
+      "skip": "club logos keep their own pictures"
+    }
+  },
   "parts": {
     "2359px3.2": {
       "ldraw": "2359p02.dat",
@@ -95,25 +105,203 @@
       "height": -8
     },
     "9VHalfCurve.8": {
-      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+      "ldraw": "2867.dat",
+      "angle": 11.25,
+      "x": 71.1,
+      "z": -6.6,
+      "height": -8,
+      "cut": [
+        [
+          -0.329,
+          -0.245,
+          5.625
+        ]
+      ],
+      "why": "Never made by LEGO: put together from the ends of LDraw's 9V curve, so its rail ends, ties and connections are the real ones",
+      "add": [
+        {
+          "ldraw": "2867.dat",
+          "angle": 348.75,
+          "x": -156.078,
+          "z": -15.368,
+          "height": 0,
+          "cut": [
+            [
+              -0.329,
+              -0.245,
+              185.625
+            ]
+          ]
+        }
+      ]
     },
     "9VHalfStraight.8": {
-      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+      "ldraw": "2865.dat",
+      "angle": 0,
+      "x": 80,
+      "z": 0,
+      "height": -8,
+      "cut": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "why": "Never made by LEGO: put together from the ends of LDraw's 9V straight, so its rail ends, ties and connections are the real ones",
+      "add": [
+        {
+          "ldraw": "2865.dat",
+          "angle": 0,
+          "x": -160,
+          "z": 0,
+          "height": 0,
+          "cut": [
+            [
+              0,
+              0,
+              180
+            ]
+          ]
+        }
+      ]
     },
     "9VQuarterStraight.8": {
-      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+      "ldraw": "2865.dat",
+      "angle": 0,
+      "x": 120,
+      "z": 0,
+      "height": -8,
+      "cut": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "why": "Never made by LEGO: put together from the ends of LDraw's 9V straight, so its rail ends, ties and connections are the real ones",
+      "add": [
+        {
+          "ldraw": "2865.dat",
+          "angle": 0,
+          "x": -240,
+          "z": 0,
+          "height": 0,
+          "cut": [
+            [
+              0,
+              0,
+              180
+            ]
+          ]
+        }
+      ]
     },
     "2859halfcurve.8": {
-      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+      "ldraw": "75541c01-f1.dat",
+      "angle": 0,
+      "x": 0,
+      "z": 60,
+      "height": -8,
+      "cut": [
+        [
+          4.602,
+          2.713,
+          31
+        ]
+      ],
+      "why": "Never made by LEGO: LDraw's 9V point with its branch cut at the connection, and the end of a 9V curve on it",
+      "add": [
+        {
+          "ldraw": "75541c01-f1.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 0,
+          "height": 0,
+          "cut": [
+            [
+              4.602,
+              2.713,
+              211
+            ],
+            [
+              0,
+              1,
+              90
+            ]
+          ]
+        },
+        {
+          "ldraw": "2867.dat",
+          "angle": 22.5,
+          "x": -13.822,
+          "z": -60.88,
+          "height": 0,
+          "cut": [
+            [
+              4.602,
+              2.713,
+              211
+            ]
+          ]
+        }
+      ]
     },
     "2861halfcurve.8": {
-      "skip": "LEGO never made this cut track, so LDraw has none: needs a redraw"
+      "ldraw": "75542c01-f1.dat",
+      "angle": 0,
+      "x": 0,
+      "z": -60,
+      "height": -8,
+      "cut": [
+        [
+          4.602,
+          -2.713,
+          -31
+        ]
+      ],
+      "why": "Never made by LEGO: LDraw's 9V point with its branch cut at the connection, and the end of a 9V curve on it",
+      "add": [
+        {
+          "ldraw": "75542c01-f1.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 0,
+          "height": 0,
+          "cut": [
+            [
+              4.602,
+              -2.713,
+              149
+            ],
+            [
+              0,
+              -1,
+              -90
+            ]
+          ]
+        },
+        {
+          "ldraw": "2867.dat",
+          "angle": 157.5,
+          "x": -13.864,
+          "z": 60.863,
+          "height": 0,
+          "cut": [
+            [
+              4.602,
+              -2.713,
+              149
+            ]
+          ]
+        }
+      ]
     },
     "25086.11": {
       "skip": "LDraw has no 25086 (narrow ramp, 3 bricks high)"
     },
     "7996.8": {
-      "skip": "LDraw has no RC double crossover (7996)"
+      "skip": "LDraw has no RC double crossover (7996), and putting it together from four 9V points gives a wrong middle"
     },
     "6024px5.8": {
       "skip": "LDraw has no 6024 with this mountain and rapids print"
@@ -341,9 +529,6 @@
       ],
       "why": "2 x 4 tile (87079) in each inner recess, 40 x 80 LDU and one tile deep: the old picture shows them covered."
     },
-    "2359p02.2": {
-      "skip": "LDraw's 2359p02 is a lagoon, not this road; it has no curve with plain white lines"
-    },
     "353.2": {
       "ldraw": "4268.dat",
       "why": "LDraw's 353.dat only says \"moved to 4268\", and 4268's keywords give BrickLink 353; same 24 x 24 studs"
@@ -368,7 +553,47 @@
       "look": "The inner rail has no ribs: LDraw's part has it smooth. The outline differs a little from the old picture, which was a photo or a hand-turned drawing; the ends sit exactly on the connections"
     },
     "31442.7": {
-      "skip": "LDraw has 31442 only as an unofficial file still under review, not in the parts library"
+      "ldraw": "6377.dat",
+      "angle": 90,
+      "x": -25,
+      "z": 0,
+      "height": 0,
+      "cut": [
+        [
+          4.75,
+          0,
+          0
+        ]
+      ],
+      "why": "LDraw has 31442 only as an unofficial file: its straight track 6377, with a solid tie and a 2 x 4 plate at its end as on the old picture",
+      "add": [
+        {
+          "ldraw": "6377.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 140,
+          "height": 0,
+          "cut": [
+            [
+              4.75,
+              0,
+              180
+            ],
+            [
+              6.75,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "ldraw": "40666.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 200,
+          "height": 0
+        }
+      ]
     },
     "6377.8": {
       "angle": 90,
@@ -382,16 +607,188 @@
       "look": "The inner rail has no ribs: LDraw's part has it smooth. The outline differs a little from the old picture, which was a photo or a hand-turned drawing; the ends sit exactly on the connections"
     },
     "31442.8": {
-      "skip": "LDraw has 31442 only as an unofficial file still under review, not in the parts library"
+      "ldraw": "6377.dat",
+      "angle": 90,
+      "x": -25,
+      "z": 0,
+      "height": 0,
+      "cut": [
+        [
+          4.75,
+          0,
+          0
+        ]
+      ],
+      "why": "LDraw has 31442 only as an unofficial file: its straight track 6377, with a solid tie and a 2 x 4 plate at its end as on the old picture",
+      "add": [
+        {
+          "ldraw": "6377.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 140,
+          "height": 0,
+          "cut": [
+            [
+              4.75,
+              0,
+              180
+            ],
+            [
+              6.75,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "ldraw": "40666.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 200,
+          "height": 0
+        }
+      ]
     },
     "6376.8": {
-      "skip": "LDraw has no 6376 (Duplo 60 degree crossing), not even as an unofficial file"
+      "ldraw": "6377.dat",
+      "angle": 90,
+      "x": 0,
+      "z": 0,
+      "height": 0,
+      "cut": [
+        [
+          -2.05,
+          0,
+          0
+        ]
+      ],
+      "why": "LDraw has no 6376: two of its straight tracks 6377 without their middle ties, crossing at 60 degrees as the connections do",
+      "add": [
+        {
+          "ldraw": "6377.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 76,
+          "height": 0,
+          "cut": [
+            [
+              -2.05,
+              0,
+              180
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "ldraw": "6377.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 118,
+          "height": 0,
+          "cut": [
+            [
+              0,
+              0,
+              180
+            ],
+            [
+              2.05,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "ldraw": "6377.dat",
+          "angle": 0,
+          "x": 0,
+          "z": 0,
+          "height": 0,
+          "cut": [
+            [
+              2.05,
+              0,
+              180
+            ]
+          ]
+        },
+        {
+          "ldraw": "6377.dat",
+          "angle": 300,
+          "x": 0,
+          "z": 0,
+          "height": 0,
+          "cut": [
+            [
+              -1.025,
+              1.775,
+              -60
+            ]
+          ]
+        },
+        {
+          "ldraw": "6377.dat",
+          "angle": 300,
+          "x": -65.818,
+          "z": 38,
+          "height": 0,
+          "cut": [
+            [
+              -1.025,
+              1.775,
+              120
+            ],
+            [
+              0,
+              0,
+              -60
+            ]
+          ]
+        },
+        {
+          "ldraw": "6377.dat",
+          "angle": 300,
+          "x": -102.191,
+          "z": 59,
+          "height": 0,
+          "cut": [
+            [
+              0,
+              0,
+              120
+            ],
+            [
+              1.025,
+              -1.775,
+              -60
+            ]
+          ]
+        },
+        {
+          "ldraw": "6377.dat",
+          "angle": 300,
+          "x": 0,
+          "z": 0,
+          "height": 0,
+          "cut": [
+            [
+              1.025,
+              -1.775,
+              120
+            ]
+          ]
+        }
+      ]
     },
     "6379CX1.0": {
-      "skip": "LDraw has only the later Duplo point (51560, red lever on a round base), another part than this one with its 2 x 2 studs and yellow switch"
+      "skip": "The old picture is a photo of the point with its 2 x 2 studs and yellow switch, which LDraw does not have"
     },
     "6379CX1.8": {
-      "skip": "LDraw has only the later Duplo point (51560, red lever on a round base), another part than this one with its 2 x 2 studs and yellow switch"
+      "skip": "LDraw has only the later Duplo point (51560, red lever on a round base), another part than this one, and two curves on each other don't give its frog"
     },
     "3773-1.set": {
       "ldraw": "6391.dat",
@@ -594,6 +991,841 @@
     "2774c01.7": {
       "color": 151,
       "why": "LEGO's Light Stone Grey, the official color closest to the old monorail pictures (#C1C2C1)"
+    },
+    "9VLongCurve.8": {
+      "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+      "color": 72,
+      "rails": 494,
+      "angle": 9,
+      "x": -49.78,
+      "z": 18.69,
+      "height": 0,
+      "cut": [
+        [
+          -9.355,
+          -1.908,
+          1.875
+        ]
+      ],
+      "why": "Never made by LEGO: put together from pieces of 4DBrix's curve 2-04-030, which has the same radius (56 studs), with as many ties as the old picture and 9V rails; its ends sit on the connections 22.5 degrees apart",
+      "look": "The ties are evenly spaced; on the old picture they are not",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+          "rails": 494,
+          "angle": 354.75,
+          "x": -101.896,
+          "z": -4.694,
+          "height": 0,
+          "cut": [
+            [
+              -9.355,
+              -1.908,
+              181.875
+            ],
+            [
+              -5.699,
+              -1.668,
+              5.625
+            ]
+          ]
+        },
+        {
+          "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+          "rails": 494,
+          "angle": 358.5,
+          "x": -29.151,
+          "z": -0.388,
+          "height": 0,
+          "cut": [
+            [
+              -5.699,
+              -1.668,
+              185.625
+            ],
+            [
+              -2.065,
+              -1.19,
+              9.375
+            ]
+          ]
+        },
+        {
+          "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+          "rails": 494,
+          "angle": 2.25,
+          "x": 43.72,
+          "z": -0.849,
+          "height": 0,
+          "cut": [
+            [
+              -2.065,
+              -1.19,
+              189.375
+            ],
+            [
+              1.529,
+              -0.475,
+              13.125
+            ]
+          ]
+        },
+        {
+          "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+          "rails": 494,
+          "angle": 6,
+          "x": 116.406,
+          "z": -6.075,
+          "height": 0,
+          "cut": [
+            [
+              1.529,
+              -0.475,
+              193.125
+            ],
+            [
+              5.068,
+              0.474,
+              16.875
+            ]
+          ]
+        },
+        {
+          "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+          "rails": 494,
+          "angle": 9.75,
+          "x": 188.593,
+          "z": -16.044,
+          "height": 0,
+          "cut": [
+            [
+              5.068,
+              0.474,
+              196.875
+            ],
+            [
+              8.539,
+              1.652,
+              20.625
+            ]
+          ]
+        },
+        {
+          "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+          "rails": 494,
+          "angle": 4.5,
+          "x": 87.374,
+          "z": -3.414,
+          "height": 0,
+          "cut": [
+            [
+              8.539,
+              1.652,
+              200.625
+            ]
+          ]
+        }
+      ]
+    },
+    "TS_ADAPTERCONTINUOUSCURVE.8": {
+      "stl": "Train/Standard Guage/2-04-026-std_v08.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 184.07,
+      "x": -5.94,
+      "z": 0.85,
+      "why": "4DBrix file 2-04-026: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_ADAPTERPARALLELTRACK.8": {
+      "stl": "Train/Standard Guage/2-04-025-std_v10.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 187.2,
+      "x": -9.21,
+      "z": 0.97,
+      "why": "4DBrix file 2-04-025: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_ADAPTERRAILYARD.8": {
+      "stl": "Train/Standard Guage/2-04-029-std_v06.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "why": "4DBrix file 2-04-029: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_CURVE_R56.8": {
+      "stl": "Train/Standard Guage/2-04-030-std_v18.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 9,
+      "x": -9.78,
+      "z": 4.94,
+      "why": "4DBrix file 2-04-030: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_CURVE_R72.8": {
+      "stl": "Train/Standard Guage/2-04-031-std_v22.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 7.54,
+      "x": -4.27,
+      "z": 4.34,
+      "why": "4DBrix file 2-04-031: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_CURVE_R88.8": {
+      "stl": "Train/Standard Guage/2-04-032-std_v12.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 5.62,
+      "x": -4.29,
+      "z": 2.53,
+      "why": "4DBrix file 2-04-032: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_DIVERGERLEFT.8": {
+      "stl": "Train/Standard Guage/2-04-023-std_v14.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": 4.92,
+      "z": 0.7,
+      "why": "4DBrix file 2-04-023: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_DIVERGERRIGHT.8": {
+      "stl": "Train/Standard Guage/2-04-020-std_v15.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180.01,
+      "x": 4.93,
+      "z": -0.67,
+      "why": "4DBrix file 2-04-020: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_LEFTSPLITINSIDE.8": {
+      "stl": "Train/Standard Guage/2-04-021-std_v23.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": 0.09,
+      "z": -0.08,
+      "why": "4DBrix file 2-04-021: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-013-std_v02.stl",
+          "rails": "4DBrix railheads",
+          "x": 57.5,
+          "z": 86.25,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-010_v02.stl",
+          "angle": 180,
+          "x": 90,
+          "z": -2.1,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 90,
+          "z": -110,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 270,
+          "x": 90,
+          "z": -116.83,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_LEFTSPLITOUTSIDE.8": {
+      "stl": "Train/Standard Guage/2-04-022-std_v16.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "z": -0.24,
+      "why": "4DBrix file 2-04-022: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-013-std_v02.stl",
+          "rails": "4DBrix railheads",
+          "x": 57.5,
+          "z": -6.4,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-027_v01.stl",
+          "angle": 180,
+          "x": 90,
+          "z": 42.57,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 90,
+          "z": 137.32,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 270,
+          "x": 90,
+          "z": 130.49,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_MONORAILCROSS.7": {
+      "stl": "Monorail/Tracks/3-01-011-1_v35-cross_switch_base.stl",
+      "color": 151,
+      "angle": 180,
+      "why": "4DBrix file 3-01-011: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree; the turntable, cover and knob are on their axles",
+      "detail": "the real track with its rack and clips",
+      "add": [
+        {
+          "stl": "Monorail/Tracks/3-01-011-2-nsp_v36-cross_switch_turntable-no_support.stl",
+          "angle": 270,
+          "x": 0,
+          "z": 0,
+          "height": -12
+        },
+        {
+          "stl": "Monorail/Tracks/3-01-011-5_v35-cross_switch_cover.stl",
+          "x": -85.17,
+          "z": 85.12,
+          "height": -17
+        },
+        {
+          "stl": "Monorail/Tracks/3-01-011-6_v35-cross_switch_tile.stl",
+          "x": -110,
+          "z": 110,
+          "height": -31.5
+        },
+        {
+          "stl": "Monorail/Tracks/3-01-011-7_v35-cross_switch_knob.stl",
+          "x": -110,
+          "z": 110,
+          "height": -48
+        },
+        {
+          "stl": "Monorail/Tracks/3-01-011-8_v35-cross_switch_knob_tile.stl",
+          "x": -110,
+          "z": 110,
+          "height": -71.5
+        }
+      ]
+    },
+    "TS_MONORAILDIAGONALSTRAIGHT.7": {
+      "stl": "Monorail/Tracks/3-01-006_v14-diagonal.stl",
+      "color": 151,
+      "why": "4DBrix file 3-01-006: its slanted ends and its length are the part's",
+      "detail": "the real track with its rack and clips"
+    },
+    "TS_MONORAILRAMPEXTENSIONLONG.7": {
+      "stl": "Monorail/Tracks/3-01-012_v18-ramp_extentsion-long.stl",
+      "color": 151,
+      "tilt": 20,
+      "why": "4DBrix file 3-01-012: its ends are cut at 20 degrees, and with that slope they are upright and the part's length apart",
+      "detail": "the real track with its rack and clips"
+    },
+    "TS_MONORAILRAMPEXTENSIONSHORT.7": {
+      "stl": "Monorail/Tracks/3-01-014_v04-ramp_extension-short.stl",
+      "color": 151,
+      "tilt": 20,
+      "why": "4DBrix file 3-01-014: its ends are cut at 20 degrees, and with that slope they are upright and the part's length apart",
+      "detail": "the real track with its rack and clips"
+    },
+    "TS_MONORAILSHORTDIAGONALSTRAIGHT.7": {
+      "stl": "Monorail/Tracks/3-01-017_v07-short_diagonal.stl",
+      "color": 151,
+      "angle": 180,
+      "why": "4DBrix file 3-01-017: its slanted ends and its length are the part's",
+      "detail": "the real track with its rack and clips"
+    },
+    "TS_MONORAILSTRAIGHTHALF.7": {
+      "stl": "Monorail/Tracks/3-01-002_v06-half_straight.stl",
+      "color": 151,
+      "why": "4DBrix file 3-01-002: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track with its rack and clips"
+    },
+    "TS_NARROWGAUGE_HALFSTRAIGHT.8": {
+      "stl": "Train/Narrow Guage/n-guage_half-straight_std_v09.stl",
+      "color": 72,
+      "rails": "4DBrix narrow railheads",
+      "angle": 0.02,
+      "why": "4DBrix file 2-08-012: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_NARROWGAUGE_QUARTERSTRAIGHT.8": {
+      "stl": "Train/Narrow Guage/n-guage_quarter-straight_std_v10.stl",
+      "color": 72,
+      "rails": "4DBrix narrow railheads",
+      "why": "4DBrix file 2-08-013: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_NARROWGAUGE_STRAIGHT.8": {
+      "stl": "Train/Narrow Guage/n-guage_full-straight_std_v16.stl",
+      "color": 72,
+      "rails": "4DBrix narrow railheads",
+      "why": "4DBrix file 2-04-008: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_NARROWGAUGE_TRACK14.8": {
+      "stl": "Train/Narrow Guage/n-guage_half-curve-R24_std_v08.stl",
+      "color": 72,
+      "rails": "4DBrix narrow railheads",
+      "angle": 191.25,
+      "x": -7.4,
+      "z": 0.64,
+      "why": "4DBrix file 2-08-014: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_RAILYARDDIVERGERLEFT.8": {
+      "stl": "Train/Standard Guage/2-04-028-std_v09.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": 5.76,
+      "z": 0.69,
+      "why": "4DBrix file 2-04-028: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_RAILYARDDIVERGERRIGHT.8": {
+      "stl": "Train/Standard Guage/2-04-027-std_v09.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180.01,
+      "x": 5.76,
+      "z": -0.67,
+      "why": "4DBrix file 2-04-027: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_RIGHTSPLITINSIDE.8": {
+      "stl": "Train/Standard Guage/2-04-018-std_v31.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "z": -0.07,
+      "why": "4DBrix file 2-04-018: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-011-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "x": 57.5,
+          "z": -86.25,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-010_v02.stl",
+          "x": 90,
+          "z": 2.1,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 90,
+          "z": 110,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 90,
+          "x": 90,
+          "z": 116.83,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_RIGHTSPLITOUTSIDE.8": {
+      "stl": "Train/Standard Guage/2-04-019-std_v30.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "z": 0.16,
+      "why": "4DBrix file 2-04-019: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-011-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "x": 57.5,
+          "z": 6.15,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-012_v02.stl",
+          "angle": 180,
+          "x": 90,
+          "z": -42.57,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 90,
+          "z": -137.32,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 90,
+          "x": 90,
+          "z": -130.49,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_SPLITINTERSECTION.8": {
+      "stl": "Train/Standard Guage/2-04-024-std_v18.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": -0.42,
+      "z": -2.4,
+      "why": "4DBrix file 2-04-024: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_THREEWAYDIVERGER.8": {
+      "stl": "Train/Standard Guage/2-04-044-std_v10.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": 4.92,
+      "why": "4DBrix file 2-04-044: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_THREEWAYSPLITTRACK.8": {
+      "stl": "Train/Standard Guage/2-04-043-std_v13.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": -3.39,
+      "why": "4DBrix file 2-04-043: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-018_v01.stl",
+          "x": 56.23,
+          "z": 26.3,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-014-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "x": 49.58,
+          "z": 36.5,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-019_v01.stl",
+          "x": 56.23,
+          "z": -26.3,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-015-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "x": 49.58,
+          "z": -36.5,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-016_v01.stl",
+          "angle": 180,
+          "x": 86.58,
+          "z": 104.3,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 86.58,
+          "z": 170,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 270,
+          "x": 86.57,
+          "z": 163.17,
+          "height": -9.75
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-017_v01.stl",
+          "x": 86.58,
+          "z": -104.3,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 86.58,
+          "z": -170,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 90,
+          "x": 86.58,
+          "z": -163.17,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_TRACK18S.8": {
+      "stl": "Train/Standard Guage/2-04-018S-std_v20.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "z": -0.07,
+      "why": "4DBrix file 2-04-018S: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-011-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "x": 57.5,
+          "z": -66.25,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-023_v01.stl",
+          "x": 90,
+          "z": 2.1,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 90,
+          "z": 90,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 90,
+          "x": 90,
+          "z": 96.83,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_TRACK21S.8": {
+      "stl": "Train/Standard Guage/2-04-021S-std_v19.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": 0.08,
+      "z": -0.08,
+      "why": "4DBrix file 2-04-021S: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-013-std_v02.stl",
+          "rails": "4DBrix railheads",
+          "x": 57.5,
+          "z": 66.25,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-023_v01.stl",
+          "angle": 180,
+          "x": 90,
+          "z": -2.1,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 90,
+          "z": -90,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 270,
+          "x": 90,
+          "z": -96.83,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_TRACK47.8": {
+      "stl": "Train/Standard Guage/2-04-047-std_v09.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "z": 7.6,
+      "why": "4DBrix file 2-04-047: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_TRACK51.8": {
+      "stl": "Train/Standard Guage/2-04-051-std_v03.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": -3.38,
+      "z": 0.09,
+      "why": "4DBrix file 2-04-051: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-018_v01.stl",
+          "x": 56.23,
+          "z": 58.95,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-021-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "angle": 7,
+          "x": 49.25,
+          "z": 63.86,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-019_v01.stl",
+          "x": 56.23,
+          "z": 6.3,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-022-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "x": 49.58,
+          "z": -3.9,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-024_v01.stl",
+          "x": 86.58,
+          "z": -41.38,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 86.58,
+          "z": -137.38,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 90,
+          "x": 86.58,
+          "z": -130.54,
+          "height": -9.75
+        }
+      ]
+    },
+    "TS_TRACK62.8": {
+      "stl": "Train/Standard Guage/2-04-062-std_v02.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 182.52,
+      "x": -3.72,
+      "z": -0.49,
+      "why": "4DBrix file 2-04-062: every connection of the part is a rail end of the model, within 0.01 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape"
+    },
+    "TS_WYEDIVERGER.8": {
+      "stl": "Train/Standard Guage/2-04-046-std_v09.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": 1.76,
+      "why": "4DBrix file 2-04-046: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "look": "The rail ends on the left reach 2 old pixels less far than the old filled shape; the connections and everything else match"
+    },
+    "TS_WYESPLITTRACK.8": {
+      "stl": "Train/Standard Guage/2-04-045-std_v11.stl",
+      "color": 72,
+      "rails": "4DBrix railheads",
+      "angle": 180,
+      "x": -3.39,
+      "z": -0.17,
+      "why": "4DBrix file 2-04-045: its rail ends and modular joints meet the connections within 0.02 stud and 0.1 degree; the points, slider and ground throw are the files made for it, put on their pins",
+      "detail": "the real track, with the gaps between its ties, where the old picture is a filled shape",
+      "add": [
+        {
+          "stl": "Train/Standard Guage/2-05-018_v01.stl",
+          "x": 56.23,
+          "z": -6.3,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-021-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "angle": 7,
+          "x": 49.25,
+          "z": -1.39,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-019_v01.stl",
+          "x": 56.23,
+          "z": -58.95,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-022-std_v01.stl",
+          "rails": "4DBrix railheads",
+          "x": 49.58,
+          "z": -69.15,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-020_v02.stl",
+          "x": 86.58,
+          "z": 30.38,
+          "height": 0
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-003_v03.stl",
+          "x": 86.58,
+          "z": 137.38,
+          "height": -7.65
+        },
+        {
+          "stl": "Train/Standard Guage/2-05-004_v02.stl",
+          "color": "4DBrix lever",
+          "roll": 90,
+          "tilt": -74.04,
+          "angle": 90,
+          "x": 86.58,
+          "z": 144.21,
+          "height": -9.75
+        }
+      ]
     }
   }
 }
