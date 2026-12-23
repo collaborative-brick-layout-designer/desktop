@@ -110,6 +110,8 @@ struct ExportSize {
 std::vector<ExportSize> exportSizes();
 inline constexpr int kDefaultExportMaxSide = 2560;
 
+// The background picture at `path`; null when there's none to show.
+QImage backgroundPicture(const QString& path);
 // The layout's background image where it lies under `source` (scene px),
 // painted into `target` as QGraphicsScene::render() places the map there.
 void paintBackgroundImage(QPainter& p, const core::Sidecar& sidecar, const QRectF& target, const QRectF& source,

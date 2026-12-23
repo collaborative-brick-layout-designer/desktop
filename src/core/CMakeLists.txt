@@ -9,6 +9,8 @@ add_library(bld_core STATIC
     NameMigration.h
     NameMigration.cpp
     Ids.h
+    PathPlace.h
+    PathPlace.cpp
     Geometry.h
     GridSnap.h
     Map.h

@@ -1,4 +1,6 @@
 #include "ModuleLibraryPanel.h"
+
+#include "../core/PathPlace.h"
 #include "TouchMode.h"
 #include "ModuleThumbnail.h"
 #include "ConfirmDialog.h"
@@ -334,6 +336,7 @@ void ModuleLibraryPanel::onChooseFolder() {
     const QString dir = QFileDialog::getExistingDirectory(
         this, tr("Module library folder"), path_,
         QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    core::paths::rememberChosen(dir);
     if (!dir.isEmpty()) setLibraryPath(dir);
 }
 

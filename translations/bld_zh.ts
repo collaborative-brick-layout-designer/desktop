@@ -8058,6 +8058,18 @@ Save mine as a new version: this layout&apos;s copy becomes the module; theirs s
         <translation>用 %1 现在的内容替换这个模块的零件</translation>
     </message>
     <message>
+        <source>Choose Its Module Library File Again…</source>
+        <translation>重新选择其模块库文件…</translation>
+    </message>
+    <message>
+        <source>%1 is on another computer (%2). Choose it again to update from it or write over it.</source>
+        <translation>%1 在另一台计算机（%2）上。重新选择它，即可从中更新或覆盖它。</translation>
+    </message>
+    <message>
+        <source>Choose the module&apos;s file</source>
+        <translation>选择模块的文件</translation>
+    </message>
+    <message>
         <source>Write over %1?</source>
         <translation>覆盖 %1 吗？</translation>
     </message>
@@ -9358,6 +9370,18 @@ Save anyway?</source>
     <message>
         <source>A picture shown under the layout, such as a floor plan. It&apos;s kept with the layout in this app; BlueBrick doesn&apos;t show it.</source>
         <translation>显示在布局下面的图片，例如平面图。它在本应用中随布局一起保存；BlueBrick 不会显示它。</translation>
+    </message>
+    <message>
+        <source>The background picture isn&apos;t shown</source>
+        <translation>背景图片未显示</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
+        <translation>此布局的背景图片在另一台计算机（%1）上。要显示它，请重新选择。</translation>
+    </message>
+    <message>
+        <source>Choose the Picture…</source>
+        <translation>选择图片…</translation>
     </message>
     <message>
         <source>Background image</source>
@@ -10972,8 +10996,16 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
         <translation>无法在 %2 上更新“%1”：%3</translation>
     </message>
     <message>
+        <source>The original file for “%1” is on another computer.</source>
+        <translation>“%1”的原始文件在另一台计算机上。</translation>
+    </message>
+    <message>
         <source>The original file for “%1” has moved or been deleted.</source>
         <translation>“%1”的原始文件已移动或被删除。</translation>
+    </message>
+    <message>
+        <source>It is %1. Choose it again, and the part is made again from it.</source>
+        <translation>它是 %1。重新选择它，零件就会据此重新生成。</translation>
     </message>
     <message>
         <source>It was %1. Choose where it is now, and the part is made again from it.</source>
@@ -11008,6 +11040,10 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
     <message>
         <source>Original files moved</source>
         <translation>原始文件已移动</translation>
+    </message>
+    <message>
+        <source>The original files of these parts have moved, been deleted or are on another computer. Choose where each one is now to re-import it, or skip them.</source>
+        <translation>这些零件的原始文件已移动、已删除或在另一台计算机上。请选择每个文件现在的位置以重新导入，或跳过它们。</translation>
     </message>
     <message>
         <source>The original files of these parts have moved or been deleted. Choose where each one is now to re-import it, or skip them.</source>
@@ -11264,6 +11300,10 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
     <message>
         <source>Saved with a problem</source>
         <translation>保存时有问题</translation>
+    </message>
+    <message>
+        <source>Saved %1 with its background picture %2 (from %3)</source>
+        <translation>已保存 %1 及其背景图片 %2（来自 %3）</translation>
     </message>
     <message>
         <source>%1 was saved, but its labels, modules and venue (%2) couldn&apos;t be:
@@ -14032,6 +14072,10 @@ Keep both: the layout&apos;s is added under a new part number, and this layout u
     <message>
         <source>Read %1 again</source>
         <translation>重新读取 %1</translation>
+    </message>
+    <message>
+        <source>The original file is on another computer (%1). You can choose it again.</source>
+        <translation>原始文件在另一台计算机（%1）上。你可以重新选择它。</translation>
     </message>
     <message>
         <source>The original file has moved. You can choose where it is now.</source>

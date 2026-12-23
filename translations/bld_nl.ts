@@ -8107,6 +8107,18 @@ De mijne als nieuwe versie opslaan: de kopie van deze layout wordt de module; di
         <translation>De onderdelen van deze module vervangen door wat %1 nu bevat</translation>
     </message>
     <message>
+        <source>Choose Its Module Library File Again…</source>
+        <translation>Bestand uit de modulebibliotheek opnieuw kiezen…</translation>
+    </message>
+    <message>
+        <source>%1 is on another computer (%2). Choose it again to update from it or write over it.</source>
+        <translation>%1 staat op een andere computer (%2). Kies het opnieuw om ervan bij te werken of het te overschrijven.</translation>
+    </message>
+    <message>
+        <source>Choose the module&apos;s file</source>
+        <translation>Bestand van de module kiezen</translation>
+    </message>
+    <message>
         <source>Write over %1?</source>
         <translation>Over %1 heen schrijven?</translation>
     </message>
@@ -9411,6 +9423,18 @@ Toch opslaan?</translation>
     <message>
         <source>A picture shown under the layout, such as a floor plan. It&apos;s kept with the layout in this app; BlueBrick doesn&apos;t show it.</source>
         <translation>Een afbeelding onder de layout, zoals een plattegrond. Hij wordt in deze app bij de layout bewaard; BlueBrick toont hem niet.</translation>
+    </message>
+    <message>
+        <source>The background picture isn&apos;t shown</source>
+        <translation>De achtergrondafbeelding wordt niet getoond</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
+        <translation>De achtergrondafbeelding van deze layout staat op een andere computer (%1). Kies haar opnieuw om haar te tonen.</translation>
+    </message>
+    <message>
+        <source>Choose the Picture…</source>
+        <translation>Afbeelding kiezen…</translation>
     </message>
     <message>
         <source>Background image</source>
@@ -11041,8 +11065,16 @@ Dit wordt niet opnieuw gevraagd. Om het later in deze of een andere layout over 
         <translation>‘%1’ kon niet worden bijgewerkt op %2: %3</translation>
     </message>
     <message>
+        <source>The original file for “%1” is on another computer.</source>
+        <translation>Het originele bestand van “%1” staat op een andere computer.</translation>
+    </message>
+    <message>
         <source>The original file for “%1” has moved or been deleted.</source>
         <translation>Het oorspronkelijke bestand van ‘%1’ is verplaatst of verwijderd.</translation>
+    </message>
+    <message>
+        <source>It is %1. Choose it again, and the part is made again from it.</source>
+        <translation>Het is %1. Kies het opnieuw, dan wordt het onderdeel er opnieuw van gemaakt.</translation>
     </message>
     <message>
         <source>It was %1. Choose where it is now, and the part is made again from it.</source>
@@ -11078,6 +11110,10 @@ Dit wordt niet opnieuw gevraagd. Om het later in deze of een andere layout over 
     <message>
         <source>Original files moved</source>
         <translation>Oorspronkelijke bestanden verplaatst</translation>
+    </message>
+    <message>
+        <source>The original files of these parts have moved, been deleted or are on another computer. Choose where each one is now to re-import it, or skip them.</source>
+        <translation>De originele bestanden van deze onderdelen zijn verplaatst, verwijderd of staan op een andere computer. Kies waar elk bestand nu staat om het opnieuw te importeren, of sla ze over.</translation>
     </message>
     <message>
         <source>The original files of these parts have moved or been deleted. Choose where each one is now to re-import it, or skip them.</source>
@@ -11340,6 +11376,10 @@ Dit wordt niet opnieuw gevraagd. Om het later in deze of een andere layout over 
     <message>
         <source>Saved with a problem</source>
         <translation>Opgeslagen met een probleem</translation>
+    </message>
+    <message>
+        <source>Saved %1 with its background picture %2 (from %3)</source>
+        <translation>%1 opgeslagen met de achtergrondafbeelding %2 (uit %3)</translation>
     </message>
     <message>
         <source>%1 was saved, but its labels, modules and venue (%2) couldn&apos;t be:
@@ -14127,6 +14167,10 @@ Allebei houden: die van de layout wordt toegevoegd onder een nieuw onderdeelnumm
     <message>
         <source>Read %1 again</source>
         <translation>%1 opnieuw lezen</translation>
+    </message>
+    <message>
+        <source>The original file is on another computer (%1). You can choose it again.</source>
+        <translation>Het originele bestand staat op een andere computer (%1). Je kunt het opnieuw kiezen.</translation>
     </message>
     <message>
         <source>The original file has moved. You can choose where it is now.</source>

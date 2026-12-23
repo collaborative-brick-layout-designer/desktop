@@ -7,6 +7,7 @@ add_executable(bld_ui_tests
     RotateOracleTest.cpp
     ImportPipelineTest.cpp
     ImportReplaceTest.cpp
+    BackgroundPictureTest.cpp
     ImportServerTest.cpp
     AddPartsFromZipTest.cpp
     LDrawMapTest.cpp

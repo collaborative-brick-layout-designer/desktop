@@ -8058,6 +8058,18 @@ Save mine as a new version: this layout&apos;s copy becomes the module; theirs s
         <translation>このモジュールのパーツを、今 %1 に入っているもので置き換えます</translation>
     </message>
     <message>
+        <source>Choose Its Module Library File Again…</source>
+        <translation>モジュールライブラリのファイルをもう一度選ぶ…</translation>
+    </message>
+    <message>
+        <source>%1 is on another computer (%2). Choose it again to update from it or write over it.</source>
+        <translation>%1 は別のコンピューター（%2）にあります。ここから更新したり上書きしたりするには、もう一度選んでください。</translation>
+    </message>
+    <message>
+        <source>Choose the module&apos;s file</source>
+        <translation>モジュールのファイルを選ぶ</translation>
+    </message>
+    <message>
         <source>Write over %1?</source>
         <translation>%1 に上書きしますか?</translation>
     </message>
@@ -9358,6 +9370,18 @@ Save anyway?</source>
     <message>
         <source>A picture shown under the layout, such as a floor plan. It&apos;s kept with the layout in this app; BlueBrick doesn&apos;t show it.</source>
         <translation>平面図など、レイアウトの下に表示する画像です。このアプリではレイアウトといっしょに保存されます。BlueBrick では表示されません。</translation>
+    </message>
+    <message>
+        <source>The background picture isn&apos;t shown</source>
+        <translation>背景画像は表示されていません</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
+        <translation>このレイアウトの背景画像は別のコンピューター（%1）にあります。表示するには、もう一度選んでください。</translation>
+    </message>
+    <message>
+        <source>Choose the Picture…</source>
+        <translation>画像を選ぶ…</translation>
     </message>
     <message>
         <source>Background image</source>
@@ -10972,8 +10996,16 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
         <translation>%2 の「%1」を更新できませんでした: %3</translation>
     </message>
     <message>
+        <source>The original file for “%1” is on another computer.</source>
+        <translation>「%1」の元のファイルは別のコンピューターにあります。</translation>
+    </message>
+    <message>
         <source>The original file for “%1” has moved or been deleted.</source>
         <translation>「%1」の元のファイルが移動または削除されています。</translation>
+    </message>
+    <message>
+        <source>It is %1. Choose it again, and the part is made again from it.</source>
+        <translation>場所は %1 です。もう一度選ぶと、そこからパーツが作り直されます。</translation>
     </message>
     <message>
         <source>It was %1. Choose where it is now, and the part is made again from it.</source>
@@ -11008,6 +11040,10 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
     <message>
         <source>Original files moved</source>
         <translation>元のファイルが移動しました</translation>
+    </message>
+    <message>
+        <source>The original files of these parts have moved, been deleted or are on another computer. Choose where each one is now to re-import it, or skip them.</source>
+        <translation>これらのパーツの元のファイルは、移動または削除されたか、別のコンピューターにあります。それぞれの現在の場所を選んで再インポートするか、スキップしてください。</translation>
     </message>
     <message>
         <source>The original files of these parts have moved or been deleted. Choose where each one is now to re-import it, or skip them.</source>
@@ -11264,6 +11300,10 @@ You won&apos;t be asked again. To bring it into this or any other layout later, 
     <message>
         <source>Saved with a problem</source>
         <translation>問題がありましたが保存しました</translation>
+    </message>
+    <message>
+        <source>Saved %1 with its background picture %2 (from %3)</source>
+        <translation>%1 を背景画像 %2（場所: %3）と一緒に保存しました</translation>
     </message>
     <message>
         <source>%1 was saved, but its labels, modules and venue (%2) couldn&apos;t be:
@@ -14032,6 +14072,10 @@ Keep both: the layout&apos;s is added under a new part number, and this layout u
     <message>
         <source>Read %1 again</source>
         <translation>%1 をもう一度読み込みます</translation>
+    </message>
+    <message>
+        <source>The original file is on another computer (%1). You can choose it again.</source>
+        <translation>元のファイルは別のコンピューター（%1）にあります。もう一度選べます。</translation>
     </message>
     <message>
         <source>The original file has moved. You can choose where it is now.</source>

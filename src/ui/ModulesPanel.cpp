@@ -4,6 +4,7 @@
 #include "PlacesText.h"
 #include "help/HelpButton.h"
 #include "tours/Tours.h"
+#include "../core/PathPlace.h"
 #include "../edit/ModuleSheets.h"
 
 #include "../core/Map.h"
@@ -264,7 +265,7 @@ void ModulesPanel::setMap(const core::Map* map) {
         // Its Module library copy ("in the Module library v3 · v5 is newer"), else the file it came from.
         const QString note = libraryInfo_ ? libraryInfo_(m).note : QString();
         if (!note.isEmpty()) suffix = QStringLiteral(" — %1").arg(note);
-        else if (!m.sourceFile.isEmpty()) suffix = QStringLiteral(" — %1").arg(QFileInfo(m.sourceFile).fileName());
+        else if (!m.sourceFile.isEmpty()) suffix = QStringLiteral(" — %1").arg(core::paths::fileNameOf(m.sourceFile));
         // Some or all of its parts on hidden sheets: says so.
         const QString hidden = edit::hiddenSheetsNote(edit::moduleSheetsUsed(*map, m.memberIds));
         auto* item = new QListWidgetItem(

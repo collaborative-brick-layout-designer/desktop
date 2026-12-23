@@ -8,6 +8,7 @@
 #include "ActiveSheet.h"
 #include "StatusMessages.h"
 #include "UpdateCheck.h"
+#include "../core/PathPlace.h"
 #include "../core/Version.h"
 #include "../edit/Sets.h"
 #include "help/HelpButton.h"
@@ -391,6 +392,7 @@ void MainWindow::makeSetsOfSetModules() {
 void MainWindow::onOpen() {
     const QString path = QFileDialog::getOpenFileName(
         this, tr("Open map"), {}, tr(kOpenFilter));
+    core::paths::rememberChosen(path);
     if (!path.isEmpty()) openFile(path);
 }
 
@@ -474,7 +476,8 @@ bool MainWindow::writeMapFile(const QString& path) {
     if (import::isLayoutFile(path)) {
         QString err;
         QStringList warnings;
-        if (!import::writeLayoutFile(*map, path, &err, &warnings, partsToEmbed(), manifestExtras())) {
+        QString picture;
+        if (!import::writeLayoutFile(*map, path, &err, &warnings, partsToEmbed(), manifestExtras(), &picture)) {
             QMessageBox::warning(this, tr("Save failed"), err);
             return false;
         }
@@ -483,7 +486,16 @@ bool MainWindow::writeMapFile(const QString& path) {
         currentFilePath_ = path;
         mapView_->undoStack()->setClean();
         updateTitle();
-        showFileMessage(statusBar(), tr("Saved %1").arg(fileNameOf(path)), path, 3000);
+        // Which picture went along, by name and folder. One the layout brought
+        // itself has no name of its own.
+        const bool own = QDir::cleanPath(picture).startsWith(QDir::cleanPath(layoutAssetDir()) + QLatin1Char('/'));
+        if (picture.isEmpty() || own)
+            showFileMessage(statusBar(), tr("Saved %1").arg(fileNameOf(path)), path, 3000);
+        else
+            showFileMessage(statusBar(),
+                            tr("Saved %1 with its background picture %2 (from %3)")
+                                .arg(fileNameOf(path), core::paths::fileNameOf(picture), core::paths::folderOf(picture)),
+                            path, 8000);
         QSettings().setValue(QString::fromLatin1(kLastFileKey), path);
         pushRecentFile(path);
         autosave_.removeFile();
@@ -758,6 +770,7 @@ bool MainWindow::onSaveAs() {
     QString path = QFileDialog::getSaveFileName(
         this, tr("Save map"), suggested, tr(kSaveFilter), &selectedFilter);
     if (path.isEmpty()) return false;
+    core::paths::rememberChosen(path);
     path = withEnding(this, path,
                       selectedFilter.contains(QStringLiteral("*.mpd"))   ? QStringLiteral(".mpd")
                       : selectedFilter.contains(QStringLiteral("*.ldr")) ? QStringLiteral(".ldr")

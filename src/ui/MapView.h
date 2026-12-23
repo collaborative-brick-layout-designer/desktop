@@ -588,6 +588,8 @@ public:
 
     // Area paint state (read by the paint handler).
     void setPaintColor(QColor c) { paintColor_ = c; }
+    // Read the background picture again (it was chosen again).
+    void reloadBackground();
     QColor paintColor() const { return paintColor_; }
 
 signals:
@@ -602,6 +604,10 @@ signals:
     void layersChanged();
     // A map was put in the view (opened, new, or a live layout reloaded).
     void mapLoaded();
+    // The background picture is on another computer and isn't shown until
+    // it's chosen here (its name; core/PathPlace.h). Empty: that's over.
+    // Told once for each picture.
+    void backgroundIsElsewhere(const QString& computer);
     // The touch bar's Add part: show the parts panel.
     void addPartRequested();
     // The dragged parts moved (every frame of a drag): what follows them
@@ -1174,6 +1180,7 @@ private:
     // accidentally bury it behind other items.
     QPixmap cachedBackgroundImage_;
     QString cachedBackgroundPath_;
+    bool backgroundElsewhere_ = false;  // told with backgroundIsElsewhere()
 
     // Live drag-from-parts-browser preview state. While the user is
     // dragging a part over the map, we paint a translucent ghost showing

@@ -8,6 +8,8 @@
 #include "MainWindow.h"
 #include "ConfirmDialog.h"
 
+#include "NoticeArea.h"
+#include "../core/PathPlace.h"
 #include "../edit/venue/VenueDesign.h"
 #include "MapView.h"
 #include "VenueLibraryPanel.h"
@@ -66,6 +68,20 @@ void MainWindow::setupMapMenu() {
     });
     auto* bgImgAct = mapMenu->addAction(tr("Background &Image…"));
     bgImgAct->setToolTip(tr("A picture shown under the layout, such as a floor plan. It's kept with the layout in this app; BlueBrick doesn't show it."));
+    bgImgAct->setObjectName(QStringLiteral("map.backgroundImage"));
+    // On another computer: said once, with the way to show it. The rest of the layout is there.
+    connect(mapView_, &MapView::backgroundIsElsewhere, this, [this, bgImgAct](const QString& computer) {
+        const QString id = QStringLiteral("background-elsewhere");
+        if (computer.isEmpty()) {
+            notices_->hideNotice(id);
+            return;
+        }
+        notices_->showNotice(id, tr("The background picture isn't shown"),
+                             tr("This layout's background picture is on another computer (%1). To show it, choose it again.")
+                                 .arg(computer),
+                             { NoticeAction{ tr("Choose the Picture…"), [bgImgAct] { bgImgAct->trigger(); }, true },
+                               NoticeAction{ tr("Not now"), {} } });
+    });
     connect(bgImgAct, &QAction::triggered, this, [this]{
         const MapView::HoldUpdates hold(mapView_);
         auto* m = mapView_->currentMap();
@@ -73,7 +89,9 @@ void MainWindow::setupMapMenu() {
         QDialog dlg(this);
         dlg.setWindowTitle(tr("Background image"));
         auto* form = new QFormLayout(&dlg);
-        auto* pathEdit = new QLineEdit(m->sidecar.backgroundImagePath, &dlg);
+        const QString was = m->sidecar.backgroundImagePath;
+        auto* pathEdit = new QLineEdit(was, &dlg);
+        pathEdit->setObjectName(QStringLiteral("backgroundPath"));
         auto* browseBtn = new QPushButton(tr("…"), &dlg);
         auto* clearBtn  = new QPushButton(tr("Clear"), &dlg);
         pathEdit->setAccessibleName(tr("Picture"));
@@ -86,9 +104,11 @@ void MainWindow::setupMapMenu() {
         form->addRow(tr("Picture:"), rowWrap);
         connect(browseBtn, &QPushButton::clicked, &dlg, [pathEdit, &dlg]{
             const QString p = QFileDialog::getOpenFileName(&dlg, tr("Choose background image"),
-                pathEdit->text(),
+                core::paths::mayOpen(pathEdit->text()) ? pathEdit->text() : QString(),
                 tr("Images (*.png *.jpg *.jpeg *.bmp *.gif);;All files (*)"));
-            if (!p.isEmpty()) pathEdit->setText(p);
+            if (p.isEmpty()) return;
+            core::paths::rememberChosen(p);
+            pathEdit->setText(p);
         });
         connect(clearBtn, &QPushButton::clicked, &dlg, [pathEdit]{ pathEdit->clear(); });
 
@@ -124,6 +144,9 @@ void MainWindow::setupMapMenu() {
         connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
         connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
         if (dlg.exec() != QDialog::Accepted) return;
+        // Typed here, it is your choice as much as one from the file window.
+        if (pathEdit->text() != was) core::paths::rememberChosen(pathEdit->text());
+        mapView_->reloadBackground();
 
         edit::BackgroundImage next{ pathEdit->text(), opacitySpin->value(), {} };
         if (wSpin->value() > 0 && hSpin->value() > 0)

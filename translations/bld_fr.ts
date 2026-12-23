@@ -8107,6 +8107,18 @@ Enregistrer la mienne comme nouvelle version : la copie de ce plan devient le mo
         <translation>Remplacer les pièces de ce module par ce que contient %1 maintenant</translation>
     </message>
     <message>
+        <source>Choose Its Module Library File Again…</source>
+        <translation>Choisir à nouveau son fichier de la bibliothèque de modules…</translation>
+    </message>
+    <message>
+        <source>%1 is on another computer (%2). Choose it again to update from it or write over it.</source>
+        <translation>%1 se trouve sur un autre ordinateur (%2). Choisissez-le à nouveau pour mettre à jour depuis ce fichier ou l’écraser.</translation>
+    </message>
+    <message>
+        <source>Choose the module&apos;s file</source>
+        <translation>Choisir le fichier du module</translation>
+    </message>
+    <message>
         <source>Write over %1?</source>
         <translation>Écraser %1 ?</translation>
     </message>
@@ -9411,6 +9423,18 @@ Enregistrer quand même ?</translation>
     <message>
         <source>A picture shown under the layout, such as a floor plan. It&apos;s kept with the layout in this app; BlueBrick doesn&apos;t show it.</source>
         <translation>Une image montrée sous le plan, comme un plan au sol. Elle est gardée avec le plan dans cette application ; BlueBrick ne l’affiche pas.</translation>
+    </message>
+    <message>
+        <source>The background picture isn&apos;t shown</source>
+        <translation>L’image de fond n’est pas affichée</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
+        <translation>L’image de fond de ce plan se trouve sur un autre ordinateur (%1). Pour l’afficher, choisissez-la à nouveau.</translation>
+    </message>
+    <message>
+        <source>Choose the Picture…</source>
+        <translation>Choisir l’image…</translation>
     </message>
     <message>
         <source>Background image</source>
@@ -11041,8 +11065,16 @@ La question ne vous sera plus posée. Pour le reprendre plus tard dans ce plan o
         <translation>Impossible de mettre à jour « %1 » sur %2 : %3</translation>
     </message>
     <message>
+        <source>The original file for “%1” is on another computer.</source>
+        <translation>Le fichier d’origine de « %1 » se trouve sur un autre ordinateur.</translation>
+    </message>
+    <message>
         <source>The original file for “%1” has moved or been deleted.</source>
         <translation>Le fichier d’origine de « %1 » a été déplacé ou supprimé.</translation>
+    </message>
+    <message>
+        <source>It is %1. Choose it again, and the part is made again from it.</source>
+        <translation>C’est %1. Choisissez-le à nouveau et la pièce sera refaite à partir de lui.</translation>
     </message>
     <message>
         <source>It was %1. Choose where it is now, and the part is made again from it.</source>
@@ -11078,6 +11110,10 @@ La question ne vous sera plus posée. Pour le reprendre plus tard dans ce plan o
     <message>
         <source>Original files moved</source>
         <translation>Fichiers d’origine déplacés</translation>
+    </message>
+    <message>
+        <source>The original files of these parts have moved, been deleted or are on another computer. Choose where each one is now to re-import it, or skip them.</source>
+        <translation>Les fichiers d’origine de ces pièces ont été déplacés, supprimés ou se trouvent sur un autre ordinateur. Indiquez où se trouve chacun pour le réimporter, ou ignorez-les.</translation>
     </message>
     <message>
         <source>The original files of these parts have moved or been deleted. Choose where each one is now to re-import it, or skip them.</source>
@@ -11340,6 +11376,10 @@ La question ne vous sera plus posée. Pour le reprendre plus tard dans ce plan o
     <message>
         <source>Saved with a problem</source>
         <translation>Enregistré avec un problème</translation>
+    </message>
+    <message>
+        <source>Saved %1 with its background picture %2 (from %3)</source>
+        <translation>%1 enregistré avec son image de fond %2 (de %3)</translation>
     </message>
     <message>
         <source>%1 was saved, but its labels, modules and venue (%2) couldn&apos;t be:
@@ -14127,6 +14167,10 @@ Garder les deux : celle du plan est ajoutée sous un nouveau numéro de pièce, 
     <message>
         <source>Read %1 again</source>
         <translation>Relire %1</translation>
+    </message>
+    <message>
+        <source>The original file is on another computer (%1). You can choose it again.</source>
+        <translation>Le fichier d’origine se trouve sur un autre ordinateur (%1). Vous pouvez le choisir à nouveau.</translation>
     </message>
     <message>
         <source>The original file has moved. You can choose where it is now.</source>

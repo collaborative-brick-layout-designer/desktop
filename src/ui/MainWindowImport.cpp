@@ -16,6 +16,7 @@
 #include "StockImportDialog.h"
 #include "TrainDialogs.h"
 #include "TrainsPanel.h"
+#include "../core/PathPlace.h"
 #include "../edit/TrainCommands.h"
 #include "help/HelpButton.h"
 #include "../core/Ids.h"
@@ -193,6 +194,7 @@ void MainWindow::importModelAsStock() {
     const QString dir = QSettings().value(QStringLiteral("import/stockLastDir")).toString();
     const QString path = askModelFile ? askModelFile(title, dir) : QFileDialog::getOpenFileName(this, title, dir, modelFileFilter());
     if (path.isEmpty()) return;
+    core::paths::rememberChosen(path);
     QSettings().setValue(QStringLiteral("import/stockLastDir"), QFileInfo(path).absolutePath());
     importModelAsStockFile(path);
 }
@@ -405,13 +407,17 @@ bool MainWindow::reimportPart(const QString& key, bool interactive) {
     const auto meta = parts_.metadata(key);
     if (!meta || !meta->importSource) return false;
     const QString path = meta->importSource->path;
-    if (QFileInfo::exists(path)) return reimportFrom(key, path, interactive);
+    if (core::paths::exists(path)) return reimportFrom(key, path, interactive);
     if (!interactive) return false;
-    // Moved or deleted: find it, rather than a dead end.
+    // Moved or deleted, or on another computer: find it, rather than a dead end.
+    const bool elsewhere = !core::paths::mayOpen(path);
     QMessageBox box(QMessageBox::Question, tr("Re-import"),
-                    tr("The original file for “%1” has moved or been deleted.").arg(shownName(*meta)),
+                    (elsewhere ? tr("The original file for “%1” is on another computer.")
+                               : tr("The original file for “%1” has moved or been deleted."))
+                        .arg(shownName(*meta)),
                     QMessageBox::NoButton, this);
-    box.setInformativeText(tr("It was %1. Choose where it is now, and the part is made again from it.")
+    box.setInformativeText((elsewhere ? tr("It is %1. Choose it again, and the part is made again from it.")
+                                      : tr("It was %1. Choose where it is now, and the part is made again from it."))
                                .arg(QDir::toNativeSeparators(path)));
     auto* choose = box.addButton(tr("Choose the file…"), QMessageBox::AcceptRole);
     choose->setObjectName(QStringLiteral("chooseFile"));
@@ -427,12 +433,14 @@ bool MainWindow::replaceImportedPart(const QString& key) {
     const auto meta = parts_.metadata(key);
     if (!meta || !meta->importSource) return false;
     // The picker starts where the model was, when that folder is still there.
-    QString dir = QFileInfo(meta->importSource->path).absolutePath();
-    if (!QDir(dir).exists()) dir.clear();
+    const QString& original = meta->importSource->path;
+    QString dir = core::paths::mayOpen(original) ? QFileInfo(original).absolutePath() : QString();
+    if (!core::paths::exists(dir)) dir.clear();
     const QString title = tr("Choose a model for “%1”").arg(shownName(*meta));
     const QString path = askModelFile ? askModelFile(title, dir)
                                       : QFileDialog::getOpenFileName(this, title, dir, modelFileFilter());
     if (path.isEmpty()) return false;
+    core::paths::rememberChosen(path);
     return reimportFrom(key, path, true);
 }
 
@@ -440,7 +448,7 @@ bool MainWindow::reimportFrom(const QString& key, const QString& path, bool inte
     const auto meta = parts_.metadata(key);
     if (!meta || !meta->importSource) return false;
     const auto& src = *meta->importSource;
-    const bool sameFile = QFileInfo(path).absoluteFilePath() == QFileInfo(src.path).absoluteFilePath();
+    const bool sameFile = core::paths::mayOpen(src.path) && QFileInfo(path).absoluteFilePath() == QFileInfo(src.path).absoluteFilePath();
     const HeavyRunner runHeavy = [this](const QString& label, const std::function<void(CancelToken&)>& work) {
         return runBackground(this, label, work);
     };
@@ -496,10 +504,10 @@ void MainWindow::onReimportChangedParts() {
     for (const QString& key : parts_.keys()) {
         const auto meta = parts_.metadata(key);
         if (!meta || !meta->importSource) continue;
-        const QFileInfo fi(meta->importSource->path);
-        if (!fi.exists())
+        const QString& original = meta->importSource->path;
+        if (!core::paths::exists(original))
             moved << key;
-        else if (!meta->importSource->modified.isValid() || fi.lastModified() > meta->importSource->modified.addSecs(1))
+        else if (!meta->importSource->modified.isValid() || QFileInfo(original).lastModified() > meta->importSource->modified.addSecs(1))
             changed << key;
     }
     if (changed.isEmpty() && moved.isEmpty()) {
@@ -536,8 +544,14 @@ void MainWindow::findMovedOriginals(const QStringList& keys) {
     dlg.setObjectName(QStringLiteral("movedOriginals"));
     dlg.setWindowTitle(tr("Original files moved"));
     auto* layout = new QVBoxLayout(&dlg);
-    auto* intro = new QLabel(tr("The original files of these parts have moved or been deleted. Choose where "
-                                "each one is now to re-import it, or skip them."), &dlg);
+    const bool elsewhere = std::any_of(keys.cbegin(), keys.cend(), [this](const QString& key) {
+        const auto meta = parts_.metadata(key);
+        return meta && meta->importSource && !core::paths::mayOpen(meta->importSource->path);
+    });
+    auto* intro = new QLabel(elsewhere ? tr("The original files of these parts have moved, been deleted or are on another "
+                                            "computer. Choose where each one is now to re-import it, or skip them.")
+                                       : tr("The original files of these parts have moved or been deleted. Choose where "
+                                            "each one is now to re-import it, or skip them."), &dlg);
     intro->setWordWrap(true);
     layout->addWidget(help::withHelp(intro, QStringLiteral("import.moved"), &dlg));
     auto* grid = new QGridLayout;
@@ -577,6 +591,7 @@ void MainWindow::onBatchImport() {
             : QFileDialog::getOpenFileNames(
                   this, title, {}, tr("Models (*.ldr *.dat *.mpd *.io *.lxf *.lxfml);;All files (*)"));
     if (files.isEmpty()) return;
+    for (const QString& f : files) core::paths::rememberChosen(f);
 
     // Where they go.
     const QString root = importedPartsRoot();

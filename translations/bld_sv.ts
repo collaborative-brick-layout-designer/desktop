@@ -8115,6 +8115,18 @@ Spara min som ny version: layoutens kopia blir modulen; deras finns kvar i versi
         <translation>Ersätt modulens delar med det %1 innehåller nu</translation>
     </message>
     <message>
+        <source>Choose Its Module Library File Again…</source>
+        <translation>Välj dess fil i modulbiblioteket igen…</translation>
+    </message>
+    <message>
+        <source>%1 is on another computer (%2). Choose it again to update from it or write over it.</source>
+        <translation>%1 finns på en annan dator (%2). Välj den igen för att uppdatera från den eller skriva över den.</translation>
+    </message>
+    <message>
+        <source>Choose the module&apos;s file</source>
+        <translation>Välj modulens fil</translation>
+    </message>
+    <message>
         <source>Write over %1?</source>
         <translation>Skriva över %1?</translation>
     </message>
@@ -9676,8 +9688,16 @@ Spara ändå?</translation>
         <translation>Kunde inte uppdatera ”%1” på %2: %3</translation>
     </message>
     <message>
+        <source>The original file for “%1” is on another computer.</source>
+        <translation>Originalfilen för ”%1” finns på en annan dator.</translation>
+    </message>
+    <message>
         <source>The original file for “%1” has moved or been deleted.</source>
         <translation>Originalfilen för ”%1” har flyttats eller tagits bort.</translation>
+    </message>
+    <message>
+        <source>It is %1. Choose it again, and the part is made again from it.</source>
+        <translation>Den är %1. Välj den igen så görs delen om från den.</translation>
     </message>
     <message>
         <source>It was %1. Choose where it is now, and the part is made again from it.</source>
@@ -9713,6 +9733,10 @@ Spara ändå?</translation>
     <message>
         <source>Original files moved</source>
         <translation>Originalfiler har flyttats</translation>
+    </message>
+    <message>
+        <source>The original files of these parts have moved, been deleted or are on another computer. Choose where each one is now to re-import it, or skip them.</source>
+        <translation>Originalfilerna för de här delarna har flyttats, tagits bort eller finns på en annan dator. Välj var var och en finns nu för att importera den igen, eller hoppa över dem.</translation>
     </message>
     <message>
         <source>The original files of these parts have moved or been deleted. Choose where each one is now to re-import it, or skip them.</source>
@@ -9827,6 +9851,18 @@ Spara ändå?</translation>
     <message>
         <source>A picture shown under the layout, such as a floor plan. It&apos;s kept with the layout in this app; BlueBrick doesn&apos;t show it.</source>
         <translation>En bild som visas under layouten, till exempel en planritning. Den sparas med layouten i den här appen; BlueBrick visar den inte.</translation>
+    </message>
+    <message>
+        <source>The background picture isn&apos;t shown</source>
+        <translation>Bakgrundsbilden visas inte</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
+        <translation>Layoutens bakgrundsbild finns på en annan dator (%1). Välj den igen för att visa den.</translation>
+    </message>
+    <message>
+        <source>Choose the Picture…</source>
+        <translation>Välj bilden…</translation>
     </message>
     <message>
         <source>Background image</source>
@@ -11340,6 +11376,10 @@ Dina offlineändringar finns kvar; Arkiv › Granska offlineändringar tar fram 
     <message>
         <source>Saved with a problem</source>
         <translation>Sparad med ett problem</translation>
+    </message>
+    <message>
+        <source>Saved %1 with its background picture %2 (from %3)</source>
+        <translation>Sparade %1 med bakgrundsbilden %2 (från %3)</translation>
     </message>
     <message>
         <source>%1 was saved, but its labels, modules and venue (%2) couldn&apos;t be:
@@ -14127,6 +14167,10 @@ Behåll båda: layoutens läggs till under ett nytt delnummer, och den här layo
     <message>
         <source>Read %1 again</source>
         <translation>Läs %1 igen</translation>
+    </message>
+    <message>
+        <source>The original file is on another computer (%1). You can choose it again.</source>
+        <translation>Originalfilen finns på en annan dator (%1). Du kan välja den igen.</translation>
     </message>
     <message>
         <source>The original file has moved. You can choose where it is now.</source>

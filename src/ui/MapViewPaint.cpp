@@ -9,6 +9,8 @@
 
 #include "MapView.h"
 
+#include "SavedViews.h"
+#include "../core/PathPlace.h"
 #include "../core/Layer.h"
 #include "../core/LayerGrid.h"
 #include "../core/LayerRuler.h"
@@ -42,17 +44,29 @@ using detail::kBrickDataGuid;
 using detail::isRulerItem;
 using detail::studToPx;
 
+void MapView::reloadBackground() {
+    cachedBackgroundPath_.clear();
+    viewport()->update();
+}
+
 void MapView::drawBackground(QPainter* painter, const QRectF& rect) {
     QGraphicsView::drawBackground(painter, rect);
     if (!map_) return;
 
     // Optional sidecar background image — painted under the grid + bricks.
     // Cached on the MapView so we re-load only when the path changes.
+    if (cachedBackgroundPath_ != map_->sidecar.backgroundImagePath) {
+        cachedBackgroundPath_ = map_->sidecar.backgroundImagePath;
+        cachedBackgroundImage_ = QPixmap::fromImage(views::backgroundPicture(cachedBackgroundPath_));
+        const auto there = core::paths::elsewhere(cachedBackgroundPath_);
+        const bool elsewhere = there && !core::paths::mayOpen(cachedBackgroundPath_);
+        // After this paint: it opens a notice.
+        if (elsewhere || backgroundElsewhere_)
+            QMetaObject::invokeMethod(this, [this, name = elsewhere ? there->name : QString()] { emit backgroundIsElsewhere(name); },
+                                      Qt::QueuedConnection);
+        backgroundElsewhere_ = elsewhere;
+    }
     if (!map_->sidecar.backgroundImagePath.isEmpty()) {
-        if (cachedBackgroundPath_ != map_->sidecar.backgroundImagePath) {
-            cachedBackgroundImage_ = QPixmap(map_->sidecar.backgroundImagePath);
-            cachedBackgroundPath_ = map_->sidecar.backgroundImagePath;
-        }
         if (!cachedBackgroundImage_.isNull()) {
             const double pxPerStud = rendering::SceneBuilder::kPixelsPerStud;
             QRectF dst;

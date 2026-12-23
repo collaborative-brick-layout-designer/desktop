@@ -14,6 +14,7 @@
 #include "LibraryPathsDialog.h"
 #include "VenueDialog.h"
 #include "VenueDimensionsDialog.h"
+#include "../core/PathPlace.h"
 #include "../edit/VenueCommands.h"
 #include "../saveload/VenueIO.h"
 #include "MapView.h"
@@ -874,6 +875,7 @@ QString MainWindow::saveModuleLocally(const core::Map& module, int partCount, co
     }
     target = withEnding(this, target, QStringLiteral(".bbm"));
     if (target.isEmpty()) return {};
+    core::paths::rememberChosen(target);
 
     auto r = saveload::writeBbm(module, target);
     if (r.ok) r.ok = saveload::writeModulePlaces(target, module, &r.error);
@@ -1045,6 +1047,7 @@ void MainWindow::onImportModuleFromLibraryPath(const QString& bbmPath) {
     const MapView::HoldUpdates hold(mapView_);
     auto* map = mapView_->currentMap();
     if (!map) return;
+    core::paths::rememberChosen(bbmPath);  // from the folder chosen for the Module library
     auto loaded = saveload::readBbm(bbmPath);
     if (!loaded.ok()) {
         QMessageBox::warning(this, tr("Import failed"), loaded.error);
@@ -1074,6 +1077,7 @@ void MainWindow::onImportBbmAsModule() {
         this, tr("Import .bbm as module"), {},
         tr("BlueBrick map (*.bbm)"));
     if (path.isEmpty()) return;
+    core::paths::rememberChosen(path);
     auto loaded = saveload::readBbm(path);
     if (!loaded.ok()) {
         QMessageBox::warning(this, tr("Import failed"), loaded.error);
