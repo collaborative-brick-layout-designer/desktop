@@ -593,11 +593,12 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
             for (auto f = fields.begin(); f != fields.end(); ++f) {
                 if (f.key() == QLatin1String("ldraw") && f.value().isString()) piece.ldraw = f.value().toString();
                 else if (f.key() == QLatin1String("stl") && f.value().isString()) piece.stl = f.value().toString();
-                else if (f.key() == QLatin1String("color") && readColor(f.value(), piece.color)) continue;
-                else if (f.key() == QLatin1String("rails") && readColor(f.value(), piece.rails)) continue;
+                else if ((f.key() == QLatin1String("color") && readColor(f.value(), piece.color))
+                         || (f.key() == QLatin1String("rails") && readColor(f.value(), piece.rails))
+                         || (f.key() == QLatin1String("cut") && readCuts(f.value(), piece.cuts)))
+                    continue;
                 else if (f.key() == QLatin1String("roll") && f.value().isDouble()) piece.roll = f.value().toDouble();
                 else if (f.key() == QLatin1String("tilt") && f.value().isDouble()) piece.tilt = f.value().toDouble();
-                else if (f.key() == QLatin1String("cut") && readCuts(f.value(), piece.cuts)) continue;
                 else if (!placeField(piece.at, f.key(), f.value())) return false;
             }
             if (piece.ldraw.isEmpty() == piece.stl.isEmpty()) return false;
