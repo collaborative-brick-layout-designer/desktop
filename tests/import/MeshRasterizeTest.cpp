@@ -51,6 +51,25 @@ TEST(MeshRasterize, AModelFarBeyondAnyLayoutHasNoPicture) {
     EXPECT_FALSE(import::rasterizeMeshTopDown(m, opt).image.isNull());
 }
 
+// Big faces piled on one spot, more than could be painted in a minute: no
+// picture. A few of them draw as ever.
+TEST(MeshRasterize, FacesPiledUpWithoutEndHaveNoPicture) {
+    const auto pile = [](int faces) {
+        geom::Triangle t;
+        t.v[0] = { 0, 0, 0 };
+        t.v[1] = { 2000, 0, 0 };
+        t.v[2] = { 0, 0, 2000 };  // 100 x 100 studs
+        t.color = QColor::fromRgb(255, 0, 0);
+        geom::Mesh m;
+        m.tris.assign(static_cast<size_t>(faces), t);
+        import::RasterizeOptions opt;
+        opt.pxPerStud = 32;
+        return import::rasterizeMeshTopDown(m, opt).image;
+    };
+    EXPECT_FALSE(pile(3).isNull());
+    EXPECT_TRUE(pile(2000).isNull());
+}
+
 TEST(MeshRasterize, SingleTriangleProducesColoredPixels) {
     geom::Mesh m;
     geom::Triangle t;
