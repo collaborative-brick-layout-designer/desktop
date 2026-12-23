@@ -116,10 +116,11 @@ TEST_F(PartsIconSize, TheSliderResizesThePicturesAndTheGridAndSavesAfterAPause) 
     EXPECT_EQ(browser_->iconSize(), 144);
     EXPECT_EQ(grid_->iconSize(), QSize(144, 144));
     EXPECT_EQ(grid_->gridSize(), QSize(144 + 32, 144 + 52));
+    // Saved once the slider rests, not on every step. (Looked at before the
+    // pictures: on a slow machine they take longer than that pause.)
+    EXPECT_EQ(store_->prefs().partsIconSize, ui::theme::kPartsIconDefault);
     // Pictures read again at the new size, sharp rather than stretched.
     EXPECT_TRUE(picturesAt(144));
-    // Saved once the slider rests, not on every step.
-    EXPECT_EQ(store_->prefs().partsIconSize, ui::theme::kPartsIconDefault);
     ASSERT_TRUE(waitFor([&] { return store_->prefs().partsIconSize == 144; }, 3000));
     EXPECT_TRUE(store_->prefs().updatedAt.isValid());
     // And kept on this computer for next time.
