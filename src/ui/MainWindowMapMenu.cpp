@@ -200,12 +200,15 @@ void MainWindow::setupMapMenu() {
         form->addRow(bb);
         connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
         connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
-        if (dlg.exec() != QDialog::Accepted) return;
-        edit::ChangeGeneralInfoCommand::Info next{
-            authorE->text(), lugE->text(), eventE->text(),
-            dateE->date(), commentE->toPlainText()
+        const auto entered = [&] {
+            return edit::ChangeGeneralInfoCommand::Info{ authorE->text(), lugE->text(), eventE->text(), dateE->date(),
+                                                         commentE->toPlainText() };
         };
-        mapView_->undoStack()->push(new edit::ChangeGeneralInfoCommand(*m, std::move(next)));
+        const auto before = entered();
+        if (dlg.exec() != QDialog::Accepted) return;
+        // OK without a change leaves the layout as saved as it was.
+        if (auto next = entered(); next != before)
+            mapView_->undoStack()->push(new edit::ChangeGeneralInfoCommand(*m, std::move(next)));
         mapView_->setTrainScale(scaleE->value());
     });
 

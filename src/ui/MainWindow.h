@@ -406,6 +406,14 @@ private:
     // and the server layout it was saved from (MainWindowFileIO.cpp).
     QJsonObject keptManifest_;
     std::optional<import::LayoutSource> fileSource_;
+    // The file that was open when a live layout started to open: it is still
+    // the one that's open if the live one never comes in.
+    struct OpenFile {
+        QString path;
+        QJsonObject manifest;
+        std::optional<import::LayoutSource> source;
+    };
+    OpenFile beforeLive_;
     // The live layout stopped being live and its copy stays open: the copy's
     // source is that layout, so a file saved from it names the server.
     void keepLiveSource();

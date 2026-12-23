@@ -1,6 +1,7 @@
 #include "VenueIO.h"
 #include "VenueJson.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QSaveFile>
 #include <QJsonArray>
@@ -10,6 +11,9 @@
 namespace bld::saveload {
 
 namespace {
+// lupdate reads the context from Q_DECLARE_TR_FUNCTIONS; call Text::tr().
+struct Text { Q_DECLARE_TR_FUNCTIONS(bld::saveload::VenueIO) };
+
 bool writeRoot(const QString& path, const QJsonObject& root, QString* errOut) {
     // All or nothing: a failed save leaves the file that was there.
     QSaveFile f(path);
@@ -58,7 +62,14 @@ std::optional<core::Venue> readVenueFile(const QString& path, QString* errOut) {
         if (errOut) *errOut = jerr.errorString();
         return std::nullopt;
     }
-    return venueFromJson(doc.object());
+    // Any other JSON would read as an empty venue.
+    const QJsonObject root = doc.object();
+    if (!root.value(QLatin1String("schema")).toString().startsWith(QLatin1String("bld-venue"))
+        && !root.value(QLatin1String("edges")).isArray() && !root.value(QLatin1String("bounds")).isObject()) {
+        if (errOut) *errOut = Text::tr("This isn't a venue file.");
+        return std::nullopt;
+    }
+    return venueFromJson(root);
 }
 
 }

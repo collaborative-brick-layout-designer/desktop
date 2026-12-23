@@ -558,6 +558,8 @@ void MainWindow::openLive(const sync::ConnectResult& r) {
     carrySheetIntoLive_ = false;
     connect(layerPanel_, &LayerPanel::activeLayerChanged, this, &MainWindow::rememberLiveSheet, Qt::UniqueConnection);
     // The live layout is now what's open; the file it may have come from isn't.
+    // (Kept until it comes in. One still on its way: the same file as before.)
+    if (!live_->active() || live_->shown()) beforeLive_ = { currentFilePath_, keptManifest_, fileSource_ };
     forgetFileSource();
     liveServer_ = r.server;
     liveToken_ = r.token;
@@ -950,7 +952,14 @@ void MainWindow::keepLiveSource() {
 void MainWindow::leaveLiveCopy() {
     // Never came in: what is open is the person's own layout from before, as
     // saved as it was, and a session that runs in it goes on.
-    if (!live_->shown()) return;
+    if (!live_->shown()) {
+        if (currentFilePath_.isEmpty()) {
+            currentFilePath_ = beforeLive_.path;
+            keptManifest_ = beforeLive_.manifest;
+            fileSource_ = beforeLive_.source;
+        }
+        return;
+    }
     // The copy left here is the person's work and no longer on the server:
     // unsaved until they save it, so closing or opening another layout asks
     // first. A session that runs there is paused in it.
