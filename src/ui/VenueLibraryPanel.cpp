@@ -1,6 +1,8 @@
 #include "VenueLibraryPanel.h"
 #include "ConfirmDialog.h"
+#include "FlowLayout.h"
 #include "../edit/venue/VenueDesign.h"
+#include "../edit/venue/VenueUnits.h"
 #include "venue/VenueDesignerDialog.h"
 
 #include "../saveload/VenueIO.h"
@@ -42,16 +44,19 @@ QString sanitize(QString n) {
 }
 
 QString detailText(const bld::core::Venue& v) {
-    const int walls  = static_cast<int>(std::count_if(v.edges.begin(), v.edges.end(),
-        [](const auto& e){ return e.kind == bld::core::EdgeKind::Wall; }));
-    const int doors  = static_cast<int>(std::count_if(v.edges.begin(), v.edges.end(),
-        [](const auto& e){ return e.kind == bld::core::EdgeKind::Door; }));
-    const int obs    = v.obstacles.size();
-    const double mW  = v.minWalkwayStuds * 0.8;  // ~mm (8 studs/10mm)
-    return QStringLiteral("%1\n%2 wall seg · %3 door · %4 obstacle · walkway ≥ %5 mm")
-        .arg(v.name.isEmpty() ? QObject::tr("(unnamed)") : v.name)
-        .arg(walls).arg(doors).arg(obs)
-        .arg(static_cast<int>(mW));
+    const auto sides = [&v](bld::core::EdgeKind kind) {
+        return static_cast<int>(std::count_if(v.edges.begin(), v.edges.end(), [kind](const auto& e) { return e.kind == kind; }));
+    };
+    // In the Venue Designer's words, and in the length unit chosen in Settings.
+    const auto count = [](const QString& what, const QString& value) { return QStringLiteral("%1: %2").arg(what, value); };
+    return (v.name.isEmpty() ? QObject::tr("(unnamed)") : v.name) + QLatin1Char('\n')
+         + QStringList{
+               count(VenueDesignerDialog::tr("Wall"), QString::number(sides(bld::core::EdgeKind::Wall))),
+               count(VenueDesignerDialog::tr("Door"), QString::number(sides(bld::core::EdgeKind::Door))),
+               count(VenueDesignerDialog::tr("Obstacles"), QString::number(v.obstacles.size())),
+               count(VenueDesignerDialog::tr("Minimum walkway"),
+                     bld::edit::venue::formatLength(v.minWalkwayStuds, bld::edit::venue::accountLengthUnit())),
+           }.join(QStringLiteral(" · "));
 }
 
 }  // namespace
@@ -90,7 +95,7 @@ VenueLibraryPanel::VenueLibraryPanel(QWidget* parent)
     col->addWidget(detailLabel_);
 
     // Action buttons
-    auto* btnRow = new QHBoxLayout();
+    auto* btnRow = new FlowLayout();
     loadBtn_   = new QPushButton(tr("Use in This Layout"), host);
     startBtn_  = new QPushButton(tr("Start Layout"), host);
     startBtn_->setObjectName(QStringLiteral("venueStartLayout"));
@@ -110,16 +115,14 @@ VenueLibraryPanel::VenueLibraryPanel(QWidget* parent)
     btnRow->addWidget(renameBtn_);
     btnRow->addWidget(deleteBtn_);
     col->addLayout(btnRow);
-    auto* designRow = new QHBoxLayout();
-    designRow->addWidget(newBtn_);
-    designRow->addWidget(designBtn_);
+    btnRow->addWidget(newBtn_);
+    btnRow->addWidget(designBtn_);
     // The other way from the Server window's Venues: this venue onto a server.
     sendBtn_ = new QPushButton(tr("Save to Server…"), host);
     sendBtn_->setObjectName(QStringLiteral("venueSaveToServer"));
     sendBtn_->setToolTip(tr("Put a copy of this venue on your server, yours or a club's"));
     sendBtn_->setVisible(false);
-    designRow->addWidget(sendBtn_);
-    col->addLayout(designRow);
+    btnRow->addWidget(sendBtn_);
 
     setWidget(host);
 
@@ -217,8 +220,11 @@ void VenueLibraryPanel::saveVenue(const std::optional<core::Venue>& venue) {
         if (btn != QMessageBox::Yes) return;
     }
 
+    // Under the name typed, in the file too: it is what a layout made from it shows.
+    core::Venue named = *venue;
+    named.name = raw.trimmed();
     QString err;
-    if (!saveload::writeVenueFile(target, *venue, &err)) {
+    if (!saveload::writeVenueFile(target, named, &err)) {
         QMessageBox::warning(this, tr("Save venue"),
             tr("Could not write file: %1").arg(err));
         return;
@@ -339,6 +345,10 @@ void VenueLibraryPanel::onRename() {
         QMessageBox::warning(this, tr("Rename venue"), tr("Could not rename the file."));
         return;
     }
+    // The venue in it goes by its new name too: a layout made from it shows that.
+    QString err;
+    if (!saveload::renameVenueFile(newPath, raw.trimmed(), &err))
+        QMessageBox::warning(this, tr("Rename venue"), tr("Could not write file: %1").arg(err));
     refresh();
     for (int i = 0; i < list_->count(); ++i) {
         if (list_->item(i)->data(Qt::UserRole).toString() == newPath) {

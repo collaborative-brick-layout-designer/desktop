@@ -10,6 +10,7 @@
 #include "../import/ArchivePath.h"
 #include "../import/zip/SafeZip.h"
 
+#include <QTextBoundaryFinder>
 #include <QApplication>
 #include <QCoreApplication>
 #include <QCheckBox>
@@ -42,6 +43,22 @@
 #include <vector>
 
 namespace bld::ui::settings {
+
+QString onLines(const QString& text, const QFontMetrics& fm) {
+    constexpr int kWidth = 520;
+    QStringList lines;
+    QTextBoundaryFinder ends(QTextBoundaryFinder::Line, text);
+    qsizetype from = 0, last = 0;
+    for (qsizetype at = ends.toNextBoundary(); at >= 0; at = ends.toNextBoundary()) {
+        if (last > from && fm.horizontalAdvance(text.mid(from, at - from).trimmed()) > kWidth) {
+            lines << text.mid(from, last - from).trimmed();
+            from = last;
+        }
+        last = at;
+    }
+    lines << text.mid(from).trimmed();
+    return lines.join(QLatin1Char('\n'));
+}
 
 namespace {
 
@@ -95,7 +112,7 @@ QWidget* pathPicker(QWidget* parent, const QString& key, const QString& title, b
 
 QCheckBox* checkbox(QWidget* parent, const QString& text, const QString& key, bool fallback,
                     const std::function<void()>& saved = {}) {
-    auto* c = new QCheckBox(text, parent);
+    auto* c = new QCheckBox(onLines(text, parent->fontMetrics()), parent);
     c->setObjectName(key);
     c->setChecked(QSettings().value(key, fallback).toBool());
     QObject::connect(c, &QCheckBox::toggled, c, [key, saved](bool on) {
@@ -344,7 +361,10 @@ void addParts(QVBoxLayout* into, QWidget* parent, const Changed& changed,
     auto* budget = new QCheckBox(Text::tr("Parts with no number in the budget can be used freely"), parent);
     budget->setObjectName(QStringLiteral("budgetUnlimited"));
     budget->setChecked(BudgetSession::defaultBudgetIsInfinite());
-    QObject::connect(budget, &QCheckBox::toggled, budget, [](bool on) { BudgetSession::setDefaultBudgetIsInfinite(on); });
+    QObject::connect(budget, &QCheckBox::toggled, budget, [changed](bool on) {
+        BudgetSession::setDefaultBudgetIsInfinite(on);
+        if (changed) changed(Change::Budget);
+    });
     into->addWidget(help::withHelp(budget, QStringLiteral("prefs.budgetUnlimited"), parent));
     into->addWidget(help::withHelp(
         checkbox(parent, Text::tr("While live on a server, also list other servers' parts (grayed out)"),

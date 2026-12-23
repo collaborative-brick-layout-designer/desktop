@@ -1,4 +1,5 @@
 #include "LiveOpsPanel.h"
+#include "FlowLayout.h"
 
 #include "OpsText.h"
 #include "PanelFocus.h"
@@ -332,7 +333,7 @@ void LiveOpsPanel::rebuild() {
 
 void LiveOpsPanel::build(QVBoxLayout* v) {
     QWidget* page = v->parentWidget();
-    auto* tabs = new QHBoxLayout;
+    auto* tabs = new FlowLayout;
     for (const auto& [t, text, name] : { std::tuple{ Tab::Session, tr("Session"), "opsTabSession" },
                                          std::tuple{ Tab::Cars, tr("Cars"), "opsTabCars" },
                                          std::tuple{ Tab::Waybills, tr("Waybills"), "opsTabWaybills" },
@@ -1028,7 +1029,8 @@ void LiveOpsPanel::buildSession(QVBoxLayout* v) {
             }
         }
         if (canEdit) {
-            auto* b = button(tr("Start your first session"), QStringLiteral("opsSessionNew"), box);
+            auto* b = button(session_.past.empty() ? tr("Start your first session") : tr("New session"),
+                             QStringLiteral("opsSessionNew"), box);
             b->setDefault(true);
             connect(b, &QPushButton::clicked, this, &LiveOpsPanel::newSession);
             col->addWidget(help::withHelp(b, QStringLiteral("ops.session"), box));

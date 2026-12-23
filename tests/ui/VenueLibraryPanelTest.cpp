@@ -2,16 +2,23 @@
 // a new layout from that venue (MainWindow::startLayoutFromVenue), and it
 // is disabled with nothing selected.
 
+#include "edit/venue/VenueUnits.h"
 #include "saveload/VenueIO.h"
 #include "ui/VenueLibraryPanel.h"
 
 #include <gtest/gtest.h>
 
+#include <QApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QInputDialog>
+#include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTimer>
 
 #include <vector>
 
@@ -72,4 +79,56 @@ TEST(VenueLibraryPanel, AddsDownloadedVenuesWithoutReplacingOnes) {
     const auto v = saveload::readVenueFile(second);
     ASSERT_TRUE(v);
     EXPECT_EQ(v->name, QStringLiteral("Grand Lobby"));
+}
+
+namespace {
+// Types `text` in the question the next step opens, and says OK.
+void answerName(const QString& text) {
+    QTimer::singleShot(0, [text] {
+        auto* d = qobject_cast<QInputDialog*>(QApplication::activeModalWidget());
+        ASSERT_NE(d, nullptr);
+        d->setTextValue(text);
+        d->accept();
+    });
+}
+} // namespace
+
+// A venue renamed or saved under a name is called that everywhere: the file
+// was, but a layout made from it still showed the old name. And the panel
+// gave the walkway ten times too small.
+TEST(VenueLibraryPanel, ANewNameIsTheVenuesNameAndTheWalkwayIsRight) {
+    QStandardPaths::setTestModeEnabled(true);
+    QSettings().setValue(QStringLiteral("appearance/lengthUnit"), QStringLiteral("m"));
+    QTemporaryDir dir;
+    core::Venue hall;
+    hall.name = QStringLiteral("Hall A");
+    hall.minWalkwayStuds = 125; // 1 m
+    hall.edges.push_back({ { QPointF(0, 0), QPointF(100, 0) }, core::EdgeKind::Wall, 0.0, {} });
+    ASSERT_TRUE(saveload::writeVenueFile(dir.filePath(QStringLiteral("Hall A.bld-venue")), hall));
+    ui::VenueLibraryPanel panel;
+    panel.setLibraryPath(dir.path());
+    auto* list = panel.findChild<QListWidget*>();
+    list->setCurrentRow(0);
+    QStringList texts;
+    for (auto* l : panel.findChildren<QLabel*>()) texts << l->text();
+    const QString all = texts.join(QLatin1Char('\n'));
+    EXPECT_TRUE(all.contains(edit::venue::formatLength(125, edit::venue::LengthUnit::Metres))) << all.toStdString();
+    EXPECT_FALSE(all.contains(QStringLiteral("100 mm"))) << all.toStdString();
+
+    answerName(QStringLiteral("Hall B"));
+    for (auto* b : panel.findChildren<QPushButton*>())
+        if (b->text() == QStringLiteral("Rename…")) b->click();
+    const auto renamed = saveload::readVenueFile(dir.filePath(QStringLiteral("Hall B.bld-venue")));
+    ASSERT_TRUE(renamed);
+    EXPECT_EQ(renamed->name, QStringLiteral("Hall B"));
+    EXPECT_EQ(renamed->minWalkwayStuds, 125);
+    EXPECT_EQ(renamed->edges.size(), 1);
+
+    answerName(QStringLiteral("Spring show"));
+    panel.saveVenue(hall);
+    const auto saved = saveload::readVenueFile(dir.filePath(QStringLiteral("Spring show.bld-venue")));
+    ASSERT_TRUE(saved);
+    EXPECT_EQ(saved->name, QStringLiteral("Spring show"));
+    QSettings().remove(QStringLiteral("appearance/lengthUnit"));
+    QStandardPaths::setTestModeEnabled(false);
 }
