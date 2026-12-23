@@ -7,8 +7,8 @@
 // that can't be routed are listed above, each with why. Session: operating
 // sessions (Live Ops design 4; the web's OpsSessionTab.tsx): start one,
 // give people roles, send jobs out, pause, end, the next session and past
-// sessions with their log. Every change goes out as a signal the main
-// window turns into one undo step.
+// sessions with their log, which can be deleted. Every change goes out as a
+// signal the main window turns into one undo step (but for sessions).
 
 #include "../edit/OpsCommands.h"
 #include "../edit/OpsSessionCommands.h"
@@ -91,6 +91,7 @@ public:
     void removeCrew(int index);
     void nextSession();
     void togglePast(const QString& id);
+    void deletePast(const QString& id); // asks first
     // The session's fast clock (phase 5 spec 4): how many times as fast (0: off) and its start, "HH:MM".
     void setClock(int fast, const QString& start);
 
@@ -112,6 +113,8 @@ signals:
     // A session step that puts cars back as well (End, put every car back): one undo step.
     void sessionStep(const bld::edit::OpsChange& change, const bld::track::CutChange& cars,
                      const QString& what);
+    // Delete a past session, named `name`, with its log: no undo step.
+    void sessionDeleted(const QString& id, const QString& name);
     // Something the Session tab couldn't do, and why (for the status line).
     void told(const QString& text);
     // The Session tab wants the people the layout is shared with (setPeople).
@@ -144,6 +147,8 @@ private:
     void buildCrew(QVBoxLayout* v, const track::OpsSession& s, bool canEdit);
     void buildBoard(QVBoxLayout* v, const track::OpsSession& s, bool board);
     void buildPast(QVBoxLayout* v, bool canNext);
+    // Why no session can start with a full log, and the way out.
+    QWidget* logFullNote(const QString& status, QWidget* parent);
     void buildClock(QVBoxLayout* col, QWidget* head, const track::OpsSession& s, bool canEdit);
     Paperwork::Source paperSource() const;
     QString logLine(const track::OpsSession& s, const track::LogEntry& e) const;
@@ -170,6 +175,7 @@ private:
     bool peopleAsked_ = false;
     QString ending_;  // the session "End the session" asks about
     QString openPast_;
+    QString pastFirst_; // the session a full log kept from starting: the past ones show right under it
     bool sessionSeen_ = false; // the first layout with a running session opens on its tab
     QString waybill_;
     QString job_;

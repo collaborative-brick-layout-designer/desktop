@@ -16,6 +16,7 @@
 #include "rendering/SceneBuilder.h"
 #include "saveload/BbmReader.h"
 #include "track/Cuts.h"
+#include "ui/ConfirmDialog.h"
 #include "ui/LiveOpsPanel.h"
 #include "ui/MainWindow.h"
 #include "ui/MapView.h"
@@ -33,7 +34,10 @@
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTest>
+#include <QTimer>
 #include <QUndoStack>
+
+#include <functional>
 
 using namespace bld;
 
@@ -528,4 +532,137 @@ TEST(OpsSessionUi, DeliveringOffTheLayoutIsOnlyForCarsYouReach) {
     ctx.userId = QStringLiteral("hana");
     a.panel->setSessionContext(ctx);
     EXPECT_TRUE(a.find<QPushButton>(QStringLiteral("opsDelivered")));
+}
+
+namespace {
+
+// Answers the next question: Delete when `yes`, else Cancel; `body` is what it said.
+void answerConfirm(bool yes, QString* body, const std::function<void()>& meanwhile = {}) {
+    QTimer::singleShot(0, [yes, body, meanwhile] {
+        auto* d = qobject_cast<ui::ConfirmDialog*>(QApplication::activeModalWidget());
+        ASSERT_TRUE(d);
+        *body = d->windowTitle() + QLatin1Char('\n') + d->bodyText();
+        if (meanwhile) meanwhile();
+        (yes ? d->confirmButton() : d->cancelButton())->click();
+    });
+}
+
+} // namespace
+
+// A past session is deleted from the list, once asked: with its log, for
+// good (no undo step), and the steps around it stay.
+TEST(OpsSessionUi, APastSessionIsDeletedOnceAsked) {
+    App a;
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
+    a.click(QStringLiteral("opsSessionNew"));
+    const QString first = edit::sessionsOf(a.map()).front().id;
+    const QString del = QStringLiteral("opsPastDelete_") + first;
+    a.click(QStringLiteral("opsSessionStart"));
+    a.drag(QStringLiteral("102"), 14);
+    EXPECT_FALSE(a.find<QPushButton>(del));
+    a.click(QStringLiteral("opsSessionPause"));
+    EXPECT_FALSE(a.find<QPushButton>(del));
+    a.click(QStringLiteral("opsSessionEnd"));
+    a.click(QStringLiteral("opsEndLeave"));
+    const QPointF at = a.middle(QStringLiteral("102"));
+    auto* button = a.find<QPushButton>(del);
+    ASSERT_TRUE(button);
+    EXPECT_TRUE(button->accessibleName().contains(edit::sessionsOf(a.map()).front().name));
+    qsizetype moves = 0;
+    for (const auto& e : a.map().sidecar.opsLog)
+        if (e.toObject().value(QStringLiteral("kind")).toString() == QLatin1String("move")) ++moves;
+    ASSERT_GT(moves, 1);
+    const int steps = a.view->undoStack()->count(), index = a.view->undoStack()->index();
+
+    QString body;
+    answerConfirm(false, &body);
+    a.click(del);
+    EXPECT_TRUE(body.contains(edit::sessionsOf(a.map()).front().name)) << body.toStdString();
+    EXPECT_TRUE(body.contains(QStringLiteral("The session and its log (%1 moves) go away for everyone on this layout.").arg(moves))) << body.toStdString();
+    EXPECT_TRUE(body.contains(QStringLiteral("The cars, jobs and waybills stay where they are.")));
+    EXPECT_TRUE(body.contains(QStringLiteral("This can’t be undone.")));
+    ASSERT_EQ(a.map().sidecar.opsSessions.size(), 1);
+
+    a.view->undoStack()->setClean();
+    answerConfirm(true, &body);
+    a.click(del);
+    EXPECT_TRUE(a.map().sidecar.opsSessions.isEmpty());
+    EXPECT_TRUE(a.map().sidecar.opsLog.isEmpty());
+    EXPECT_FALSE(a.view->undoStack()->isClean()); // (to be saved)
+    EXPECT_EQ(a.view->undoStack()->count(), steps);
+    EXPECT_EQ(a.view->undoStack()->index(), index);
+    EXPECT_EQ(a.middle(QStringLiteral("102")), at);
+    EXPECT_FALSE(a.find<QWidget>(QStringLiteral("opsPast")));
+    EXPECT_TRUE(a.saidSomething(QStringLiteral("Deleted “")));
+    // Undo goes on with what was done before, and never brings it back.
+    while (a.view->undoStack()->canUndo()) a.view->undoStack()->undo();
+    EXPECT_TRUE(a.map().sidecar.opsSessions.isEmpty());
+}
+
+// With a full log the reason, and the past sessions with Delete, are right
+// under the session that can't start; deleting one lets it start. One started
+// by someone else while the question is open keeps every session.
+TEST(OpsSessionUi, AFullLogPointsToThePastSessionsAndDeletingOneMakesRoom) {
+    App a;
+    const auto past = [](const QString& id, const QString& name, int startedAt) {
+        return QJsonObject{ { QStringLiteral("id"), id }, { QStringLiteral("name"), name }, { QStringLiteral("status"), QStringLiteral("ended") }, { QStringLiteral("startedAt"), startedAt } };
+    };
+    a.map().sidecar.opsSessions = QJsonArray{ past(QStringLiteral("os-1"), QStringLiteral("Session 1 — Nov 1"), 1), past(QStringLiteral("os-2"), QStringLiteral("Session 2 — Nov 8"), 2) };
+    QJsonArray log;
+    for (int i = 0; i < track::kMaxLogEntries; ++i)
+        log.append(QJsonObject{ { QStringLiteral("id"), QStringLiteral("log-%1").arg(i, 5, 10, QLatin1Char('0')) },
+                                { QStringLiteral("session"), i < 5 ? QStringLiteral("os-1") : QStringLiteral("os-2") },
+                                { QStringLiteral("kind"), QStringLiteral("move") } });
+    a.map().sidecar.opsLog = log;
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
+    a.click(QStringLiteral("opsSessionNew"));
+    a.click(QStringLiteral("opsSessionStart"));
+    EXPECT_FALSE(a.view->opsLock());
+    EXPECT_TRUE(a.saidSomething(QStringLiteral("The session log is full")));
+    EXPECT_TRUE(a.text(QStringLiteral("opsLogFull")).contains(QStringLiteral("Delete a past session")));
+    const auto above = [&a] {
+        a.panel->drawNow();
+        QApplication::processEvents();
+        return a.panel->widget()->findChild<QWidget*>(QStringLiteral("opsPast"))->y() < a.panel->widget()->findChild<QWidget*>(QStringLiteral("opsCrew"))->y();
+    };
+    EXPECT_TRUE(above());
+
+    QString body;
+    const QJsonArray sessions = a.map().sidecar.opsSessions;
+    answerConfirm(true, &body, [&a] {
+        QJsonArray now = a.map().sidecar.opsSessions;
+        for (qsizetype i = 0; i < now.size(); ++i) {
+            QJsonObject o = now.at(i).toObject();
+            if (o.value(QStringLiteral("status")).toString() == QLatin1String("setup")) o.insert(QStringLiteral("status"), QStringLiteral("paused"));
+            now.replace(i, o);
+        }
+        a.map().sidecar.opsSessions = now;
+    });
+    a.click(QStringLiteral("opsPastDelete_os-1"));
+    EXPECT_EQ(a.map().sidecar.opsSessions.size(), 3);
+    EXPECT_TRUE(a.saidSomething(QStringLiteral("End it first")));
+    a.map().sidecar.opsSessions = sessions;
+
+    answerConfirm(true, &body);
+    a.click(QStringLiteral("opsPastDelete_os-1"));
+    EXPECT_TRUE(body.contains(QStringLiteral("(5 moves)"))) << body.toStdString();
+    EXPECT_EQ(a.map().sidecar.opsLog.size(), track::kMaxLogEntries - 5);
+    EXPECT_FALSE(a.find<QLabel>(QStringLiteral("opsLogFull")));
+    EXPECT_TRUE(above()); // (the list doesn't jump away)
+    a.click(QStringLiteral("opsSessionStart"));
+    EXPECT_TRUE(a.view->opsLock());
+}
+
+// Someone who only views the layout isn't offered it.
+TEST(OpsSessionUi, AViewerIsntOfferedToDeleteAPastSession) {
+    App a;
+    a.map().sidecar.opsSessions = QJsonArray{ QJsonObject{ { QStringLiteral("id"), QStringLiteral("os-1") }, { QStringLiteral("name"), QStringLiteral("Session 1") }, { QStringLiteral("status"), QStringLiteral("ended") } } };
+    a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
+    EXPECT_TRUE(a.find<QPushButton>(QStringLiteral("opsPastDelete_os-1")));
+    ui::LiveOpsPanel::SessionContext viewer;
+    viewer.live = true;
+    viewer.owner = viewer.canEdit = false;
+    a.panel->setSessionContext(viewer);
+    EXPECT_TRUE(a.find<QWidget>(QStringLiteral("opsPast_os-1")));
+    EXPECT_FALSE(a.find<QPushButton>(QStringLiteral("opsPastDelete_os-1")));
 }

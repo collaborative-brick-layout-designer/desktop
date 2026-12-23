@@ -145,6 +145,12 @@ public:
     // flips, the session, its jobs and the log, never the sheets. A viewer
     // who is in the running session's crew (setOpsCrew) may send those too.
     bool sessionRuns() const;
+    // Delete a session that has ended, with its log, for everyone: no undo
+    // step, and those around it stay. Not while out of step with the server,
+    // nor while a session runs or is paused, nor one that isn't over; one
+    // that is gone already is Done.
+    enum class SessionDelete { Done, NotConnected, NotNow };
+    SessionDelete deletePastSession(const QString& id);
     void setOpsCrew(bool crew) { opsCrew_ = crew; }
     bool opsCrew() const { return opsCrew_; }
 

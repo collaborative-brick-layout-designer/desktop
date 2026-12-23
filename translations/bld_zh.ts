@@ -911,10 +911,6 @@
         <translation>一个场次就是一晚的运营：每人分配角色，作业出发，每人只移动其角色允许的车辆。</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>先安排乘务组，然后按“开始场次”：运行期间轨道被锁定，“暂停”可解除锁定。结束时，可以把车辆留在原处供下次使用，也可以把每辆车放回场次开始时的位置。过去的场次会保留每次移动的记录。</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>乘务组</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>像弹簧道岔一样，道岔会为列车切换，运行会记下这一点。它只在你的屏幕上、只在这次运行中切换；“重新开始”会把它恢复成布局中的样子。</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>先安排乘务组，然后按“开始场次”：运行期间轨道被锁定，“暂停”可解除锁定。结束时，可以把车辆留在原处供下次使用，也可以把每辆车放回场次开始时的位置。过去的场次会保留每次移动的记录；不再需要的可以删除。</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7474,6 +7474,14 @@
         <translation>下一场次</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>该场次及其记录（%1）将对此布局的所有人消失。</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>车厢、作业和运单保持原样。</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>运营场次就是一个运营之夜：大家分配角色（调度员、调车场主任、乘务组），作业出发，每个人移动其角色允许的车厢。场次进行时，轨道被锁定。</translation>
     </message>
@@ -7648,6 +7656,10 @@
     <message>
         <source>Show its log</source>
         <translation>查看日志</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>删除 %1</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -11540,6 +11552,18 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
         <translation>运营场次的快钟，在场次开始前于 Live Ops › 运营场次 中设置。</translation>
     </message>
     <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>有场次正在进行或已暂停。请先结束它，再删除以往场次。</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>未连接：恢复在线后请重试。该场次仍然保留。</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>已删除“%1”</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>有场次正在进行，因此轨道已锁定：主持人暂停场次后才能修改轨道。</translation>
     </message>
@@ -13744,8 +13768,12 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
         <translation>已有场次正在进行。</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>场次日志已满；请先删除一个以往场次。</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>场次记录已满。请先结束本场次。然后在“以往场次”中删除一个以往场次，即可开始下一场。</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>场次记录已满。请在“以往场次”中删除一个以往场次，即可开始下一场。</translation>
     </message>
     <message>
         <source>Host</source>

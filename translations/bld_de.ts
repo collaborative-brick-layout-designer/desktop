@@ -911,10 +911,6 @@
         <translation>Eine Sitzung ist ein Betriebsabend: Leute bekommen Rollen, Aufträge gehen raus, und jede Person bewegt die Wagen, die ihre Rolle erlaubt.</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>Stell die Mannschaft zusammen und drück dann „Sitzung starten“: Solange sie läuft, ist das Gleis gesperrt, und „Pause“ gibt es frei. Wenn du sie beendest, lass die Wagen für das nächste Mal stehen, oder stell jeden Wagen dorthin zurück, wo die Sitzung begann. Vergangene Sitzungen behalten ein Protokoll jeder Bewegung.</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>Mannschaft</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>Wie bei einer Rückfallweiche stellt sich die Weiche für den Zug um, und der Lauf vermerkt es. Sie stellt sich nur auf deinem Bildschirm und nur für diesen Lauf um; Neustart stellt sie zurück, wie das Layout sie hat.</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>Stell die Mannschaft zusammen und drück dann „Sitzung starten“: Solange sie läuft, ist das Gleis gesperrt, und „Pause“ gibt es frei. Wenn du sie beendest, lass die Wagen für das nächste Mal stehen, oder stell jeden Wagen dorthin zurück, wo die Sitzung begann. Vergangene Sitzungen behalten ein Protokoll jeder Bewegung; lösche die, die du nicht mehr brauchst.</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7520,6 +7520,14 @@
         <translation>Nächste Sitzung</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>Die Sitzung und ihr Protokoll (%1) verschwinden für alle, die dieses Layout nutzen.</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>Die Wagen, Aufträge und Frachtbriefe bleiben, wo sie sind.</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>Eine Sitzung ist ein Betriebsabend: Leute bekommen Rollen (Fahrdienstleiter, Rangiermeister, Mannschaften), Aufträge werden losgeschickt, und jeder bewegt die Wagen, die seine Rolle erlaubt. Solange sie läuft, ist das Gleis gesperrt.</translation>
     </message>
@@ -7694,6 +7702,10 @@
     <message>
         <source>Show its log</source>
         <translation>Protokoll zeigen</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>%1 löschen</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -11618,6 +11630,18 @@ Behalte sie als %2, wenn du sie noch in einem anderen Programm öffnest; Datei �
         <translation>Die Modellzeituhr der Sitzung, eingestellt unter Live Ops › Sitzung, bevor die Sitzung beginnt.</translation>
     </message>
     <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>Eine Sitzung läuft oder ist pausiert. Beende sie zuerst und lösche dann die frühere.</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>Nicht verbunden: Versuch es noch einmal, sobald du wieder online bist. Die Sitzung ist noch da.</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>„%1“ gelöscht</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>Eine Sitzung läuft, daher ist das Gleis gesperrt: Der Gastgeber pausiert sie, um das Gleis zu ändern.</translation>
     </message>
@@ -13835,8 +13859,12 @@ Behalte sie als %2, wenn du sie noch in einem anderen Programm öffnest; Datei �
         <translation>Es läuft bereits eine Sitzung.</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>Das Sitzungsprotokoll ist voll; entferne zuerst eine frühere Sitzung.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Das Sitzungsprotokoll ist voll. Beende zuerst diese Sitzung. Lösche danach unter „Frühere Sitzungen“ eine frühere, um die nächste zu starten.</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Das Sitzungsprotokoll ist voll. Lösche unter „Frühere Sitzungen“ eine frühere Sitzung, um die nächste zu starten.</translation>
     </message>
     <message>
         <source>Host</source>

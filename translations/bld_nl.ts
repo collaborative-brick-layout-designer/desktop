@@ -911,10 +911,6 @@
         <translation>Een sessie is een avond rijden: mensen krijgen een rol, opdrachten vertrekken en iedereen verplaatst de wagens die zijn rol toestaat.</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>Stel de bemanning samen en druk dan op Sessie starten: het spoor is vergrendeld zolang ze loopt, en Pauze geeft het vrij. Als je haar beëindigt, laat je de wagens staan voor de volgende keer, of zet je elke wagen terug waar de sessie begon. Eerdere sessies houden een logboek bij van elke beweging.</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>Bemanning</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>Zoals bij een veerwissel springt de wissel om voor de trein en de rit noteert het. Hij springt alleen op jouw scherm om, voor deze rit; Opnieuw zet hem terug zoals de layout hem heeft.</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>Stel de bemanning samen en druk dan op Sessie starten: het spoor is vergrendeld zolang ze loopt, en Pauze geeft het vrij. Als je haar beëindigt, laat je de wagens staan voor de volgende keer, of zet je elke wagen terug waar de sessie begon. Eerdere sessies houden een logboek bij van elke beweging; verwijder de sessies die je niet meer nodig hebt.</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7520,6 +7520,14 @@
         <translation>Volgende sessie</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>De sessie en haar logboek (%1) verdwijnen voor iedereen op deze layout.</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>De wagons, diensten en vrachtbrieven blijven waar ze zijn.</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>Een sessie is een avond rijden: mensen krijgen een rol (treindienstleider, rangeermeester, bemanningen), diensten vertrekken en iedereen verplaatst de wagons die zijn rol toestaat. Zolang ze loopt, is het spoor vergrendeld.</translation>
     </message>
@@ -7694,6 +7702,10 @@
     <message>
         <source>Show its log</source>
         <translation>Logboek tonen</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>%1 verwijderen</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -11618,6 +11630,18 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
         <translation>De snelklok van de sessie, ingesteld in Live Ops › Sessie voordat de sessie begint.</translation>
     </message>
     <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>Er loopt een sessie of er is er een gepauzeerd. Beëindig die eerst en verwijder dan de eerdere.</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>Geen verbinding: probeer het opnieuw zodra je weer online bent. De sessie is er nog.</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>‘%1’ verwijderd</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>Er loopt een sessie, dus het spoor is vergrendeld: de gastheer pauzeert die om het spoor te wijzigen.</translation>
     </message>
@@ -13835,8 +13859,12 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
         <translation>Er loopt al een sessie.</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>Het sessielogboek is vol; verwijder eerst een eerdere sessie.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Het sessielogboek is vol. Beëindig eerst deze sessie. Verwijder daarna onder Eerdere sessies een eerdere sessie om de volgende te starten.</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Het sessielogboek is vol. Verwijder onder Eerdere sessies een eerdere sessie om de volgende te starten.</translation>
     </message>
     <message>
         <source>Host</source>
