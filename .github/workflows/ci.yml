@@ -295,6 +295,10 @@ jobs:
       - name: Translations match the source
         run: python3 scripts/ci/check-translations.py
 
+      # Which runs retry-no-machine.yml may ask for again, on saved run data.
+      - name: The rule for jobs that got no machine
+        run: scripts/ci/test-retry-no-machine.sh
+
   coverage:
     # Line / function / branch coverage of src/ by the test suite, as a job
     # summary and an HTML report artifact. Reported, not enforced.

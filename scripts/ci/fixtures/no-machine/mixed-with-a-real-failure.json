@@ -1,0 +1,269 @@
+{
+ "expect": "a job that had a machine failed",
+ "run": {
+  "id": 51230725299,
+  "name": "CI",
+  "run_number": 717,
+  "event": "pull_request",
+  "head_branch": "fix/bug-hunt-1222c",
+  "head_repository": {
+   "id": 1216678115
+  },
+  "status": "completed",
+  "conclusion": "failure",
+  "run_attempt": 1
+ },
+ "jobs": [
+  {
+   "id": 158243144065,
+   "name": "OSV-Scanner (Rust lock file)",
+   "conclusion": "success",
+   "runner_id": 1000026456,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144462,
+   "name": "Conventional Commits",
+   "conclusion": "success",
+   "runner_id": 1000026464,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144494,
+   "name": "Vanilla BlueBrick compatibility",
+   "conclusion": "success",
+   "runner_id": 1000026465,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144508,
+   "name": "Lint changed lines",
+   "conclusion": "failure",
+   "runner_id": 1000026466,
+   "steps": [
+    {
+     "name": "Translations match the source",
+     "conclusion": "failure"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144581,
+   "name": "Coverage",
+   "conclusion": "success",
+   "runner_id": 1000026457,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144582,
+   "name": "Tests (ASan + UBSan)",
+   "conclusion": "success",
+   "runner_id": 1000026458,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144615,
+   "name": "build / Build (macos-universal)",
+   "conclusion": "cancelled",
+   "runner_id": 0,
+   "steps": [],
+   "annotations": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+   ]
+  },
+  {
+   "id": 158243144640,
+   "name": "build / Build (windows-x86_64)",
+   "conclusion": "success",
+   "runner_id": 1000026460,
+   "steps": [
+    {
+     "name": "Install dependencies (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Third-party notices are current (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Fetch the web's help texts (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Cached parts packs for the render goldens (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Parts packs for the render goldens (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Keep the parts packs in the cache (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Upload the render goldens' renders",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (Linux AppImage + tar.gz)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Smoke test packages (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package the website's converter (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Smoke test the converter on the web image's base (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Notarize (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (macOS .zip + .dmg)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign exe (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign MSI (Windows)",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144663,
+   "name": "Fuzz parsers",
+   "conclusion": "success",
+   "runner_id": 1000026463,
+   "steps": [
+    {
+     "name": "Upload crash inputs",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158243144718,
+   "name": "build / Build (linux-x86_64)",
+   "conclusion": "success",
+   "runner_id": 1000026461,
+   "steps": [
+    {
+     "name": "MSVC environment (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Keep the parts packs in the cache (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Upload the render goldens' renders",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Notarize (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (macOS .zip + .dmg)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign exe (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (Windows .zip + MSI)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the MSI (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign MSI (Windows)",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  }
+ ],
+ "runs": [
+  {
+   "id": 51230725299,
+   "name": "CI",
+   "run_number": 717,
+   "event": "pull_request",
+   "head_branch": "fix/bug-hunt-1222c",
+   "head_repository": {
+    "id": 1216678115
+   },
+   "status": "completed",
+   "conclusion": "failure",
+   "run_attempt": 1
+  }
+ ]
+}

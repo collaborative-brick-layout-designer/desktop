@@ -1,0 +1,103 @@
+name: Retry jobs that got no machine
+
+# When GitHub has no machine free for a job (macOS, mostly), it gives the job
+# up after 15 minutes: "not acquired by Runner". Nothing of it ran, and the
+# run is red. This asks for those jobs again, up to six attempts in all.
+#
+# It is no blanket retry: a run in which any job really failed, was canceled
+# or ran a single step is left alone (the rule is DECIDE below, tested by
+# scripts/ci/test-retry-no-machine.sh). So is one a newer run of the same
+# branch has replaced: asking for it again would cancel the newer one.
+#
+# It runs with this repository's rights, for pull requests too. So it checks
+# out nothing, runs nothing of theirs, and only reads run data through the
+# API; names from it go through the environment or jq, never into a command.
+
+on:
+  workflow_run:
+    workflows: [CI, Nightly, Release]
+    types: [completed]
+
+permissions:
+  actions: write # ask for the jobs again
+  checks: read # why a job ended
+
+# One at a time for each run, attempts included.
+concurrency:
+  group: retry-no-machine-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    name: Retry what got no machine
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      MAX_ATTEMPTS: '6'
+      PAUSE: '600'
+      # In: {run, jobs: [job + {annotations: [message]}], runs: [the workflow's latest runs]}
+      # Out: "retry", or why not.
+      DECIDE: |
+        "The job was not acquired by Runner of type hosted even after multiple attempts" as $none
+        | .run as $run
+        | [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] as $bad
+        | if $run.status != "completed" then "it is running again"
+          elif $run.conclusion != "failure" then "it ended as \($run.conclusion)"
+          elif ($bad | length) == 0 then "no job of it failed"
+          elif any($bad[]; ((.runner_id // 0) != 0) or ((.steps // []) | length) > 0) then "a job that had a machine failed"
+          elif any($bad[]; (.annotations | index($none)) == null) then "a job failed for another reason"
+          elif any(.runs[]; .run_number > $run.run_number and .event == $run.event and .head_branch == $run.head_branch
+                            and .head_repository.id == $run.head_repository.id) then "a newer run has replaced it"
+          elif $run.run_attempt >= ($max | tonumber) then "that was attempt \($run.run_attempt), the last"
+          else "retry" end
+    steps:
+      - name: Ask again for jobs that never got a machine
+        run: |
+          api() { gh api "repos/$REPO/$1"; }
+          verdict() {
+            local dir; dir=$(mktemp -d)
+            api "actions/runs/$RUN" > "$dir/run.json"
+            local attempt workflow
+            attempt=$(jq '.run_attempt | tonumber' "$dir/run.json")
+            workflow=$(jq '.workflow_id | tonumber' "$dir/run.json")
+            gh api --paginate "repos/$REPO/actions/runs/$RUN/attempts/$attempt/jobs?per_page=100" --jq '.jobs[]' | jq -s . > "$dir/jobs.json"
+            api "actions/workflows/$workflow/runs?per_page=50" | jq '.workflow_runs' > "$dir/runs.json"
+            echo '{}' > "$dir/notes.json"
+            # (Only the jobs without a machine: the others decide it by themselves.)
+            for id in $(jq '.[] | select((.runner_id // 0) == 0 and .conclusion != "skipped") | .id | tonumber' "$dir/jobs.json"); do
+              api "check-runs/$id/annotations" | jq --arg id "$id" --slurpfile n "$dir/notes.json" '$n[0] + {($id): [.[].message]}' > "$dir/next.json"
+              mv "$dir/next.json" "$dir/notes.json"
+            done
+            jq -n --slurpfile run "$dir/run.json" --slurpfile jobs "$dir/jobs.json" --slurpfile runs "$dir/runs.json" --slurpfile notes "$dir/notes.json" \
+              '{run: $run[0], runs: $runs[0], jobs: [$jobs[0][] | . + {annotations: ($notes[0][.id | tostring] // [])}]}' |
+              jq -r --arg max "$MAX_ATTEMPTS" "$DECIDE"
+          }
+          while :; do
+            v=$(verdict)
+            echo "$(date -u +%H:%M) ${v:-the run could not be read}"
+            [ "$v" = retry ] || exit 0
+            echo "No machine for it. Asking again in $((PAUSE / 60)) minutes."
+            sleep "$PAUSE"
+            # (Somebody may have asked, or pushed, meanwhile.)
+            v=$(verdict)
+            [ "$v" = retry ] || { echo "$(date -u +%H:%M) $v"; exit 0; }
+            gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs" > /dev/null || {
+              echo "::warning::GitHub didn't take the request; the run stays as it is"
+              exit 0
+            }
+            echo "$(date -u +%H:%M) asked again"
+            # GitHub gives a waiting job up after 15 minutes: see how this attempt starts.
+            for _ in $(seq 20); do
+              sleep 60
+              status=$(api "actions/runs/$RUN" | jq -r .status) || continue
+              [ "$status" = completed ] && break
+              if api "actions/runs/$RUN/jobs?per_page=100" | jq -e 'all(.jobs[]; .status == "completed" or (.runner_id // 0) != 0)' > /dev/null; then
+                echo "$(date -u +%H:%M) every job has a machine"
+                exit 0
+              fi
+            done
+          done

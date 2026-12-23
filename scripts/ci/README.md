@@ -12,6 +12,11 @@
   universal (arm64 and x86_64). The macOS job runs on an Intel machine, so
   its tests can't notice a missing arm64 half.
 
+- `test-retry-no-machine.sh` — checks the rule by which
+  `retry-no-machine.yml` asks GitHub again for jobs that never got a machine,
+  on saved run data (`fixtures/no-machine/`). A run where anything really
+  failed is left alone. The *Lint changed lines* job runs it.
+
 - `check-warnings.sh <log>...` — fails when a configure or build log has a
   compiler, linker or CMake warning in it. The *Build* jobs run it after
   building with `-DBLD_WARNINGS_AS_ERRORS=ON` (the default in a git
