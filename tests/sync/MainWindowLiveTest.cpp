@@ -3361,6 +3361,54 @@ TEST_F(MainWindowLive, ALayoutThatNeverCameInDoesntNameTheOneThatStayed) {
     view_->undoStack()->setClean();
 }
 
+// The same, in your own layout with a session running: it isn't a copy, so
+// it stays saved and its session goes on, whether you disconnect or the
+// server ends it. What you change while it connects still counts.
+TEST_F(MainWindowLive, ALayoutThatNeverCameInLeavesYourOwnAsItWas) {
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    view_->undoStack()->setClean();
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("mine.bld-layout"));
+    {
+        QJsonObject own = runningSession();
+        own.insert(QStringLiteral("layout"), QString()); // (started on this computer)
+        view_->currentMap()->sidecar.opsSessions = QJsonArray{ own };
+        QString error;
+        ASSERT_TRUE(import::writeLayoutFile(*view_->currentMap(), path, &error)) << error.toStdString();
+    }
+    http_.upgrade = [](QTcpSocket* s) { s->abort(); }; // (no way to the live layout)
+    const auto openMineThenLive = [&] {
+        view_->undoStack()->setClean();
+        ASSERT_TRUE(window_->openFile(path));
+        ASSERT_TRUE(view_->undoStack()->isClean());
+        window_->openLive({ http_.base(), QStringLiteral("bld_pat_test"), QStringLiteral("L9"), QStringLiteral("Elsewhere"), false, {} });
+        waitFor([] { return false; }, 100);
+        ASSERT_TRUE(live_->active());
+        ASSERT_FALSE(live_->shown());
+    };
+    openMineThenLive();
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    ASSERT_FALSE(live_->active());
+    EXPECT_TRUE(view_->undoStack()->isClean());
+    EXPECT_EQ(sessionStatus(*view_->currentMap()), QStringLiteral("running"));
+
+    openMineThenLive();
+    Answers closed{ { press(QStringLiteral("OK")) } };
+    closed.during([&] {
+        QTimer::singleShot(0, &session(), [&] { emit session().ended(4404, QStringLiteral("not_found")); });
+        ASSERT_TRUE(waitFor([&] { return closed.done() && !live_->active(); }));
+    });
+    EXPECT_TRUE(view_->undoStack()->isClean());
+    EXPECT_EQ(sessionStatus(*view_->currentMap()), QStringLiteral("running"));
+
+    openMineThenLive();
+    view_->undoStack()->push(new QUndoCommand(QStringLiteral("a change")));
+    waitFor([] { return false; }, 50);
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    EXPECT_FALSE(view_->undoStack()->isClean());
+    view_->undoStack()->setClean();
+}
+
 // Sheet options… on a live layout: they were set here and never sent, so the
 // next change from anyone put them back.
 TEST_F(MainWindowLive, SheetOptionsGoToTheServer) {

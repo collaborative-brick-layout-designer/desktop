@@ -397,6 +397,8 @@ private:
     // The live layout stopped being live and its copy stays open: the copy's
     // source is that layout, so a file saved from it names the server.
     void keepLiveSource();
+    // The live layout ended: what it leaves open is an unsaved copy (nothing changes when it never came in).
+    void leaveLiveCopy();
     // A new document, another file, or a live layout: forget both.
     void forgetFileSource();
 protected:

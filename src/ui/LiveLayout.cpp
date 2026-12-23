@@ -366,6 +366,8 @@ void LiveLayout::reload() {
 
 void LiveLayout::onLocalStep() {
     if (!active_ || reloading_ || clearing_) return;
+    // Not in yet: the map is still the layout from before, and so is its undo.
+    if (!shown()) return;
     auto* stack = view_.undoStack();
     if (stack->count() == 0) return;
     if (session_.readOnly() && !session_.opsCrew()) {
