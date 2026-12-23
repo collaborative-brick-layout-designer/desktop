@@ -127,7 +127,12 @@ void MainWindow::setupSharedModules() {
     // The placed copies changed (one placed, removed, updated): ask again;
     // anything else only redraws what is known.
     connect(mapView_->undoStack(), &QUndoStack::indexChanged, this, [this](int) { showSharedModules(); });
-    connect(mapView_, &MapView::mapLoaded, this, [this] { showSharedModules(); });
+    connect(mapView_, &MapView::mapLoaded, this, [this] {
+        // A file opened (not a live layout's own reload): its copies are checked
+        // anew, and an answer still on its way was about the one before.
+        if (!live_ || !live_->active()) ++sharedLoads_;
+        showSharedModules();
+    });
     connect(serverLibrary_, &ServerLibrary::changed, this, &MainWindow::refreshSharedModules);
     connect(serverLibrary_, &ServerLibrary::stateChanged, this, &MainWindow::refreshSharedModules);
 }
@@ -231,7 +236,7 @@ void MainWindow::showSharedModules() {
     const auto placed = map ? core::sharedModulesIn(map->sidecar.modules) : std::vector<core::SharedPlaced>{};
 
     // Another layout: its checks start over.
-    const QString doc = live_ && live_->active() ? QStringLiteral("live:") + liveLayoutId_ : QStringLiteral("file:") + currentFilePath_;
+    const QString doc = live_ && live_->active() ? QStringLiteral("live:") + liveLayoutId_ : QStringLiteral("file:%1").arg(sharedLoads_);
     if (doc != sharedDoc_) {
         sharedDoc_ = doc;
         sharedDriftChecked_.clear();
