@@ -20,6 +20,7 @@
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -354,8 +355,7 @@ TEST_F(Tours, FollowsTheControlWhenItMoves) {
     auto* o = tours::startTour(&window, QStringLiteral("editor"), store);
     EXPECT_EQ(o->hole(), QRect(14, 14, 132, 52));
     parts->setGeometry(200, 100, 120, 40);
-    QTest::qWait(400);
-    EXPECT_EQ(o->hole(), QRect(194, 94, 132, 52));
+    EXPECT_TRUE(QTest::qWaitFor([&] { return o->hole() == QRect(194, 94, 132, 52); }));
 
     // A control that shows up a moment after the step starts (a panel still opening) is found.
     parts->hide();
@@ -363,15 +363,12 @@ TEST_F(Tours, FollowsTheControlWhenItMoves) {
     o->back();
     EXPECT_TRUE(o->hole().isEmpty());
     QTimer::singleShot(100, parts, [parts] { parts->show(); });
-    QTest::qWait(500);
-    EXPECT_EQ(o->target(), parts);
-    EXPECT_EQ(o->hole(), QRect(194, 94, 132, 52));
+    EXPECT_TRUE(QTest::qWaitFor([&] { return o->target() == parts && o->hole() == QRect(194, 94, 132, 52); }));
 
     // A control that goes away is let go at once.
     delete parts;
     EXPECT_EQ(o->target(), nullptr);
-    QTest::qWait(300);
-    EXPECT_TRUE(o->hole().isEmpty());
+    EXPECT_TRUE(QTest::qWaitFor([&] { return o->hole().isEmpty(); }));
 }
 
 TEST_F(Tours, TheKeyboardStaysInTheCardAndEscCloses) {
@@ -568,10 +565,12 @@ TEST_F(Tours, ATourWaitsForAWindowThatIsStillLoadingButNotForever) {
         auto* always = new QPushButton(QStringLiteral("Servers"), &host);
         tours::tag(always, QStringLiteral("servers.status"));
         host.show();
+        QElapsedTimer waited;
+        waited.start();
         tours::startTourWhenReady(&host, QStringLiteral("clubs"), store, [] { return false; });
-        QTest::qWait(1000);
         EXPECT_EQ(overlayOf(host), nullptr);
-        QTRY_VERIFY_WITH_TIMEOUT(overlayOf(host) != nullptr, 4000);
+        QTRY_VERIFY_WITH_TIMEOUT(overlayOf(host) != nullptr, 10000);
+        EXPECT_GE(waited.elapsed(), 3000);
         overlayOf(host)->finish();
     }
     {

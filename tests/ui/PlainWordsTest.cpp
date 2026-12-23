@@ -103,8 +103,7 @@ TEST(PlainWords, FindLooksInPartsFirstByNameAndAsksBeforeAnUnknownPart) {
 
     // "Rail 9V Straight" is 2865.8's name: 88 of them on Tight corner.
     findE->setText(QStringLiteral("9v straight"));
-    QTest::qWait(400);
-    EXPECT_TRUE(status->text().startsWith(QStringLiteral("88 "))) << status->text().toStdString();
+    EXPECT_TRUE(QTest::qWaitFor([&] { return status->text().startsWith(QStringLiteral("88 ")); })) << status->text().toStdString();
 
     // A number the library doesn't have: asked first, and Go back changes nothing.
     findE->setText(QStringLiteral("2865.8"));
@@ -142,7 +141,7 @@ TEST(PlainWords, FindNextStepsThroughTheMatchesOneByOne) {
     QLabel* status = d.findChild<QLabel*>(QStringLiteral("findStatus"));
     ASSERT_TRUE(findE && next && status);
     findE->setText(QStringLiteral("9v straight"));
-    QTest::qWait(400);
+    EXPECT_TRUE(QTest::qWaitFor([&] { return status->text().startsWith(QStringLiteral("88 matches")); }));
     const qsizetype all = view.scene()->selectedItems().size();
     EXPECT_GE(all, 88);
     EXPECT_TRUE(status->text().startsWith(QStringLiteral("88 matches"))) << status->text().toStdString();

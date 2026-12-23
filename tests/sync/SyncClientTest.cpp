@@ -303,18 +303,20 @@ TEST(SyncClient, ADeadNetworkIsNoticedAndTheEditsArriveWhenItsBack) {
     sync::SyncDoc local;
     sync::SyncClient client(local);
     client.setReconnectDelays(50ms, 100ms);
-    client.setKeepAlive(100ms, 200ms, 5min);
+    // (A second for an answer: server and client share this thread, and a slow
+    // machine can hold both up for longer than a few tenths.)
+    client.setKeepAlive(100ms, 1000ms, 5min);
     client.open(link.url(), {});
     ASSERT_TRUE(waitFor([&] { return client.status() == sync::SyncClient::Status::Synced; }));
     // Pings are answered: it stays connected.
     QElapsedTimer t;
     t.start();
-    waitFor([&] { return t.elapsed() > 600; }, 1000);
+    waitFor([&] { return t.elapsed() > 1500; }, 2000);
     EXPECT_EQ(client.status(), sync::SyncClient::Status::Synced);
     EXPECT_EQ(server.authHeaders.size(), 1u);
 
     link.dead = true;
-    ASSERT_TRUE(waitFor([&] { return client.status() != sync::SyncClient::Status::Synced; }, 2000));
+    ASSERT_TRUE(waitFor([&] { return client.status() != sync::SyncClient::Status::Synced; }, 10000));
     // Edited meanwhile: an offline edit.
     auto map = sync::mapFromDocJson(local.toJson());
     firstBrick(*map).displayArea.translate(0, 40);

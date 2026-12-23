@@ -1310,13 +1310,22 @@ TEST(MapViewIdle, AViewWithPartsPickedDoesNotKeepRepainting) {
     view.show();
     view.loadMap(std::move(map));
     view.fitInView(view.scene()->itemsBoundingRect(), Qt::KeepAspectRatio);
-    view.selectAll();
-    // Settle: the pick itself repaints once or twice.
-    for (int i = 0; i < 5; ++i) QApplication::processEvents(QEventLoop::AllEvents, 20);
-    QTest::qWait(100);
-
     int changed = 0;
     QObject::connect(view.scene(), &QGraphicsScene::changed, &view, [&] { ++changed; });
+    // The pick itself repaints once or twice, which takes a slow machine a
+    // while: until nothing has changed for a moment. (A view that never
+    // stops is counted below all the same.)
+    const auto settle = [&changed] {
+        QElapsedTimer t;
+        t.start();
+        for (int seen = -1; seen != changed && t.elapsed() < 10000;) {
+            seen = changed;
+            QTest::qWait(150);
+        }
+        changed = 0;
+    };
+    view.selectAll();
+    settle();
     QTest::qWait(300);
     EXPECT_EQ(changed, 0) << "the view kept repainting with nothing happening";
 
@@ -1328,9 +1337,7 @@ TEST(MapViewIdle, AViewWithPartsPickedDoesNotKeepRepainting) {
     for (int i = 1; i <= 10; ++i) mouse(vp, QEvent::MouseMove, from + (to - from) * i / 10, Qt::LeftButton);
     mouse(vp, QEvent::MouseButtonRelease, to, Qt::NoButton);
     ASSERT_FALSE(view.scene()->selectedItems().isEmpty());
-    for (int i = 0; i < 5; ++i) QApplication::processEvents(QEventLoop::AllEvents, 20);
-    QTest::qWait(100);
-    changed = 0;
+    settle();
     QTest::qWait(300);
     EXPECT_EQ(changed, 0) << "the view kept repainting after a box pick";
 
@@ -1338,8 +1345,7 @@ TEST(MapViewIdle, AViewWithPartsPickedDoesNotKeepRepainting) {
     const auto items = brickItems(*view.scene());
     ASSERT_FALSE(items.isEmpty());
     items.front()->moveBy(16, 0);
-    QTest::qWait(50);
-    EXPECT_GT(changed, 0);
+    EXPECT_TRUE(QTest::qWaitFor([&changed] { return changed > 0; }));
 }
 
 // Perf: a box pick says selectionChanged on every mouse move, and each time
