@@ -13772,12 +13772,12 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
         <translation>已有场次正在进行。</translation>
     </message>
     <message>
-        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
-        <translation>场次记录已满。请先结束本场次，然后在“以往场次”中删除一个以往场次以腾出空间。</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>场次记录已满。请先结束本场次。然后在“以往场次”中删除一个以往场次，即可开始下一场。</translation>
     </message>
     <message>
-        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
-        <translation>场次记录已满。请在“以往场次”中删除一个以往场次，为下一场腾出空间。</translation>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>场次记录已满。请在“以往场次”中删除一个以往场次，即可开始下一场。</translation>
     </message>
     <message>
         <source>Host</source>

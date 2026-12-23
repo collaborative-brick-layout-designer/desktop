@@ -13772,12 +13772,12 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
         <translation>すでにセッションが実行中です。</translation>
     </message>
     <message>
-        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
-        <translation>セッションの記録がいっぱいです。先にこのセッションを終了してください。その後、「過去のセッション」で過去のセッションを削除すると空きができます。</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>セッションの記録がいっぱいです。先にこのセッションを終了してください。その後、「過去のセッション」で過去のセッションを削除すると、次のセッションを開始できます。</translation>
     </message>
     <message>
-        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
-        <translation>セッションの記録がいっぱいです。「過去のセッション」で過去のセッションを削除して、次のセッションのための空きを作ってください。</translation>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>セッションの記録がいっぱいです。「過去のセッション」で過去のセッションを削除すると、次のセッションを開始できます。</translation>
     </message>
     <message>
         <source>Host</source>

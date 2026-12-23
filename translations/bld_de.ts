@@ -13863,12 +13863,12 @@ Behalte sie als %2, wenn du sie noch in einem anderen Programm öffnest; Datei �
         <translation>Es läuft bereits eine Sitzung.</translation>
     </message>
     <message>
-        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
-        <translation>Das Sitzungsprotokoll ist voll. Beende zuerst diese Sitzung. Dann kannst du unter „Frühere Sitzungen“ eine frühere Sitzung löschen, um Platz zu schaffen.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Das Sitzungsprotokoll ist voll. Beende zuerst diese Sitzung. Lösche danach unter „Frühere Sitzungen“ eine frühere, um die nächste zu starten.</translation>
     </message>
     <message>
-        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
-        <translation>Das Sitzungsprotokoll ist voll. Lösche unter „Frühere Sitzungen“ eine frühere Sitzung, um Platz für die nächste zu schaffen.</translation>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Das Sitzungsprotokoll ist voll. Lösche unter „Frühere Sitzungen“ eine frühere Sitzung, um die nächste zu starten.</translation>
     </message>
     <message>
         <source>Host</source>

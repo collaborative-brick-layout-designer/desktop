@@ -13863,12 +13863,12 @@ Behåll den som %2 om du fortfarande öppnar den i ett annat program; Arkiv › 
         <translation>Ett pass pågår redan.</translation>
     </message>
     <message>
-        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
-        <translation>Passloggen är full. Avsluta det här passet först. Sedan kan du ta bort ett tidigare pass, under Tidigare pass, för att få plats.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Passloggen är full. Avsluta det här passet först. Ta sedan bort ett tidigare pass, under Tidigare pass, för att starta nästa.</translation>
     </message>
     <message>
-        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
-        <translation>Passloggen är full. Ta bort ett tidigare pass, under Tidigare pass, för att få plats med nästa.</translation>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Passloggen är full. Ta bort ett tidigare pass, under Tidigare pass, för att starta nästa.</translation>
     </message>
     <message>
         <source>Host</source>

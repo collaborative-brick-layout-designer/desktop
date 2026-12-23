@@ -13863,12 +13863,12 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
         <translation>Er loopt al een sessie.</translation>
     </message>
     <message>
-        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
-        <translation>Het sessielogboek is vol. Beëindig eerst deze sessie. Daarna kun je onder Eerdere sessies een eerdere sessie verwijderen om ruimte te maken.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Het sessielogboek is vol. Beëindig eerst deze sessie. Verwijder daarna onder Eerdere sessies een eerdere sessie om de volgende te starten.</translation>
     </message>
     <message>
-        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
-        <translation>Het sessielogboek is vol. Verwijder onder Eerdere sessies een eerdere sessie om ruimte te maken voor de volgende.</translation>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Het sessielogboek is vol. Verwijder onder Eerdere sessies een eerdere sessie om de volgende te starten.</translation>
     </message>
     <message>
         <source>Host</source>

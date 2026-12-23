@@ -137,10 +137,10 @@ bool logIsFull(const SessionState& s) {
 
 QString logFullText(const QString& status) {
     return status == QLatin1String("paused")
-               ? QStringLiteral("The session log is full. End this session first. Then you can delete a past session, "
-                                "under Past sessions, to make room.")
-               : QStringLiteral("The session log is full. Delete a past session, under Past sessions, to make room "
-                                "for the next one.");
+               ? QStringLiteral("The session log is full. End this session first. Then delete a past session, under "
+                                "Past sessions, to start the next one.")
+               : QStringLiteral("The session log is full. Delete a past session, under Past sessions, to start the "
+                                "next one.");
 }
 
 int nextSessionNumber(const core::Map& map) {

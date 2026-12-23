@@ -13863,12 +13863,12 @@ Mantenha-o como %2 se ainda o abre noutro programa; Ficheiro › Exportar como m
         <translation>Já está a decorrer uma sessão.</translation>
     </message>
     <message>
-        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
-        <translation>O registo das sessões está cheio. Termine primeiro esta sessão. Depois pode eliminar uma sessão anterior, em Sessões anteriores, para arranjar espaço.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>O registo das sessões está cheio. Termine primeiro esta sessão. Depois elimine uma sessão anterior, em Sessões anteriores, para iniciar a próxima.</translation>
     </message>
     <message>
-        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
-        <translation>O registo das sessões está cheio. Elimine uma sessão anterior, em Sessões anteriores, para arranjar espaço para a próxima.</translation>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>O registo das sessões está cheio. Elimine uma sessão anterior, em Sessões anteriores, para iniciar a próxima.</translation>
     </message>
     <message>
         <source>Host</source>

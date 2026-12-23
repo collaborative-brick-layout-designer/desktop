@@ -119,13 +119,12 @@ QString OpsText::why(const QString& english) {
         { "That switch is another role’s in this session: the dispatcher sets the main line.",
           QT_TR_NOOP("That switch is another role’s in this session: the dispatcher sets the main line.") },
         { "A session is running already.", QT_TR_NOOP("A session is running already.") },
-        { "The session log is full. End this session first. Then you can delete a past session, under Past "
-          "sessions, to make room.",
-          QT_TR_NOOP("The session log is full. End this session first. Then you can delete a past session, under Past "
-                     "sessions, to make room.") },
-        { "The session log is full. Delete a past session, under Past sessions, to make room for the next one.",
-          QT_TR_NOOP("The session log is full. Delete a past session, under Past sessions, to make room for the next "
-                     "one.") },
+        { "The session log is full. End this session first. Then delete a past session, under Past sessions, to "
+          "start the next one.",
+          QT_TR_NOOP("The session log is full. End this session first. Then delete a past session, under Past "
+                     "sessions, to start the next one.") },
+        { "The session log is full. Delete a past session, under Past sessions, to start the next one.",
+          QT_TR_NOOP("The session log is full. Delete a past session, under Past sessions, to start the next one.") },
     };
     for (const auto& w : kWhy)
         if (english == QString::fromUtf8(w.en)) return tr(w.text);

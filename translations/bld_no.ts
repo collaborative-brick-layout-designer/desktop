@@ -13863,12 +13863,12 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
         <translation>En økt pågår allerede.</translation>
     </message>
     <message>
-        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
-        <translation>Øktloggen er full. Avslutt denne økten først. Deretter kan du slette en tidligere økt under Tidligere økter for å få plass.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Øktloggen er full. Avslutt denne økten først. Slett deretter en tidligere økt under Tidligere økter for å starte den neste.</translation>
     </message>
     <message>
-        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
-        <translation>Øktloggen er full. Slett en tidligere økt under Tidligere økter for å få plass til den neste.</translation>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Øktloggen er full. Slett en tidligere økt under Tidligere økter for å starte den neste.</translation>
     </message>
     <message>
         <source>Host</source>
