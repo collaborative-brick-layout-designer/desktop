@@ -8107,7 +8107,7 @@ Meine als neue Version speichern: die Kopie dieses Layouts wird das Modul; ihre 
         <translation>Die Teile dieses Moduls durch das ersetzen, was %1 jetzt enthält</translation>
     </message>
     <message>
-        <source>Choose Its Module Library File Again…</source>
+        <source>Choose Its Module library File Again…</source>
         <translation>Datei der Modulbibliothek noch einmal auswählen…</translation>
     </message>
     <message>

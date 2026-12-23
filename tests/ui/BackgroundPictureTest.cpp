@@ -189,7 +189,11 @@ TEST_F(BackgroundPicture, OneOnAnotherComputerSaysHowToShowIt) {
         EXPECT_EQ(path->text(), kThere);
         path->setText(mine);
     }) } };
-    dialog.during([&] { choose->click(); });
+    // (The button's action runs after its click.)
+    dialog.during([&] {
+        choose->click();
+        EXPECT_TRUE(QTest::qWaitFor([&] { return view_->currentMap()->sidecar.backgroundImagePath == mine; }, 10000));
+    });
     settle();
     EXPECT_EQ(view_->currentMap()->sidecar.backgroundImagePath, mine);
     EXPECT_TRUE(showsPicture());

@@ -8107,7 +8107,7 @@ Guardar la mía como versión nueva: la copia de esta maqueta pasa a ser el mód
         <translation>Reemplazar las piezas de este módulo por lo que contiene ahora %1</translation>
     </message>
     <message>
-        <source>Choose Its Module Library File Again…</source>
+        <source>Choose Its Module library File Again…</source>
         <translation>Volver a elegir su archivo de la biblioteca de módulos…</translation>
     </message>
     <message>

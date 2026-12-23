@@ -405,7 +405,8 @@ TEST_F(ImportReplace, AnOriginalOnAnotherComputerIsChosenAgain) {
     ASSERT_TRUE(from > 0 && to > from);
     text.replace(from, to - from, "<SourcePath>//clubhouse.invalid/Models/loop.ldr");
     writeFile(meta->xmlFilePath, text);
-    lib_.scan();
+    lib_.forget(QStringLiteral("Station"));
+    ASSERT_FALSE(lib_.scanFile(meta->xmlFilePath).isEmpty());
     ASSERT_EQ(lib_.metadata(QStringLiteral("Station"))->importSource->path, QStringLiteral("//clubhouse.invalid/Models/loop.ldr"));
 
     core::paths::openProbe() = [](const QString& path) {

@@ -8115,7 +8115,7 @@ Lagre min som ny versjon: denne layoutens kopi blir modulen; deres blir liggende
         <translation>Erstatt denne modulens deler med det %1 inneholder nå</translation>
     </message>
     <message>
-        <source>Choose Its Module Library File Again…</source>
+        <source>Choose Its Module library File Again…</source>
         <translation>Velg filen i modulbiblioteket på nytt…</translation>
     </message>
     <message>

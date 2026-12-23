@@ -8107,7 +8107,7 @@ Enregistrer la mienne comme nouvelle version : la copie de ce plan devient le mo
         <translation>Remplacer les pièces de ce module par ce que contient %1 maintenant</translation>
     </message>
     <message>
-        <source>Choose Its Module Library File Again…</source>
+        <source>Choose Its Module library File Again…</source>
         <translation>Choisir à nouveau son fichier de la bibliothèque de modules…</translation>
     </message>
     <message>

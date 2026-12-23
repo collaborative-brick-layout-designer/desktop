@@ -8058,7 +8058,7 @@ Save mine as a new version: this layout&apos;s copy becomes the module; theirs s
         <translation>このモジュールのパーツを、今 %1 に入っているもので置き換えます</translation>
     </message>
     <message>
-        <source>Choose Its Module Library File Again…</source>
+        <source>Choose Its Module library File Again…</source>
         <translation>モジュールライブラリのファイルをもう一度選ぶ…</translation>
     </message>
     <message>

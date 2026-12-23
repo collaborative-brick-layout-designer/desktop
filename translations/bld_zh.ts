@@ -8058,7 +8058,7 @@ Save mine as a new version: this layout&apos;s copy becomes the module; theirs s
         <translation>用 %1 现在的内容替换这个模块的零件</translation>
     </message>
     <message>
-        <source>Choose Its Module Library File Again…</source>
+        <source>Choose Its Module library File Again…</source>
         <translation>重新选择其模块库文件…</translation>
     </message>
     <message>

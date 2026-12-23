@@ -408,10 +408,11 @@ void PartsBrowser::showPartMenu(const QPoint& pos) {
         again->setObjectName(QStringLiteral("act.part.reimport"));
         const QString& original = meta->importSource->path;
         const bool there = core::paths::exists(original);
+        const auto elsewhere = core::paths::elsewhere(original);
         again->setToolTip(there ? tr("Read %1 again").arg(QDir::toNativeSeparators(original))
-                                : !core::paths::mayOpen(original)
+                                : elsewhere && !core::paths::mayOpen(original)
                                     ? tr("The original file is on another computer (%1). You can choose it again.")
-                                          .arg(core::paths::elsewhere(original)->name)
+                                          .arg(elsewhere->name)
                                 : tr("The original file has moved. You can choose where it is now."));
         connect(again, &QAction::triggered, this, [this, key]{ emit reimportRequested(key); });
         auto* other = menu.addAction(tr("Replace with Another File…"));

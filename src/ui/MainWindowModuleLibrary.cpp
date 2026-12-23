@@ -318,11 +318,11 @@ ModuleLibraryInfo MainWindow::moduleLibraryInfo(const core::Module& m) const {
         return info;
     }
     // Its file is on another computer: choosing it again links the two.
-    if (isBbmFile(m) && !core::paths::mayOpen(m.sourceFile)) {
+    if (const auto there = core::paths::elsewhere(m.sourceFile); there && isBbmFile(m) && !core::paths::mayOpen(m.sourceFile)) {
         info.note = tr("from %1").arg(core::paths::fileNameOf(m.sourceFile));
-        info.entries << ModuleLibraryEntry{ QStringLiteral("choose-file"), tr("Choose Its Module Library File Again…"), true,
+        info.entries << ModuleLibraryEntry{ QStringLiteral("choose-file"), tr("Choose Its Module library File Again…"), true,
                                             tr("%1 is on another computer (%2). Choose it again to update from it or write over it.")
-                                                .arg(core::paths::fileNameOf(m.sourceFile), core::paths::elsewhere(m.sourceFile)->name) };
+                                                .arg(core::paths::fileNameOf(m.sourceFile), there->name) };
     }
     info.entries << save;
     return info;

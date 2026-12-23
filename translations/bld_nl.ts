@@ -8107,7 +8107,7 @@ De mijne als nieuwe versie opslaan: de kopie van deze layout wordt de module; di
         <translation>De onderdelen van deze module vervangen door wat %1 nu bevat</translation>
     </message>
     <message>
-        <source>Choose Its Module Library File Again…</source>
+        <source>Choose Its Module library File Again…</source>
         <translation>Bestand uit de modulebibliotheek opnieuw kiezen…</translation>
     </message>
     <message>
