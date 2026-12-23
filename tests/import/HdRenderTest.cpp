@@ -4,7 +4,9 @@
 
 #include "app/hdrender/HdLab.h"
 #include "app/hdrender/HdRender.h"
+#include "app/hdrender/HdStl.h"
 #include "app/hdrender/HdStuds.h"
+#include "app/hdrender/HdSvg.h"
 #include "core/Brick.h"
 #include "import/GifWriter.h"
 #include "import/mesh/MeshRasterize.h"
@@ -21,12 +23,15 @@
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTransform>
+#include <QtEndian>
 #include <QtMath>
 
 #include <gtest/gtest.h>
 
 #include <array>
+#include <bit>
 #include <cmath>
+#include <limits>
 
 using namespace bld;
 
@@ -59,6 +64,34 @@ QImage picture(int w, int h, const QVector<QPair<QRect, QColor>>& boxes) {
 }
 
 const QColor kRed(180, 0, 0), kWhite(255, 255, 255);
+
+// A made-up STL of boxes, in millimeters: x0, y0, z0, x1, y1, z1.
+QByteArray stlOf(const QVector<std::array<float, 6>>& boxes) {
+    QByteArray faces;
+    quint32 count = 0;
+    const auto put = [&faces](quint32 v) {
+        std::array<char, 4> raw{};
+        qToLittleEndian(v, raw.data());
+        faces.append(raw.data(), 4);
+    };
+    for (const auto& b : boxes) {
+        const auto corner = [&b](int i) { return std::array{ b[(i & 1) ? 3 : 0], b[(i & 2) ? 4 : 1], b[(i & 4) ? 5 : 2] }; };
+        // Two triangles a side, seen counterclockwise from outside.
+        constexpr int kSides[6][4] = { { 0, 2, 3, 1 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 }, { 2, 6, 7, 3 }, { 0, 4, 6, 2 }, { 1, 3, 7, 5 } };
+        for (const auto& q : kSides)
+            for (const auto& t : { std::array{ q[0], q[1], q[2] }, std::array{ q[0], q[2], q[3] } }) {
+                for (int i = 0; i < 3; ++i) put(0);  // the normal, which isn't used
+                for (const int i : t)
+                    for (const float v : corner(i)) put(std::bit_cast<quint32>(v));
+                faces.append(2, '\0');
+                ++count;
+            }
+    }
+    QByteArray out(80, ' ');
+    out.append(4, '\0');
+    qToLittleEndian(count, out.data() + 80);
+    return out + faces;
+}
 
 // An LDraw library with 1.dat: 4 x 2 studs, red with a white corner at the
 // top left of the picture (LDraw -x, +z), and a parts library with "1.4".
@@ -98,6 +131,8 @@ protected:
         o.ldraw = path(QStringLiteral("ldraw"));
         o.out = path(QStringLiteral("out"));
         o.check = true;
+        if (QFileInfo(path(QStringLiteral("stl"))).isDir()) o.stl = path(QStringLiteral("stl"));
+        if (QFileInfo(path(QStringLiteral("svg"))).isDir()) o.svg = path(QStringLiteral("svg"));
         if (!overrides.isEmpty()) {
             o.overrides = path(QStringLiteral("overrides.json"));
             write(o.overrides, "{\"parts\":{" + overrides + "}}");
@@ -228,6 +263,22 @@ TEST(HdOverrides, ReadsTheFieldsAndRefusesTypos) {
     EXPECT_FALSE(hdrender::readOverrides(R"({"parts":{"a.0":{"why":"w","add":[{"x":1}]}}})"));
 }
 
+TEST(HdOverrides, NamesColorsAndSkipsFolders) {
+    const auto o = hdrender::readOverrides(R"({"colors":{"lever":14},"folders":{"Logo":{"skip":"theirs"}},
+        "parts":{"a.0":{"why":"w","color":"lever","rails":"lever","add":[{"stl":"1.stl","color":"lever","rails":71}]}}})");
+    ASSERT_TRUE(o);
+    EXPECT_EQ(o->skippedFolders.value(QStringLiteral("logo")), QStringLiteral("theirs"));
+    const auto p = o->value(QStringLiteral("a.0"));
+    EXPECT_EQ(p.color, 14);
+    EXPECT_EQ(p.rails, 14);
+    ASSERT_EQ(p.add.size(), 1);
+    EXPECT_EQ(p.add[0].color, 14);
+    EXPECT_EQ(p.add[0].rails, 71);
+    EXPECT_FALSE(hdrender::readOverrides(R"({"parts":{"a.0":{"color":"lever"}}})"));
+    EXPECT_FALSE(hdrender::readOverrides(R"({"folders":{"Logo":{"skip":""}},"parts":{}})"));
+    EXPECT_FALSE(hdrender::readOverrides(R"({"folders":{"Logo":{"draw":"x"}},"parts":{}})"));
+}
+
 // The file the pilot uses is valid.
 TEST(HdOverrides, TheRepositorysFileIsValid) {
     QString why;
@@ -237,7 +288,164 @@ TEST(HdOverrides, TheRepositorysFileIsValid) {
         EXPECT_TRUE(it->ldraw.isEmpty() || !it->why.isEmpty()) << it.key().toStdString() << " has an alias without its evidence";
 }
 
+TEST(HdOverrides, ReadsStlPiecesAndCuts) {
+    const auto o = hdrender::readOverrides(R"({"parts":{"a.0":{"stl":"x/1.stl","rails":71,"tilt":20.5,"why":"w","detail":"d","cut":[[1,2,90]],
+        "add":[{"stl":"2.stl","roll":90,"color":71,"cut":[[0,0,0],[3,0,180]]}]}}})");
+    ASSERT_TRUE(o);
+    const auto p = o->value(QStringLiteral("a.0"));
+    EXPECT_EQ(p.stl, QStringLiteral("x/1.stl"));
+    EXPECT_EQ(p.rails, 71);
+    EXPECT_EQ(p.tilt, 20.5);
+    EXPECT_EQ(p.detail, QStringLiteral("d"));
+    ASSERT_EQ(p.cuts.size(), 1);
+    EXPECT_EQ(p.cuts[0].point, QPointF(1, 2));
+    EXPECT_EQ(p.cuts[0].angle, 90);
+    ASSERT_EQ(p.add.size(), 1);
+    EXPECT_EQ(p.add[0].stl, QStringLiteral("2.stl"));
+    EXPECT_EQ(p.add[0].roll, 90);
+    EXPECT_EQ(p.add[0].cuts.size(), 2);
+    for (const char* bad : { R"("stl":"1.stl")", R"("stl":"1.stl","ldraw":"1.dat","why":"w")", R"("cut":[[1,2]],"why":"w")", R"("cut":[],"why":"w")",
+                             R"("detail":"d")", R"("why":"w","add":[{"stl":"1.stl","ldraw":"1.dat"}])" })
+        EXPECT_FALSE(hdrender::readOverrides(QByteArray(R"({"parts":{"a.0":{)") + bad + "}}}")) << bad;
+}
+
+// ----- STL ----------------------------------------------------------------------
+
+TEST(HdStl, ABoxHasItsTwelveEdgesAndSitsLikeAnLDrawPart) {
+    const auto mesh = hdrender::meshFromStl(stlOf({ { 100, 50, 7, 116, 58, 10 } }), { kRed, kWhite });
+    ASSERT_TRUE(mesh);
+    EXPECT_EQ(mesh->tris.size(), 12U);
+    EXPECT_EQ(mesh->edges.size(), 12U);  // not the sides' diagonals
+    // 16 x 8 mm is 40 x 20 LDU, 3 mm is 7.5 up, which is minus in LDraw.
+    const QRectF box = mesh->bbox2dXZ();
+    EXPECT_NEAR(box.left(), -20, 1e-4);
+    EXPECT_NEAR(box.right(), 20, 1e-4);
+    EXPECT_NEAR(box.top(), -10, 1e-4);
+    EXPECT_NEAR(box.bottom(), 10, 1e-4);
+    int white = 0;
+    for (const auto& t : mesh->tris) {
+        for (const auto& v : t.v) EXPECT_TRUE(std::abs(v.y) < 1e-4 || std::abs(v.y + 7.5) < 1e-4) << v.y;
+        if (t.color == kWhite) {
+            ++white;
+            EXPECT_NEAR(t.n[0].y, -1, 1e-6);  // the top
+        }
+    }
+    EXPECT_EQ(white, 2);
+}
+
+TEST(HdStl, AStepTooLowToSeeHasNoOutline) {
+    // On the box, a lower one: 0.2 mm high it is a part number, 2 mm high a stud.
+    const auto lines = [](float height) {
+        const auto mesh = hdrender::meshFromStl(stlOf({ { 0, 0, 0, 16, 8, 3 }, { 4, 2, 3, 8, 6, 3 + height } }), { kRed });
+        return mesh ? mesh->edges.size() : 0;
+    };
+    EXPECT_EQ(lines(2.0F), 24U);
+    EXPECT_EQ(lines(0.2F), 12U);
+}
+
+TEST(HdStl, CanBeTurnedOnItsSideAndTilted) {
+    const QByteArray bar = stlOf({ { 0, 0, 0, 40, 8, 2 } });
+    const auto side = hdrender::meshFromStl(bar, { kRed, {}, Qt::black, 90.0 });
+    ASSERT_TRUE(side);
+    EXPECT_NEAR(side->bbox2dXZ().height(), 5, 1e-3);  // its 2 mm, seen from above
+    const auto ramp = hdrender::meshFromStl(bar, { kRed, {}, Qt::black, 0.0, 30.0 });
+    ASSERT_TRUE(ramp);
+    geom::Vec3 right{ -1e9, 0, 0 }, left{ 1e9, 0, 0 };
+    for (const auto& t : ramp->tris)
+        for (const auto& v : t.v) {
+            if (v.x > right.x) right = v;
+            if (v.x < left.x) left = v;
+        }
+    EXPECT_LT(right.y, left.y - 40);  // the right end is up
+}
+
+TEST(HdStl, RefusesWhatIsNoSoundModel) {
+    const hdrender::StlLook look{ kRed };
+    const QByteArray good = stlOf({ { 0, 0, 0, 8, 8, 8 } });
+    ASSERT_TRUE(hdrender::meshFromStl(good, look));
+    QString why;
+    EXPECT_FALSE(hdrender::meshFromStl({}, look, &why));
+    EXPECT_FALSE(why.isEmpty());
+    EXPECT_FALSE(hdrender::meshFromStl("solid text\nfacet normal 0 0 1\n", look));
+    EXPECT_FALSE(hdrender::meshFromStl(good.chopped(1), look));
+    EXPECT_FALSE(hdrender::meshFromStl(good + "x", look));
+    EXPECT_FALSE(hdrender::meshFromStl(good.left(80) + QByteArray(4, '\0'), look));
+    EXPECT_FALSE(hdrender::meshFromStl(good.left(80) + QByteArray(4, '\xff') + good.mid(84), look));
+    for (const float bad : { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), 1e30F, 3000.0F }) {
+        QByteArray broken = good;
+        qToLittleEndian(std::bit_cast<quint32>(bad), broken.data() + 84 + 12);
+        EXPECT_FALSE(hdrender::meshFromStl(broken, look)) << bad;
+    }
+}
+
+TEST(HdStl, FilesAreOnlyReadInTheirFolder) {
+    QTemporaryDir dir;
+    write(dir.filePath(QStringLiteral("in/a/1.stl")), "x");
+    write(dir.filePath(QStringLiteral("out.stl")), "x");
+    const QString in = dir.filePath(QStringLiteral("in"));
+    EXPECT_FALSE(hdrender::stlFile(in, QStringLiteral("a/1.stl")).isEmpty());
+    for (const char* bad : { "../out.stl", "a/../../out.stl", "a", "none.stl", "" })
+        EXPECT_TRUE(hdrender::stlFile(in, QString::fromLatin1(bad)).isEmpty()) << bad;
+}
+
+// ----- SVG ----------------------------------------------------------------------
+
+TEST(HdSvg, OnlyShapesOnTheGifsCanvasInStuds) {
+    const auto svg = [](const char* box, const char* body) {
+        return QByteArray("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"") + box + "\">" + body + "</svg>";
+    };
+    const char* const kHalf = "<rect width=\"1\" height=\"1.5\" fill=\"#b40000\"/>";
+    QString why;
+    for (const auto& [bad, reason] : { std::pair{ svg("0 0 16 12", kHalf), "viewBox" }, std::pair{ svg("0 0 2 1.5", "<text>a</text>"), "text" },
+                                       std::pair{ svg("0 0 2 1.5", "<g><image href=\"a.png\"/></g>"), "image" }, std::pair{ QByteArray("nonsense"), "not an SVG" },
+                                       std::pair{ svg("0 0 2 1.5", "<g>"), "the .svg" } }) {
+        EXPECT_TRUE(hdrender::drawSvg(bad, QSize(16, 12), &why).isNull()) << reason;
+        EXPECT_TRUE(why.contains(QLatin1String(reason))) << why.toStdString();
+    }
+#ifdef BLD_HD_SVG
+    const QImage drawn = hdrender::drawSvg(svg("0 0 2 1.5", kHalf), QSize(16, 12), &why);
+    ASSERT_EQ(drawn.size(), QSize(64, 48)) << why.toStdString();
+    EXPECT_EQ(drawn.pixelColor(31, 47), kRed);
+    EXPECT_EQ(drawn.pixelColor(0, 0), kRed);
+    EXPECT_EQ(drawn.pixelColor(32, 20).alpha(), 0);
+#endif
+}
+
+// Every drawing in the repository is for a part, on its canvas, and draws.
+TEST(HdSvg, TheRepositorysDrawingsFitTheirParts) {
+#ifndef BLD_HD_SVG
+    GTEST_SKIP() << "built without Qt SVG";
+#else
+    const QDir drawings(QStringLiteral(BLD_SOURCE_DIR "/scripts/hd-parts/svg"));
+    int count = 0;
+    for (const QString& folder : drawings.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+        for (const QString& file : QDir(drawings.filePath(folder)).entryList({ QStringLiteral("*.svg") }, QDir::Files)) {
+            const QString part = folder + QLatin1Char('/') + QFileInfo(file).completeBaseName();
+            const QString old = QStringLiteral(BLD_SOURCE_DIR "/parts/BlueBrickParts/parts/") + part;
+            ASSERT_TRUE(QFileInfo::exists(old + QStringLiteral(".xml"))) << part.toStdString() << " is no part";
+            const QImage gif(old + QStringLiteral(".gif"));
+            ASSERT_FALSE(gif.isNull()) << part.toStdString();
+            ++count;
+            // The big tables take long to draw; one of them will do.
+            if (gif.width() * gif.height() > 512 * 512) continue;
+            QString why;
+            const QImage hd = hdrender::drawSvg(read(drawings.filePath(folder + QLatin1Char('/') + file)), gif.size(), &why);
+            ASSERT_FALSE(hd.isNull()) << part.toStdString() << why.toStdString();
+            EXPECT_TRUE(hdrender::compareMasks(hd, gif).ok()) << part.toStdString();
+        }
+    EXPECT_GT(count, 0);
+#endif
+}
+
 // ----- Checks -------------------------------------------------------------------
+
+TEST(HdChecks, SeesWhatSticksOutOfTheOldShape) {
+    const QImage gif = picture(32, 16, { { QRect(8, 0, 16, 16), kRed } });
+    EXPECT_DOUBLE_EQ(hdrender::shareInside(picture(128, 64, { { QRect(32, 0, 16, 64), kRed } }), gif), 1.0);
+    EXPECT_DOUBLE_EQ(hdrender::shareInside(picture(128, 64, { { QRect(28, 0, 72, 64), kRed } }), gif), 1.0);  // one pixel over
+    EXPECT_NEAR(hdrender::shareInside(picture(128, 64, { { QRect(32, 0, 80, 64), kRed } }), gif), 17.0 / 20.0, 1e-9);
+    EXPECT_EQ(hdrender::shareInside(picture(128, 64, {}), gif), 0.0);
+}
 
 TEST(HdChecks, MasksMatchOnlyInPlace) {
     const QImage gif = picture(40, 40, { { QRect(4, 4, 24, 24), kRed } });
@@ -683,6 +891,86 @@ TEST_F(HdRender, DrawsAnAssembly) {
     EXPECT_EQ(QImage(out(QStringLiteral("1.4.png"))).pixelColor(48, 48), kWhite);
     // A tile LDraw doesn't have fails the part.
     EXPECT_EQ(part(run(R"("1.4":{"why":"w","add":[{"ldraw":"none.dat"}]})"), QStringLiteral("1.4")).status, hdrender::Status::Failed);
+}
+
+// A part from its maker's STL files, with its real gaps where the old picture
+// is filled: still in the same box, on its connections and with nothing out.
+TEST_F(HdRender, DrawsAPartFromStlFiles) {
+    const char* const kPart = R"("1.4":{"stl":"kit/track.stl","color":4,"why":"w","detail":"gaps",
+        "add":[{"stl":"kit/lever.stl","color":15,"x":-30,"z":10,"height":-20}]})";
+    EXPECT_TRUE(part(run(kPart), QStringLiteral("1.4")).reasons.value(0).contains(QStringLiteral("--stl")));
+
+    // Two rails of 4 studs with two ties, in the red part's 4 x 2 studs; the
+    // lever is the white corner.
+    const auto track = [&](float out) {
+        write(path(QStringLiteral("stl/kit/track.stl")),
+              stlOf({ { 0, 0, 0, 32, 3, 3 }, { 0, 13, 0, 32, 16 + out, 3 }, { 0, 0, 0, 6, 16, 3 }, { 26, 0, 0, 32, 16, 3 } }));
+    };
+    track(0);
+    write(path(QStringLiteral("stl/kit/lever.stl")), stlOf({ { 0, 0, 0, 8, 8, 2 } }));
+    const auto p = part(run(kPart), QStringLiteral("1.4"));
+    EXPECT_EQ(p.status, hdrender::Status::Rendered);
+    EXPECT_TRUE(p.reasons.isEmpty()) << p.reasons.join(QLatin1Char(';')).toStdString();
+    EXPECT_FALSE(p.mask.ok());
+    EXPECT_EQ(p.stl, QStringList({ QStringLiteral("kit/track.stl"), QStringLiteral("kit/lever.stl") }));
+    const QImage png(out(QStringLiteral("1.4.png")));
+    EXPECT_EQ(png.size(), QSize(128, 64));
+    EXPECT_EQ(png.pixelColor(64, 32).alpha(), 0);
+    EXPECT_EQ(png.pixelColor(114, 32), kRed);
+    EXPECT_EQ(png.pixelColor(16, 16), kWhite);
+
+    // Without the flag the gaps fail it, and with it a wrong box still does.
+    EXPECT_FALSE(part(run(QByteArray(kPart).replace(R"(,"detail":"gaps")", "")), QStringLiteral("1.4")).reasons.isEmpty());
+    write(path(QStringLiteral("stl/kit/track.stl")), stlOf({ { 0, 0, 0, 24, 16, 3 } }));
+    EXPECT_TRUE(part(run(kPart), QStringLiteral("1.4")).reasons.value(0).startsWith(QStringLiteral("shape")));
+    write(path(QStringLiteral("stl/kit/track.stl")), "nothing");
+    EXPECT_EQ(part(run(kPart), QStringLiteral("1.4")).status, hdrender::Status::Failed);
+}
+
+TEST_F(HdRender, DrawsAPartFromOurOwnSvg) {
+#ifndef BLD_HD_SVG
+    GTEST_SKIP() << "built without Qt SVG";
+#else
+    addPart(QStringLiteral("table.oak"));
+    write(path(QStringLiteral("svg/Track/table.oak.svg")),
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 2\"><rect width=\"4\" height=\"2\" fill=\"#b40000\"/><rect width=\"1\" height=\"1\" fill=\"#ffffff\"/></svg>");
+    const auto r = run();
+    const auto p = part(r, QStringLiteral("table.oak"));
+    EXPECT_EQ(p.status, hdrender::Status::Rendered);
+    EXPECT_TRUE(p.svg);
+    EXPECT_TRUE(p.reasons.isEmpty()) << p.reasons.join(QLatin1Char(';')).toStdString();
+    EXPECT_EQ(QImage(out(QStringLiteral("table.oak.png"))).pixelColor(100, 50), kRed);
+    EXPECT_FALSE(part(r, QStringLiteral("1.4")).svg);
+#endif
+}
+
+// A folder whose pictures stay as they are is left out whole, with one reason.
+TEST_F(HdRender, LeavesAFolderOut) {
+    write(path(QStringLiteral("lib/Logo/club.xml")), partXml());
+    ASSERT_TRUE(import::writeGif(picture(32, 16, { { QRect(0, 0, 32, 16), kRed } }), path(QStringLiteral("lib/Logo/club.gif"))));
+    hdrender::Options o;
+    o.library = path(QStringLiteral("lib"));
+    o.ldraw = path(QStringLiteral("ldraw"));
+    o.out = path(QStringLiteral("out"));
+    o.overrides = path(QStringLiteral("overrides.json"));
+    write(o.overrides, R"({"folders":{"Logo":{"skip":"club logos keep their own pictures"}},"parts":{}})");
+    const auto r = hdrender::run(o);
+    ASSERT_TRUE(r.error.isEmpty()) << r.error.toStdString();
+    EXPECT_EQ(r.parts.size(), 1);
+    EXPECT_EQ(r.skippedFolders.value(QStringLiteral("Logo")), QStringLiteral("club logos keep their own pictures"));
+    EXPECT_FALSE(QFileInfo::exists(path(QStringLiteral("out/Logo"))));
+    EXPECT_TRUE(read(path(QStringLiteral("out/review/index.html"))).contains("club logos keep their own pictures"));
+}
+
+// A track LEGO never made, from the ends of one it did.
+TEST_F(HdRender, JoinsCutPieces) {
+    // 1.dat is white in its left corner: its right half twice is all red.
+    run(R"("1.4":{"why":"w","cut":[[0,0,180]],"add":[{"ldraw":"1.dat","angle":180,"cut":[[0,0,0]]}]})");
+    const QImage png(out(QStringLiteral("1.4.png")));
+    EXPECT_EQ(png.pixelColor(10, 10), kRed);
+    EXPECT_EQ(png.pixelColor(100, 50), kRed);
+    run(R"("1.4":{"why":"w","cut":[[0,0,180]]})");
+    EXPECT_EQ(QImage(out(QStringLiteral("1.4.png"))).pixelColor(32, 32).alpha(), 0);
 }
 
 TEST_F(HdRender, FlagsAPartDrawnTheWrongWayRound) {

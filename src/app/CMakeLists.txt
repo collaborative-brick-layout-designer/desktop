@@ -140,13 +140,24 @@ add_library(bld_hd_render_lib STATIC
     hdrender/HdLab.h
     hdrender/HdRelief.cpp
     hdrender/HdRelief.h
+    hdrender/HdStl.cpp
+    hdrender/HdStl.h
     hdrender/HdStuds.cpp
     hdrender/HdStuds.h
+    hdrender/HdSvg.cpp
+    hdrender/HdSvg.h
     hdrender/HdRender.cpp
     hdrender/HdRender.h)
 target_include_directories(bld_hd_render_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(bld_hd_render_lib
     PUBLIC bld_import_pipeline bld_import bld_parts bld_core Qt6::Core Qt6::Gui)
+# Only this tool draws SVGs, so Qt SVG stays optional: without it, the parts
+# drawn from one fail with that reason.
+find_package(Qt6 6.8 QUIET COMPONENTS Svg)
+if(TARGET Qt6::Svg)
+    target_link_libraries(bld_hd_render_lib PRIVATE Qt6::Svg)
+    target_compile_definitions(bld_hd_render_lib PUBLIC BLD_HD_SVG)
+endif()
 add_executable(bld_hd_render bld_hd_render.cpp)
 target_link_libraries(bld_hd_render PRIVATE bld_hd_render_lib)
 set_target_properties(bld_hd_render PROPERTIES OUTPUT_NAME "bld-hd-render")
