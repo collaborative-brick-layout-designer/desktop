@@ -1,6 +1,8 @@
 #include "HdRender.h"
 
+#include "HdStl.h"
 #include "HdStuds.h"
+#include "HdSvg.h"
 #include "import/ldraw/LDrawLibrary.h"
 #include "import/ldraw/LDrawMeshLoader.h"
 #include "import/ldraw/LDrawPalette.h"
@@ -22,6 +24,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 namespace bld::hdrender {
@@ -180,8 +183,15 @@ public:
     PartResult draw(const QString& xmlPath);
 
 private:
-    // One LDraw part of the picture; false with the reason in `r`.
-    bool add(const QString& file, int color, const Placement& at, geom::Mesh& mesh, PartResult& r);
+    // One LDraw or STL part of the picture; false with the reason in `r`.
+    bool add(const Override::Piece& piece, int color, const Placement& at, geom::Mesh& mesh, PartResult& r);
+    bool addWhole(const Override::Piece& piece, int color, const Placement& at, geom::Mesh& mesh, PartResult& r);
+    // A picture, and what the checks compare: the same without shading and arrows.
+    struct Drawn {
+        QImage finished, plain;
+    };
+    // The picture from the part's meshes; null with the reason in `r`.
+    Drawn drawMesh(const Override& over, const parts::PartMetadata& meta, int color, const QImage& gif, PartResult& r, QStringList& unseen);
     void check(const QImage& hd, const QImage& gif, const parts::PartMetadata& meta, PartResult& r) const;
 
     const Options& options_;
@@ -192,11 +202,40 @@ private:
     parts::PartsLibrary library_;
 };
 
-bool Renderer::add(const QString& file, int color, const Placement& at, geom::Mesh& mesh, PartResult& r) {
-    if (!palette_.contains(color)) {
-        r.reasons << QStringLiteral("LDConfig.ldr has no color %1").arg(color);
-        return false;
+bool Renderer::add(const Override::Piece& piece, int color, const Placement& at, geom::Mesh& mesh, PartResult& r) {
+    if (piece.cuts.isEmpty()) return addWhole(piece, color, at, mesh, r);
+    geom::Mesh part;
+    if (!addWhole(piece, color, at, part, r)) return false;
+    for (const Override::Cut& cut : piece.cuts) cutPast(part, cut.point, cut.angle);
+    mesh.tris.insert(mesh.tris.end(), part.tris.begin(), part.tris.end());
+    mesh.edges.insert(mesh.edges.end(), part.edges.begin(), part.edges.end());
+    return true;
+}
+
+bool Renderer::addWhole(const Override::Piece& piece, int color, const Placement& at, geom::Mesh& mesh, PartResult& r) {
+    for (const int c : { color, piece.rails.value_or(color) })
+        if (!palette_.contains(c)) {
+            r.reasons << QStringLiteral("LDConfig.ldr has no color %1").arg(c);
+            return false;
+        }
+    if (!piece.stl.isEmpty()) {
+        const QString path = stlFile(options_.stl, piece.stl);
+        QFile f(path);
+        QString error = QStringLiteral("not in the STL folder");
+        std::optional<geom::Mesh> part;
+        if (!path.isEmpty() && f.size() <= kMaxStlTriangles * 50 + 84 && f.open(QIODevice::ReadOnly)) {
+            const StlLook look{ palette_.color(color), piece.rails ? palette_.color(*piece.rails) : QColor(), palette_.color(0), piece.roll, piece.tilt };
+            part = meshFromStl(f.readAll(), look, &error);
+        }
+        if (!part) {
+            r.reasons << QStringLiteral("%1: %2").arg(piece.stl, error);
+            return false;
+        }
+        place(*part, at, mesh);
+        r.stl << piece.stl;
+        return true;
     }
+    const QString& file = piece.ldraw;
     loader_.clearErrors();
     const auto part = loader_.loadPartShared(file, color);
     // A piece the library doesn't have would leave a hole in the picture.
@@ -220,7 +259,12 @@ bool Renderer::add(const QString& file, int color, const Placement& at, geom::Me
 void Renderer::check(const QImage& hd, const QImage& gif, const parts::PartMetadata& meta, PartResult& r) const {
     r.checked = true;
     r.mask = compareMasks(hd, gif);
-    if (!r.mask.ok())
+    r.inside = shareInside(hd, gif);
+    if (!r.detail.isEmpty()) {
+        // Gaps the old picture doesn't have are the point of it.
+        if (r.mask.boxOffPx > kMaxBoxOffPx || r.inside < kMinIou)
+            r.reasons << QStringLiteral("shape: %1 of it on the old shape, box off %2 px").arg(r.inside, 0, 'f', 3).arg(r.mask.boxOffPx, 0, 'f', 0);
+    } else if (!r.mask.ok())
         r.reasons << QStringLiteral("shape: overlap %1, box off %2 px, center off %3 px")
                          .arg(r.mask.iou, 0, 'f', 3)
                          .arg(r.mask.boxOffPx, 0, 'f', 0)
@@ -242,7 +286,7 @@ void Renderer::check(const QImage& hd, const QImage& gif, const parts::PartMetad
     r.deltaE = meanColorDifference(hd, gif);
     for (const QString& wrong : wrongColors(hd, gif)) r.reasons << QStringLiteral("color: ") + wrong;
     r.seeThrough = seeThroughPixels(hd, gif);
-    if (r.seeThrough >= kMaxSeeThroughPx)
+    if (r.detail.isEmpty() && r.seeThrough >= kMaxSeeThroughPx)
         r.reasons << QStringLiteral("hole: see-through where the old picture is solid (%1 px)").arg(r.seeThrough);
     r.orientation = compareOrientation(hd, gif);
     if (!r.orientation.ok())
@@ -284,35 +328,71 @@ PartResult Renderer::draw(const QString& xmlPath) {
     const Override over = overrides_.value(r.key.toLower());
     r.why = over.why;
     r.look = over.look;
+    r.detail = over.detail;
     if (!over.skip.isEmpty()) return skip(over.skip);
+
+    const QString drawing = options_.svg.isEmpty()
+        ? QString() : options_.svg + QLatin1Char('/') + r.folder + QLatin1Char('/') + r.key + QStringLiteral(".svg");
+    r.svg = !drawing.isEmpty() && QFileInfo::exists(drawing);
+    const bool meshOfOurs = !r.svg && !over.stl.isEmpty();
+    if (meshOfOurs && options_.stl.isEmpty()) return skip(QStringLiteral("drawn from STL files: needs --stl"));
 
     // "6399-1.train": a LEGO set, or a model from one.
     static const QRegularExpression ofSet(QStringLiteral("^\\d+-\\d+\\."));
-    if (over.ldraw.isEmpty() && ofSet.match(r.key).hasMatch())
+    if (!r.svg && !meshOfOurs && over.ldraw.isEmpty() && ofSet.match(r.key).hasMatch())
         return skip(QStringLiteral("a built LEGO set or a model from one, not a single part: it needs a model of the set"));
 
     bool named = false;
     const int nameColor = meta->colorCode.toInt(&named);
     const int color = over.color.value_or(nameColor);
-    if (!named && !over.color) return skip(QStringLiteral("not an LDraw part number and color"));
-    const QString file = over.ldraw.isEmpty() ? meta->partNumber.toLower() + QStringLiteral(".dat") : over.ldraw;
-    if (ldraw_.resolve(file).isEmpty()) return skip(QStringLiteral("LDraw has no %1").arg(file));
-    r.ldrawFile = file;
-    r.ldrawTitle = titleOf(ldraw_, file);
+    if (!r.svg && !meshOfOurs) {
+        if (!named && !over.color) return skip(QStringLiteral("not an LDraw part number and color"));
+        r.ldrawFile = over.ldraw.isEmpty() ? meta->partNumber.toLower() + QStringLiteral(".dat") : over.ldraw;
+        if (ldraw_.resolve(r.ldrawFile).isEmpty()) return skip(QStringLiteral("LDraw has no %1").arg(std::exchange(r.ldrawFile, {})));
+        r.ldrawTitle = titleOf(ldraw_, r.ldrawFile);
+    }
 
     QString error;
     const QByteArray newXml = withPixelsPerStud(xml, &error);
     if (newXml.isEmpty()) return skip(error);
 
     r.status = Status::Failed;
+    QStringList unseen;
+    Drawn drawn;
+    if (r.svg) drawn.finished = drawn.plain = drawSvg(readFile(drawing), gif.size(), &error);
+    else drawn = drawMesh(over, *meta, color, gif, r, unseen);
+    if (drawn.finished.isNull()) {
+        if (r.svg) r.reasons << error;
+        return r;
+    }
+
+    const QByteArray png = pngOf(drawn.finished);
+    const QString stem = options_.out + QLatin1Char('/') + r.folder + QLatin1Char('/') + r.key;
+    if (png.isEmpty() || !QDir().mkpath(QFileInfo(stem).path()) || !writeFile(stem + QStringLiteral(".png"), png)
+        || !writeFile(stem + QStringLiteral(".xml"), newXml)) {
+        r.reasons << QStringLiteral("could not write %1.png and .xml").arg(stem);
+        return r;
+    }
+    r.pngBytes = png.size();
+    r.status = Status::Rendered;
+    if (options_.check) {
+        check(drawn.plain, gif, *meta, r);
+        r.reasons << unseen;
+    }
+    return r;
+}
+
+Renderer::Drawn Renderer::drawMesh(const Override& over, const parts::PartMetadata& meta, int color, const QImage& gif, PartResult& r,
+                                   QStringList& unseen) {
     geom::Mesh mesh;
-    const Placement at = over.place.value_or(placementFor(*meta));
-    if (!add(file, color, at, mesh, r)) return r;
+    const Placement at = over.place.value_or(over.stl.isEmpty() ? placementFor(meta) : Placement{});
+    const Override::Piece main{ r.ldrawFile, over.stl, {}, over.rails, over.roll, over.tilt, over.cuts, {} };
+    if (!add(main, color, at, mesh, r)) return {};
     for (const Override::Piece& piece : over.add)
-        if (!add(piece.ldraw, piece.color.value_or(color), at.of(piece.at), mesh, r)) return r;
+        if (!add(piece, piece.color.value_or(color), at.of(piece.at), mesh, r)) return {};
     // Rails that lie on loose sleepers get one at every end, as BlueBrick's
     // LDraw export adds them; the .gif shows them too.
-    const QString sleeper = over.sleeper.value_or(meta->ldrawSleeper);
+    const QString sleeper = over.sleeper.value_or(over.stl.isEmpty() ? meta.ldrawSleeper : QString());
     if (!sleeper.isEmpty()) {
         const parts::PartMetadata sleeperMeta = library_.metadata(sleeper).value_or(parts::PartMetadata{});
         const qsizetype dot = sleeper.lastIndexOf(QLatin1Char('.'));
@@ -320,12 +400,13 @@ PartResult Renderer::draw(const QString& xmlPath) {
         const int sleeperColor = sleeper.mid(dot + 1).toInt(&ok);
         if (sleeperMeta.partNumber.isEmpty() || dot < 1 || !ok) {
             r.reasons << QStringLiteral("unknown sleeper %1").arg(sleeper);
-            return r;
+            return {};
         }
-        const QString sleeperFile = sleeper.left(dot).toLower() + QStringLiteral(".dat");
-        for (const auto& c : meta->connections) {
+        Override::Piece piece;
+        piece.ldraw = sleeper.left(dot).toLower() + QStringLiteral(".dat");
+        for (const auto& c : meta.connections) {
             geom::Mesh half;
-            if (!add(sleeperFile, sleeperColor, placementFor(sleeperMeta, c.angleDegrees, c.position), half, r)) return r;
+            if (!add(piece, sleeperColor, placementFor(sleeperMeta, c.angleDegrees, c.position), half, r)) return {};
             cutPast(half, c.position, c.angleDegrees);
             mesh.tris.insert(mesh.tris.end(), half.tris.begin(), half.tris.end());
             mesh.edges.insert(mesh.edges.end(), half.edges.begin(), half.edges.end());
@@ -337,15 +418,15 @@ PartResult Renderer::draw(const QString& xmlPath) {
     QImage hd = import::rasterizeMeshTopDown(mesh, opt).image;
     if (hd.size() != gif.size() * kScale) {
         r.reasons << QStringLiteral("the picture could not be drawn");
-        return r;
+        return {};
     }
 
     // `hd` is what the importer would draw; the picture gets clear studs and
     // the heights too.
     const QRectF canvas = canvasFor(gif.size());
     const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
-    // A track's few studs stay as LDraw has them.
-    if (const auto studs = studsOf(mesh, canvas, heights); studs.size() >= kMinPlateStuds && r.folder != QLatin1String("Track"))
+    // A track's few studs stay as LDraw has them, and so do an STL's (all track).
+    if (const auto studs = studsOf(mesh, canvas, heights); studs.size() >= kMinPlateStuds && r.folder != QLatin1String("Track") && over.stl.isEmpty())
         hd = outlineStuds(hd, studs, canvas);
     r.relief = reliefOf(mesh, canvas);
     if (over.heights && *over.heights != r.relief.kind) {
@@ -353,7 +434,6 @@ PartResult Renderer::draw(const QString& xmlPath) {
         if (r.relief.kind != Relief::Kind::Ramp) r.relief.uphill = Uphill::None;
     }
     QImage finished = hd;
-    QStringList unseen;
     if (r.relief.kind != Relief::Kind::Level) {
         const QImage shaded = shadeRelief(hd, heights, r.relief);
         finished = shaded;
@@ -365,21 +445,7 @@ PartResult Renderer::draw(const QString& xmlPath) {
                 unseen << QStringLiteral("ramp: uphill is %1, the old picture's arrows point %2").arg(uphillId(r.relief.uphill), uphillId(r.gifArrows));
         }
     }
-
-    const QByteArray png = pngOf(finished);
-    const QString stem = options_.out + QLatin1Char('/') + r.folder + QLatin1Char('/') + r.key;
-    if (png.isEmpty() || !QDir().mkpath(QFileInfo(stem).path()) || !writeFile(stem + QStringLiteral(".png"), png)
-        || !writeFile(stem + QStringLiteral(".xml"), newXml)) {
-        r.reasons << QStringLiteral("could not write %1.png and .xml").arg(stem);
-        return r;
-    }
-    r.pngBytes = png.size();
-    r.status = Status::Rendered;
-    if (options_.check) {
-        check(hd, gif, *meta, r);
-        r.reasons << unseen;
-    }
-    return r;
+    return { finished, hd };
 }
 
 }  // namespace
@@ -504,21 +570,53 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
         else return false;
         return true;
     };
+    // "cut": [[x, y, angle], ...]
+    const auto readCuts = [](const QJsonValue& v, QVector<Override::Cut>& to) {
+        for (const auto& c : v.toArray()) {
+            const QJsonArray n = c.toArray();
+            if (n.size() != 3 || !n[0].isDouble() || !n[1].isDouble() || !n[2].isDouble()) return false;
+            to << Override::Cut{ QPointF(n[0].toDouble(), n[1].toDouble()), n[2].toDouble() };
+        }
+        return !to.isEmpty();
+    };
+    // A color is LDraw's code, or a name from "colors" at the top of the file.
+    const QJsonObject named = doc.object().value(QStringLiteral("colors")).toObject();
+    const auto readColor = [&named](const QJsonValue& v, std::optional<int>& to) {
+        const QJsonValue code = v.isString() ? named.value(v.toString()) : v;
+        if (code.isDouble()) to = code.toInt();
+        return code.isDouble();
+    };
     const auto readPieces = [&](const QJsonArray& list, QVector<Override::Piece>& to) {
         for (const auto& v : list) {
             Override::Piece piece;
             const QJsonObject fields = v.toObject();
             for (auto f = fields.begin(); f != fields.end(); ++f) {
                 if (f.key() == QLatin1String("ldraw") && f.value().isString()) piece.ldraw = f.value().toString();
-                else if (f.key() == QLatin1String("color") && f.value().isDouble()) piece.color = f.value().toInt();
+                else if (f.key() == QLatin1String("stl") && f.value().isString()) piece.stl = f.value().toString();
+                else if ((f.key() == QLatin1String("color") && readColor(f.value(), piece.color))
+                         || (f.key() == QLatin1String("rails") && readColor(f.value(), piece.rails))
+                         || (f.key() == QLatin1String("cut") && readCuts(f.value(), piece.cuts)))
+                    continue;
+                else if (f.key() == QLatin1String("roll") && f.value().isDouble()) piece.roll = f.value().toDouble();
+                else if (f.key() == QLatin1String("tilt") && f.value().isDouble()) piece.tilt = f.value().toDouble();
                 else if (!placeField(piece.at, f.key(), f.value())) return false;
             }
-            if (piece.ldraw.isEmpty()) return false;
+            if (piece.ldraw.isEmpty() == piece.stl.isEmpty()) return false;
             to << piece;
         }
         return !list.isEmpty();
     };
     Overrides out;
+    const QJsonObject folders = doc.object().value(QStringLiteral("folders")).toObject();
+    for (auto f = folders.begin(); f != folders.end(); ++f) {
+        const QJsonObject fields = f.value().toObject();
+        const QString why = fields.value(QStringLiteral("skip")).toString();
+        if (fields.size() != 1 || why.isEmpty()) {
+            fail(error, QStringLiteral("folder %1: only \"skip\", and why").arg(f.key()));
+            return std::nullopt;
+        }
+        out.skippedFolders.insert(f.key().toLower(), why);
+    }
     const QJsonObject all = doc.object().value(QStringLiteral("parts")).toObject();
     for (auto part = all.begin(); part != all.end(); ++part) {
         Override o;
@@ -531,12 +629,17 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
                 return true;
             }
             if (name == QLatin1String("add")) return v.isArray() && readPieces(v.toArray(), o.add);
-            if (name == QLatin1String("color")) {
-                o.color = v.toInt();
+            if (name == QLatin1String("color")) return readColor(v, o.color);
+            if (name == QLatin1String("cut")) return readCuts(v, o.cuts);
+            if (name == QLatin1String("rails")) return readColor(v, o.rails);
+            if (name == QLatin1String("roll") || name == QLatin1String("tilt")) {
+                (name == QLatin1String("roll") ? o.roll : o.tilt) = v.toDouble();
                 return v.isDouble();
             }
             const QString text = v.toString();
             if (name == QLatin1String("ldraw")) o.ldraw = text;
+            else if (name == QLatin1String("stl")) o.stl = text;
+            else if (name == QLatin1String("detail")) o.detail = text;
             else if (name == QLatin1String("skip")) o.skip = text;
             else if (name == QLatin1String("why")) o.why = text;
             else if (name == QLatin1String("look")) o.look = text;
@@ -553,7 +656,11 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
                 fail(error, QStringLiteral("%1: \"%2\" is not a field, or its value is wrong").arg(part.key(), f.key()));
                 return std::nullopt;
             }
-        const bool changes = !o.ldraw.isEmpty() || !o.add.isEmpty() || o.heights.has_value();
+        const bool changes = !o.ldraw.isEmpty() || !o.stl.isEmpty() || !o.add.isEmpty() || o.heights.has_value() || !o.detail.isEmpty() || !o.cuts.isEmpty();
+        if (!o.ldraw.isEmpty() && !o.stl.isEmpty()) {
+            fail(error, QStringLiteral("%1: both \"ldraw\" and \"stl\"").arg(part.key()));
+            return std::nullopt;
+        }
         if (fields.isEmpty() || (!o.skip.isEmpty() && changes)) {
             fail(error, QStringLiteral("%1: nothing to do, or both drawn and skipped").arg(part.key()));
             return std::nullopt;
@@ -596,7 +703,10 @@ QJsonObject Report::toJson() const {
             o[QStringLiteral("ldraw")] = p.ldrawFile;
             o[QStringLiteral("ldrawTitle")] = p.ldrawTitle;
         }
+        if (!p.stl.isEmpty()) o[QStringLiteral("stl")] = QJsonArray::fromStringList(p.stl);
+        if (p.svg) o[QStringLiteral("svg")] = true;
         if (!p.why.isEmpty()) o[QStringLiteral("why")] = p.why;
+        if (!p.detail.isEmpty()) o[QStringLiteral("detail")] = p.detail;
         if (!p.look.isEmpty()) o[QStringLiteral("look")] = p.look;
         if (p.gifSize.isValid()) o[QStringLiteral("gif")] = QJsonArray{ p.gifSize.width(), p.gifSize.height() };
         if (p.pngBytes > 0) o[QStringLiteral("pngBytes")] = p.pngBytes;
@@ -622,6 +732,7 @@ QJsonObject Report::toJson() const {
             o[QStringLiteral("check")] = QJsonObject{
                 { QStringLiteral("passed"), p.reasons.isEmpty() },
                 { QStringLiteral("iou"), rounded(p.mask.iou, 4) },
+                { QStringLiteral("inside"), rounded(p.inside, 4) },
                 { QStringLiteral("boxOffPx"), p.mask.boxOffPx },
                 { QStringLiteral("centroidOffPx"), rounded(p.mask.centroidOffPx, 3) },
                 { QStringLiteral("seeThroughPx"), p.seeThrough },
@@ -641,7 +752,10 @@ QJsonObject Report::toJson() const {
                                         { QStringLiteral("failed"), it->failed },
                                         { QStringLiteral("skipped"), it->skipped },
                                         { QStringLiteral("pngBytes"), it->bytes } };
+    QJsonObject left;
+    for (auto it = skippedFolders.cbegin(); it != skippedFolders.cend(); ++it) left[it.key()] = it.value();
     return { { QStringLiteral("ldraw"), ldrawVersion },
+             { QStringLiteral("skippedFolders"), left },
              { QStringLiteral("credit"), QStringLiteral("Rendered from the LDraw Parts Library, ldraw.org, CC BY 2.0 and CC BY 4.0") },
              { QStringLiteral("folders"), totals },
              { QStringLiteral("parts"), list } };
@@ -655,8 +769,11 @@ Report run(const Options& given) {
     if (!QFileInfo(options.library).isDir()) report.error = QStringLiteral("no library folder %1").arg(options.library);
     else if (!import::LDrawLibrary(options.ldraw).looksValid())
         report.error = QStringLiteral("%1 is not an LDraw library (LDConfig.ldr and parts/)").arg(options.ldraw);
-    else if (options.out.isEmpty() || overlap(options.library, options.out) || overlap(options.ldraw, options.out))
+    else if (options.out.isEmpty() || overlap(options.library, options.out) || overlap(options.ldraw, options.out)
+             || (!options.stl.isEmpty() && overlap(options.stl, options.out)) || (!options.svg.isEmpty() && overlap(options.svg, options.out)))
         report.error = QStringLiteral("the output folder must be outside the libraries read");
+    for (const QString& dir : { options.stl, options.svg })
+        if (report.error.isEmpty() && !dir.isEmpty() && !QFileInfo(dir).isDir()) report.error = QStringLiteral("no folder %1").arg(dir);
     if (!report.error.isEmpty()) return report;
 
     Overrides overrides;
@@ -682,7 +799,11 @@ Report run(const Options& given) {
         while (it.hasNext()) {
             const QString file = it.next();
             // A package's config folder has no parts in it.
-            if (QFileInfo(file).dir().dirName() != QLatin1String("config")) files << file;
+            if (QFileInfo(file).dir().dirName() == QLatin1String("config")) continue;
+            const QString in = QDir(options.library).relativeFilePath(QFileInfo(file).path());
+            if (const auto why = overrides.skippedFolders.constFind(in.toLower()); why != overrides.skippedFolders.cend())
+                report.skippedFolders.insert(in, *why);
+            else files << file;
         }
     }
     QSet<QString> wanted;
