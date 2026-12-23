@@ -157,9 +157,9 @@ std::vector<std::string> tdlPieces(const QString& path) {
     if (!f.open(QIODevice::ReadOnly)) return {};
     const QByteArray d = f.readAll();
     qint64 pos = 0;
-    const auto i32 = [&]() { qint32 v; std::memcpy(&v, d.constData() + pos, 4); pos += 4; return v; };
-    const auto i16 = [&]() { qint16 v; std::memcpy(&v, d.constData() + pos, 2); pos += 2; return v; };
-    const auto f64 = [&]() { double v; std::memcpy(&v, d.constData() + pos, 8); pos += 8; return v; };
+    const auto i32 = [&]() { qint32 v; std::memcpy(&v, d.cbegin() + pos, 4); pos += 4; return v; };
+    const auto i16 = [&]() { qint16 v; std::memcpy(&v, d.cbegin() + pos, 2); pos += 2; return v; };
+    const auto f64 = [&]() { double v; std::memcpy(&v, d.cbegin() + pos, 8); pos += 8; return v; };
     const auto str = [&]() { const int n = static_cast<uchar>(d[pos++]); pos += n; };  // ASCII in these fixtures
     pos = 4 * 4 + 4 * 4 + 4 * 8 + 4 * 4;
     str();
