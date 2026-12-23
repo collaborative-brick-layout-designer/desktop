@@ -1,0 +1,198 @@
+{
+ "expect": "a job failed for another reason",
+ "run": {
+  "id": 51019366554,
+  "name": "Nightly",
+  "run_number": 430,
+  "event": "push",
+  "head_branch": "main",
+  "head_repository": {
+   "id": 1216678115
+  },
+  "status": "completed",
+  "conclusion": "failure",
+  "run_attempt": 1
+ },
+ "jobs": [
+  {
+   "id": 157515175799,
+   "name": "Nightly version",
+   "conclusion": "success",
+   "runner_id": 1000025873,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157515305980,
+   "name": "build / Build (linux-x86_64)",
+   "conclusion": "success",
+   "runner_id": 1000025878,
+   "steps": [
+    {
+     "name": "MSVC environment (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Keep the parts packs in the cache (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Upload the render goldens' renders",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Notarize (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (macOS .zip + .dmg)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign exe (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (Windows .zip + MSI)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the MSI (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign MSI (Windows)",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157515306153,
+   "name": "build / Build (windows-x86_64)",
+   "conclusion": "success",
+   "runner_id": 1000025880,
+   "steps": [
+    {
+     "name": "Install dependencies (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Third-party notices are current (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Fetch the web's help texts (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Cached parts packs for the render goldens (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Parts packs for the render goldens (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Keep the parts packs in the cache (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Upload the render goldens' renders",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (Linux AppImage + tar.gz)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Smoke test packages (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package the website's converter (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Smoke test the converter on the web image's base (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Notarize (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (macOS .zip + .dmg)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign exe (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign MSI (Windows)",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157515306370,
+   "name": "build / Build (macos-universal)",
+   "conclusion": "cancelled",
+   "runner_id": 0,
+   "steps": [],
+   "annotations": [
+    "The operation was canceled."
+   ]
+  },
+  {
+   "id": 157525337416,
+   "name": "release",
+   "conclusion": "skipped",
+   "runner_id": null,
+   "steps": [],
+   "annotations": []
+  }
+ ],
+ "runs": [
+  {
+   "id": 51019366554,
+   "name": "Nightly",
+   "run_number": 430,
+   "event": "push",
+   "head_branch": "main",
+   "head_repository": {
+    "id": 1216678115
+   },
+   "status": "completed",
+   "conclusion": "failure",
+   "run_attempt": 1
+  }
+ ]
+}
