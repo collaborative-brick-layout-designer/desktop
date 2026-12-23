@@ -1,8 +1,12 @@
 include(FetchContent)
+include(${CMAKE_SOURCE_DIR}/cmake/BldDownload.cmake)
 
+bld_download(_bld_googletest_archive
+    https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz
+    SHA256=8ad598c73ad796e0d8280b082cebd82a630d73e73cd3c70057938a6501bba5d7)
 FetchContent_Declare(
     googletest
-    URL      https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz
+    URL      ${_bld_googletest_archive}
     URL_HASH SHA256=8ad598c73ad796e0d8280b082cebd82a630d73e73cd3c70057938a6501bba5d7
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     # Third-party: its headers are system headers to our tests (no warnings

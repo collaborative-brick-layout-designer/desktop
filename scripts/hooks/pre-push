@@ -1,0 +1,3 @@
+#!/bin/sh
+# Turned on with: git config core.hooksPath scripts/hooks
+exec scripts/check-push.sh
