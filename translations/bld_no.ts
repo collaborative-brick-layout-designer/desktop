@@ -6563,6 +6563,10 @@
         <translation>LDraw-biblioteket i %1 har ingen geometri for noen del i denne modellen.</translation>
     </message>
     <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>Det er så mye i denne modellen at bildet er mindre detaljert.</translation>
+    </message>
+    <message>
         <source>The model is empty.</source>
         <translation>Modellen er tom.</translation>
     </message>

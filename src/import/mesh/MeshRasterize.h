@@ -73,6 +73,9 @@ struct RasterizeResult {
     // footprint (overhangs), for the part's <SnapMargin>; zero when the
     // bottom isn't on a stud lattice.
     QMargins snapMargin;
+    // Drawn less finely than asked: too much lies on top of each other
+    // (kMaxPainted). The size stays; edges are rougher.
+    bool     coarser = false;
     bool     baseOnGrid = false;  // spriteStuds was laid out around baseLattice()
 };
 

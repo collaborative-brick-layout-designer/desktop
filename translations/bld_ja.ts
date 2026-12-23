@@ -6527,6 +6527,10 @@
         <translation>%1 の LDraw ライブラリには、このモデルのどのパーツの形もありません。</translation>
     </message>
     <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>このモデルは内容が非常に多いため、画像の細かさが抑えられています。</translation>
+    </message>
+    <message>
         <source>The model is empty.</source>
         <translation>モデルは空です。</translation>
     </message>

@@ -212,7 +212,10 @@ RasterizeResult rasterizeMeshTopDown(const geom::Mesh& mesh,
         const double px = opt.studsPerLdu * opt.pxPerStud;
         painted += std::min<double>((x.second - x.first) * px + 1, finalW) * std::min<double>((z.second - z.first) * px + 1, finalH);
     }
-    while (ssaa > 1 && painted * ssaa * ssaa > kMaxPainted) --ssaa;
+    while (ssaa > 1 && painted * ssaa * ssaa > kMaxPainted) {
+        --ssaa;
+        out.coarser = true;
+    }
     if (painted > kMaxPainted) return out;
     const int superPxPerStud = opt.pxPerStud * ssaa;
     const int superMarginPx  = opt.marginPx  * ssaa;

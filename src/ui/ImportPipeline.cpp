@@ -123,6 +123,7 @@ PreparedPart fromLDrawGeometry(PreparedPart out, const import::LDrawReadResult& 
         return out;
     }
     fillFromRaster(out, rast);
+    if (rast.coarser) out.warnings << Text::tr("There is so much in this model that its picture is less detailed.");
     out.stockGuess = import::stockGuessFor(read, rast.meshBoundsXZ, rast.spriteStuds);
     addConnections(out, read, parts, rast.spriteStuds.center(), &lib, &loader);
     return out;
@@ -230,6 +231,7 @@ PreparedPart fromLDDGeometry(PreparedPart out, const import::LDrawReadResult& re
         return out;
     }
     fillFromRaster(out, rast);
+    if (rast.coarser) out.warnings << Text::tr("There is so much in this model that its picture is less detailed.");
     // Part numbers the truck guess knows: LDraw's, through ldraw.xml.
     out.stockGuess = import::stockGuessFor(mapping ? mapping->toLDraw(read) : read, rast.meshBoundsXZ, rast.spriteStuds);
     // Snap points need LDraw part numbers: go through ldraw.xml. The LDD

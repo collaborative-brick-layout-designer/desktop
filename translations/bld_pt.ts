@@ -6563,6 +6563,10 @@
         <translation>A biblioteca LDraw em %1 não tem geometria para nenhuma peça deste modelo.</translation>
     </message>
     <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>Há tanta coisa neste modelo que a imagem dele tem menos detalhes.</translation>
+    </message>
+    <message>
         <source>The model is empty.</source>
         <translation>O modelo está vazio.</translation>
     </message>

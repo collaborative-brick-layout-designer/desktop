@@ -6527,6 +6527,10 @@
         <translation>位于 %1 的 LDraw 库没有这个模型中任何零件的几何数据。</translation>
     </message>
     <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>此模型的内容非常多，因此其图片的细节较少。</translation>
+    </message>
+    <message>
         <source>The model is empty.</source>
         <translation>模型是空的。</translation>
     </message>

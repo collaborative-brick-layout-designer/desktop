@@ -6563,6 +6563,10 @@
         <translation>Die LDraw-Bibliothek unter %1 hat für kein Teil dieses Modells eine Form.</translation>
     </message>
     <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>In diesem Modell ist so viel enthalten, dass sein Bild weniger detailliert ist.</translation>
+    </message>
+    <message>
         <source>The model is empty.</source>
         <translation>Das Modell ist leer.</translation>
     </message>
