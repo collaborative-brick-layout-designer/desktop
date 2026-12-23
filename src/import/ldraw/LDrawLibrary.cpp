@@ -1,5 +1,7 @@
 #include "LDrawLibrary.h"
 
+#include "../PartName.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -66,7 +68,7 @@ const LDrawLibrary::FileIndex& LDrawLibrary::indexFor(const QString& base, const
 }
 
 QString LDrawLibrary::resolve(const QString& filename) const {
-    if ((root_.isEmpty() && overlays_.isEmpty()) || filename.isEmpty()) return {};
+    if ((root_.isEmpty() && overlays_.isEmpty()) || !isLibraryPartName(filename)) return {};
 
     // Memoised result cache. Hits cover the "stud.dat referenced
     // 50 000 times" case at O(1) per call.
