@@ -177,7 +177,7 @@ TEST(StudioReader, ExplainsWrongPasswordAndAes) {
     aes.aes = true;
     r = import::readStudioIo(writeBytes(dir, QStringLiteral("aes.io"), bld::test::buildZip({ aes })));
     EXPECT_FALSE(r.ok);
-    EXPECT_TRUE(r.error.contains(QStringLiteral("AES"))) << r.error.toStdString();
+    EXPECT_TRUE(r.error.contains(QStringLiteral("locked with a password"))) << r.error.toStdString();
 
     r = import::readStudioIo(writeBytes(dir, QStringLiteral("none.io"),
                                         bld::test::buildZip({ { QStringLiteral("thumbnail.png"), "png" } })));
