@@ -1,5 +1,7 @@
 #include "PartsLibrary.h"
 
+#include "../core/OriginalFiles.h"
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -397,6 +399,19 @@ QString PartsLibrary::scanFile(const QString& xmlPath) {
     meta.xmlFilePath = xmlPath;
 
     if (!parsePartXml(xmlPath, meta)) return {};
+    // The part file names its model; where that is, is kept beside it on
+    // this computer. A path in it is from before that: used until the parts
+    // here were gone through once (originals::partsAreIn), then when known.
+    if (meta.importSource) {
+        QString& file = meta.importSource->path;
+        if (!core::originals::isPath(file)) {
+            if (const QString path = core::originals::find(core::originals::partKey(stem, file, meta.importSource->modified));
+                !path.isEmpty())
+                file = path;
+        } else if (core::originals::partsAreIn() && !core::originals::knows(file)) {
+            file = core::originals::nameOf(file);
+        }
+    }
     buildElectricCircuits(meta);
 
     // Sibling sprite. BlueBrickParts ships 8 px/stud .gif files. Our

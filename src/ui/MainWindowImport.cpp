@@ -16,6 +16,7 @@
 #include "StockImportDialog.h"
 #include "TrainDialogs.h"
 #include "TrainsPanel.h"
+#include "../core/OriginalFiles.h"
 #include "../core/PathPlace.h"
 #include "../edit/TrainCommands.h"
 #include "help/HelpButton.h"
@@ -105,6 +106,12 @@ QString shownName(const parts::PartMetadata& meta) {
     return shown.isEmpty() ? QFileInfo(meta.xmlFilePath).completeBaseName() : shown;
 }
 
+// Where the model of part `key` is, to read it again (core/OriginalFiles.h).
+void rememberModel(const QString& key, const QString& model) {
+    const QFileInfo file(model);
+    core::originals::remember(core::originals::partKey(key, file.fileName(), file.lastModified()), file.absoluteFilePath());
+}
+
 }  // namespace
 
 QString MainWindow::importClashWith(const QString& name) const {
@@ -183,6 +190,7 @@ QString MainWindow::writeOverImportedPart(const PreparedPart& part, const QStrin
     QString written = writeImportedPart(part, name, dir, author, /*replaceExisting=*/true, error,
                                         xml.completeBaseName());
     if (written.isEmpty()) return {};
+    rememberModel(written, part.source);
     // The old part's picture is forgotten and every copy on the map redrawn.
     registerImportedPart(QDir(dir).filePath(written + QStringLiteral(".xml")));
     return written;
@@ -228,6 +236,7 @@ void MainWindow::importModelAsStockFile(const QString& path) {
         QMessageBox::warning(this, dlg.part().kindLabel, tr("Could not save the custom part: %1").arg(err));
         return;
     }
+    rememberModel(key, path);
     QString libKey = registerImportedPart(QDir(dir).filePath(key + QStringLiteral(".xml")));
     if (libKey.isEmpty()) libKey = key;
     // The next color no other car has, as New car picks.
@@ -312,6 +321,7 @@ void MainWindow::importModelFile(const QString& path) {
         QMessageBox::warning(this, result.kindLabel, tr("Could not save the custom part: %1").arg(err));
         return;
     }
+    rememberModel(key, path);
     const QString libKey = registerImportedPart(QDir(dir).filePath(key + QStringLiteral(".xml")));
     if (!libKey.isEmpty()) mapView_->addPartAtViewCenter(libKey);
     statusBar()->showMessage(
@@ -671,6 +681,7 @@ void MainWindow::onBatchImport() {
         }
         if (!over) {
             key = writeImportedPart(part, name, dir, author, false, &err, freeImportKey(name, dir));
+            if (!key.isEmpty()) rememberModel(key, files[i]);
             if (!key.isEmpty()) registerImportedPart(QDir(dir).filePath(key + QStringLiteral(".xml")));
         }
         if (key.isEmpty()) {

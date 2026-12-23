@@ -2,6 +2,7 @@
 
 #include "BackgroundTask.h"
 #include "MapViewInternal.h"
+#include "../core/OriginalFiles.h"
 #include "../core/LayerBrick.h"
 #include "../core/Map.h"
 #include "../import/ImportConnections.h"
@@ -524,7 +525,7 @@ QString writeImportedPart(const PreparedPart& part, const QString& name,
                                              QRegularExpression::CaseInsensitiveOption);
     source.displayName.remove(modelExt);
     source.format = import::importFormatOf(part.source);
-    source.path = QFileInfo(part.source).absoluteFilePath();
+    source.path = QFileInfo(part.source).fileName();  // (where it is: core/OriginalFiles.h)
     source.modified = QFileInfo(part.source).lastModified();
     source.quarterTurns = part.quarterTurns;
     // Kept as they were before the stud alignment moved them: a re-import

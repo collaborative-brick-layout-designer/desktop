@@ -29,7 +29,7 @@ struct Module {
     QString name;
     QSet<QString> memberIds;
     QTransform transform;                       // local-to-world of the module as a unit
-    QString    sourceFile;                      // non-empty if imported from a .bbm
+    QString    sourceFile;                      // the .bbm it was imported from or saved to: its name, or where it is on this computer (OriginalFiles.h)
     QDateTime  importedAt;                      // when imported (if sourceFile non-empty)
 
     // This placed module's own look (sidecar only; written when not the

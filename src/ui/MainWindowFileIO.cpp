@@ -5,9 +5,12 @@
 // bodies across translation units.
 
 #include "MainWindow.h"
+
+#include "FileBackups.h"
 #include "ActiveSheet.h"
 #include "StatusMessages.h"
 #include "UpdateCheck.h"
+#include "../core/OriginalFiles.h"
 #include "../core/PathPlace.h"
 #include "../core/Version.h"
 #include "../edit/Sets.h"
@@ -53,6 +56,7 @@
 #include <QCloseEvent>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QBuffer>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -222,6 +226,7 @@ bool MainWindow::openFile(const QString& path) {
             return false;
         }
         leaveThisLayout();
+        takeInOriginals(layout.map->sidecar, layout.mapSha256, path);
         // Before the map, so its bricks find their parts.
         auto taken = takeInLayoutParts(layout.partFiles);
         QList<QPair<QString, QString>> renames;
@@ -282,8 +287,36 @@ bool MainWindow::openFile(const QString& path) {
         }
     }
 
+    takeInOriginals(result.map->sidecar, result.map->sidecar.bbmContentHashSha256, path);
     showLoadedMap(std::move(result.map), path, warnings, keepCopies);
     return true;
+}
+
+void MainWindow::takeInOriginals(core::Sidecar& sidecar, const QByteArray& mapSha256, const QString& file) {
+    // A file from before names were kept has paths. They are this computer's
+    // when the app's own earlier saves of that file have them too.
+    QStringList also;
+    if (!sidecar.pathsRead.isEmpty() && !file.isEmpty()) {
+        const QList<SavedCopy> copies = FileBackups::copiesOf(file);
+        for (qsizetype i = 0; i < std::min<qsizetype>(copies.size(), 10); ++i) {
+            core::Sidecar was;
+            if (import::isLayoutFile(copies[i].path)) import::readLayoutSidecar(copies[i].path, was);
+            else if (!copies[i].sidecar.isEmpty()) saveload::readSidecar(copies[i].sidecar, {}, was);
+            also << was.pathsRead.values();
+        }
+    }
+    core::originals::takeIn(sidecar, core::originals::pictureScopeOfMap(mapSha256), also);
+}
+
+void MainWindow::rememberOriginals(const core::Map& map, bool picture) {
+    // The picture goes by the map it is under (only worked out when there is one).
+    QString scope;
+    if (picture && core::originals::isPath(map.sidecar.backgroundImagePath)) {
+        QBuffer bbm;
+        bbm.open(QIODevice::WriteOnly);
+        if (saveload::writeBbm(map, bbm).ok) scope = core::originals::pictureScopeOfMap(saveload::sha256Hex(bbm.data()));
+    }
+    core::originals::rememberFrom(map.sidecar, scope);
 }
 
 QStringList MainWindow::keepCopiesBefore(const QString& path) {
@@ -481,6 +514,7 @@ bool MainWindow::writeMapFile(const QString& path) {
             QMessageBox::warning(this, tr("Save failed"), err);
             return false;
         }
+        rememberOriginals(*map, picture.isEmpty());
         if (!warnings.isEmpty())
             QMessageBox::warning(this, tr("Saved with a problem"), warnings.join(QStringLiteral("\n")));
         currentFilePath_ = path;
@@ -518,6 +552,7 @@ bool MainWindow::writeMapFile(const QString& path) {
         all = bf.open(QIODevice::ReadOnly);
         if (!all) err = bf.errorString();
         else all = saveload::writeSidecar(sidecarPath, bf.readAll(), map->sidecar, &err);
+        if (all) rememberOriginals(*map, true);
         if (!all)
             QMessageBox::warning(
                 this, tr("Saved with a problem"),
@@ -1069,7 +1104,8 @@ bool MainWindow::performAutosave() {
     if (!map || mapView_->undoStack()->isClean()) return false;
     const QString path = autosave_.path();
     QString error;
-    if (!import::writeLayoutFile(*map, path, &error, nullptr, partsToEmbed(), manifestExtras())) {
+    QString picture;
+    if (!import::writeLayoutFile(*map, path, &error, nullptr, partsToEmbed(), manifestExtras(), &picture)) {
         // Said where it stays seen: a failed autosave used to pass unnoticed.
         if (autosaveLabel_) {
             autosaveLabel_->setText(tr("Autosave failed"));
@@ -1078,6 +1114,7 @@ bool MainWindow::performAutosave() {
         statusBar()->showMessage(tr("Autosave failed: %1").arg(error), 8000);
         return false;
     }
+    rememberOriginals(*map, picture.isEmpty());
     // Which file it was editing, so a recovery names it.
     autosave_.noteWritten(currentFilePath_);
     if (autosaveLabel_) {
@@ -1160,6 +1197,7 @@ bool MainWindow::recover(const AutosaveLeftover& leftover) {
         live_->close();
         updateLiveUi();
     }
+    takeInOriginals(result.map->sidecar, result.mapSha256, leftover.sourceFile);
     openOnAPartsSheet(*result.map);
     clearActiveView();
     mapView_->loadMap(std::move(result.map));

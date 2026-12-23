@@ -11,6 +11,7 @@
 #include "WebModel.h"
 #include "WebModelWriter.h"
 
+#include "../core/OriginalFiles.h"
 #include "../core/Map.h"
 #include "../saveload/SidecarIO.h"
 
@@ -541,7 +542,23 @@ QJsonObject toJson(const Snapshot& snapshot) {
 }
 
 Snapshot snapshotFromJson(const QJsonObject& o) {
-    return { o.value(QLatin1String("doc")).toObject(), o.value(QLatin1String("sidecar")).toObject() };
+    // An older version kept a module's file with its path (core/OriginalFiles.h).
+    QJsonObject sidecar = o.value(QLatin1String("sidecar")).toObject();
+    if (const QJsonArray had = sidecar.value(QLatin1String("modules")).toArray(); !had.isEmpty()) {
+        QJsonArray modules;
+        for (const auto& v : had) {
+            QJsonObject m = v.toObject();
+            if (const QString file = m.value(QLatin1String("sourceFile")).toString(); !file.isEmpty())
+                m.insert(QStringLiteral("sourceFile"), core::originals::nameOf(file));
+            modules.append(m);
+        }
+        sidecar.insert(QStringLiteral("modules"), modules);
+    }
+    if (QJsonObject bg = sidecar.value(QLatin1String("backgroundImage")).toObject(); bg.contains(QLatin1String("path"))) {
+        bg.insert(QStringLiteral("path"), core::originals::nameOf(bg.value(QLatin1String("path")).toString()));
+        sidecar.insert(QStringLiteral("backgroundImage"), bg);
+    }
+    return { o.value(QLatin1String("doc")).toObject(), sidecar };
 }
 
 namespace {

@@ -189,7 +189,7 @@ TEST(LayoutFile, EntriesAreTheDocumentedOnes) {
     EXPECT_FALSE(sidecar.contains(QLatin1String("bbmHashSha256")));
 }
 
-TEST(LayoutFile, AMissingBackgroundImageKeepsItsPathAndWarns) {
+TEST(LayoutFile, AMissingBackgroundImageKeepsItsNameAndWarns) {
     QTemporaryDir dir;
     auto map = fixtureMap();
     ASSERT_TRUE(map);
@@ -201,7 +201,7 @@ TEST(LayoutFile, AMissingBackgroundImageKeepsItsPathAndWarns) {
     EXPECT_EQ(warnings.size(), 1);
     const auto read = readLayoutFileBytes(bytes, dir.filePath(QStringLiteral("assets")));
     ASSERT_TRUE(read.ok());
-    EXPECT_EQ(read.map->sidecar.backgroundImagePath, map->sidecar.backgroundImagePath);
+    EXPECT_EQ(read.map->sidecar.backgroundImagePath, QStringLiteral("gone.png"));
 }
 
 // The background goes into the file when it is a picture, whatever its name

@@ -1583,7 +1583,10 @@ QByteArray SyncDoc::writeMap(const core::Map& map, bool undoStep) {
         const QJsonObject before0 = d.currentJson();
         const QJsonObject meta0 = before0.value(QLatin1String("meta")).toObject();
         const QJsonObject blob0 = meta0.value(QLatin1String("cache")).toObject();
-        const QJsonObject cache = mergeSidecarCache(blob0, sidecar);
+        const QJsonObject cache =
+            mergeSidecarCache(blob0, sidecar,
+                              mergedSidecarCache(blob0, before0.value(QLatin1String("sidecarItems")).toObject())
+                                  .value(QLatin1String("modules")).toArray());
         writesSidecar = meta0.contains(QLatin1String("cache")) || !cache.isEmpty();
         if (!cache.isEmpty())
             sidecarWrite =

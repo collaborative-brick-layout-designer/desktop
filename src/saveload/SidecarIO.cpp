@@ -1,6 +1,7 @@
 #include "SidecarIO.h"
 #include "VenueJson.h"
 
+#include "../core/OriginalFiles.h"
 #include "../core/DrawnLimits.h"
 #include "../core/Places.h"
 #include "../core/Map.h"
@@ -153,7 +154,7 @@ QJsonObject encodeModule(const core::Module& m) {
                       m.transform.m21(), m.transform.m22(), m.transform.m23(),
                       m.transform.m31(), m.transform.m32(), m.transform.m33() };
     o[QStringLiteral("transform")] = xform;
-    if (!m.sourceFile.isEmpty()) o[QStringLiteral("sourceFile")] = m.sourceFile;
+    if (!m.sourceFile.isEmpty()) o[QStringLiteral("sourceFile")] = core::originals::nameOf(m.sourceFile);
     if (m.importedAt.isValid()) {
         o[QStringLiteral("importedAt")] = m.importedAt.toString(Qt::ISODate);
     }
@@ -385,7 +386,7 @@ QJsonObject sidecarToJson(const core::Sidecar& sidecar) {
 
     if (!sidecar.backgroundImagePath.isEmpty()) {
         QJsonObject bg;
-        bg[QStringLiteral("path")] = sidecar.backgroundImagePath;
+        bg[QStringLiteral("path")] = core::originals::nameOf(sidecar.backgroundImagePath);
         bg[QStringLiteral("opacity")] = sidecar.backgroundImageOpacity;
         if (!sidecar.backgroundImageRectStuds.isNull()) {
             const auto& r = sidecar.backgroundImageRectStuds;
@@ -729,8 +730,13 @@ void sidecarFromJson(const QJsonObject& root, core::Sidecar& out) {
         out.anchoredLabels.push_back(decodeAnchored(v.toObject()));
     }
     out.modules.clear();
+    out.pathsRead.clear();
     for (const auto& v : root.value(QStringLiteral("modules")).toArray()) {
         out.modules.push_back(decodeModule(v.toObject()));
+        core::Module& m = out.modules.back();
+        if (!core::originals::isPath(m.sourceFile)) continue;
+        out.pathsRead.insert(m.id, m.sourceFile);
+        m.sourceFile = core::originals::nameOf(m.sourceFile);
     }
     out.venue.reset();
     if (root.contains(QStringLiteral("venue"))) {
@@ -742,7 +748,9 @@ void sidecarFromJson(const QJsonObject& root, core::Sidecar& out) {
     out.backgroundImageOpacity = 0.5;
     if (root.contains(QStringLiteral("backgroundImage"))) {
         const auto bg = root.value(QStringLiteral("backgroundImage")).toObject();
-        out.backgroundImagePath = bg.value(QStringLiteral("path")).toString();
+        const QString path = bg.value(QStringLiteral("path")).toString();
+        if (core::originals::isPath(path)) out.pathsRead.insert(QString(), path);
+        out.backgroundImagePath = core::originals::nameOf(path);
         out.backgroundImageOpacity = bg.value(QStringLiteral("opacity")).toDouble(0.5);
         if (bg.contains(QStringLiteral("rect"))) {
             const auto r = bg.value(QStringLiteral("rect")).toArray();

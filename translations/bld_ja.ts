@@ -4313,8 +4313,8 @@
         <translation>%1 を書き込めませんでした。</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>背景画像 %1 を読み込めなかったため、ファイルにはそのパスだけが残ります。</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>背景画像 %1 を読み込めなかったため、ファイルにはその名前だけが残ります。</translation>
     </message>
 </context>
 <context>
@@ -8058,6 +8058,14 @@ Save mine as a new version: this layout&apos;s copy becomes the module; theirs s
         <translation>このモジュールのパーツを、今 %1 に入っているもので置き換えます</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>モジュールライブラリのファイルを選ぶ…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>このモジュールのファイルは %1 です。ここから更新したり上書きしたりするには、このコンピューターで選んでください。</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>モジュールライブラリのファイルをもう一度選ぶ…</translation>
     </message>
@@ -9378,6 +9386,10 @@ Save anyway?</source>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>このレイアウトの背景画像は別のコンピューター（%1）にあります。表示するには、もう一度選んでください。</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>このレイアウトの背景画像の名前は %1 です。表示するには、このコンピューターで選んでください。</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

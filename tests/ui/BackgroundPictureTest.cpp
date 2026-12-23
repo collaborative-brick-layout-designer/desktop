@@ -8,6 +8,7 @@
 #include "ui/NoticeArea.h"
 #include "ui/UpdateCheck.h"
 #include "core/Map.h"
+#include "core/OriginalFiles.h"
 #include "core/PathPlace.h"
 #include "import/LayoutFile.h"
 #include "import/zip/SafeZip.h"
@@ -92,6 +93,9 @@ protected:
         QFile::remove(path);
         QString error;
         ASSERT_TRUE(import::writeLayoutFile(map, path, &error)) << error.toStdString();
+        // Saved on this computer: it knows where the files are.
+        const auto read = import::readLayoutFile(path, dir_.path());
+        core::originals::rememberFrom(map.sidecar, core::originals::pictureScopeOfMap(read.mapSha256));
         ASSERT_TRUE(window_->openFile(path));
         settle();
     }
@@ -208,13 +212,14 @@ TEST_F(BackgroundPicture, TheNoticeComesOnce) {
     view_->undoStack()->push(new QUndoCommand(QStringLiteral("a change")));
     settle();
     EXPECT_FALSE(window_->notices()->isShown(kNotice));
-    // Saving keeps the path and asks nothing.
+    // Saving keeps the picture's name and asks nothing.
     Answers none;
     none.during([&] { QMetaObject::invokeMethod(window_.get(), "onSave", Qt::DirectConnection); });
     EXPECT_EQ(none.unexpected, 0);
     const auto back = import::readLayoutFile(dir_.filePath(QStringLiteral("shared.bld-layout")), dir_.path());
     ASSERT_TRUE(back.ok());
-    EXPECT_EQ(back.map->sidecar.backgroundImagePath, kThere);
+    EXPECT_EQ(back.map->sidecar.backgroundImagePath, QStringLiteral("hall.png"));
+    EXPECT_EQ(view_->currentMap()->sidecar.backgroundImagePath, kThere);
 }
 
 TEST_F(BackgroundPicture, SavingNamesThePictureThatGoesAlong) {

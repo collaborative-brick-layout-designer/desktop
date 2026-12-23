@@ -4313,8 +4313,8 @@
         <translation>无法写入 %1。</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>无法读取背景图片 %1，所以文件只保留了它的路径。</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>无法读取背景图片 %1，所以文件只保留了它的名称。</translation>
     </message>
 </context>
 <context>
@@ -8058,6 +8058,14 @@ Save mine as a new version: this layout&apos;s copy becomes the module; theirs s
         <translation>用 %1 现在的内容替换这个模块的零件</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>选择其模块库文件…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>此模块对应 %1。请在这台计算机上选择它，即可从中更新或覆盖它。</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>重新选择其模块库文件…</translation>
     </message>
@@ -9378,6 +9386,10 @@ Save anyway?</source>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>此布局的背景图片在另一台计算机（%1）上。要显示它，请重新选择。</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>此布局的背景图片名为 %1。要显示它，请在这台计算机上选择它。</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

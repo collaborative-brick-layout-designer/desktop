@@ -14,6 +14,7 @@
 #include "parts/PartsLibrary.h"
 #include "rendering/SceneBuilder.h"
 #include "core/Map.h"
+#include "core/OriginalFiles.h"
 #include "core/PathPlace.h"
 
 #include <gtest/gtest.h>
@@ -394,7 +395,7 @@ TEST_F(ImportReplace, AMovedOriginalFileCanBeFoundAgain) {
 // choosing it again makes the part from it.
 TEST_F(ImportReplace, AnOriginalOnAnotherComputerIsChosenAgain) {
     importAs(twoStraights(models_.path()), QStringLiteral("Station"));
-    // As a part from someone else's folder says it.
+    // Imported from there once.
     const auto meta = lib_.metadata(QStringLiteral("Station"));
     ASSERT_TRUE(meta && meta->importSource);
     QFile xml(meta->xmlFilePath);
@@ -403,8 +404,10 @@ TEST_F(ImportReplace, AnOriginalOnAnotherComputerIsChosenAgain) {
     xml.close();
     const qsizetype from = text.indexOf("<SourcePath>"), to = text.indexOf("</SourcePath>");
     ASSERT_TRUE(from > 0 && to > from);
-    text.replace(from, to - from, "<SourcePath>//clubhouse.invalid/Models/loop.ldr");
+    text.replace(from, to - from, "<SourcePath>loop.ldr");
     writeFile(meta->xmlFilePath, text);
+    core::originals::remember(core::originals::partKey(QStringLiteral("Station"), QStringLiteral("loop.ldr"), meta->importSource->modified),
+                              QStringLiteral("//clubhouse.invalid/Models/loop.ldr"));
     lib_.forget(QStringLiteral("Station"));
     ASSERT_FALSE(lib_.scanFile(meta->xmlFilePath).isEmpty());
     ASSERT_EQ(lib_.metadata(QStringLiteral("Station"))->importSource->path, QStringLiteral("//clubhouse.invalid/Models/loop.ldr"));

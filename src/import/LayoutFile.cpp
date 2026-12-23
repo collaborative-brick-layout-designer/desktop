@@ -3,6 +3,7 @@
 #include "zip/SafeZip.h"
 #include "zip/ZipWriter.h"
 
+#include "../saveload/PartListing.h"
 #include "../core/PathPlace.h"
 #include "../core/LayerBrick.h"
 #include "../core/Map.h"
@@ -125,6 +126,17 @@ QJsonObject LayoutSource::toJson() const {
     };
 }
 
+bool readLayoutSidecar(const QString& path, core::Sidecar& out) {
+    const auto zip = SafeZip::open(path);
+    if (!zip) return false;
+    const auto* e = zip->find(kSidecar);
+    if (!e) return false;
+    const QJsonDocument doc = QJsonDocument::fromJson(zip->read(*e, kMaxSidecar).value_or(QByteArray()));
+    if (!doc.isObject()) return false;
+    saveload::sidecarFromJson(doc.object(), out);
+    return true;
+}
+
 LayoutFileResult readLayoutFileBytes(const QByteArray& bytes, const QString& assetDir) {
     LayoutFileResult r;
     const SafeZip zip(bytes);
@@ -152,6 +164,7 @@ LayoutFileResult readLayoutFileBytes(const QByteArray& bytes, const QString& ass
     }
     QBuffer in;
     in.setData(*bbm);
+    r.mapSha256 = saveload::sha256Hex(*bbm);
     in.open(QIODevice::ReadOnly);
     auto loaded = saveload::readBbm(in);
     if (!loaded.ok()) {
@@ -188,6 +201,7 @@ LayoutFileResult readLayoutFileBytes(const QByteArray& bytes, const QString& ass
                 }());
                 if (unpacked) {
                     loaded.map->sidecar.backgroundImagePath = target;
+                    loaded.map->sidecar.pathsRead.remove(QString());
                 } else {
                     r.warnings << Text::tr("The background image could not be unpacked.");
                     r.partlyRead = true;
@@ -203,7 +217,7 @@ LayoutFileResult readLayoutFileBytes(const QByteArray& bytes, const QString& ass
         const qint64 room = std::min(kMaxPartFile, kMaxPartFiles - partBytes);
         const auto data = isLayoutPartFileName(name) ? zip.read(e, room) : std::nullopt;
         if (data) {
-            r.partFiles.insert(name, *data);
+            r.partFiles.insert(name, name.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive) ? saveload::withOriginalName(*data) : *data);
             partBytes += data->size();
         } else {
             r.warnings << Text::tr("The part file %1 in the layout could not be read.").arg(name);
@@ -240,7 +254,7 @@ QMap<QString, QByteArray> layoutPartFiles(const core::Map& map, const parts::Par
         const QFileInfo xml(meta->xmlFilePath);
         const QString path = xml.canonicalFilePath();
         if (path.isEmpty() || (!root.isEmpty() && path.startsWith(root + QLatin1Char('/')))) continue;
-        files.insert(xml.fileName(), readAll(path));
+        files.insert(xml.fileName(), saveload::withOriginalName(readAll(path)));
         for (const auto& suffix : kSpriteSuffixes) {
             const QFileInfo sprite(xml.dir().filePath(xml.completeBaseName() + QLatin1Char('.') + suffix));
             if (sprite.exists()) files.insert(sprite.fileName(), readAll(sprite.filePath()));
@@ -259,7 +273,7 @@ LayoutPartsInstall installLayoutParts(const QMap<QString, QByteArray>& files, co
         // A set's file is <PartNumber>.<Color>.set.xml.
         const QString key = stem.endsWith(QStringLiteral(".set"), Qt::CaseInsensitive) ? stem.chopped(4) : stem;
         if (const auto meta = library.metadata(key)) {
-            if (readAll(meta->xmlFilePath) != it.value()) r.differing << key;
+            if (saveload::withOriginalName(readAll(meta->xmlFilePath)) != it.value()) r.differing << key;
             continue;
         }
         QDir().mkpath(dir);
@@ -292,7 +306,7 @@ QMap<QString, QByteArray> libraryFilesOfPart(const parts::PartsLibrary& library,
     const auto meta = library.metadata(key);
     if (!meta) return out;
     const QFileInfo xml(meta->xmlFilePath);
-    out.insert(xml.fileName(), readAll(xml.filePath()));
+    out.insert(xml.fileName(), saveload::withOriginalName(readAll(xml.filePath())));
     for (const auto& suffix : kSpriteSuffixes) {
         const QFileInfo sprite(xml.dir().filePath(xml.completeBaseName() + QLatin1Char('.') + suffix));
         if (sprite.exists()) out.insert(sprite.fileName(), readAll(sprite.filePath()));
@@ -432,9 +446,9 @@ QByteArray layoutFileBytes(const core::Map& map, QString* error, QStringList* wa
                 // Images are compressed already.
                 zip.add(name, image, ZipWriter::Method::Stored);
                 if (picture) *picture = imagePath;
-            } else if (warnings && core::paths::mayOpen(imagePath)) {
+            } else if (warnings && !core::paths::isNameOnly(imagePath) && core::paths::mayOpen(imagePath)) {
                 *warnings << Text::tr("The background image %1 could not be read, so the file only "
-                                "keeps its path.")
+                                "keeps its name.")
                                  .arg(imagePath);
             }
         }

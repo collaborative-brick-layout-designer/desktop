@@ -4333,8 +4333,8 @@
         <translation>Não foi possível escrever %1.</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>Não foi possível ler a imagem de fundo %1, por isso o ficheiro só guarda o caminho dela.</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>Não foi possível ler a imagem de fundo %1, por isso o ficheiro só guarda o nome dela.</translation>
     </message>
 </context>
 <context>
@@ -8107,6 +8107,14 @@ Guardar a minha como nova versão: a cópia deste layout passa a ser o módulo; 
         <translation>Substituir as peças deste módulo pelo que %1 contém agora</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>Escolher o arquivo da biblioteca de módulos…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>Este módulo acompanha %1. Escolha o arquivo neste computador para atualizar a partir dele ou sobrescrevê-lo.</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>Escolher novamente o arquivo da biblioteca de módulos…</translation>
     </message>
@@ -9431,6 +9439,10 @@ Guardar mesmo assim?</translation>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>A imagem de fundo deste layout está em outro computador (%1). Para mostrá-la, escolha-a novamente.</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>A imagem de fundo deste layout se chama %1. Para mostrá-la, escolha-a neste computador.</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

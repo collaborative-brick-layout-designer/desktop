@@ -604,10 +604,11 @@ signals:
     void layersChanged();
     // A map was put in the view (opened, new, or a live layout reloaded).
     void mapLoaded();
-    // The background picture is on another computer and isn't shown until
-    // it's chosen here (its name; core/PathPlace.h). Empty: that's over.
+    // The background picture isn't shown until it's chosen here: it is on
+    // another computer (its name; core/PathPlace.h), or only the picture's
+    // name is known (`file`; core/OriginalFiles.h). Both empty: that's over.
     // Told once for each picture.
-    void backgroundIsElsewhere(const QString& computer);
+    void backgroundIsElsewhere(const QString& computer, const QString& file);
     // The touch bar's Add part: show the parts panel.
     void addPartRequested();
     // The dragged parts moved (every frame of a drag): what follows them

@@ -8,7 +8,9 @@
 #include "MainWindow.h"
 #include "ConfirmDialog.h"
 
+#include "LiveLayout.h"
 #include "NoticeArea.h"
+#include "../core/OriginalFiles.h"
 #include "../core/PathPlace.h"
 #include "../edit/venue/VenueDesign.h"
 #include "MapView.h"
@@ -70,15 +72,17 @@ void MainWindow::setupMapMenu() {
     bgImgAct->setToolTip(tr("A picture shown under the layout, such as a floor plan. It's kept with the layout in this app; BlueBrick doesn't show it."));
     bgImgAct->setObjectName(QStringLiteral("map.backgroundImage"));
     // On another computer: said once, with the way to show it. The rest of the layout is there.
-    connect(mapView_, &MapView::backgroundIsElsewhere, this, [this, bgImgAct](const QString& computer) {
+    connect(mapView_, &MapView::backgroundIsElsewhere, this, [this, bgImgAct](const QString& computer, const QString& file) {
         const QString id = QStringLiteral("background-elsewhere");
-        if (computer.isEmpty()) {
+        if (computer.isEmpty() && file.isEmpty()) {
             notices_->hideNotice(id);
             return;
         }
         notices_->showNotice(id, tr("The background picture isn't shown"),
-                             tr("This layout's background picture is on another computer (%1). To show it, choose it again.")
-                                 .arg(computer),
+                             file.isEmpty()
+                                 ? tr("This layout's background picture is on another computer (%1). To show it, choose it again.")
+                                       .arg(computer)
+                                 : tr("This layout's background picture is called %1. To show it, choose it on this computer.").arg(file),
                              { NoticeAction{ tr("Choose the Picture…"), [bgImgAct] { bgImgAct->trigger(); }, true },
                                NoticeAction{ tr("Not now"), {} } });
     });
@@ -153,6 +157,10 @@ void MainWindow::setupMapMenu() {
             next.rectStuds = QRectF(xSpin->value(), ySpin->value(), wSpin->value(), hSpin->value());
         if (next == edit::backgroundImageOf(*m)) return;
         // A step like any other: it is saved, undone and shared with the rest.
+        // A live layout goes on naming the picture it had: that is this one here.
+        if (live_ && live_->active() && live_->shown())
+            for (const QString& name : { was, next.path })
+                core::originals::remember(core::originals::pictureKey(live_->pictureScope(), name), next.path);
         mapView_->undoStack()->push(new edit::SetBackgroundImageCommand(*m, std::move(next), tr("Background image")));
         mapView_->viewport()->update();
     });

@@ -8,6 +8,7 @@
 #include "Venue.h"
 
 #include <QByteArray>
+#include <QHash>
 #include <QJsonObject>
 #include <QMap>
 #include <QPointF>
@@ -60,6 +61,10 @@ struct Sidecar {
     QString backgroundImagePath;
     QRectF  backgroundImageRectStuds;  // null = stretch to scene bounds
     double  backgroundImageOpacity = 0.5;
+    // Paths of original files as a sidecar just read had them, by module id
+    // (the background picture's under ""): for core::originals::takeIn,
+    // never written.
+    QHash<QString, QString> pathsRead;
 
     // Saved views, in the order the Views panel shows them.
     std::vector<SavedView> views;

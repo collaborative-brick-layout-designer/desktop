@@ -139,6 +139,7 @@ PartsZipResult addPartsFromZip(const QString& zipPath, const QString& destRoot,
     }
     for (auto& [abs, data] : files) {
         const QString key = partKeyOf(QFileInfo(abs).fileName());
+        if (!key.isEmpty()) data = saveload::withOriginalName(data);
         if (key.isEmpty() || abs.endsWith(QLatin1String(".set.xml"), Qt::CaseInsensitive)
             || !inSets.contains(key.toLower()))
             continue;

@@ -1,5 +1,7 @@
 #include "PartListing.h"
 
+#include "../core/OriginalFiles.h"
+
 #include <QFile>
 #include <QObject>
 #include <QSaveFile>
@@ -107,6 +109,20 @@ QString withoutImportSource(const QString& xml) {
         const qsizetype c = xml.indexOf(close, at + open.size());
         return c < 0 ? kNoMore : c + close.size();
     });
+}
+
+QByteArray withOriginalName(const QByteArray& xml) {
+    const QByteArray open = QByteArrayLiteral("<SourcePath>"), close = QByteArrayLiteral("</SourcePath>");
+    QByteArray out = xml;
+    for (qsizetype at = out.indexOf(open); at >= 0; at = out.indexOf(open, at)) {
+        at += open.size();
+        const qsizetype end = out.indexOf(close, at);
+        if (end < 0) break;
+        const QByteArray name = core::originals::nameOf(QString::fromUtf8(out.mid(at, end - at)).trimmed()).toUtf8();
+        out.replace(at, end - at, name);
+        at += name.size();
+    }
+    return out;
 }
 
 bool setNotListed(const QString& filePath, bool notListed, QString* error) {
