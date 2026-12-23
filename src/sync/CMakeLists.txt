@@ -4,10 +4,14 @@
 # Rust toolchain (cargo, checked in the top-level CMakeLists.txt).
 
 include(FetchContent)
+include(${CMAKE_SOURCE_DIR}/cmake/BldDownload.cmake)
 
+bld_download(_bld_corrosion_archive
+    https://github.com/corrosion-rs/corrosion/archive/refs/tags/v0.6.1.tar.gz
+    SHA256=e9e95b1ee2bad52681f347993fb1a5af5cce458c5ce8a2636c9e476e4babf8e3)
 FetchContent_Declare(
     Corrosion
-    URL      https://github.com/corrosion-rs/corrosion/archive/refs/tags/v0.6.1.tar.gz
+    URL      ${_bld_corrosion_archive}
     URL_HASH SHA256=e9e95b1ee2bad52681f347993fb1a5af5cce458c5ce8a2636c9e476e4babf8e3
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
@@ -19,9 +23,12 @@ FetchContent_MakeAvailable(Corrosion)
 # exactly this version: bump both together (scripts/sync-fixtures/regen-libyrs-header.sh),
 # and the pin in third_party/yrs/Cargo.toml (not built; it lets Dependabot and OSV-Scanner
 # see the version) with its Cargo.lock (`cargo generate-lockfile` in that folder).
+bld_download(_bld_yffi_archive
+    https://static.crates.io/crates/yffi/yffi-0.28.2.crate
+    SHA256=16beb53f173cf88b319c8e521039b308cbfdd27375e191d71978c6ae9ab54078)
 FetchContent_Declare(
     yffi
-    URL           https://static.crates.io/crates/yffi/yffi-0.28.2.crate
+    URL           ${_bld_yffi_archive}
     URL_HASH      SHA256=16beb53f173cf88b319c8e521039b308cbfdd27375e191d71978c6ae9ab54078
     DOWNLOAD_NAME yffi-0.28.2.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -88,9 +95,12 @@ set(BUILD_SHARED_LIBS OFF)
 # Not its own tests: they need a keychain, which CI machines lack.
 set(_bld_testing ${BUILD_TESTING})
 set(BUILD_TESTING OFF)
+bld_download(_bld_qtkeychain_archive
+    https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.15.0.tar.gz
+    SHA256=f4254dc8f0933b06d90672d683eab08ef770acd8336e44dfa030ce041dc2ca22)
 FetchContent_Declare(
     qtkeychain
-    URL      https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.15.0.tar.gz
+    URL      ${_bld_qtkeychain_archive}
     URL_HASH SHA256=f4254dc8f0933b06d90672d683eab08ef770acd8336e44dfa030ce041dc2ca22
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SYSTEM
