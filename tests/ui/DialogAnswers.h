@@ -9,6 +9,7 @@
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QDialog>
 #include <QElapsedTimer>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -26,7 +27,9 @@ namespace {
 // beyond the answers is closed and counted as unexpected. A dialog answered
 // may close later (a queued accept()): the next step waits until it's gone,
 // so it is never taken for the next dialog. One still open 5 s after its
-// answer fails the test and is closed.
+// answer fails the test and is closed. Fewer dialogs than answers fail the
+// test too, and from then on every dialog it opens is closed, each with a
+// failure naming it: one nobody answers would hold the test until its timeout.
 struct Answers {
     std::vector<std::function<void(QWidget*)>> steps;
     int unexpected = 0;
@@ -57,6 +60,30 @@ struct Answers {
         run();
         poll.stop();
         EXPECT_EQ(next, steps.size()) << "fewer dialogs than expected";
+        if (next < steps.size()) closeEveryDialog();
+    }
+
+private:
+    // For the rest of this test, its teardown included.
+    static void closeEveryDialog() {
+        const auto* test = testing::UnitTest::GetInstance()->current_test_info();
+        auto* poll = new QTimer(qApp);
+        poll->setInterval(20);
+        QObject::connect(poll, &QTimer::timeout, poll, [poll, test] {
+            if (testing::UnitTest::GetInstance()->current_test_info() != test) {
+                poll->stop();
+                poll->deleteLater();
+                return;
+            }
+            QWidget* modal = QApplication::activeModalWidget();
+            if (!modal || !modal->isVisible()) return;
+            const auto* box = qobject_cast<QMessageBox*>(modal);
+            ADD_FAILURE() << "a dialog nobody answers: " << modal->metaObject()->className() << " \""
+                          << (box ? box->text() : modal->windowTitle()).toStdString() << '"';
+            if (auto* dialog = qobject_cast<QDialog*>(modal)) dialog->reject();
+            else modal->close();
+        });
+        poll->start();
     }
 };
 
