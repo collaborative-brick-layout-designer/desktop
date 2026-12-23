@@ -17,6 +17,9 @@ status=0
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null || {
     echo "No such base to compare with: $base (try: git fetch origin)" >&2; exit 2; }
 
+echo "== files this branch changes against $base (is one of them not yours?)"
+git diff --stat "$base"...HEAD
+
 echo "== commit messages since $base"
 bad=$(git log --no-merges --format='%h %s' "$base..HEAD" |
     grep -vE '^[0-9a-f]+ (feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\(.+\))?!?: .+')
