@@ -57,6 +57,12 @@ struct RasterizeOptions {
     // not be whole studs, only whole pixels at pxPerStud. For drawing a part
     // to the size of a picture it already has (src/app/hdrender).
     std::optional<QRectF> canvasStuds;
+
+    // How many samples may be painted, each face over the others: a damaged
+    // file can pile a million bricks on one spot. The biggest sets need a
+    // fifteenth of it. Above it, coarser (RasterizeResult::coarser), then
+    // no picture.
+    double maxPainted = 15e9;
 };
 
 struct RasterizeResult {
@@ -74,7 +80,7 @@ struct RasterizeResult {
     // bottom isn't on a stud lattice.
     QMargins snapMargin;
     // Drawn less finely than asked: too much lies on top of each other
-    // (kMaxPainted). The size stays; edges are rougher.
+    // (RasterizeOptions::maxPainted). The size stays; edges are rougher.
     bool     coarser = false;
     bool     baseOnGrid = false;  // spriteStuds was laid out around baseLattice()
 };

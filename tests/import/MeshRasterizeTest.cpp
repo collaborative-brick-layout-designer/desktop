@@ -83,7 +83,9 @@ TEST(MeshRasterize, AHighPileIsDrawnLessFinely) {
     opt.pxPerStud = 32;
     opt.marginPx = 0;
     geom::Mesh m;
-    m.tris.assign(3000, t);
+    m.tris.assign(3, t);
+    EXPECT_FALSE(import::rasterizeMeshTopDown(m, opt).coarser);
+    opt.maxPainted = 3.0 * 641 * 641 * 5;  // room for them at 2 x 2 samples a pixel, not 3 x 3
     const auto pile = import::rasterizeMeshTopDown(m, opt);
     EXPECT_TRUE(pile.coarser);
     EXPECT_EQ(pile.image.size(), QSize(640, 640));
