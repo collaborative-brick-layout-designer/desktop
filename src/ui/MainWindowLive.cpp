@@ -254,11 +254,7 @@ void MainWindow::setupLiveMenu(QMenu* file) {
         liveRolePoll_->stop();
         notices_->hideNotice(QStringLiteral("live-access"));
         notices_->hideNotice(QStringLiteral("live-signin"));
-        // The copy left here is the person's work and no longer on the
-        // server: unsaved until they save it, so closing or opening another
-        // layout asks first.
-        pauseCopiedSession();
-        mapView_->undoStack()->resetClean();
+        leaveLiveCopy();
         updateLiveUi();
         // One plain message per ending (sync::liveCloseText); the server's
         // own code only as details, for an ending this version doesn't know.
@@ -378,9 +374,7 @@ void MainWindow::endLiveSignedOut() {
         mapView_->hideOpening();
         if (partsDownloadCard_) partsDownloadCard_->finish();
         if (prefsSync_) prefsSync_->stop();
-        // The copy is the person's work and no longer on the server: unsaved.
-        pauseCopiedSession();
-        mapView_->undoStack()->resetClean();
+        leaveLiveCopy();
         updateLiveUi();
         updateLibraryServer();
         notices_->showNotice(QStringLiteral("live-signed-out"), tr("This layout is no longer live"),
@@ -944,9 +938,21 @@ void MainWindow::showPartsSyncFailed(const QString& summary, const QStringList& 
 }
 
 void MainWindow::keepLiveSource() {
-    if (liveLayoutId_.isEmpty() || !liveServer_.isValid()) return;
+    // (Never came in: what is open is the layout from before, not a copy of it.)
+    if (liveLayoutId_.isEmpty() || !liveServer_.isValid() || !live_->shown()) return;
     fileSource_ = import::LayoutSource{ import::layoutServerBase(liveServer_.toString()), liveLayoutId_, live_->title(),
                                         QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs) };
+}
+
+void MainWindow::leaveLiveCopy() {
+    // Never came in: what is open is the person's own layout from before, as
+    // saved as it was, and a session that runs in it goes on.
+    if (!live_->shown()) return;
+    // The copy left here is the person's work and no longer on the server:
+    // unsaved until they save it, so closing or opening another layout asks
+    // first. A session that runs there is paused in it.
+    pauseCopiedSession();
+    mapView_->undoStack()->resetClean();
 }
 
 void MainWindow::onDisconnect() {
@@ -954,7 +960,7 @@ void MainWindow::onDisconnect() {
     const bool wasLive = live_->active();
     if (wasLive) keepLiveSource();
     live_->close();
-    if (wasLive) pauseCopiedSession();
+    if (wasLive) leaveLiveCopy();
     liveRolePoll_->stop();
     notices_->hideNotice(QStringLiteral("live-access"));
     notices_->hideNotice(QStringLiteral("live-signin"));
@@ -962,6 +968,7 @@ void MainWindow::onDisconnect() {
     if (partsDownloadCard_) partsDownloadCard_->finish();
     if (prefsSync_) prefsSync_->stop();
     updateLiveUi();
+    if (!wasLive || !live_->shown()) return; // (the layout from before is open, not a copy)
     statusBar()->showMessage(tr("Disconnected. The layout stays open here as an unsaved copy."), 5000);
 }
 

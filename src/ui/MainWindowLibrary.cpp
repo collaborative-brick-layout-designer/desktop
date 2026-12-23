@@ -42,6 +42,8 @@ void MainWindow::onManageLibraries() {
     saveUserLibraryPaths(userOnly);
     rescanLibrary(newPaths);
     partsBrowser_->rebuild();
+    // Parts the layout was missing show now, and ones from a folder taken out don't.
+    mapView_->reloadPictures();
     statusBar()->showMessage(
         tr("Reloaded parts: %1 parts in %n folder(s)", nullptr, static_cast<int>(newPaths.size()))
             .arg(parts_.partCount()), 4000);

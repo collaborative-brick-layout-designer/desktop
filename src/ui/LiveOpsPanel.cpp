@@ -1,5 +1,7 @@
 #include "LiveOpsPanel.h"
+#include "FlowLayout.h"
 
+#include "ConfirmDialog.h"
 #include "OpsText.h"
 #include "PanelFocus.h"
 #include "PrintPaperworkDialog.h"
@@ -332,7 +334,7 @@ void LiveOpsPanel::rebuild() {
 
 void LiveOpsPanel::build(QVBoxLayout* v) {
     QWidget* page = v->parentWidget();
-    auto* tabs = new QHBoxLayout;
+    auto* tabs = new FlowLayout;
     for (const auto& [t, text, name] : { std::tuple{ Tab::Session, tr("Session"), "opsTabSession" },
                                          std::tuple{ Tab::Cars, tr("Cars"), "opsTabCars" },
                                          std::tuple{ Tab::Waybills, tr("Waybills"), "opsTabWaybills" },
@@ -890,7 +892,7 @@ double nowMs() {
 void LiveOpsPanel::newSession() {
     if (!map_ || readOnly_ || !ctx_.canEdit) return;
     const QString name = tr("Session %1 — %2")
-                             .arg(map_->sidecar.opsSessions.size() + 1)
+                             .arg(edit::nextSessionNumber(*map_))
                              .arg(QLocale().toString(QDate::currentDate(), QStringLiteral("MMM d")));
     tab_ = Tab::Session;
     change(edit::newSession(*map_, name, nowMs()), tr("New session"));
@@ -995,7 +997,7 @@ void LiveOpsPanel::nextSession() {
     if (!map_ || readOnly_ || !ctx_.canEdit || session_.past.empty() || session_.running) return;
     const track::OpsSession& from = session_.past.front();
     const QString name = tr("Session %1 — %2")
-                             .arg(map_->sidecar.opsSessions.size() + 1)
+                             .arg(edit::nextSessionNumber(*map_))
                              .arg(QLocale().toString(QDate::currentDate(), QStringLiteral("MMM d")));
     change(edit::newSession(*map_, name, nowMs(), &from), tr("Next session"));
 }
@@ -1005,10 +1007,38 @@ void LiveOpsPanel::togglePast(const QString& id) {
     later();
 }
 
+void LiveOpsPanel::deletePast(const QString& id) {
+    const auto find = [&]() -> const track::OpsSession* {
+        for (const auto& p : session_.past)
+            if (p.id == id) return &p;
+        return nullptr;
+    };
+    const track::OpsSession* p = find();
+    if (!map_ || !p || readOnly_ || !ctx_.canEdit || !edit::mayDeleteSessions(map_->sidecar)) return;
+    const QString name = p->name;
+    const auto moves = std::count_if(session_.log.begin(), session_.log.end(), [&](const track::LogEntry& e) {
+        return e.session == id && e.kind == QLatin1String("move");
+    });
+    DeleteWording w;
+    w.removes = tr("The session and its log (%1) go away for everyone on this layout.")
+                    .arg(moves == 1 ? tr("1 move") : tr("%1 moves").arg(moves));
+    w.keeps = tr("The cars, jobs and waybills stay where they are.");
+    if (!ConfirmDialog::confirmDelete(this, name, w)) return;
+    emit sessionDeleted(id, name);
+    later();
+}
+
+QWidget* LiveOpsPanel::logFullNote(const QString& status, QWidget* parent) {
+    auto* text = note(OpsText::why(edit::logFullText(status)), parent, QStringLiteral("opsLogFull"));
+    text->setStyleSheet(QStringLiteral("font-weight: 600;"));
+    return text;
+}
+
 void LiveOpsPanel::buildSession(QVBoxLayout* v) {
     QWidget* page = v->parentWidget();
     const bool canEdit = ctx_.canEdit && !readOnly_;
     const auto cur = session_.current;
+    const bool full = canEdit && !session_.running && edit::logIsFull(session_);
     if (!cur) {
         auto* box = new QWidget(page);
         box->setObjectName(QStringLiteral("opsSessionNone"));
@@ -1028,11 +1058,13 @@ void LiveOpsPanel::buildSession(QVBoxLayout* v) {
             }
         }
         if (canEdit) {
-            auto* b = button(tr("Start your first session"), QStringLiteral("opsSessionNew"), box);
+            auto* b = button(session_.past.empty() ? tr("Start your first session") : tr("New session"),
+                             QStringLiteral("opsSessionNew"), box);
             b->setDefault(true);
             connect(b, &QPushButton::clicked, this, &LiveOpsPanel::newSession);
             col->addWidget(help::withHelp(b, QStringLiteral("ops.session"), box));
         } else col->addWidget(note(tr("The layout’s owner or an editor sets up sessions."), box));
+        if (full) col->addWidget(logFullNote({}, box));
         v->addWidget(box);
         buildPast(v, canEdit); // (the next session, from the last one: its crew and clock)
         return;
@@ -1088,6 +1120,7 @@ void LiveOpsPanel::buildSession(QVBoxLayout* v) {
         row->addStretch(1);
         col->addLayout(row);
     }
+    if (full) col->addWidget(logFullNote(s.status, head));
     if (ending_ == s.id && canEdit) {
         auto* end = card(QStringLiteral("opsEndDialog"), head);
         auto* ec = columnOf(end);
@@ -1118,9 +1151,14 @@ void LiveOpsPanel::buildSession(QVBoxLayout* v) {
         col->addWidget(end);
     }
     v->addWidget(head);
+    // (They stay there until it starts: the list doesn't jump away once one is deleted.)
+    const bool setup = s.status == QLatin1String("setup");
+    if (full && setup) pastFirst_ = s.id;
+    const bool pastUp = setup && pastFirst_ == s.id;
+    if (pastUp) buildPast(v, false);
     buildCrew(v, s, canEdit && hostish && !running);
     buildBoard(v, s, board);
-    buildPast(v, canEdit && !session_.running && s.status == QLatin1String("ended"));
+    if (!pastUp) buildPast(v, canEdit && !session_.running && s.status == QLatin1String("ended"));
 }
 
 void LiveOpsPanel::buildCrew(QVBoxLayout* v, const track::OpsSession& s, bool canEdit) {
@@ -1278,6 +1316,8 @@ void LiveOpsPanel::buildBoard(QVBoxLayout* v, const track::OpsSession& s, bool b
 
 void LiveOpsPanel::buildPast(QVBoxLayout* v, bool canNext) {
     if (session_.past.empty()) return;
+    // Once every session is over: one that runs or is paused is never disturbed.
+    const bool canDelete = map_ && ctx_.canEdit && !readOnly_ && edit::mayDeleteSessions(map_->sidecar);
     QWidget* page = v->parentWidget();
     auto* box = card(QStringLiteral("opsPast"), page);
     auto* col = columnOf(box);
@@ -1304,6 +1344,15 @@ void LiveOpsPanel::buildPast(QVBoxLayout* v, bool canNext) {
             auto* next = button(tr("Next session"), QStringLiteral("opsSessionNext"), box);
             connect(next, &QPushButton::clicked, this, &LiveOpsPanel::nextSession);
             row->addWidget(next);
+        }
+        if (canDelete) {
+            auto* gone = button(tr("Delete"), QStringLiteral("opsPastDelete_") + p.id, box);
+            gone->setAccessibleName(tr("Delete %1").arg(p.name));
+            connect(gone, &QPushButton::clicked, this, [this, id = p.id] {
+                // (A copy: this button may be drawn anew while the question is open.)
+                deletePast(QString(id));
+            });
+            row->addWidget(gone);
         }
         col->addLayout(row);
         if (openPast_ == p.id) {

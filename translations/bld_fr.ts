@@ -911,10 +911,6 @@
         <translation>Une session, c’est une soirée d’exploitation : chacun reçoit un rôle, les missions partent, et chacun déplace les wagons que son rôle permet.</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>Composez l’équipe, puis appuyez sur Démarrer la session : la voie est verrouillée pendant qu’elle tourne, et Pause la déverrouille. Quand vous la terminez, laissez les wagons où ils sont pour la prochaine fois, ou remettez chaque wagon là où la session a commencé. Les sessions passées gardent un journal de chaque mouvement.</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>Équipe</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>Comme un aiguillage à ressort, l&apos;aiguillage bascule pour le train et la circulation le note. Il ne bascule que sur votre écran, pour cette circulation ; Recommencer le remet comme sur le plan.</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>Composez l’équipe, puis appuyez sur Démarrer la session : la voie est verrouillée pendant qu’elle tourne, et Pause la déverrouille. Quand vous la terminez, laissez les wagons où ils sont pour la prochaine fois, ou remettez chaque wagon là où la session a commencé. Les sessions passées gardent un journal de chaque mouvement ; supprimez celles dont vous n’avez plus besoin.</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7520,6 +7520,14 @@
         <translation>Session suivante</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>La session et son journal (%1) disparaissent pour tout le monde sur ce plan.</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>Les wagons, les missions et les lettres de voiture restent où ils sont.</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>Une session, c’est une soirée d’exploitation : chacun reçoit un rôle (régulateur, chef de triage, équipes), les missions partent et chacun déplace les wagons que son rôle permet. Pendant qu’elle tourne, la voie est verrouillée.</translation>
     </message>
@@ -7694,6 +7702,10 @@
     <message>
         <source>Show its log</source>
         <translation>Voir son journal</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>Supprimer %1</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -9721,10 +9733,6 @@ Enregistrer quand même ?</translation>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>Impossible d’ouvrir le PDF en écriture.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>PDF exporté vers %1</translation>
     </message>
@@ -11620,6 +11628,18 @@ Gardez-le en %2 si vous l’ouvrez encore dans un autre programme ; Fichier › 
     <message>
         <source>The session’s fast clock, set in Live Ops › Session before the session starts.</source>
         <translation>L’horloge accélérée de la session, réglée dans Live Ops › Session avant le début de la session.</translation>
+    </message>
+    <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>Une session est en cours ou en pause. Terminez-la d’abord, puis supprimez la session passée.</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>Pas de connexion : réessayez une fois de retour en ligne. La session est toujours là.</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>« %1 » supprimé</translation>
     </message>
     <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
@@ -13839,8 +13859,12 @@ Gardez-le en %2 si vous l’ouvrez encore dans un autre programme ; Fichier › 
         <translation>Une session est déjà en cours.</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>Le journal des sessions est plein ; retirez d’abord une session passée.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Le journal des sessions est plein. Terminez d’abord cette session. Supprimez ensuite une session passée, sous Sessions passées, pour démarrer la suivante.</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Le journal des sessions est plein. Supprimez une session passée, sous Sessions passées, pour démarrer la suivante.</translation>
     </message>
     <message>
         <source>Host</source>

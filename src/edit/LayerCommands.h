@@ -96,6 +96,36 @@ private:
     int after_;
 };
 
+// What Sheet options… sets besides the name, the opacity and whether the
+// sheet shows. Those a sheet of its kind doesn't have stay as they are.
+struct SheetOptions {
+    bool displayHulls = false;
+    int hullThickness = 1;
+    // A grid sheet's.
+    int gridSizeInStud = 32;
+    float gridThickness = 1;
+    int subDivisionNumber = 4;
+    bool displayGrid = true, displaySubGrid = true, displayCellIndex = false;
+    // A parts sheet's, and an area sheet's.
+    bool displayBrickElevation = false;
+    int areaCellSizeInStud = 32;
+    bool operator==(const SheetOptions&) const = default;
+};
+SheetOptions sheetOptionsOf(const core::Layer& layer);
+
+class SetSheetOptionsCommand : public QUndoCommand {
+public:
+    SetSheetOptionsCommand(core::Map& map, int index, const SheetOptions& options, QUndoCommand* parent = nullptr);
+    void undo() override;
+    void redo() override;
+
+private:
+    void set(const SheetOptions& options);
+    core::Map& map_;
+    int index_;
+    SheetOptions before_, after_;
+};
+
 // ---------- Map-level metadata commands ----------
 
 // Shift a grid layer's cell-index origin by whole cells (BlueBrick's

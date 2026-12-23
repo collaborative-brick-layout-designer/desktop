@@ -8,6 +8,7 @@
 #include "../core/LayerText.h"
 #include "../core/Map.h"
 
+#include <QCoreApplication>
 #include <QObject>
 #include <QUuid>
 
@@ -155,6 +156,58 @@ void SetLayerTransparencyCommand::undo() {
     auto& layers = map_.layers();
     if (index_ >= 0 && index_ < static_cast<int>(layers.size())) {
         layers[index_]->transparency = before_;
+    }
+}
+
+// ----- SetSheetOptionsCommand -----
+
+SheetOptions sheetOptionsOf(const core::Layer& layer) {
+    SheetOptions o;
+    o.displayHulls = layer.hull.displayHulls;
+    o.hullThickness = layer.hull.thickness;
+    if (layer.kind() == core::LayerKind::Grid) {
+        const auto& g = static_cast<const core::LayerGrid&>(layer);
+        o.gridSizeInStud = g.gridSizeInStud;
+        o.gridThickness = g.gridThickness;
+        o.subDivisionNumber = g.subDivisionNumber;
+        o.displayGrid = g.displayGrid;
+        o.displaySubGrid = g.displaySubGrid;
+        o.displayCellIndex = g.displayCellIndex;
+    } else if (layer.kind() == core::LayerKind::Brick) {
+        o.displayBrickElevation = static_cast<const core::LayerBrick&>(layer).displayBrickElevation;
+    } else if (layer.kind() == core::LayerKind::Area) {
+        o.areaCellSizeInStud = static_cast<const core::LayerArea&>(layer).areaCellSizeInStud;
+    }
+    return o;
+}
+
+SetSheetOptionsCommand::SetSheetOptionsCommand(core::Map& map, int index, const SheetOptions& options, QUndoCommand* parent)
+    : QUndoCommand(parent), map_(map), index_(index), after_(options) {
+    const auto& layers = map_.layers();
+    if (index_ >= 0 && index_ < static_cast<int>(layers.size())) before_ = sheetOptionsOf(*layers[index_]);
+    setText(QCoreApplication::translate("bld::ui::MainWindow", "Sheet options"));
+}
+void SetSheetOptionsCommand::redo() { set(after_); }
+void SetSheetOptionsCommand::undo() { set(before_); }
+
+void SetSheetOptionsCommand::set(const SheetOptions& o) {
+    auto& layers = map_.layers();
+    if (index_ < 0 || index_ >= static_cast<int>(layers.size())) return;
+    core::Layer& layer = *layers[index_];
+    layer.hull.displayHulls = o.displayHulls;
+    layer.hull.thickness = o.hullThickness;
+    if (layer.kind() == core::LayerKind::Grid) {
+        auto& g = static_cast<core::LayerGrid&>(layer);
+        g.gridSizeInStud = o.gridSizeInStud;
+        g.gridThickness = o.gridThickness;
+        g.subDivisionNumber = o.subDivisionNumber;
+        g.displayGrid = o.displayGrid;
+        g.displaySubGrid = o.displaySubGrid;
+        g.displayCellIndex = o.displayCellIndex;
+    } else if (layer.kind() == core::LayerKind::Brick) {
+        static_cast<core::LayerBrick&>(layer).displayBrickElevation = o.displayBrickElevation;
+    } else if (layer.kind() == core::LayerKind::Area) {
+        static_cast<core::LayerArea&>(layer).areaCellSizeInStud = o.areaCellSizeInStud;
     }
 }
 

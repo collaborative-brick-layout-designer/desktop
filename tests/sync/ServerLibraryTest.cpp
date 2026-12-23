@@ -2748,3 +2748,54 @@ TEST_F(SharedModulesWindow, PicturesForReview) {
     EXPECT_EQ(missing, 0);
     view_->undoStack()->setClean();
 }
+
+// A module opened to change it takes the open layout's place once it has
+// downloaded. What was changed meanwhile is asked about, not replaced.
+TEST_F(ServerModulesWindow, AModuleOpenedAsksAboutChangesMadeWhileItDownloads) {
+    const QByteArray path = "/api/modules/m1/snapshot";
+    http_.hold.insert(path);
+    emit library_->openRequested(QStringLiteral("m1"));
+    ASSERT_TRUE(waitFor([&] { return lastRequest(http_, "GET", path); }));
+    view_->undoStack()->push(new QUndoCommand(QStringLiteral("a change")));
+    const core::Map* mine = view_->currentMap();
+    QString asked;
+    QTimer answer;
+    QObject::connect(&answer, &QTimer::timeout, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box) return;
+        asked = box->text();
+        box->button(QMessageBox::Cancel)->click();
+    });
+    answer.start(20);
+    http_.release(path);
+    waitFor([&] { return !asked.isEmpty(); }, 3000);
+    waitFor([] { return false; }, 100);
+    EXPECT_TRUE(asked.contains(QStringLiteral("unsaved changes"))) << asked.toStdString();
+    EXPECT_EQ(view_->currentMap(), mine);
+    EXPECT_FALSE(view_->undoStack()->isClean());
+    EXPECT_TRUE(window_->editingModule().id.isEmpty());
+}
+
+// The list of modules is read again whenever something changes on the server,
+// also while a question about one of them is open: the answer is still about
+// the module it was asked for.
+TEST_F(LibraryTabs, TheListReadAgainWhileAQuestionIsOpen) {
+    serveModules();
+    http_.reply("/api/modules/m1", 200, { { QStringLiteral("ok"), true } });
+    ui::ServerModulesTab tab(library_);
+    connectSignedIn();
+    tab.confirmDelete = [&](const sync::ServerModule&) {
+        const int lists = count(http_, "GET", "/api/modules");
+        library_.refresh();
+        EXPECT_TRUE(waitFor([&] {
+            return count(http_, "GET", "/api/modules") > lists && library_.state() == ui::ServerLibrary::State::Ready;
+        }));
+        waitFor([] { return false; }, 50);
+        return true;
+    };
+    QStringList said;
+    QObject::connect(&library_, &ui::ServerLibrary::message, &tab, [&](const QString& text) { said << text; });
+    tab.row(QStringLiteral("m1"))->findChild<QToolButton*>(QStringLiteral("moduleMore"))->menu()->findChild<QAction*>(QStringLiteral("deleteModule"))->trigger();
+    ASSERT_TRUE(waitFor([&] { return !said.isEmpty(); }));
+    EXPECT_EQ(said.front(), QStringLiteral("Deleted \"Freight yard\""));
+}

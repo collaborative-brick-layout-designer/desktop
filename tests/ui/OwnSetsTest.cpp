@@ -345,3 +345,30 @@ TEST_F(OwnSets, AnImportedPartIsDeletedFromTheServerToo) {
     EXPECT_FALSE(QFile::exists(imports + QStringLiteral("/TOWER.xml")));
     EXPECT_FALSE(item(QStringLiteral("TOWER")));
 }
+
+// Deleting a part deletes its own files, not those of parts and sets whose
+// name only starts like it ("Loop_v1.5", or a set called "Loop_v1").
+TEST_F(OwnSets, DeletingAPartLeavesPartsAndSetsNamedLikeIt) {
+    const QString imports = mine_ + QStringLiteral("/imports");
+    const QByteArray part = "<part><Description><en>Loop</en></Description></part>";
+    writeFile(imports + QStringLiteral("/Loop_v1.xml"), part);
+    writeFile(imports + QStringLiteral("/Loop_v1.5.xml"), part);
+    writeSet(imports, QStringLiteral("Loop_v1"), "Loop set");
+    QImage img(16, 16, QImage::Format_ARGB32);
+    img.fill(Qt::gray);
+    for (const char* name : { "/Loop_v1.png", "/Loop_v1.5.png" })
+        ASSERT_TRUE(img.save(imports + QLatin1String(name), "PNG"));
+    // (Only the part goes in this library: a set of the same name would stand in for it.)
+    lib_.clear();
+    lib_.scanFile(imports + QStringLiteral("/Loop_v1.xml"));
+    browser_->rebuild();
+    QString option;
+    bool ticked = false;
+    answerConfirmWithOption(true, &option, &ticked);
+    menu(QStringLiteral("Loop_v1"), QStringLiteral("act.part.delete"));
+    EXPECT_FALSE(QFile::exists(imports + QStringLiteral("/Loop_v1.xml")));
+    EXPECT_FALSE(QFile::exists(imports + QStringLiteral("/Loop_v1.png")));
+    EXPECT_TRUE(QFile::exists(imports + QStringLiteral("/Loop_v1.5.xml")));
+    EXPECT_TRUE(QFile::exists(imports + QStringLiteral("/Loop_v1.5.png")));
+    EXPECT_TRUE(QFile::exists(imports + QStringLiteral("/Loop_v1.set.xml")));
+}

@@ -2,6 +2,8 @@
 
 #include <QDialog>
 
+#include <functional>
+
 class QLabel;
 class QTableWidget;
 
@@ -17,16 +19,23 @@ class BudgetSession;
 class BudgetDialog : public QDialog {
     Q_OBJECT
 public:
-    BudgetDialog(core::Map& map, BudgetSession& budget, QWidget* parent = nullptr);
+    // `map`: the layout open now. Asked each time: the window stays open
+    // beside the map, where another layout (or someone's change to a live
+    // one) replaces it.
+    BudgetDialog(std::function<const core::Map*()> map, BudgetSession& budget, QWidget* parent = nullptr);
+
+    // The layout changed: counts again (once a number being typed is done).
+    void refresh();
 
 private:
     void rebuildTable();
 
-    core::Map& map_;
+    std::function<const core::Map*()> map_;
     BudgetSession& budget_;
     QTableWidget* table_ = nullptr;
     QLabel* statusLabel_ = nullptr;
     bool editing_ = false;
+    bool stale_ = false;  // changed while a number was being typed
 };
 
 }

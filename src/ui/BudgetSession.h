@@ -73,6 +73,8 @@ public:
     // Preferences: parts without a limit are unlimited (true) or forbidden.
     static bool defaultBudgetIsInfinite();
     static void setDefaultBudgetIsInfinite(bool on);
+    // That changed: whoever shows limits reads them again.
+    void settingsChanged() { emit changed(); }
 
     // Whether placing `quantity` of `part` (a set counts its parts too)
     // keeps within the budget. Always true without Use Budget Limitation.

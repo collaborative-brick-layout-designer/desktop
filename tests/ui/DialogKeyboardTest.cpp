@@ -294,7 +294,7 @@ TEST_F(DialogKeyboard, Find) {
 TEST_F(DialogKeyboard, Budget) {
     auto map = sampleMap();
     ui::BudgetSession budget(library());
-    ui::BudgetDialog d(*map, budget);
+    ui::BudgetDialog d([&] { return map.get(); }, budget);
     check("Budget", d);
 }
 

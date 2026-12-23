@@ -26,6 +26,8 @@
 #include <QUndoStack>
 #include <QVBoxLayout>
 #include <memory>
+#include <utility>
+#include <vector>
 #include <QSet>
 #include <QHash>
 
@@ -95,6 +97,8 @@ FindDialog::FindDialog(MapView& view, QWidget* parent)
         QStringList ids;
         int at = -1;
         QString key;  // the search they are for
+        bool stepped = false;  // just that one is picked, not all of them
+        int next = -1;  // after replacing one: where Find Next goes on
     };
     auto found = std::make_shared<Found>();
 
@@ -145,8 +149,10 @@ FindDialog::FindDialog(MapView& view, QWidget* parent)
     auto runSearch = [&view, findE, status, found, search, itemsFor, keyOf]{
         if (!view.currentMap()) return;
         found->ids = search();
-        found->at = -1;
+        const int next = std::exchange(found->next, -1);
+        found->at = found->key == keyOf() && next >= 0 ? next - 1 : -1;
         found->key = keyOf();
+        found->stepped = false;
         view.deselectAll();
         if (findE->text().isEmpty()) { status->clear(); return; }
         view.selectItems(itemsFor(found->ids), false);
@@ -167,13 +173,14 @@ FindDialog::FindDialog(MapView& view, QWidget* parent)
         if (n == 0) { view.deselectAll(); status->setText(QObject::tr("No matches.")); return; }
         // Matches in one set or group pick the whole group: the next one
         // outside what is picked now, so each click shows something new.
-        const QList<QGraphicsItem*> before = found->at >= 0 ? view.scene()->selectedItems() : QList<QGraphicsItem*>();
+        const QList<QGraphicsItem*> before = found->stepped ? view.scene()->selectedItems() : QList<QGraphicsItem*>();
         QList<QGraphicsItem*> one;
         for (int tries = 0; tries < n; ++tries) {
             found->at = (found->at + 1) % n;
             one = itemsFor({ found->ids.at(found->at) });
             if (one.isEmpty() || !before.contains(one.first())) break;
         }
+        found->stepped = true;
         view.deselectAll();
         view.selectItems(one, false);
         if (!one.isEmpty()) view.centerOn(one.first());
@@ -211,21 +218,26 @@ FindDialog::FindDialog(MapView& view, QWidget* parent)
         return next == partNumber || next.trimmed().isEmpty() ? QString() : next;
     };
 
-    auto doReplace = [this, &view, scope, findE, replaceE, caseChk, status, matchesPart, newPartNumber](bool all) {
+    auto doReplace = [this, &view, scope, findE, replaceE, caseChk, status, matchesPart, newPartNumber, found, keyOf](bool all) {
         auto* map = view.currentMap();
         if (!map) return;
+        const MapView::HoldUpdates hold(&view);
         const Qt::CaseSensitivity cs = caseChk->isChecked() ? Qt::CaseSensitive : Qt::CaseInsensitive;
         const QString needle = findE->text();
         if (needle.isEmpty()) return;
         const QString with = replaceE->text();
+        // Replace is for the match Find Next is on (before one, the first);
+        // like Find, only what shows on the map.
+        const QString only = !all && found->at >= 0 && found->stepped && found->key == keyOf() ? found->ids.value(found->at) : QString();
+        const auto skip = [&only](const QString& id) { return !only.isEmpty() && id != only; };
 
         // A part number the parts library doesn't have draws as a red ✕: ask first.
         if (scope->currentIndex() == 0) {
             QStringList unknown;
             for (const auto& L : map->layers()) {
-                if (!L || L->kind() != core::LayerKind::Brick) continue;
+                if (!L || !L->visible || L->kind() != core::LayerKind::Brick) continue;
                 for (const auto& b : static_cast<const core::LayerBrick&>(*L).bricks) {
-                    if (!matchesPart(needle, b.partNumber, cs)) continue;
+                    if (skip(b.guid) || !matchesPart(needle, b.partNumber, cs)) continue;
                     const QString next = newPartNumber(b.partNumber, needle, with, cs);
                     if (!next.isEmpty() && !view.partsLibrary().metadata(next) && !unknown.contains(next)) unknown << next;
                     if (!all) break;
@@ -254,19 +266,18 @@ FindDialog::FindDialog(MapView& view, QWidget* parent)
         QSet<QString> lockedParts;
         for (const auto& m : map->sidecar.modules)
             if (core::isSharedModule(m)) lockedParts.unite(m.memberIds);
-        view.undoStack()->beginMacro(QObject::tr("Find & Replace"));
+        std::vector<std::unique_ptr<QUndoCommand>> steps;
         if (scope->currentIndex() == 1) {
             for (int li = 0; li < static_cast<int>(map->layers().size()); ++li) {
                 auto* L = map->layers()[li].get();
-                if (!L || L->kind() != core::LayerKind::Text) continue;
+                if (!L || !L->visible || L->kind() != core::LayerKind::Text) continue;
                 for (const auto& c : static_cast<core::LayerText&>(*L).textCells) {
-                    if (!c.text.contains(needle, cs)) continue;
+                    if (skip(c.guid) || !c.text.contains(needle, cs)) continue;
                     QString next = c.text; next.replace(needle, with, cs);
                     const QRectF area =
                         rendering::refittedTextArea(c.displayArea, next, c.font.sizePt, c.orientation,
                                                     rendering::mapLineWidth(c.font.styleString));
-                    view.undoStack()->push(
-                        new edit::EditTextCellTextCommand(*map, li, c.guid, next, nullptr, area));
+                    steps.push_back(std::make_unique<edit::EditTextCellTextCommand>(*map, li, c.guid, next, nullptr, area));
                     ++replaced;
                     if (!all) break;
                 }
@@ -275,9 +286,9 @@ FindDialog::FindDialog(MapView& view, QWidget* parent)
         } else {
             for (int li = 0; li < static_cast<int>(map->layers().size()); ++li) {
                 auto* L = map->layers()[li].get();
-                if (!L || L->kind() != core::LayerKind::Brick) continue;
+                if (!L || !L->visible || L->kind() != core::LayerKind::Brick) continue;
                 for (const auto& b : static_cast<core::LayerBrick&>(*L).bricks) {
-                    if (!matchesPart(needle, b.partNumber, cs)) continue;
+                    if (skip(b.guid) || !matchesPart(needle, b.partNumber, cs)) continue;
                     const QString next = newPartNumber(b.partNumber, needle, with, cs);
                     if (next.isEmpty()) continue;
                     if (lockedParts.contains(b.guid)) {
@@ -289,15 +300,20 @@ FindDialog::FindDialog(MapView& view, QWidget* parent)
                         b.orientation, b.altitude, b.activeConnectionPointIndex };
                     edit::EditBrickCommand::State after = before;
                     after.partNumber = next;
-                    view.undoStack()->push(new edit::EditBrickCommand(
-                        *map, edit::BrickRef{ li, b.guid }, before, after));
+                    steps.push_back(std::make_unique<edit::EditBrickCommand>(*map, edit::BrickRef{ li, b.guid }, before, after));
                     ++replaced;
                     if (!all) break;
                 }
                 if (!all && replaced > 0) break;
             }
         }
-        view.undoStack()->endMacro();
+        // (Nothing to change: no undo step, and the layout stays saved.)
+        if (!steps.empty()) {
+            if (!only.isEmpty()) found->next = found->at;
+            view.undoStack()->beginMacro(QObject::tr("Find & Replace"));
+            for (auto& step : steps) view.undoStack()->push(step.release());
+            view.undoStack()->endMacro();
+        }
         const bool parts = scope->currentIndex() == 0;
         QString said = replaced == 0 ? QObject::tr("Nothing changed.")
                        : parts ? (replaced == 1 ? QObject::tr("Replaced 1 part.") : QObject::tr("Replaced %1 parts.").arg(replaced))

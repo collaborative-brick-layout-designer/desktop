@@ -84,10 +84,13 @@ ModuleSetupDialog::ModuleSetupDialog(const QString& name, ModuleSetupText::Unit 
     detailsForm->setContentsMargins(0, 0, 0, 0);
     outlets_ = new QSpinBox(powerDetails_);
     outlets_->setRange(0, core::kMaxOutlets);
+    // (A number is one step once typed, not one for each digit.)
+    outlets_->setKeyboardTracking(false);
     detailsForm->addRow(tr("Outlets"), outlets_);
     watts_ = new QSpinBox(powerDetails_);
     watts_->setRange(0, static_cast<int>(core::kMaxWatts));
     watts_->setSingleStep(10);
+    watts_->setKeyboardTracking(false);
     watts_->setSuffix(QStringLiteral(" W"));
     watts_->setSpecialValueText(tr("Not known"));
     detailsForm->addRow(tr("About how many watts"), watts_);
@@ -163,6 +166,9 @@ ModuleSetupDialog::ModuleSetupDialog(const QString& name, ModuleSetupText::Unit 
     connect(side_, &QComboBox::currentIndexChanged, this, powerChange);
     connect(clear_, &QPushButton::clicked, this, [this] { write(core::ModuleSetup{}, tr("Clear module table and power")); });
     connect(done, &QPushButton::clicked, this, [this] {
+        // (A button takes no focus on macOS: what is being typed counts.)
+        outlets_->interpretText();
+        watts_->interpretText();
         commitHeight();
         accept();
     });
@@ -233,8 +239,9 @@ void ModuleSetupDialog::refresh() {
     power_->setCurrentIndex(!s.power ? 0 : s.power->needed ? 2 : 1);
     powerDetails_->setVisible(s.power && s.power->needed);
     if (s.power && s.power->needed) {
-        outlets_->setValue(core::outletsOf(*s.power));
-        watts_->setValue(s.power->watts.value_or(0));
+        // (Only a new value: setting the same one drops what is being typed.)
+        if (const int n = core::outletsOf(*s.power); outlets_->value() != n) outlets_->setValue(n);
+        if (const int n = s.power->watts.value_or(0); watts_->value() != n) watts_->setValue(n);
         side_->setCurrentIndex(std::max(0, side_->findData(s.power->plugSide)));
     }
     clear_->setEnabled(!s.empty());

@@ -1750,6 +1750,33 @@ QByteArray SyncDoc::writeOps(const core::Map& before, const core::Map& after) {
     return d.ops == 0 ? QByteArray() : diffSince(sv);
 }
 
+QByteArray SyncDoc::deleteSession(const QString& id) {
+    const QByteArray sv = stateVector();
+    Impl& d = *d_;
+    d.absorb();
+    const QJsonObject curMeta = d.currentJson().value(QLatin1String("meta")).toObject();
+    const QJsonObject sessions = curMeta.value(QLatin1String("opsSessions")).toObject();
+    const QJsonObject log = curMeta.value(QLatin1String("opsLog")).toObject();
+    d.ops = 0;
+    d.txn = ydoc_write_transaction(d.doc, 0, nullptr);
+    if (sessions.contains(id)) {
+        ymap_remove(d.recordMap("opsSessions"), d.txn, d.arena.str(id));
+        ++d.ops;
+    }
+    const Branch* entries = log.isEmpty() ? nullptr : d.recordMap("opsLog");
+    for (auto it = log.begin(); it != log.end(); ++it) {
+        const QString of = it.value().toObject().value(QLatin1String("session")).toString();
+        if (of != id && sessions.contains(of)) continue;
+        ymap_remove(entries, d.txn, d.arena.str(it.key()));
+        ++d.ops;
+    }
+    ytransaction_commit(d.txn);
+    d.txn = nullptr;
+    d.arena = Arena();
+    d.absorb();
+    return d.ops == 0 ? QByteArray() : diffSince(sv);
+}
+
 quint32 SyncDoc::clientId() const {
     return static_cast<quint32>(ydoc_id(d_->doc));
 }

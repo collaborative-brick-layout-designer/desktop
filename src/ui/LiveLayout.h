@@ -45,6 +45,9 @@ public:
               const QString& cacheDir = {});
     void close();
     bool active() const { return active_; }
+    // The layout has come in and is what the map shows (before that, the map
+    // still shows what was open).
+    bool shown() const { return reloadedOnce_; }
     // The server ended the sign-in (sync::isSignInEnded): still open here,
     // edits kept as offline edits until its owner signs in again.
     bool signedOut() const { return signedOut_; }
@@ -127,6 +130,9 @@ private:
     void schedulePresence();
     void publishPresence();
     void drawPeers();
+    // Others' changes wait while a drag or a window needs the map as it is.
+    void hold(bool mouse, bool window);
+    bool mouseHold_ = false, windowHold_ = false;
 
     MapView& view_;
     sync::SyncSession session_;

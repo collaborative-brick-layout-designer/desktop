@@ -35,6 +35,7 @@ class QFileSystemWatcher;
 class QLabel;
 class QToolButton;
 class QMenu;
+class QPrinter;
 class QComboBox;
 class QJsonObject;
 
@@ -251,6 +252,9 @@ private:
     void offerOldBudget();
     void updateTitle();
     bool maybeSave();              // prompts on dirty close
+    // Counts every change to the layout: what maybeSave() asked about is out
+    // of date when it has moved on (a download that finishes later).
+    quint64 changes_ = 0;
     // Venue Library "Start Layout": a new layout (after the usual unsaved-
     // changes prompt) with that venue in place.
     void startLayoutFromVenue(const core::Venue& venue);
@@ -310,6 +314,8 @@ private:
     void refreshOps();
     // Start, pause, carry on or end a session (its cars put back too): no undo step.
     void turnSession(const edit::OpsChange& change, const track::CutChange& cars, const QString& what);
+    // Delete a past session with its log (Live Ops' Session tab), here or for everyone on a live layout.
+    void deletePastSession(const QString& id, const QString& name);
     // The layout here is a copy now (saved as a new one, or no longer live):
     // a session that ran in the one it came from is paused in it.
     void pauseCopiedSession();
@@ -393,6 +399,8 @@ private:
     // The live layout stopped being live and its copy stays open: the copy's
     // source is that layout, so a file saved from it names the server.
     void keepLiveSource();
+    // The live layout ended: what it leaves open is an unsaved copy (nothing changes when it never came in).
+    void leaveLiveCopy();
     // A new document, another file, or a live layout: forget both.
     void forgetFileSource();
 protected:
@@ -400,6 +408,14 @@ protected:
     // fields, and the source (the live layout while live, else the opened
     // file's own, else none).
     import::LayoutManifestExtras manifestExtras() const;
+    // File > Export as PDF and Print: what shows on the map, its background
+    // image included. savePdfTo() keeps the PDF that was there when it can't
+    // write a new one; printOn() says how many pages it printed (0: it couldn't).
+    QRectF pictureRect() const;
+    bool savePdfTo(const QString& path);
+    int printOn(QPrinter& printer);
+    // openServerLayout() for any of your servers.
+    void openServerLayoutOn(const QUrl& server, const QString& token, const bld::sync::LayoutEntry& layout);
     // The opened file came from a server layout: a card offers the live
     // version (from one of your servers) or to add the server. Never connects
     // by itself.
@@ -714,7 +730,6 @@ private:
     // library too), keep a venue or a module on this computer, and bring a
     // custom part into the parts library.
     void openServerLayout(const bld::sync::LayoutEntry& layout);
-    void openServerLayoutOn(const QUrl& server, const QString& token, const bld::sync::LayoutEntry& layout);
     void useServerVenue(const QString& venueId);
     void addServerVenue(const QString& venueId, const QString& name);
     void saveServerModuleCopy(const QString& moduleId);

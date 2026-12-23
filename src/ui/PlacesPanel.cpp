@@ -1,4 +1,5 @@
 #include "PlacesPanel.h"
+#include "FlowLayout.h"
 
 #include "OpsText.h"
 #include "PanelFocus.h"
@@ -271,7 +272,7 @@ void PlacesPanel::buildList(QVBoxLayout* v) {
     const QJsonArray own = asked ? asked->places : (all.empty() ? QJsonArray() : all.front().places);
     const bool room = own.size() < cp::kMaxPlaces;
     if (!readOnly_ && map_ && !(asked && asked->locked)) {
-        auto* row = new QHBoxLayout;
+        auto* row = new FlowLayout;
         auto* add = new QPushButton(tr("New place"), body);
         add->setObjectName(QStringLiteral("placesNew"));
         tours::tag(add, QStringLiteral("places.new"));
@@ -283,7 +284,6 @@ void PlacesPanel::buildList(QVBoxLayout* v) {
         off->setEnabled(room && !picking_);
         connect(off, &QPushButton::clicked, this, &PlacesPanel::newPlaceOffLayout);
         row->addWidget(off);
-        row->addStretch(1);
         v->addLayout(row);
     }
     if (asked && asked->locked) v->addWidget(note(tr("This module is shared with you, so its places are its owner’s."), body));

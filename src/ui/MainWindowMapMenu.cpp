@@ -53,6 +53,7 @@ void MainWindow::setupMapMenu() {
     auto* bgAct = mapMenu->addAction(tr("Background &Color…"));
     bgAct->setToolTip(tr("Pick the color behind the layout"));
     connect(bgAct, &QAction::triggered, this, [this]{
+        const MapView::HoldUpdates hold(mapView_);
         auto* m = mapView_->currentMap();
         if (!m) return;
         QColor init = m->backgroundColor.color;
@@ -66,6 +67,7 @@ void MainWindow::setupMapMenu() {
     auto* bgImgAct = mapMenu->addAction(tr("Background &Image…"));
     bgImgAct->setToolTip(tr("A picture shown under the layout, such as a floor plan. It's kept with the layout in this app; BlueBrick doesn't show it."));
     connect(bgImgAct, &QAction::triggered, this, [this]{
+        const MapView::HoldUpdates hold(mapView_);
         auto* m = mapView_->currentMap();
         if (!m) return;
         QDialog dlg(this);
@@ -80,6 +82,7 @@ void MainWindow::setupMapMenu() {
         auto* row = new QHBoxLayout();
         row->addWidget(pathEdit); row->addWidget(browseBtn); row->addWidget(clearBtn);
         auto* rowWrap = new QWidget(&dlg); rowWrap->setLayout(row);
+        pathEdit->setMinimumWidth(220);  // room to read the file's name, in any language
         form->addRow(tr("Picture:"), rowWrap);
         connect(browseBtn, &QPushButton::clicked, &dlg, [pathEdit, &dlg]{
             const QString p = QFileDialog::getOpenFileName(&dlg, tr("Choose background image"),
@@ -134,6 +137,7 @@ void MainWindow::setupMapMenu() {
     infoAct->setToolTip(tr("Who made the layout, for which event, and notes about it"));
     generalInfoAct_ = infoAct;
     connect(infoAct, &QAction::triggered, this, [this]{
+        const MapView::HoldUpdates hold(mapView_);
         auto* m = mapView_->currentMap();
         if (!m) return;
         QDialog dlg(this);
@@ -203,6 +207,7 @@ void MainWindow::setupMapMenu() {
     clearVenueAct->setObjectName(QStringLiteral("map.removeVenue"));
     clearVenueAct->setToolTip(tr("Take the venue out of this layout (asks first)"));
     connect(clearVenueAct, &QAction::triggered, this, [this]{
+        const MapView::HoldUpdates hold(mapView_);
         auto* m = mapView_->currentMap();
         if (!m || !m->sidecar.venue) {
             statusBar()->showMessage(tr("This layout has no venue to remove."), 4000);
@@ -230,6 +235,7 @@ void MainWindow::setupMapMenu() {
     auto* loadVenueFileAct = venueMenu->addAction(tr("Load Venue from &File…"));
     loadVenueFileAct->setToolTip(tr("Use a room saved as a .bld-venue file"));
     connect(loadVenueFileAct, &QAction::triggered, this, [this]{
+        const MapView::HoldUpdates hold(mapView_);
         auto* m = mapView_->currentMap();
         if (!m) return;
         const QString path = QFileDialog::getOpenFileName(this, tr("Load venue file"), {},

@@ -401,7 +401,7 @@ void MainWindow::openServerLayoutOn(const QUrl& server, const QString& token, co
     api->setBase(server);
     api->setToken(token);
     statusBar()->showMessage(tr("Opening “%1”…").arg(layout.title));
-    connect(api, &sync::ServerApi::versionReady, this, [this, api, server, token, layout](const sync::ServerInfo& info) {
+    connect(api, &sync::ServerApi::versionReady, this, [this, api, server, token, layout, asked = changes_](const sync::ServerInfo& info) {
         api->deleteLater();
         const QString mine = QCoreApplication::applicationVersion();
         if (info.standing(mine) == sync::Standing::UpdateRequired || !info.compatible()) {
@@ -417,6 +417,8 @@ void MainWindow::openServerLayoutOn(const QUrl& server, const QString& token, co
         sync::ServerList list = sync::ServerList::load();
         list.remember(server, info);
         list.save();
+        // Changed while the server answered: that hasn't been asked about.
+        if (changes_ != asked && !maybeSave()) return;
         openLive(sync::ConnectResult{ server, token, layout.id, layout.title, layout.role == QLatin1String("viewer"), info });
     });
     connect(api, &sync::ServerApi::requestFailed, this, [this, api](const QString&, const QString& message, bool) {
@@ -596,11 +598,12 @@ void MainWindow::openServerModule(const QString& moduleId) {
     const QUrl server = serverLibrary_->server();
     const QString token = serverLibrary_->token();
     if (!maybeSave()) return;
+    const quint64 asked = changes_;
     serverLibrary_->api().moduleSnapshotAt(
         moduleId,
         sync::whileAlive(
             this,
-            [this, moduleId, title, server, token](const QByteArray& bytes, int docVersion) {
+            [this, moduleId, title, server, token, asked](const QByteArray& bytes, int docVersion) {
                 QString error;
                 std::shared_ptr<core::Map> map(sync::mapFromModuleSnapshot(bytes, &error).release());
                 if (!map) {
@@ -610,13 +613,15 @@ void MainWindow::openServerModule(const QString& moduleId) {
                 }
                 // Sheets an older web build saved see-through come back solid.
                 edit::repairModuleSheets(*map);
-                forgetFileSource();
-                // The module replaces the live layout here: leave the server session.
-                if (live_ && live_->active()) {
-                    live_->close();
-                    updateLiveUi();
-                }
-                auto open = [this, moduleId, title, server, token, map, docVersion] {
+                auto open = [this, moduleId, title, server, token, map, docVersion, asked] {
+                    // Changed while it downloaded: that hasn't been asked about.
+                    if (changes_ != asked && !maybeSave()) return;
+                    forgetFileSource();
+                    // The module replaces the live layout here: leave the server session.
+                    if (live_ && live_->active()) {
+                        live_->close();
+                        updateLiveUi();
+                    }
                     clearActiveView();
                     mapView_->loadMap(std::make_unique<core::Map>(std::move(*map)));
                     layerPanel_->setMap(mapView_->currentMap(), mapView_->builder());

@@ -258,7 +258,42 @@ std::vector<ExportSize> exportSizes() {
     return { { 1280, Text::tr("Small") }, { kDefaultExportMaxSide, Text::tr("Medium") }, { 5120, Text::tr("Large") } };
 }
 
+void paintBackgroundImage(QPainter& p, const core::Sidecar& side, const QRectF& target, const QRectF& source,
+                          Qt::AspectRatioMode aspect) {
+    const QImage image = side.backgroundImagePath.isEmpty() ? QImage() : QImage(side.backgroundImagePath);
+    if (image.isNull() || source.isEmpty()) return;
+    double sx = target.width() / source.width(), sy = target.height() / source.height();
+    if (aspect == Qt::KeepAspectRatio) sx = sy = std::min(sx, sy);
+    // At its rect in studs, or its own size at the origin (1 image px = 1 scene px).
+    const double k = static_cast<double>(kPxPerStud);
+    const QRectF& studs = side.backgroundImageRectStuds;
+    const QRectF r = studs.isNull() ? QRectF(QPointF(), QSizeF(image.size()))
+                                    : QRectF(studs.x() * k, studs.y() * k, studs.width() * k, studs.height() * k);
+    p.save();
+    p.setClipRect(target, Qt::IntersectClip);
+    p.setOpacity(std::clamp(side.backgroundImageOpacity, 0.0, 1.0));
+    p.drawImage(QRectF(target.x() + (r.x() - source.x()) * sx, target.y() + (r.y() - source.y()) * sy, r.width() * sx,
+                       r.height() * sy),
+                image, QRectF(image.rect()));
+    p.restore();
+}
+
+BareScene::BareScene(QGraphicsScene& scene) : scene_(scene), brush_(scene.backgroundBrush()) {
+    scene_.setBackgroundBrush(Qt::NoBrush);
+}
+
+BareScene::~BareScene() { scene_.setBackgroundBrush(brush_); }
+
+void paintLayout(QPainter& p, QGraphicsScene& scene, const core::Map& map, const QRectF& target, const QRectF& source) {
+    const BareScene bare(scene);
+    const double scale = std::min(target.width() / source.width(), target.height() / source.height());
+    p.fillRect(QRectF(target.topLeft(), source.size() * scale), map.backgroundColor.color);
+    paintBackgroundImage(p, map.sidecar, target, source, Qt::KeepAspectRatio);
+    scene.render(&p, target, source, Qt::KeepAspectRatio);
+}
+
 QImage renderSceneImage(QGraphicsScene& scene, const QRectF& source, QSize size, const SceneImageOptions& o) {
+    const BareScene bare(scene);
     QImage img(size, o.transparent ? QImage::Format_ARGB32 : QImage::Format_RGB32);
     img.fill(o.transparent ? QColor(Qt::transparent) : o.background);
     QPainter p(&img);
@@ -348,31 +383,16 @@ QImage PictureRenderer::render(const PictureSpec& spec, QSize size) {
     o.background = d_->map.backgroundColor.color;
     const core::LayerGrid* grid = spec.grid ? drawnGrid(d_->map) : nullptr;
     const core::Sidecar& side = d_->map.sidecar;
-    const QImage background = side.backgroundImagePath.isEmpty() ? QImage() : QImage(side.backgroundImagePath);
-    if (grid || !background.isNull()) {
-        const QRectF region = spec.region;
-        o.underlay = [grid, region, size, &side, background](QPainter& p) {
-            const double sx = size.width() / region.width(), sy = size.height() / region.height();
-            // The background image under the grid, as the map and the web's
-            // pictures draw it: at its rect in studs, or its own size at the
-            // origin (1 image px = 1 scene px).
-            if (!background.isNull()) {
-                const QRectF r = side.backgroundImageRectStuds.isNull()
-                                     ? QRectF(0, 0, background.width() / double(kPxPerStud),
-                                              background.height() / double(kPxPerStud))
-                                     : side.backgroundImageRectStuds;
-                p.save();
-                p.setOpacity(std::clamp(side.backgroundImageOpacity, 0.0, 1.0));
-                p.drawImage(QRectF((r.x() - region.x()) * sx, (r.y() - region.y()) * sy, r.width() * sx,
-                                   r.height() * sy),
-                            background, QRectF(background.rect()));
-                p.restore();
-            }
-            if (grid) paintGrid(p, *grid, region, sx, sy);
-        };
-    }
     const QRectF px(spec.region.x() * kPxPerStud, spec.region.y() * kPxPerStud, spec.region.width() * kPxPerStud,
                     spec.region.height() * kPxPerStud);
+    if (grid || !side.backgroundImagePath.isEmpty()) {
+        const QRectF region = spec.region;
+        o.underlay = [grid, region, px, size, &side](QPainter& p) {
+            // The background image under the grid, as the map and the web's pictures draw it.
+            paintBackgroundImage(p, side, QRectF(QPointF(), QSizeF(size)), px, Qt::IgnoreAspectRatio);
+            if (grid) paintGrid(p, *grid, region, size.width() / region.width(), size.height() / region.height());
+        };
+    }
     return renderSceneImage(d_->scene, px, size, o);
 }
 

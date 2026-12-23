@@ -4,6 +4,7 @@
 // original file that has moved (Choose the file…), from Re-import and from
 // Re-import Changed Parts.
 
+#include "ui/ImportPipeline.h"
 #include "ui/ImportPreviewDialog.h"
 #include "ui/MainWindow.h"
 #include "ui/MapView.h"
@@ -20,8 +21,10 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QContextMenuEvent>
 #include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -449,4 +452,50 @@ TEST_F(ImportReplace, BatchImportAsksAboutTakenNamesOnceWhenToldToDoTheSame) {
     ASSERT_EQ(added.size(), 1) << added.join(QLatin1Char(' ')).toStdString();
     EXPECT_EQ(originalFile(added.front()), QFileInfo(files[2]).absoluteFilePath());
     EXPECT_EQ(widthStuds(added.front()), 4);
+}
+
+// Re-import keeps the part's number and place in the parts, whatever was
+// typed: those two are shown, not asked.
+TEST_F(ImportReplace, ReimportShowsTheNameAndCategoryAsTheyStay) {
+    ui::PreparedPart part;
+    part.source = oneStraight(home_.path());
+    part.sprite = QImage(32, 16, QImage::Format_ARGB32);
+    part.sprite.fill(Qt::gray);
+    part.widthStuds = 4;
+    part.heightStuds = 2;
+    ui::ImportPreviewDialog first(part, { QStringLiteral("imports") }, QStringLiteral("imports"));
+    auto* name = first.findChild<QLineEdit*>(QStringLiteral("partName"));
+    ASSERT_NE(name, nullptr);
+    EXPECT_TRUE(name->isEnabled());
+    first.presetForReimport(QStringLiteral("Station"), QStringLiteral("imports"));
+    EXPECT_FALSE(name->isEnabled());
+    EXPECT_EQ(first.partName(), QStringLiteral("Station"));
+    EXPECT_EQ(first.category(), QStringLiteral("imports"));
+}
+
+// Batch Import with the category cleared: OK used to close and import nothing.
+TEST_F(ImportReplace, BatchImportWaitsForACategory) {
+    const QString model = oneStraight(home_.path());
+    window_->askModelFiles = [&](const QString&) { return QStringList{ model }; };
+    QAction* batchAct = nullptr;
+    for (QAction* a : window_->findChildren<QAction*>())
+        if (a->text() == QStringLiteral("&Batch Import…")) batchAct = a;
+    ASSERT_NE(batchAct, nullptr);
+    bool seen = false;
+    QTimer::singleShot(0, [&] {
+        auto* options = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        ASSERT_NE(options, nullptr);
+        ASSERT_EQ(options->objectName(), QStringLiteral("batchImportOptions"));
+        seen = true;
+        auto* category = options->findChild<QComboBox*>();
+        auto* ok = options->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+        EXPECT_TRUE(ok->isEnabled());
+        category->setEditText(QStringLiteral("  "));
+        EXPECT_FALSE(ok->isEnabled());
+        category->setEditText(QStringLiteral("Trains"));
+        EXPECT_TRUE(ok->isEnabled());
+        options->reject();
+    });
+    batchAct->trigger();
+    EXPECT_TRUE(seen);
 }

@@ -1,4 +1,5 @@
 #include "SettingsDialog.h"
+#include "FlowLayout.h"
 #include "NotificationSettingsPanel.h"
 #include "SettingsSections.h"
 
@@ -27,6 +28,7 @@
 #include <QPainterPath>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QTimer>
 #include <QToolButton>
@@ -150,7 +152,8 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
     : QDialog(parent), store_(store) {
     setObjectName(QStringLiteral("SettingsDialog"));
     setWindowTitle(tr("Settings"));
-    resize(940, 780);
+    // (No bigger than a small laptop's screen, or Close is out of reach.)
+    resize(QSize(940, 780).boundedTo(screen()->availableSize() * 0.95));
 
     auto* outer = new QVBoxLayout(this);
     outer->setContentsMargins(0, 0, 0, 0);
@@ -241,7 +244,8 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
     // Color and bigger text.
     {
         auto* v = card(tr("Color"), QStringLiteral("settings.color"));
-        // Two rows of five, so ten colors fit the dialog.
+        // Four across, so they fit the dialog with longer names too.
+        constexpr int kAcross = 4;
         auto* row = new QGridLayout;
         row->setHorizontalSpacing(2 * kSpacing);
         row->setVerticalSpacing(kSpacing);
@@ -259,7 +263,7 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
             b->setAccessibleName(b->text());
             b->setCursor(Qt::PointingHandCursor);
             group->addButton(b);
-            row->addWidget(b, index / 5, index % 5);
+            row->addWidget(b, index / kAcross, index % kAcross);
             ++index;
             connect(b, &QToolButton::toggled, this, [this, id = a.id](bool on) {
                 if (!on || loading_) return;
@@ -278,8 +282,8 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
         legoTile->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
         legoTile->setIconSize(QSize(52, 52));
         legoTile->setCursor(Qt::PointingHandCursor);
-        row->addWidget(legoTile, index / 5, index % 5);
-        row->setColumnStretch(5, 1);
+        row->addWidget(legoTile, index / kAcross, index % kAcross);
+        row->setColumnStretch(kAcross, 1);
         v->addLayout(row);
 
         legoPicker_ = new QFrame(this);
@@ -374,7 +378,7 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
               tr("Just the highlights: buttons, the selected item and focus rings. The original look.") },
         };
         for (const auto& [id, label] : styles) {
-            auto* b = new QRadioButton(label, this);
+            auto* b = new QRadioButton(settings::onLines(label, fontMetrics()), this);
             b->setObjectName(QStringLiteral("colorStyle_") + id);
             styleGroup->addButton(b);
             v->addWidget(b);
@@ -413,7 +417,7 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
             { QStringLiteral("studs"), tr("Studs: LEGO studs, 8 mm each") },
         };
         for (const auto& [id, label] : choices) {
-            auto* b = new QRadioButton(label, this);
+            auto* b = new QRadioButton(settings::onLines(label, fontMetrics()), this);
             b->setObjectName(QStringLiteral("unit_") + id);
             group->addButton(b);
             v->addWidget(b);
@@ -444,7 +448,7 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
             { QStringLiteral("strong"), tr("Strong: reaches further, for quick rough placing.") },
         };
         for (const auto& [id, label] : choices) {
-            auto* b = new QRadioButton(label, this);
+            auto* b = new QRadioButton(settings::onLines(label, fontMetrics()), this);
             b->setObjectName(QStringLiteral("snap_") + id);
             group->addButton(b);
             v->addWidget(b);
@@ -500,7 +504,7 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
         toursRow->addWidget(showToursAgain_);
         v->addLayout(toursRow);
         if (startTour) {
-            auto* take = new QHBoxLayout;
+            auto* take = new FlowLayout(6);
             auto* takeLabel = new QLabel(tr("Take a tour:"), this);
             takeLabel->setObjectName(QStringLiteral("Muted"));
             take->addWidget(takeLabel);
@@ -514,7 +518,6 @@ SettingsDialog::SettingsDialog(PrefsStore& store, const QString& syncedHost,
                 });
                 take->addWidget(b);
             }
-            take->addStretch(1);
             v->addLayout(take);
         }
     }

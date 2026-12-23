@@ -174,6 +174,7 @@ add_library(bld_ui STATIC
     RecoverDialog.h
     NoticeArea.h
     LoadingCard.h
+    FlowLayout.h
     LibraryPathsDialog.cpp
     LibraryPathsDialog.h
     BackgroundTask.h

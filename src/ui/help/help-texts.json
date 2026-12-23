@@ -299,7 +299,7 @@
     "ops.session": {
       "title": "Sessions",
       "short": "A session is one evening of operating: people get roles, jobs go out, and each person moves the cars their role allows.",
-      "more": "Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move."
+      "more": "Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need."
     },
     "ops.crew": {
       "title": "Crew",

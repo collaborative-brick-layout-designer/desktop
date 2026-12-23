@@ -17,6 +17,7 @@
 #include <QGraphicsSimpleTextItem>
 #include <QJsonObject>
 #include <QMouseEvent>
+#include <QPointer>
 #include <QScrollBar>
 #include <QSet>
 #include <QTimer>
@@ -80,6 +81,14 @@ LiveLayout::LiveLayout(MapView& view, QObject* parent) : QObject(parent), view_(
     connect(&view_, &MapView::selectionChanged, this, &LiveLayout::schedulePresence);
     connect(&view_, &MapView::editingModuleChanged, this, &LiveLayout::schedulePresence);
     connect(&session_, &sync::SyncSession::peersChanged, this, &LiveLayout::drawPeers);
+    // A window open to change something on the map: others' changes wait for
+    // it (and for what it did to be sent), as they do for a drag.
+    // (Either may go first, so the view isn't told when this does.)
+    view_.holdUpdates = [self = QPointer<LiveLayout>(this)](bool on) {
+        if (!self) return;
+        if (on) self->hold(self->mouseHold_, true);
+        else QTimer::singleShot(0, self, [self] { self->hold(self->mouseHold_, self->view_.holdingUpdates()); });
+    };
     // Others' selections of parts being dragged here follow the drag.
     connect(&view_, &MapView::liveDragMoved, this, &LiveLayout::drawPeers);
 }
@@ -90,6 +99,12 @@ void LiveLayout::setUser(const QString& userId, const QString& displayName, cons
     layoutId_ = layoutId;
     session_.setOpsUser(userId);
     schedulePresence();
+}
+
+void LiveLayout::hold(bool mouse, bool window) {
+    mouseHold_ = mouse;
+    windowHold_ = window;
+    if (active_) session_.holdRemoteChanges(mouse || window);
 }
 
 void LiveLayout::schedulePresence() {
@@ -161,6 +176,7 @@ void LiveLayout::drawPeers() {
     const double px = detail::studToPx();
     const auto add = [this](QGraphicsItem* it) {
         it->setZValue(1e9);
+        it->setData(detail::kPeerItemKey, true);
         it->setAcceptedMouseButtons(Qt::NoButton);
         view_.scene()->addItem(it);
         peerItems_ << it;
@@ -227,6 +243,7 @@ void LiveLayout::close() {
     signedOut_ = false;
     drawPeers(); // clears them
     view_.viewport()->removeEventFilter(this);
+    mouseHold_ = false;
     session_.holdRemoteChanges(false);
     session_.close();
     emit statusTextChanged(statusText());
@@ -349,6 +366,8 @@ void LiveLayout::reload() {
 
 void LiveLayout::onLocalStep() {
     if (!active_ || reloading_ || clearing_) return;
+    // Not in yet: the map is still the layout from before, and so is its undo.
+    if (!shown()) return;
     auto* stack = view_.undoStack();
     if (stack->count() == 0) return;
     if (session_.readOnly() && !session_.opsCrew()) {
@@ -397,7 +416,7 @@ bool LiveLayout::eventFilter(QObject* watched, QEvent* event) {
     if (afterMenu_ && event->type() != QEvent::ContextMenu && !QApplication::activePopupWidget()) {
         afterMenu_ = false;
         if (event->type() != QEvent::MouseButtonPress && event->type() != QEvent::MouseButtonDblClick)
-            QTimer::singleShot(0, this, [this] { session_.holdRemoteChanges(false); });
+            QTimer::singleShot(0, this, [this] { hold(false, windowHold_); });
     }
     switch (event->type()) {
     case QEvent::ContextMenu:
@@ -406,12 +425,12 @@ bool LiveLayout::eventFilter(QObject* watched, QEvent* event) {
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonDblClick:
         if (viewOnly && leftButton()) return true;
-        session_.holdRemoteChanges(true);
+        hold(true, windowHold_);
         break;
     case QEvent::MouseButtonRelease:
         if (viewOnly && leftButton()) return true;
         // After MapView has finished the drag (and pushed its command).
-        QTimer::singleShot(0, this, [this] { session_.holdRemoteChanges(false); });
+        QTimer::singleShot(0, this, [this] { hold(false, windowHold_); });
         break;
     case QEvent::Drop:
     case QEvent::DragEnter:

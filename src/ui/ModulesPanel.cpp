@@ -1,4 +1,5 @@
 #include "ModulesPanel.h"
+#include "FlowLayout.h"
 #include "ModuleSetupText.h"
 #include "PlacesText.h"
 #include "help/HelpButton.h"
@@ -43,8 +44,7 @@ ModulesPanel::ModulesPanel(QWidget* parent)
     col->setContentsMargins(2, 2, 2, 2);
     col->setSpacing(2);
 
-    auto* row = new QHBoxLayout();
-    row->setSpacing(2);
+    auto* row = new FlowLayout(2);
     auto* createBtn = new QPushButton(tr("Make a module"), host);
     createBtn->setObjectName(QStringLiteral("modulesMake"));
     createBtn->setToolTip(tr("Make the picked parts one module in this layout"));
@@ -62,7 +62,6 @@ ModulesPanel::ModulesPanel(QWidget* parent)
     row->addWidget(importBtn);
     row->addWidget(saveLibBtn);
     row->addWidget(deleteBtn);
-    row->addStretch();
     more_ = new QToolButton(host);
     more_->setText(QStringLiteral("⋯"));
     more_->setToolTip(tr("More for the selected module"));

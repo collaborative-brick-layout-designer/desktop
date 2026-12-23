@@ -594,7 +594,13 @@ void MainWindow::onBatchImport() {
     connect(bb, &QDialogButtonBox::accepted, &opts, &QDialog::accept);
     connect(bb, &QDialogButtonBox::rejected, &opts, &QDialog::reject);
     form->addRow(bb);
-    if (opts.exec() != QDialog::Accepted || category->currentText().trimmed().isEmpty()) return;
+    // No category, nowhere to put them: OK waits for one (it used to close and import nothing).
+    const auto updateOk = [bb, category] {
+        bb->button(QDialogButtonBox::Ok)->setEnabled(!category->currentText().trimmed().isEmpty());
+    };
+    connect(category, &QComboBox::currentTextChanged, bb, updateOk);
+    updateOk();
+    if (opts.exec() != QDialog::Accepted) return;
     const QString cat = category->currentText().trimmed();
     QSettings().setValue(kLastCategoryKey, cat);
     const QString dir = categoryDir(root, cat);

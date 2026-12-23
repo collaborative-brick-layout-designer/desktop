@@ -4,6 +4,8 @@
 
 #include "../core/Map.h"
 
+#include <QAbstractItemDelegate>
+#include <QApplication>
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -11,14 +13,16 @@
 #include <QPushButton>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <utility>
 
 namespace bld::ui {
 
-BudgetDialog::BudgetDialog(core::Map& map, BudgetSession& budget, QWidget* parent)
-    : QDialog(parent), map_(map), budget_(budget) {
+BudgetDialog::BudgetDialog(std::function<const core::Map*()> map, BudgetSession& budget, QWidget* parent)
+    : QDialog(parent), map_(std::move(map)), budget_(budget) {
     setWindowTitle(tr("Budget"));
     resize(620, 500);
 
@@ -58,7 +62,10 @@ BudgetDialog::BudgetDialog(core::Map& map, BudgetSession& budget, QWidget* paren
         const QString txt = valItem->text().trimmed();
         bool ok = txt.isEmpty();
         const int v = ok ? -1 : txt.toInt(&ok);
-        if (!ok || v < -1) return;
+        if (!ok || v < -1) {
+            rebuildTable();  // not a number: the limit there was shows again
+            return;
+        }
         editing_ = true;
         budget_.setLimit(keyItem->text(), v);
         editing_ = false;
@@ -67,15 +74,26 @@ BudgetDialog::BudgetDialog(core::Map& map, BudgetSession& budget, QWidget* paren
     // Close with the budget (e.g. Budget > Close); follow other changes.
     connect(&budget_, &BudgetSession::changed, this, [this]{
         if (!budget_.exists()) { close(); return; }
-        if (!editing_) rebuildTable();
+        if (!editing_) refresh();
+    });
+    connect(table_->itemDelegate(), &QAbstractItemDelegate::closeEditor, this, [this] {
+        if (stale_) QTimer::singleShot(0, this, &BudgetDialog::refresh);
     });
     rebuildTable();
 }
 
+void BudgetDialog::refresh() {
+    const QWidget* typing = QApplication::focusWidget();
+    stale_ = typing && typing != table_ && table_->viewport()->isAncestorOf(typing);
+    if (!stale_) rebuildTable();
+}
+
 void BudgetDialog::rebuildTable() {
     const auto* budget = budget_.budget();
-    if (!budget) return;
-    const auto usage = edit::countPartUsage(map_);
+    const core::Map* map = map_ ? map_() : nullptr;
+    if (!budget || !map) return;
+    stale_ = false;
+    const auto usage = edit::countPartUsage(*map);
 
     // Budgeted parts in file order, then the other parts the map uses.
     QStringList parts;
@@ -107,7 +125,10 @@ void BudgetDialog::rebuildTable() {
         const bool over = limit >= 0 && used > limit;
         if (over) {
             ++overBudget;
-            for (auto* it : { nameItem, usedItem, limitItem }) it->setBackground(QColor(255, 210, 210));
+            for (auto* it : { nameItem, usedItem, limitItem }) {
+                it->setBackground(QColor(255, 210, 210));
+                it->setForeground(QColor(0x1E, 0x21, 0x24));  // (the dark theme's own words are light)
+            }
         }
         table_->setItem(i, 0, nameItem);
         table_->setItem(i, 1, usedItem);

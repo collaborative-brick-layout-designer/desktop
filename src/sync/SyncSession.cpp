@@ -412,6 +412,27 @@ void SyncSession::sendOps(const core::Map& before, const core::Map& map, bool st
     followSession();
 }
 
+SyncSession::SessionDelete SyncSession::deletePastSession(const QString& id) {
+    if (!loaded_ || readOnly_) return SessionDelete::NotNow;
+    if (offline_ || client_.status() != SyncClient::Status::Synced) return SessionDelete::NotConnected;
+    const auto map = currentMap();
+    if (!map) return SessionDelete::NotNow;
+    const auto sessions = sessionsById(*map);
+    const auto is = [](const QJsonObject& s, const char* status) {
+        return s.value(QLatin1String("status")).toString() == QLatin1String(status);
+    };
+    if (std::any_of(sessions.begin(), sessions.end(), [&](const QJsonObject& s) { return is(s, "running") || is(s, "paused"); })
+        || (sessions.contains(id) && !is(sessions.value(id), "ended")))
+        return SessionDelete::NotNow;
+    const QByteArray update = doc_.deleteSession(id);
+    if (!update.isEmpty()) {
+        client_.sendLocal(update);
+        saveDocTimer_->start();
+        emit mapChanged();
+    }
+    return SessionDelete::Done;
+}
+
 void SyncSession::forgetSteps() {
     opsUndo_.clear();
     opsRedo_.clear();

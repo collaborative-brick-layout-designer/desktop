@@ -1,4 +1,5 @@
 #include "TrainsPanel.h"
+#include "FlowLayout.h"
 
 #include "FitChecksList.h"
 #include "PanelFocus.h"
@@ -117,7 +118,7 @@ TrainsPanel::TrainsPanel(parts::PartsLibrary& parts, QWidget* parent) : QDockWid
 
     auto* stockPage = new QWidget(tabs_);
     auto* sv = new QVBoxLayout(stockPage);
-    auto* stop = new QHBoxLayout;
+    auto* stop = new FlowLayout;
     newStock_ = new QPushButton(tr("New car"), stockPage);
     newStock_->setObjectName(QStringLiteral("stockNew"));
     connect(newStock_, &QPushButton::clicked, this, &TrainsPanel::newStock);
@@ -131,7 +132,6 @@ TrainsPanel::TrainsPanel(parts::PartsLibrary& parts, QWidget* parent) : QDockWid
     importModel_->setToolTip(tr("Make an engine or car of a model you built in LDraw, Studio or LDD"));
     connect(importModel_, &QPushButton::clicked, this, &TrainsPanel::importModelRequested);
     stop->addWidget(help::withHelp(importModel_, QStringLiteral("trains.importModel"), stockPage));
-    stop->addStretch(1);
     sv->addLayout(stop);
     stockEmpty_ = new QLabel(stockPage);
     stockEmpty_->setObjectName(QStringLiteral("stockEmpty"));

@@ -911,10 +911,6 @@
         <translation>Ett pass är en kväll med trafik: folk får roller, uppdrag går ut och var och en flyttar de vagnar som rollen tillåter.</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>Sätt ihop besättningen och tryck sedan på Starta passet: spåret är låst medan det pågår, och Paus låser upp det. När du avslutar det låter du vagnarna stå kvar till nästa gång, eller ställer tillbaka varje vagn där passet började. Tidigare pass sparar en logg över varje förflyttning.</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>Besättning</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>Som en fjäderväxel lägger sig växeln om för tåget och körningen noterar det. Den läggs om bara på din skärm, för den här körningen; Börja om lägger tillbaka den som layouten har den.</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>Sätt ihop besättningen och tryck sedan på Starta passet: spåret är låst medan det pågår, och Paus låser upp det. När du avslutar det låter du vagnarna stå kvar till nästa gång, eller ställer tillbaka varje vagn där passet började. Tidigare pass sparar en logg över varje förflyttning; ta bort dem du inte längre behöver.</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7520,6 +7520,14 @@
         <translation>Nästa pass</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>Passet och dess logg (%1) försvinner för alla på den här layouten.</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>Vagnarna, uppdragen och fraktsedlarna är kvar där de är.</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>Ett pass är en kväll med trafik: folk får roller (tågklarerare, bangårdsförman, besättningar), uppdrag skickas ut och var och en flyttar de vagnar rollen tillåter. Medan det pågår är spåret låst.</translation>
     </message>
@@ -7694,6 +7702,10 @@
     <message>
         <source>Show its log</source>
         <translation>Visa loggen</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>Ta bort %1</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -10272,10 +10284,6 @@ Spara ändå?</translation>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>Kunde inte öppna PDF-filen för skrivning.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>Exporterade PDF till %1</translation>
     </message>
@@ -11620,6 +11628,18 @@ Behåll den som %2 om du fortfarande öppnar den i ett annat program; Arkiv › 
     <message>
         <source>The session’s fast clock, set in Live Ops › Session before the session starts.</source>
         <translation>Passets snabbklocka, inställd i Live Ops › Pass innan passet börjar.</translation>
+    </message>
+    <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>Ett pass pågår eller är pausat. Avsluta det först och ta sedan bort det tidigare.</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>Inte ansluten: försök igen när du är online igen. Passet finns kvar.</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>Tog bort ”%1”</translation>
     </message>
     <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
@@ -13839,8 +13859,12 @@ Behåll den som %2 om du fortfarande öppnar den i ett annat program; Arkiv › 
         <translation>Ett pass pågår redan.</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>Passloggen är full; ta först bort ett tidigare pass.</translation>
+        <source>The session log is full. End this session first. Then delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Passloggen är full. Avsluta det här passet först. Ta sedan bort ett tidigare pass, under Tidigare pass, för att starta nästa.</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to start the next one.</source>
+        <translation>Passloggen är full. Ta bort ett tidigare pass, under Tidigare pass, för att starta nästa.</translation>
     </message>
     <message>
         <source>Host</source>

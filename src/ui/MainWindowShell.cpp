@@ -7,6 +7,7 @@
 
 #include "DesktopNotifier.h"
 #include "MainWindow.h"
+#include "BudgetSession.h"
 #include "LiveOpsPanel.h"
 #include "PlacesPanel.h"
 #include "RoutesPanel.h"
@@ -701,6 +702,9 @@ void MainWindow::applySetting(settings::Change c) {
     }
     case settings::Change::PartsList:
         partsBrowser_->rebuild();
+        break;
+    case settings::Change::Budget:
+        budget_->settingsChanged();
         break;
     case settings::Change::Notifications:
         if (desktopNotifier_) desktopNotifier_->settingsChanged();

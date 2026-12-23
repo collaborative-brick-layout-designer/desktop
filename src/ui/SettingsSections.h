@@ -11,6 +11,7 @@
 
 #include <functional>
 
+class QFontMetrics;
 class QWidget;
 class QVBoxLayout;
 
@@ -26,9 +27,15 @@ enum class Change {
     MapLook,       // connection points, module frames and names, venue labels: redraw
     ModuleFolder,  // modules/libraryPath
     PartsList,     // what the Parts panel lists
+    Budget,        // budget/defaultInfinite: the counts in the Parts and Used Parts panels
     Notifications, // notifications/systemShow and systemBackgroundOnly
 };
 using Changed = std::function<void(Change)>;
+
+// A choice's words over as many lines as the window's cards have room for:
+// a radio button or a tick box doesn't break its line by itself, and one long
+// one made every card wider than the window.
+QString onLines(const QString& text, const QFontMetrics& fm);
 
 // Each fills `into` (a Settings card) with its controls.
 void addEditing(QVBoxLayout* into, QWidget* parent, const Changed& changed);

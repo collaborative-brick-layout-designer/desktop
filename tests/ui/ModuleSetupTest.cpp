@@ -310,3 +310,25 @@ TEST(ModulesPanelList, SpeaksTheLanguageAndKeepsThePick) {
     EXPECT_EQ(list->currentRow(), -1);
     QCoreApplication::removeTranslator(&german);
 }
+
+// Typing "120" is one change (one undo step, one save), not three; and what
+// is being typed stays when the layout changes meanwhile.
+TEST(ModuleSetupDialog, ANumberTypedIsOneChange) {
+    Harness h;
+    h.setup.power = core::ModulePower{ true, 1, {}, {} };
+    h.dlg.refresh();
+    h.dlg.show();
+    ASSERT_TRUE(QTest::qWaitForWindowExposed(&h.dlg));
+    auto* watts = h.dlg.wattsBox();
+    watts->setFocus();
+    watts->selectAll();
+    QTest::keyClicks(watts, QStringLiteral("120"));
+    EXPECT_EQ(h.applied, 0);
+    h.dlg.refresh();
+    EXPECT_EQ(watts->cleanText(), QStringLiteral("120"));
+    // Done counts it, wherever the focus is (a Mac's buttons take none).
+    for (auto* b : h.dlg.findChildren<QPushButton*>())
+        if (b->text() == QStringLiteral("Done")) b->click();
+    EXPECT_EQ(h.applied, 1);
+    EXPECT_EQ(h.setup.power->watts, 120);
+}

@@ -22,6 +22,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScreen>
 #include <QSlider>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -121,7 +122,7 @@ VenueDesignerDialog::VenueDesignerDialog(core::Venue initial, const QString& sub
     });
     setWindowTitle(tr("Venue Designer"));
     setWindowFlag(Qt::WindowMaximizeButtonHint);
-    resize(1400, 880);
+    resize(QSize(1400, 880).boundedTo(screen()->availableSize() * 0.95));
 
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);

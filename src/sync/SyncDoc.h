@@ -73,6 +73,10 @@ public:
     // layout the step started from, as currentMap() reads it. What a session
     // that runs allows (the server's ws/opsGuard.ts): never an undo step.
     QByteArray writeOps(const core::Map& before, const core::Map& after);
+    // Delete a session that has ended, with its log and what is left in the
+    // log of sessions that are gone already, in one update; never an undo
+    // step. Empty: nothing was there to delete.
+    QByteArray deleteSession(const QString& id);
     // The client id this desktop writes with (presence goes out under it too,
     // so the server knows a viewer crew's edits are theirs).
     quint32 clientId() const;
