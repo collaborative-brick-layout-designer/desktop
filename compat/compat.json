@@ -23,7 +23,7 @@
     "minimum": "2.1.11",
     "asset": "bld-import-server-linux-x86_64.tar.gz",
     "releaseUrl": "https://github.com/collaborative-brick-layout-designer/desktop/releases/download/v{version}/bld-import-server-linux-x86_64.tar.gz",
-    "pinned": { "version": "2.1.22", "sha256": "15256dd22b40f504e7c8612d12e815c917a5c060e1da36dd0a5040429b334c15" }
+    "pinned": { "version": "2.1.23", "sha256": "dcdfcf58e64ac617b0e3e0870090fbdbf839422fa99681196cbbb54a62837b64" }
   },
   "sidecar": { "schemaVersion": 1 },
   "layoutFile": { "version": 1 },
