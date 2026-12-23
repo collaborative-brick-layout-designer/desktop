@@ -8,6 +8,10 @@
   CI job runs it on every pull request. To run it before you push, use
   `scripts/lint.sh`: it makes and builds the clang build folder (`build-lint/`) first.
 
+- `check-macos-archs.sh <app>` — fails when a binary in the macOS app isn't
+  universal (arm64 and x86_64). The macOS job runs on an Intel machine, so
+  its tests can't notice a missing arm64 half.
+
 - `check-warnings.sh <log>...` — fails when a configure or build log has a
   compiler, linker or CMake warning in it. The *Build* jobs run it after
   building with `-DBLD_WARNINGS_AS_ERRORS=ON` (the default in a git
