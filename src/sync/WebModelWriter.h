@@ -5,6 +5,7 @@
 // data with bricks, groups, text cells, areas and rulers).
 
 #include <QHash>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QRectF>
 #include <QString>
@@ -62,7 +63,8 @@ QJsonObject docJsonFromMap(const core::Map& map, PartJsonMemo* memo = nullptr);
 // The shared document's sidecar cache (meta.cache: anchored labels, saved views,
 // modules, venue) after the desktop's sidecar is written into `current`.
 // Last write wins per part; parts the desktop doesn't handle (the web's
-// background image) are kept, and an empty list stays absent.
-QJsonObject mergeSidecarCache(const QJsonObject& current, const core::Sidecar& sidecar);
+// background image) are kept, and an empty list stays absent. `modulesNow`: the
+// document's modules as they are, so one that isn't changed stays word for word.
+QJsonObject mergeSidecarCache(const QJsonObject& current, const core::Sidecar& sidecar, const QJsonArray& modulesNow = {});
 
 }  // namespace bld::sync

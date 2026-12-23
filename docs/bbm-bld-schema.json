@@ -199,7 +199,7 @@
         },
         "sourceFile": {
           "type": "string",
-          "description": "Path of the .bbm this module was imported from, when applicable. Relative or absolute is caller-dependent."
+          "description": "Name of the .bbm this module was imported from or saved to, when applicable. Files from older versions have its path."
         },
         "importedAt": {
           "type": "string",

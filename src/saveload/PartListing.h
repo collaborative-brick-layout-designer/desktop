@@ -15,6 +15,9 @@ QString withNotListed(const QString& xml, bool notListed);
 // `xml` without its <ImportSource>...</ImportSource> blocks (the model's path
 // on this computer, which stays here), and the white space in front of each.
 QString withoutImportSource(const QString& xml);
+// `xml` with the model's name for its path in <SourcePath>: a part file that
+// goes along with a layout.
+QByteArray withOriginalName(const QByteArray& xml);
 
 // The same, to the file at `filePath`. False with a message in `error` when
 // it can't be read or written.

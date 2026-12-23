@@ -14,6 +14,7 @@
 #include "MapView.h"
 #include "MapViewInternal.h"
 
+#include "../core/OriginalFiles.h"
 #include "../core/Map.h"
 #include "../core/LayerBrick.h"
 #include "../parts/PartsLibrary.h"
@@ -418,7 +419,9 @@ void MainWindow::onPublishToServer() {
     const auto published = dialog.result();
     if (!published) return;
     // The published layout is now the live one; the local file stays as it was.
+    const QString picture = m->sidecar.backgroundImagePath;
     openLiveFromHere(*published);
+    if (live_->active()) core::originals::remember(core::originals::pictureKey(live_->pictureScope(), picture), picture);
     statusBar()->showMessage(tr("Saved “%1” on %2").arg(published->title, liveServerName()),
                              5000);
     // Parts of yours the server lacks would show as missing there: offer them.

@@ -8,6 +8,7 @@ add_executable(bld_ui_tests
     ImportPipelineTest.cpp
     ImportReplaceTest.cpp
     BackgroundPictureTest.cpp
+    OriginalFilesTest.cpp
     ImportServerTest.cpp
     AddPartsFromZipTest.cpp
     LDrawMapTest.cpp

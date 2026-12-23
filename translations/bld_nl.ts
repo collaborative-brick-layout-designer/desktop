@@ -4333,8 +4333,8 @@
         <translation>%1 kon niet worden geschreven.</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>De achtergrondafbeelding %1 kon niet worden gelezen, dus het bestand bewaart alleen het pad ernaar.</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>De achtergrondafbeelding %1 kon niet worden gelezen, dus het bestand bewaart alleen de naam ervan.</translation>
     </message>
 </context>
 <context>
@@ -8107,6 +8107,14 @@ De mijne als nieuwe versie opslaan: de kopie van deze layout wordt de module; di
         <translation>De onderdelen van deze module vervangen door wat %1 nu bevat</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>Bestand uit de modulebibliotheek kiezen…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>Deze module hoort bij %1. Kies het bestand op deze computer om ervan bij te werken of het te overschrijven.</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>Bestand uit de modulebibliotheek opnieuw kiezen…</translation>
     </message>
@@ -9431,6 +9439,10 @@ Toch opslaan?</translation>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>De achtergrondafbeelding van deze layout staat op een andere computer (%1). Kies haar opnieuw om haar te tonen.</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>De achtergrondafbeelding van deze layout heet %1. Kies haar op deze computer om haar te tonen.</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

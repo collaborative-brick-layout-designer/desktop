@@ -11,6 +11,8 @@ add_library(bld_core STATIC
     Ids.h
     PathPlace.h
     PathPlace.cpp
+    OriginalFiles.h
+    OriginalFiles.cpp
     Geometry.h
     GridSnap.h
     Map.h

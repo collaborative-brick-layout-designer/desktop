@@ -263,7 +263,7 @@ PartPayload PartsUpload::payloadFor(const LocalPart& part, qint64 maxBytes) {
                                             std::max(1, qRound(image.height() * scale)), Qt::IgnoreAspectRatio,
                                             Qt::SmoothTransformation);
         out.sprite = encodePng(smaller);
-        out.xml = withPxPerStud(readAll(part.xmlPath), px);
+        out.xml = withPxPerStud(out.xml, px);
         out.pxPerStud = px;
     }
     return out;

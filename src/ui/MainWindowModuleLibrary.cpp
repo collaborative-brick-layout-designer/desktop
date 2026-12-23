@@ -317,7 +317,13 @@ ModuleLibraryInfo MainWindow::moduleLibraryInfo(const core::Module& m) const {
                      << save;
         return info;
     }
-    // Its file is on another computer: choosing it again links the two.
+    // Its file is on another computer, or only its name is known: choosing it links the two.
+    if (isBbmFile(m) && core::paths::isNameOnly(m.sourceFile)) {
+        info.note = tr("from %1").arg(m.sourceFile);
+        info.entries << ModuleLibraryEntry{ QStringLiteral("choose-file"), tr("Choose Its Module library File…"), true,
+                                            tr("This module goes with %1. Choose it on this computer to update from it or write over it.")
+                                                .arg(m.sourceFile) };
+    }
     if (const auto there = core::paths::elsewhere(m.sourceFile); there && isBbmFile(m) && !core::paths::mayOpen(m.sourceFile)) {
         info.note = tr("from %1").arg(core::paths::fileNameOf(m.sourceFile));
         info.entries << ModuleLibraryEntry{ QStringLiteral("choose-file"), tr("Choose Its Module library File Again…"), true,

@@ -59,10 +59,12 @@ void MapView::drawBackground(QPainter* painter, const QRectF& rect) {
         cachedBackgroundPath_ = map_->sidecar.backgroundImagePath;
         cachedBackgroundImage_ = QPixmap::fromImage(views::backgroundPicture(cachedBackgroundPath_));
         const auto there = core::paths::elsewhere(cachedBackgroundPath_);
-        const bool elsewhere = there && !core::paths::mayOpen(cachedBackgroundPath_);
+        const bool named = !cachedBackgroundPath_.isEmpty() && core::paths::isNameOnly(cachedBackgroundPath_);
+        const bool elsewhere = named || (there && !core::paths::mayOpen(cachedBackgroundPath_));
         // After this paint: it opens a notice.
         if (elsewhere || backgroundElsewhere_)
-            QMetaObject::invokeMethod(this, [this, name = elsewhere ? there->name : QString()] { emit backgroundIsElsewhere(name); },
+            QMetaObject::invokeMethod(this, [this, computer = elsewhere && !named ? there->name : QString(),
+                                             file = named ? cachedBackgroundPath_ : QString()] { emit backgroundIsElsewhere(computer, file); },
                                       Qt::QueuedConnection);
         backgroundElsewhere_ = elsewhere;
     }

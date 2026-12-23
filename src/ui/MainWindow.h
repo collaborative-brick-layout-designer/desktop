@@ -39,7 +39,7 @@ class QPrinter;
 class QComboBox;
 class QJsonObject;
 
-namespace bld::core { struct Venue; class Map; struct SavedView; struct Module; }
+namespace bld::core { struct Venue; class Map; struct Sidecar; struct SavedView; struct Module; }
 namespace bld::edit { struct OpsChange; }
 namespace bld::track { struct CutChange; }
 namespace bld::sync {
@@ -393,6 +393,13 @@ private:
     // Write a prepared import over the existing imported part `key`, in its
     // folder, as `name`; then the part is read again and every layout redraws.
     QString writeOverImportedPart(const PreparedPart& part, const QString& key, const QString& name, QString* error);
+
+    // The files a layout's modules and picture were made from
+    // (core/OriginalFiles.h): where they are, put into a layout just read
+    // from `file`, and remembered when one is written.
+    static void takeInOriginals(core::Sidecar& sidecar, const QByteArray& mapSha256, const QString& file);
+    static void rememberOriginals(const core::Map& map, bool picture);
+    void takeInPartOriginals();
 
     QString currentFilePath_;
     // The opened layout file's manifest (its unknown fields are written back)

@@ -4333,8 +4333,8 @@
         <translation>Kunne ikke skrive %1.</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>Bakgrunnsbildet %1 kunne ikke leses, så filen beholder bare stien til det.</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>Bakgrunnsbildet %1 kunne ikke leses, så filen beholder bare navnet på det.</translation>
     </message>
 </context>
 <context>
@@ -8115,6 +8115,14 @@ Lagre min som ny versjon: denne layoutens kopi blir modulen; deres blir liggende
         <translation>Erstatt denne modulens deler med det %1 inneholder nå</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>Velg filen i modulbiblioteket…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>Denne modulen hører til %1. Velg filen på denne datamaskinen for å oppdatere fra den eller skrive over den.</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>Velg filen i modulbiblioteket på nytt…</translation>
     </message>
@@ -9859,6 +9867,10 @@ Lagre likevel?</translation>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>Bakgrunnsbildet i denne layouten ligger på en annen datamaskin (%1). Velg det på nytt for å vise det.</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>Bakgrunnsbildet i denne layouten heter %1. Velg det på denne datamaskinen for å vise det.</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

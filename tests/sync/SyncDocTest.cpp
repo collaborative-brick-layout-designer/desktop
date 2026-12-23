@@ -23,6 +23,7 @@
 #include <QBuffer>
 #include <QFile>
 #include <QJsonArray>
+#include <QJsonDocument>
 
 #include <QDir>
 #include <QSaveFile>
@@ -818,4 +819,59 @@ TEST(SyncDocSidecar, RollingStockAndTrainsTravelAsTheWebsMaps) {
     ASSERT_FALSE(doc.writeMap(*mine).isEmpty());
     EXPECT_TRUE(mapOf(doc)->sidecar.trains.empty());
     EXPECT_EQ(mapOf(doc)->sidecar.rollingStock.size(), 1u);
+}
+
+// The shared document names the .bbm a module was made from; where that file
+// is stays with the computer it is on (core/OriginalFiles.h).
+TEST(SyncDocSidecar, AModulesFileGoesInByItsName) {
+    sync::SyncDoc doc;
+    ASSERT_TRUE(doc.applyUpdate(serverDoc()));
+    auto map = mapOf(doc);
+    core::Module yard;
+    yard.id = QStringLiteral("yard");
+    yard.name = QStringLiteral("Yard");
+    yard.memberIds = { static_cast<const core::LayerBrick&>(*map->layers().front()).bricks.front().guid };
+    yard.sourceFile = QStringLiteral("/home/kim/Quillfolder/yard.bbm");
+    map->sidecar.modules = { yard };
+    map->sidecar.backgroundImagePath = QStringLiteral("D:\\Quillfolder\\hall.png");
+    const QByteArray first = doc.writeMap(*map);
+    ASSERT_FALSE(first.isEmpty());
+    map->sidecar.modules.front().name = QStringLiteral("Harbour yard");
+    const QByteArray second = doc.writeMap(*map);
+    for (const QByteArray& bytes : { first, second, doc.encodeState(), QJsonDocument(doc.toJson()).toJson() }) {
+        EXPECT_FALSE(bytes.contains("Quillfolder"));
+        EXPECT_FALSE(bytes.contains("kim"));
+    }
+    ASSERT_EQ(mapOf(doc)->sidecar.modules.size(), 1u);
+    EXPECT_EQ(mapOf(doc)->sidecar.modules.front().sourceFile, QStringLiteral("yard.bbm"));
+}
+
+// A record from before that is left word for word until its module changes.
+TEST(SyncDocSidecar, AnOlderModuleRecordChangesWithItsModuleOnly) {
+    const auto record = [](const char* id, const char* file) {
+        core::Sidecar one;
+        core::Module m;
+        m.id = QString::fromLatin1(id);
+        m.name = QStringLiteral("Yard");
+        m.memberIds = { QStringLiteral("b1"), QStringLiteral("b2") };
+        m.sourceFile = QStringLiteral("x.bbm");
+        one.modules = { m };
+        QJsonObject o = saveload::sidecarToJson(one).value(QLatin1String("modules")).toArray()[0].toObject();
+        o.insert(QStringLiteral("sourceFile"), QString::fromLatin1(file));
+        return o;
+    };
+    const QJsonArray there{ record("a", "/home/kim/Quillfolder/a.bbm"), record("b", "C:\\Quillfolder\\b.bbm") };
+    const QJsonObject cache{ { QStringLiteral("modules"), there } };
+    core::Sidecar mine;
+    saveload::sidecarFromJson(cache, mine);
+    EXPECT_EQ(mine.modules[0].sourceFile, QStringLiteral("a.bbm"));
+    const auto files = [&] {
+        QStringList out;
+        for (const auto& v : sync::mergeSidecarCache(cache, mine, there).value(QLatin1String("modules")).toArray())
+            out << v.toObject().value(QLatin1String("sourceFile")).toString();
+        return out;
+    };
+    EXPECT_EQ(files(), (QStringList{ QStringLiteral("/home/kim/Quillfolder/a.bbm"), QStringLiteral("C:\\Quillfolder\\b.bbm") }));
+    mine.modules[1].name = QStringLiteral("Harbour yard");
+    EXPECT_EQ(files(), (QStringList{ QStringLiteral("/home/kim/Quillfolder/a.bbm"), QStringLiteral("b.bbm") }));
 }

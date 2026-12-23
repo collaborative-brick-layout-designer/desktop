@@ -1,5 +1,7 @@
 #include "WebModelWriter.h"
 
+#include "../core/OriginalFiles.h"
+
 #include "saveload/SidecarIO.h"
 
 #include "core/LayerArea.h"
@@ -293,8 +295,46 @@ QJsonObject docJsonFromMap(const core::Map& map, PartJsonMemo* memo) {
     return { { QStringLiteral("meta"), meta }, { QStringLiteral("layers"), order }, { QStringLiteral("layerData"), data } };
 }
 
-QJsonObject mergeSidecarCache(const QJsonObject& current, const core::Sidecar& sidecar) {
-    const QJsonObject mine = saveload::sidecarToJson(sidecar);
+namespace {
+
+// `mine` with the document's own words for the file of each module that is
+// otherwise as it is there: an older version wrote more than the file's name,
+// and only a change to the module writes the module again.
+QJsonArray keepingFiles(const QJsonArray& mine, const QJsonArray& there) {
+    QHash<QString, QJsonObject> had;
+    for (const auto& v : there) {
+        const QJsonObject m = v.toObject();
+        if (core::originals::isPath(m.value(QLatin1String("sourceFile")).toString())) had.insert(m.value(QLatin1String("id")).toString(), m);
+    }
+    if (had.isEmpty()) return mine;
+    const auto members = [](const QJsonObject& m) {
+        QStringList ids;
+        for (const auto& v : m.value(QLatin1String("members")).toArray()) ids << v.toString();
+        ids.sort();
+        return ids;
+    };
+    QJsonArray out;
+    for (const auto& v : mine) {
+        QJsonObject m = v.toObject();
+        if (const auto was = had.constFind(m.value(QLatin1String("id")).toString()); was != had.cend()) {
+            const QJsonValue file = was->value(QLatin1String("sourceFile"));
+            QJsonObject same = m;
+            if (core::originals::nameOf(file.toString()) == m.value(QLatin1String("sourceFile")).toString()) {
+                same.insert(QStringLiteral("sourceFile"), file);
+                same.insert(QStringLiteral("members"), was->value(QLatin1String("members")));
+                if (same == *was && members(m) == members(*was)) m.insert(QStringLiteral("sourceFile"), file);
+            }
+        }
+        out.append(m);
+    }
+    return out;
+}
+
+}  // namespace
+
+QJsonObject mergeSidecarCache(const QJsonObject& current, const core::Sidecar& sidecar, const QJsonArray& modulesNow) {
+    QJsonObject mine = saveload::sidecarToJson(sidecar);
+    mine.insert(QStringLiteral("modules"), keepingFiles(mine.value(QLatin1String("modules")).toArray(), modulesNow));
     QJsonObject out = current;
     for (const char* key : { "anchoredLabels", "modules", "views", "sets" }) {
         const QString k = QString::fromLatin1(key);

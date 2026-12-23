@@ -119,7 +119,7 @@ anchor moves.
   "name": "Kelly's Corner",
   "members": ["brick-guid-1", "brick-guid-2", "text-guid-3", "..."],
   "transform": [1, 0, 0, 0, 1, 0, 0, 0, 1],
-  "sourceFile": "/home/aron/modules/R104-corner.bbm",
+  "sourceFile": "R104-corner.bbm",
   "importedAt": "2026-04-19T18:42:00"
 }
 ```
@@ -405,10 +405,11 @@ Never written to a `.bbm`. Added 2026-11 without a version bump.
 ## Background image
 
 ```json
-"backgroundImage": { "path": "/home/me/hall.png", "opacity": 0.5, "rect": [0, 0, 800, 600] }
+"backgroundImage": { "path": "hall.png", "opacity": 0.5, "rect": [0, 0, 800, 600] }
 ```
 
-- `path`: the image on this computer. In a `.bld-layout`'s `sidecar.json`,
+- `path`: the picture's file name. Where it is stays with the computer it was
+  chosen on (`AppData/original-files.json`); older files have its path. In a `.bld-layout`'s `sidecar.json`,
   `file` (the entry in the archive) replaces it
   ([layout-file.md](layout-file.md)).
 - `opacity`: 0 to 1.
@@ -454,9 +455,6 @@ a surrogate pair are left out.
 
 ## Open questions / future work
 
-- **Path normalization** for `Module.sourceFile` — currently stored as
-  whatever path the user provided. Cross-machine sharing would need a
-  relative-path convention or a workspace-relative root.
 - **Anchor re-link by proximity** on hash mismatch — the UI prompt
   exists in design but the actual nearest-brick fallback isn't wired up
   yet.

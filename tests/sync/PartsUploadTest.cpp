@@ -525,6 +525,22 @@ TEST(PartsUpload, TheLocalPathOfAnImportStaysOnThisComputer) {
     EXPECT_FALSE(payload.xml.contains("/home/aaron")) << payload.xml.toStdString();
     EXPECT_FALSE(payload.xml.contains("ImportSource"));
     EXPECT_TRUE(payload.xml.contains("<ImportedFrom file=\"station.lxf\""));
+    // The same when the picture is made smaller to fit.
+    QFile fine(dir.filePath(QStringLiteral("q.xml")));
+    ASSERT_TRUE(fine.open(QIODevice::WriteOnly));
+    fine.write("<part><PixelsPerStud>32</PixelsPerStud><ImportSource><SourcePath>/home/aaron/secret/q.io</SourcePath></ImportSource></part>");
+    fine.close();
+    QImage noise(256, 256, QImage::Format_RGB32);
+    for (int y = 0; y < 256; ++y)
+        for (int x = 0; x < 256; ++x) noise.setPixel(x, y, static_cast<uint>((x * 7919 + y * 104729) * 2654435761u));
+    noise.save(dir.filePath(QStringLiteral("q.png")));
+    for (const auto& p : PartsUpload::scanFolder(dir.path())) {
+        if (p.key != QStringLiteral("q")) continue;
+        const auto small = PartsUpload::payloadFor(p, 60000);
+        EXPECT_LT(small.pxPerStud, 32);
+        EXPECT_FALSE(small.xml.contains("/home/aaron")) << small.xml.toStdString();
+        EXPECT_FALSE(small.xml.contains("ImportSource"));
+    }
 }
 
 TEST(PartsUpload, AHugeRunOfWhiteSpaceInAPartsXmlDoesNotSlowTheUploadDown) {

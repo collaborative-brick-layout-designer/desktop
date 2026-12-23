@@ -215,7 +215,7 @@ TEST(ImportPipeline, WriteRecordsTheSourceForReimport) {
     lib.scan();
     const auto meta = lib.metadata(key);
     ASSERT_TRUE(meta && meta->importSource);
-    EXPECT_EQ(meta->importSource->path, QFileInfo(source).absoluteFilePath());
+    EXPECT_EQ(meta->importSource->path, QStringLiteral("model.ldr"));  // (where it is: OriginalFiles.h)
     EXPECT_EQ(meta->importSource->modified.toSecsSinceEpoch(), QFileInfo(source).lastModified().toSecsSinceEpoch());
     EXPECT_EQ(meta->importSource->quarterTurns, 3);
     ASSERT_EQ(meta->importSource->droppedConnections.size(), 1);

@@ -48,6 +48,8 @@ public:
     // The layout has come in and is what the map shows (before that, the map
     // still shows what was open).
     bool shown() const { return reloadedOnce_; }
+    // This layout, for its background picture (core/OriginalFiles.h).
+    const QString& pictureScope() const { return pictureScope_; }
     // The server ended the sign-in (sync::isSignInEnded): still open here,
     // edits kept as offline edits until its owner signs in again.
     bool signedOut() const { return signedOut_; }
@@ -137,6 +139,7 @@ private:
     MapView& view_;
     sync::SyncSession session_;
     QString title_;
+    QString pictureScope_;
     bool active_ = false;
     bool signedOut_ = false;
     bool reloading_ = false;

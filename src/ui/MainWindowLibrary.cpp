@@ -9,6 +9,7 @@
 #include "PartUsagePanel.h"
 #include "PartsBrowser.h"
 
+#include "../core/OriginalFiles.h"
 #include "../import/PartsZip.h"
 #include "../parts/PartsLibrary.h"
 
@@ -72,10 +73,38 @@ void MainWindow::rescanLibrary(const QStringList& paths) {
         if (QDir(dir).exists() && !covered(dir)) all << dir;
     parts_.setSearchPaths(all);
     parts_.scan();
+    takeInPartOriginals();
     // Constructor calls this before the docks exist.
     if (partUsagePanel_) partUsagePanel_->clearIconCache();
     // A set may have changed: its placed copies say so.
     if (mapView_) mapView_->refreshSetUpdates();
+}
+
+void MainWindow::takeInPartOriginals() {
+    if (core::originals::partsAreIn()) return;
+    // Once: part files written before now have their model's path. Those that
+    // came with a layout keep its name only.
+    const QString cameAlong =
+        QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/layout-parts"))
+        + QLatin1Char('/');
+    QStringList others;
+    for (const QString& key : parts_.keys()) {
+        const auto meta = parts_.metadata(key);
+        if (!meta || !meta->importSource || !core::originals::isPath(meta->importSource->path)) continue;
+        if (QDir::cleanPath(meta->xmlFilePath).startsWith(cameAlong, Qt::CaseInsensitive)) {
+            others << key;
+            continue;
+        }
+        const auto& src = *meta->importSource;
+        core::originals::remember(core::originals::partKey(QFileInfo(meta->xmlFilePath).completeBaseName(), src.path, src.modified),
+                                  src.path);
+    }
+    core::originals::setPartsAreIn();
+    for (const QString& key : std::as_const(others)) {
+        const QString xml = parts_.metadata(key)->xmlFilePath;
+        parts_.forget(key);
+        parts_.scanFile(xml);
+    }
 }
 
 bool MainWindow::isCustomSetFile(const QString& xmlPath) const {

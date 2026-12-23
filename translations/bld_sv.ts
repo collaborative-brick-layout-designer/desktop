@@ -4333,8 +4333,8 @@
         <translation>Kunde inte skriva %1.</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>Bakgrundsbilden %1 kunde inte läsas, så filen behåller bara dess sökväg.</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>Bakgrundsbilden %1 kunde inte läsas, så filen behåller bara dess namn.</translation>
     </message>
 </context>
 <context>
@@ -8115,6 +8115,14 @@ Spara min som ny version: layoutens kopia blir modulen; deras finns kvar i versi
         <translation>Ersätt modulens delar med det %1 innehåller nu</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>Välj dess fil i modulbiblioteket…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>Den här modulen hör till %1. Välj filen på den här datorn för att uppdatera från den eller skriva över den.</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>Välj dess fil i modulbiblioteket igen…</translation>
     </message>
@@ -9859,6 +9867,10 @@ Spara ändå?</translation>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>Layoutens bakgrundsbild finns på en annan dator (%1). Välj den igen för att visa den.</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>Layoutens bakgrundsbild heter %1. Välj den på den här datorn för att visa den.</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

@@ -94,7 +94,8 @@ TEST(Sidecar, RoundTripModules) {
     EXPECT_EQ(bm.name, m.name);
     EXPECT_EQ(bm.memberIds, m.memberIds);
     EXPECT_EQ(bm.transform, m.transform);
-    EXPECT_EQ(bm.sourceFile, m.sourceFile);
+    // The file's name; where it is stays with this computer (OriginalFiles.h).
+    EXPECT_EQ(bm.sourceFile, QStringLiteral("station.bbm"));
     // importedAt is stored at second-level precision via ISODate.
     EXPECT_EQ(bm.importedAt.toString(Qt::ISODate), m.importedAt.toString(Qt::ISODate));
 }

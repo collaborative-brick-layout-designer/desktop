@@ -30,6 +30,10 @@ bool mayOpen(const QString& path);
 // now on, also after a restart. Nothing for a path on this computer.
 void rememberChosen(const QString& path);
 
+// Only a file's name, or nothing: where the file is isn't known here
+// (OriginalFiles.h), so there is nothing to open.
+bool isNameOnly(const QString& path);
+
 // QFileInfo::exists() for a path mayOpen() allows, else false.
 bool exists(const QString& path);
 // "plan.png" of any path, and the folder it is in. The text only.

@@ -4333,8 +4333,8 @@
         <translation>No se pudo escribir %1.</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>No se pudo leer la imagen de fondo %1, así que el archivo solo guarda su ruta.</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>No se pudo leer la imagen de fondo %1, así que el archivo solo guarda su nombre.</translation>
     </message>
 </context>
 <context>
@@ -8107,6 +8107,14 @@ Guardar la mía como versión nueva: la copia de esta maqueta pasa a ser el mód
         <translation>Reemplazar las piezas de este módulo por lo que contiene ahora %1</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>Elegir su archivo de la biblioteca de módulos…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>Este módulo va con %1. Elige el archivo en este ordenador para actualizar desde él o sobrescribirlo.</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>Volver a elegir su archivo de la biblioteca de módulos…</translation>
     </message>
@@ -9431,6 +9439,10 @@ Save anyway?</source>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>La imagen de fondo de esta maqueta está en otro ordenador (%1). Para mostrarla, vuelve a elegirla.</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>La imagen de fondo de esta maqueta se llama %1. Para mostrarla, elígela en este ordenador.</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

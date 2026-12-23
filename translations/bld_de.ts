@@ -4333,8 +4333,8 @@
         <translation>%1 konnte nicht geschrieben werden.</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>Das Hintergrundbild %1 konnte nicht gelesen werden, daher behält die Datei nur seinen Pfad.</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>Das Hintergrundbild %1 konnte nicht gelesen werden, daher behält die Datei nur seinen Namen.</translation>
     </message>
 </context>
 <context>
@@ -8107,6 +8107,14 @@ Meine als neue Version speichern: die Kopie dieses Layouts wird das Modul; ihre 
         <translation>Die Teile dieses Moduls durch das ersetzen, was %1 jetzt enthält</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>Datei der Modulbibliothek auswählen…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>Dieses Modul gehört zu %1. Wähle die Datei auf diesem Computer aus, um daraus zu aktualisieren oder sie zu überschreiben.</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>Datei der Modulbibliothek noch einmal auswählen…</translation>
     </message>
@@ -9431,6 +9439,10 @@ Trotzdem speichern?</translation>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>Das Hintergrundbild dieses Layouts liegt auf einem anderen Computer (%1). Wähle es noch einmal aus, um es anzuzeigen.</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>Das Hintergrundbild dieses Layouts heißt %1. Wähle es auf diesem Computer aus, um es anzuzeigen.</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

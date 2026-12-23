@@ -1,4 +1,6 @@
 #include "LiveLayout.h"
+
+#include "../core/OriginalFiles.h"
 #include "ServerRefusal.h"
 
 #include "MapView.h"
@@ -225,6 +227,7 @@ LiveLayout::~LiveLayout() {
 void LiveLayout::open(const QUrl& socketUrl, const QString& token, bool readOnly, const QString& title,
                       const QString& cacheDir) {
     title_ = title;
+    pictureScope_ = core::originals::pictureScopeOfLive(socketUrl.toString(QUrl::RemoveQuery | QUrl::RemoveUserInfo | QUrl::RemoveFragment));
     active_ = true;
     signedOut_ = false;
     reloadedOnce_ = false;
@@ -343,6 +346,9 @@ void LiveLayout::reload() {
     // (Our own undo or redo can take it away too: that needs no telling.)
     const bool ownStep = partsBeforeStep_.has_value();
     reloading_ = true;
+    // The document names the modules' files: where they are here goes on.
+    if (view_.currentMap()) core::originals::rememberFrom(view_.currentMap()->sidecar, reloadedOnce_ ? pictureScope_ : QString());
+    core::originals::takeIn(map->sidecar, pictureScope_);
     if (reloadedOnce_) view_.updateMap(std::move(map));
     else view_.loadMap(std::move(map));
     reloading_ = false;

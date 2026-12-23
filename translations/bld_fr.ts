@@ -4333,8 +4333,8 @@
         <translation>Impossible d’écrire %1.</translation>
     </message>
     <message>
-        <source>The background image %1 could not be read, so the file only keeps its path.</source>
-        <translation>L’image de fond %1 n’a pas pu être lue, donc le fichier ne garde que son chemin.</translation>
+        <source>The background image %1 could not be read, so the file only keeps its name.</source>
+        <translation>L’image de fond %1 n’a pas pu être lue, donc le fichier ne garde que son nom.</translation>
     </message>
 </context>
 <context>
@@ -8107,6 +8107,14 @@ Enregistrer la mienne comme nouvelle version : la copie de ce plan devient le mo
         <translation>Remplacer les pièces de ce module par ce que contient %1 maintenant</translation>
     </message>
     <message>
+        <source>Choose Its Module library File…</source>
+        <translation>Choisir son fichier de la bibliothèque de modules…</translation>
+    </message>
+    <message>
+        <source>This module goes with %1. Choose it on this computer to update from it or write over it.</source>
+        <translation>Ce module va avec %1. Choisissez le fichier sur cet ordinateur pour mettre à jour depuis lui ou l’écraser.</translation>
+    </message>
+    <message>
         <source>Choose Its Module library File Again…</source>
         <translation>Choisir à nouveau son fichier de la bibliothèque de modules…</translation>
     </message>
@@ -9431,6 +9439,10 @@ Enregistrer quand même ?</translation>
     <message>
         <source>This layout&apos;s background picture is on another computer (%1). To show it, choose it again.</source>
         <translation>L’image de fond de ce plan se trouve sur un autre ordinateur (%1). Pour l’afficher, choisissez-la à nouveau.</translation>
+    </message>
+    <message>
+        <source>This layout&apos;s background picture is called %1. To show it, choose it on this computer.</source>
+        <translation>L’image de fond de ce plan s’appelle %1. Pour l’afficher, choisissez-la sur cet ordinateur.</translation>
     </message>
     <message>
         <source>Choose the Picture…</source>

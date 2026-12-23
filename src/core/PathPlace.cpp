@@ -70,10 +70,12 @@ void rememberChosen(const QString& path) {
 }
 
 bool exists(const QString& path) {
-    if (path.isEmpty() || !mayOpen(path)) return false;
+    if (isNameOnly(path) || !mayOpen(path)) return false;
     asking(path);
     return QFileInfo::exists(path);
 }
+
+bool isNameOnly(const QString& path) { return fileNameOf(path) == path; }
 
 QString fileNameOf(const QString& path) { return slashed(path).section(QLatin1Char('/'), -1); }
 
@@ -83,7 +85,7 @@ QString folderOf(const QString& path) {
 }
 
 std::optional<QImage> readPicture(const QString& path, QByteArray* bytes) {
-    if (path.isEmpty() || !mayOpen(path)) return std::nullopt;
+    if (isNameOnly(path) || !mayOpen(path)) return std::nullopt;
     asking(path);
     const QFileInfo info(path);
     if (!info.isFile() || info.size() > kMaxPictureBytes) return std::nullopt;

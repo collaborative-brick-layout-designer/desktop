@@ -11,7 +11,7 @@
 #include <memory>
 #include <optional>
 
-namespace bld::core { class Map; }
+namespace bld::core { class Map; struct Sidecar; }
 namespace bld::parts { class PartsLibrary; }
 
 namespace bld::import {
@@ -44,12 +44,15 @@ struct LayoutFileResult {
     // The whole manifest as read, and the server layout it names, if any.
     QJsonObject manifest;
     std::optional<LayoutSource> source;
+    QByteArray mapSha256;  // of the layout.bbm in it, in hex
     bool ok() const { return map != nullptr; }
 };
 
 // `assetDir` is where an embedded background image is unpacked (named by its
 // hash, so unpacking the same image twice gives the same file).
 LayoutFileResult readLayoutFile(const QString& path, const QString& assetDir);
+// Its labels, modules and venue alone; false when it has none.
+bool readLayoutSidecar(const QString& path, core::Sidecar& out);
 LayoutFileResult readLayoutFileBytes(const QByteArray& bytes, const QString& assetDir);
 
 // The file's bytes: the background image is read from its path and embedded
