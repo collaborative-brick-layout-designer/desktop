@@ -195,27 +195,30 @@ TEST(ImportPipeline, AnLddModelTooBigToDrawSaysSo) {
     TrackLibrary track;
     QTemporaryDir ldd, models;
     writeFile(ldd.filePath(QStringLiteral("db/Materials.xml")), "<Materials><Material MatID=\"21\" Red=\"200\" Green=\"0\" Blue=\"0\"/></Materials>");
-    const quint32 kFaces = 50000;
-    QByteArray g("10GB", 4);
-    const auto u32 = [&g](quint32 v) { for (int i = 0; i < 4; ++i) g.append(static_cast<char>(v >> (8 * i))); };
-    const auto f32 = [&u32](float v) { quint32 raw = 0; std::memcpy(&raw, &v, 4); u32(raw); };
-    u32(3);
-    u32(kFaces * 3);
-    u32(0);
-    for (const float v : { 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 0.f, 0.f }) f32(v);  // three points
-    for (int i = 0; i < 3; ++i) { f32(0); f32(1); f32(0); }                         // facing up
-    for (quint32 i = 0; i < kFaces; ++i) { u32(0); u32(1); u32(2); }
-    writeFile(ldd.filePath(QStringLiteral("db/Primitives/LOD0/3001.g")), g);
-    const QByteArray brick = "<Brick designID=\"3001\"><Part designID=\"3001\" materials=\"21\"><Bone transformation=\"1,0,0,0,1,0,0,0,1,0,0,0\"/></Part></Brick>";
+    const auto shape = [&ldd](const char* id, quint32 faces) {
+        QByteArray g("10GB", 4);
+        const auto u32 = [&g](quint32 v) { for (int i = 0; i < 4; ++i) g.append(static_cast<char>(v >> (8 * i))); };
+        const auto f32 = [&u32](float v) { quint32 raw = 0; std::memcpy(&raw, &v, 4); u32(raw); };
+        u32(3);
+        u32(faces * 3);
+        u32(0);
+        for (const float v : { 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 0.f, 0.f }) f32(v);  // three points
+        for (int i = 0; i < 3; ++i) { f32(0); f32(1); f32(0); }                         // facing up
+        for (quint32 i = 0; i < faces; ++i) { u32(0); u32(1); u32(2); }
+        writeFile(ldd.filePath(QStringLiteral("db/Primitives/LOD0/%1.g").arg(QLatin1String(id))), g);
+        return "<Brick designID=\"" + QByteArray(id) + "\"><Part designID=\"" + id
+               + "\" materials=\"21\"><Bone transformation=\"1,0,0,0,1,0,0,0,1,0,0,0\"/></Part></Brick>";
+    };
+    const QByteArray light = shape("3002", 1), heavy = shape("3001", 50000);
     ui::ImportSettings settings;
     settings.lddPath = ldd.path();
     const QString path = models.filePath(QStringLiteral("m.lxfml"));
-    writeFile(path, "<LXFML><Bricks>" + brick.repeated(2) + "</Bricks></LXFML>");
+    writeFile(path, "<LXFML><Bricks>" + light.repeated(2) + "</Bricks></LXFML>");
     const auto two = ui::prepareImport(path, settings, track.lib, kInline);
     ASSERT_TRUE(two.ok()) << two.error.toStdString();
     EXPECT_EQ(two.stats.lddRendered, 2);
     // (2,000 of them: a hundred million faces.)
-    writeFile(path, "<LXFML><Bricks>" + brick.repeated(2000) + "</Bricks></LXFML>");
+    writeFile(path, "<LXFML><Bricks>" + heavy.repeated(2000) + "</Bricks></LXFML>");
     const auto many = ui::prepareImport(path, settings, track.lib, kInline);
     EXPECT_FALSE(many.ok());
     EXPECT_TRUE(many.error.contains(QStringLiteral("too big"))) << many.error.toStdString();
