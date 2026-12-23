@@ -23,6 +23,8 @@
 
 #include <gtest/gtest.h>
 
+#include <QApplication>
+#include <QFrame>
 #include <QGraphicsItem>
 #include <QGraphicsPathItem>
 #include <QLabel>
@@ -30,6 +32,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QTest>
+#include <QToolButton>
 #include <QUndoStack>
 
 using namespace bld;
@@ -284,4 +287,39 @@ TEST(RoutesUi, SetSwitchesSetsTheRoutesSwitchesInOneStep) {
     EXPECT_EQ(view->currentMap()->sidecar.switchStates.value(sw->key, -1), other);
     row = panel->findChild<QFrame*>(QStringLiteral("route_r1"));
     EXPECT_TRUE(row->findChild<QLabel*>(QStringLiteral("routeStatus"))->text().startsWith(QStringLiteral("OK")));
+}
+
+// Keyboard only: hiding a route draws the list again, and the focus stays on
+// that route's button.
+TEST(RoutesUi, HidingARouteWithTheKeyboardKeepsThePlace) {
+    QSettings().remove(QStringLiteral("routes"));
+    ui::MainWindow w(library());
+    w.resize(1400, 900);
+    w.show();
+    auto* view = w.findChild<ui::MapView*>();
+    auto* panel = w.findChild<ui::RoutesPanel*>();
+    auto map = std::make_unique<core::Map>();
+    for (const char* id : { "r1", "r2", "r3" }) {
+        core::Route r;
+        r.id = QLatin1String(id);
+        r.name = QLatin1String(id);
+        map->sidecar.routes.push_back(r);
+    }
+    view->loadMap(std::move(map));
+    panel->show();
+    w.activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(&w));
+    QApplication::processEvents();
+    const auto eye = [&] {
+        auto* row = panel->findChild<QFrame*>(QStringLiteral("route_r2"));
+        return row ? row->findChild<QToolButton*>(QStringLiteral("routeEye")) : nullptr;
+    };
+    ASSERT_TRUE(eye());
+    eye()->setFocus();
+    ASSERT_TRUE(eye()->hasFocus());
+    QTest::keyClick(eye(), Qt::Key_Space);
+    QApplication::processEvents();
+    EXPECT_FALSE(eye()->isChecked());
+    EXPECT_TRUE(eye()->hasFocus());
+    QSettings().remove(QStringLiteral("routes"));
 }

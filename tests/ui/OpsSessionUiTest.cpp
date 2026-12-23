@@ -142,6 +142,8 @@ TEST(OpsSessionUi, StartLockMoveRefuseEndAndTheNextSession) {
     a.panel->showTab(ui::LiveOpsPanel::Tab::Session);
     // No session yet: what one is, and the way to start.
     ASSERT_TRUE(a.find<QWidget>(QStringLiteral("opsSessionNone")));
+    ASSERT_TRUE(a.find<QPushButton>(QStringLiteral("opsSessionNew")));
+    EXPECT_EQ(a.find<QPushButton>(QStringLiteral("opsSessionNew"))->text(), QStringLiteral("Start your first session"));
     a.click(QStringLiteral("opsSessionNew"));
     ASSERT_EQ(a.map().sidecar.opsSessions.size(), 1);
     EXPECT_EQ(a.text(QStringLiteral("opsSessionStatus")),
@@ -262,6 +264,9 @@ TEST(OpsSessionUi, StartLockMoveRefuseEndAndTheNextSession) {
 
     // The past session shows its log, and the next one keeps the crew.
     const QString past = edit::sessionsOf(a.map()).front().id;
+    // (With a session in the list below it, this isn't the first.)
+    ASSERT_TRUE(a.find<QPushButton>(QStringLiteral("opsSessionNew")));
+    EXPECT_EQ(a.find<QPushButton>(QStringLiteral("opsSessionNew"))->text(), QStringLiteral("New session"));
     a.click(QStringLiteral("opsPast_") + past);
     EXPECT_TRUE(a.text(QStringLiteral("opsPastLog")).contains(QStringLiteral("moved")))
         << a.text(QStringLiteral("opsPastLog")).toStdString();

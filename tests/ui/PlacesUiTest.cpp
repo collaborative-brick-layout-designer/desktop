@@ -20,6 +20,7 @@
 #include <gtest/gtest.h>
 
 #include <QAction>
+#include <QApplication>
 #include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
@@ -200,4 +201,24 @@ TEST(PlacesUi, OffTheLayoutAndForAViewer) {
     EXPECT_TRUE(a.find<QLineEdit>(QStringLiteral("placeName"))->isReadOnly());
     a.find<QPushButton>(QStringLiteral("placeBack"))->click();
     EXPECT_FALSE(a.find<QPushButton>(QStringLiteral("placesNew")));
+}
+
+// Keyboard only: a change draws the place again, and the focus stays where it was.
+TEST(PlacesUi, AChangeWithTheKeyboardKeepsThePlace) {
+    App a;
+    a.makeCannery();
+    a.w.activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(&a.w));
+    const QString spot = a.first().value(QLatin1String("spots")).toArray().at(0).toObject().value(QLatin1String("id")).toString();
+    const QString name = QStringLiteral("spotCars_") + spot;
+    auto* cars = a.find<QSpinBox>(name);
+    ASSERT_TRUE(cars);
+    cars->setFocus();
+    ASSERT_TRUE(cars->hasFocus());
+    QTest::keyClick(cars, Qt::Key_Up);
+    QApplication::processEvents();
+    cars = a.find<QSpinBox>(name);
+    ASSERT_TRUE(cars);
+    EXPECT_EQ(cars->value(), 1);
+    EXPECT_TRUE(cars->hasFocus());
 }
