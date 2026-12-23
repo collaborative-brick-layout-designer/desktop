@@ -54,10 +54,10 @@ public:
     // component, since LDraw filenames mix cases on disk but author
     // tools normalise to upper or lower depending on era). Returns the
     // absolute path or an empty string when the reference cannot be
-    // satisfied. Resolved answers are memoised, so repeated lookups
-    // for the same name are O(1) — important for the bake pipeline
-    // which walks tens of thousands of subfile refs across LDraw's
-    // primitive set.
+    // satisfied or isn't a part name (isLibraryPartName). Resolved
+    // answers are memoised, so repeated lookups for the same name are
+    // O(1) — important for the bake pipeline which walks tens of
+    // thousands of subfile refs across LDraw's primitive set.
     QString resolve(const QString& filename) const;
 
     // Earlier numbers of a renumbered part, newest first, lower-case and

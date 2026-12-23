@@ -1,5 +1,7 @@
 #include "LDDAssets.h"
 
+#include "../PartName.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -55,6 +57,7 @@ bool LDDAssets::open(const QString& root) {
 }
 
 QByteArray LDDAssets::read(const QString& relPath) const {
+    if (!isLibraryPartName(relPath)) return {};
     if (!dbDir_.isEmpty()) {
         QFile f(QDir(dbDir_).filePath(relPath));
         return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
