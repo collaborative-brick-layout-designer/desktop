@@ -322,9 +322,14 @@ CMake options:
 
 ### Checking a change before you push
 
-CI fails a pull request on any compiler warning and on what clang-tidy
-finds on the lines you changed. Both checks run here too:
+CI fails a pull request on any compiler warning, on what clang-tidy finds
+on the lines you changed, and on translations that don't match the source.
+These checks run here too:
 
+- **`scripts/check-push.sh`** takes about ten seconds: commit messages, and
+  every string marked for translation is in every `.ts` file. With `--lint`
+  it also runs the lint below; use that when you changed `src/`. To run the
+  quick form at every push: `git config core.hooksPath scripts/hooks`.
 - **Warnings are errors** in a build from a git checkout, as in CI, so a
   warning stops your build and not CI's a round later. A build folder you
   configured before this became the default keeps its old setting: run
