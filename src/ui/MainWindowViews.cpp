@@ -131,6 +131,7 @@ QString MainWindow::layoutTitle() const {
 }
 
 void MainWindow::openSharePicture(const QString& choice) {
+    const MapView::HoldUpdates hold(mapView_);
     const core::Map* map = mapView_->currentMap();
     if (!map) return;
     SharePictureDialog::Input in;
@@ -155,6 +156,7 @@ void MainWindow::openSharePicture(const QString& choice) {
 }
 
 void MainWindow::exportAllViews(bool chooseFolder) {
+    const MapView::HoldUpdates hold(mapView_);
     const core::Map* map = mapView_->currentMap();
     if (!map) return;
     const QString msg = runExportAllViews(this, *map, parts_, layoutTitle(), chooseFolder);

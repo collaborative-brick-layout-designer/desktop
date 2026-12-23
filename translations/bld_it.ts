@@ -9721,10 +9721,6 @@ Salvare comunque?</translation>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>Impossibile aprire il PDF in scrittura.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>PDF esportato in %1</translation>
     </message>

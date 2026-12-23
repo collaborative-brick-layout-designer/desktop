@@ -10272,10 +10272,6 @@ Lagre likevel?</translation>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>Kunne ikke åpne PDF-en for skriving.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>Eksporterte PDF til %1</translation>
     </message>

@@ -21,12 +21,15 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPixmap>
+#include <QSet>
 #include <QSettings>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QUndoStack>
 #include <QVBoxLayout>
 #include <QWidget>
+
+#include <vector>
 
 namespace bld::ui {
 
@@ -257,36 +260,27 @@ void PartUsagePanel::selectAllBricksOfCurrentRow() {
     if (key.isEmpty()) return;
 
     mapView_->deselectAll();
-    const QString keyLower = key.toLower();
     auto* scene = mapView_->scene();
-    if (!scene) return;
-    int selected = 0;
+    const auto* map = mapView_->currentMap();
+    if (!scene || !map) return;
+    // The parts wanted first, sheet by sheet, then their items (each item
+    // looked up in the whole layout took 9 seconds with 20,000 parts).
+    std::vector<QSet<QString>> wanted(map->layers().size());
+    for (size_t i = 0; i < wanted.size(); ++i) {
+        const auto* L = map->layers()[i].get();
+        if (!L || L->kind() != core::LayerKind::Brick) continue;
+        for (const auto& b : static_cast<const core::LayerBrick&>(*L).bricks)
+            if (b.partNumber.compare(key, Qt::CaseInsensitive) == 0) wanted[i].insert(b.guid);
+    }
     QList<QGraphicsItem*> pick;
     for (QGraphicsItem* it : scene->items()) {
         if (it->data(kBrickDataKind).toString() != QStringLiteral("brick")) continue;
         const int layer = it->data(kBrickDataLayerIndex).toInt();
-        const QString guid = it->data(kBrickDataGuid).toString();
-        const auto* map = mapView_->currentMap();
-        if (!map || layer < 0 || layer >= static_cast<int>(map->layers().size())) continue;
-        auto* L = map->layers()[layer].get();
-        if (!L || L->kind() != core::LayerKind::Brick) continue;
-        const auto& BL = static_cast<const core::LayerBrick&>(*L);
-        for (const auto& b : BL.bricks) {
-            if (b.guid == guid && b.partNumber.toLower() == keyLower) {
-                pick.append(it);
-                ++selected;
-                break;
-            }
-        }
+        if (layer >= 0 && layer < static_cast<int>(wanted.size())
+            && wanted[static_cast<size_t>(layer)].contains(it->data(kBrickDataGuid).toString()))
+            pick.append(it);
     }
     mapView_->selectItems(pick, false);
-    if (selected > 0) {
-        // Frame them.
-        const QRectF bbox = scene->selectionArea().boundingRect().isEmpty()
-            ? mapView_->scene()->itemsBoundingRect()
-            : scene->selectionArea().boundingRect();
-        (void)bbox;  // left for a future "fit selection" hook
-    }
 }
 
 }  // namespace bld::ui

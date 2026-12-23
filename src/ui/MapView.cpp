@@ -368,6 +368,7 @@ void MapView::patchPickIndex(const rendering::SceneBuilder::Change& change, cons
 }
 
 MapView::~MapView() {
+    holds_->view = nullptr;
     // Teardown order matters. QGraphicsView's base destructor will
     // destroy the scene, which deletes items individually. As each
     // selectable item is removed Qt fires selectionChanged on the
@@ -779,15 +780,37 @@ void MapView::applySheetFade(const QList<QGraphicsItem*>* only) {
 MapView::SheetFadeOff::SheetFadeOff(MapView* view) : view_(view) {
     if (!view_) return;
     if (view_->sheetFadeOff_++ == 0) view_->applySheetFade();
+    if (view_->scene())
+        for (QGraphicsItem* it : view_->scene()->items())
+            if (detail::isPeerItem(it) && it->isVisible()) peers_ << it;
+    for (QGraphicsItem* it : std::as_const(peers_)) it->hide();
 }
 
 MapView::SheetFadeOff::~SheetFadeOff() {
     if (!view_) return;
+    for (QGraphicsItem* it : std::as_const(peers_)) it->show();
     if (--view_->sheetFadeOff_ == 0) view_->applySheetFade();
 }
 
+MapView::HoldUpdates::HoldUpdates(MapView* view) : holds_(view->holds_) {
+    if (holds_->alive++ == 0 && view->holdUpdates) view->holdUpdates(true);
+}
+
+MapView::HoldUpdates::~HoldUpdates() {
+    MapView* view = holds_->view;
+    if (--holds_->alive == 0 && view && view->holdUpdates) view->holdUpdates(false);
+}
+
+QRectF MapView::shownRect() const {
+    QRectF r;
+    const auto items = scene()->items();
+    for (const QGraphicsItem* it : items)
+        if (it->isVisible() && !detail::isPeerItem(it->topLevelItem())) r |= it->sceneBoundingRect();
+    return r;
+}
+
 QRectF MapView::fitRect() const {
-    QRectF r = scene()->itemsBoundingRect();
+    QRectF r = shownRect();
     if (!map_ || r.isEmpty() || (viewFilter_ && !viewFilter_->grid)) return r;
     for (const auto& layer : map_->layers()) {
         if (!layer || layer->kind() != core::LayerKind::Grid || !layer->visible) continue;
@@ -2553,6 +2576,7 @@ void MapView::selectPath() {
 
 void MapView::editSelectedTextContent() {
     if (!map_) return;
+    const HoldUpdates hold(this);
     QGraphicsItem* sel = nullptr;
     for (QGraphicsItem* it : scene()->selectedItems()) {
         if (isTextItem(it)) { sel = it; break; }
@@ -2620,6 +2644,7 @@ void MapView::mouseDoubleClickEvent(QMouseEvent* e) {
         }
     }
     if (under) {
+        const HoldUpdates hold(this);
         scene()->clearSelection();
         under->setSelected(true);
         const int li = under->data(kBrickDataLayerIndex).toInt();
@@ -3477,6 +3502,7 @@ std::optional<MapView::ModuleSnap> MapView::moduleSnapShift(const std::vector<co
 bool MapView::placeModule(core::Map& loaded, const QString& name, const QString& source, QPointF scenePos,
                           snapfeel::Session* dragSnap, const QString& libraryId, int libraryVersion,
                           const std::optional<QJsonObject>& shared, const core::ModuleSetup& setup) {
+    const HoldUpdates hold(this);
     if (!map_) return false;
     {
         QStringList keys;
@@ -3634,6 +3660,7 @@ void MapView::dropEvent(QDropEvent* e) {
 }
 
 void MapView::deleteSelected() {
+    const HoldUpdates hold(this);
     if (!map_) return;
     std::vector<edit::DeleteBricksCommand::Entry> brickEntries;
     // Keyed hits for other types — bundled into one undo macro.

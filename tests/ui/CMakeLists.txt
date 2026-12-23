@@ -23,6 +23,9 @@ add_executable(bld_ui_tests
     MainWindowFileTest.cpp
     ReviewShotsA7Test.cpp
     FileSafetyTest.cpp
+    LanguageFitTest.cpp
+    LayoutPicturesTest.cpp
+    PartCountsTest.cpp
     DamagedFilesTest.cpp
     ReadmeShotsTest.cpp
     ThemeTest.cpp

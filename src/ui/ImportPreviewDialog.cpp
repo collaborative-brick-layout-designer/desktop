@@ -420,6 +420,9 @@ void ImportPreviewDialog::presetAlignment(ImportAlign align, QPointF nudgeStuds)
 void ImportPreviewDialog::presetForReimport(const QString& name, const QString& category) {
     nameEdit_->setText(name);
     categoryBox_->setCurrentText(category);
+    // It stays the part it is, where it is: neither can be changed here.
+    nameEdit_->setEnabled(false);
+    categoryBox_->setEnabled(false);
     setWindowTitle(tr("Re-import %1").arg(name));
 }
 

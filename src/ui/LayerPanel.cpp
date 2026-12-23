@@ -277,6 +277,8 @@ LayerPanel::LayerPanel(QWidget* parent) : QDockWidget(tr("Sheets"), parent) {
     });
 
     connect(list_, &QWidget::customContextMenuRequested, this, [this](const QPoint& pos) {
+        // (Others' changes list the sheets again: not under this menu.)
+        const auto hold = holdUpdates ? holdUpdates() : nullptr;
         auto* item = list_->itemAt(pos);
         QMenu menu(this);
 

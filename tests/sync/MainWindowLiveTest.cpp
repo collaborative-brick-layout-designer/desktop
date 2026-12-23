@@ -39,6 +39,7 @@
 #include "sync/Compat.h"
 #include "sync/ModuleDoc.h"
 #include "ui/PartsBrowser.h"
+#include "ui/TrainsPanel.h"
 #include "LayoutMerge.h"
 #include "ui/UpdateCheck.h"
 #include "ui/theme/AppPrefs.h"
@@ -51,6 +52,7 @@
 #include <QTranslator>
 
 #include <QAction>
+#include <QCheckBox>
 #include <QApplication>
 #include <QCryptographicHash>
 #include <QUuid>
@@ -62,6 +64,7 @@
 #include <QTemporaryDir>
 #include <QListWidget>
 #include <QFile>
+#include <QFrame>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -209,6 +212,7 @@ public:
     using ui::MainWindow::manifestExtras;
     using ui::MainWindow::offerPartsUpload;
     using ui::MainWindow::openLiveFromHere;
+    using ui::MainWindow::openServerLayoutOn;
     using ui::MainWindow::ownPartsInLayout;
     using ui::MainWindow::confirmOtherServerParts;
     using ui::MainWindow::runUploadPartsDialog;
@@ -3149,4 +3153,262 @@ TEST_F(MainWindowLive, ASessionLocksTheTrackAndARefusalLoadsTheLayoutAgain) {
     EXPECT_EQ(none.unexpected, 0);
     EXPECT_TRUE(live_->active());
     ASSERT_TRUE(waitFor([&] { return view_->opsLock().has_value(); }));
+}
+
+namespace {
+
+QAction* actionCalled(QWidget& window, const QString& text) {
+    for (QAction* a : window.findChildren<QAction*>())
+        if (QString(a->text()).remove(QLatin1Char('&')) == text) return a;
+    ADD_FAILURE() << "no action " << text.toStdString();
+    return nullptr;
+}
+
+QJsonObject runningSession() {
+    return { { QStringLiteral("id"), QStringLiteral("os-1") },
+             { QStringLiteral("name"), QStringLiteral("Session 12") },
+             { QStringLiteral("status"), QStringLiteral("running") },
+             { QStringLiteral("host"), QStringLiteral("someone") },
+             { QStringLiteral("layout"), QStringLiteral("L1") },
+             { QStringLiteral("startedAt"), 1000 },
+             { QStringLiteral("crew"), QJsonArray() } };
+}
+
+QString sessionStatus(const core::Map& m) {
+    return m.sidecar.opsSessions.at(0).toObject().value(QStringLiteral("status")).toString();
+}
+
+} // namespace
+
+// Disconnect says the layout stays open "as an unsaved copy": it was taken
+// for saved, so closing the app or opening another layout dropped it unasked.
+TEST_F(MainWindowLive, TheCopyLeftAfterDisconnectingIsUnsavedAsItSays) {
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    ASSERT_FALSE(live_->active());
+    ASSERT_TRUE(view_->currentMap());
+    EXPECT_FALSE(view_->undoStack()->isClean());
+    EXPECT_TRUE(window_->windowTitle().contains(QStringLiteral(" *"))) << window_->windowTitle().toStdString();
+    view_->undoStack()->setClean();
+}
+
+// A session that runs on the server is paused in a copy: a file saved from
+// the live layout, and what is left here after disconnecting. The live
+// layout's own goes on.
+TEST_F(MainWindowLive, ASessionIsPausedInTheCopiesOfALiveLayout) {
+    ws_.remoteEdit([](core::Map& m) { m.sidecar.opsSessions.append(runningSession()); });
+    ASSERT_TRUE(waitFor([&] { return view_->opsLock().has_value(); }));
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("copy.bld-layout"));
+    Answers save{ { chooseFile(path) } };
+    save.during([&] { actionCalled(*window_, QStringLiteral("Save As…"))->trigger(); });
+    EXPECT_EQ(save.unexpected, 0);
+    const auto file = import::readLayoutFile(path, dir.path());
+    ASSERT_TRUE(file.ok()) << file.error.toStdString();
+    EXPECT_EQ(sessionStatus(*file.map), QStringLiteral("paused"));
+    EXPECT_EQ(sessionStatus(*view_->currentMap()), QStringLiteral("running"));
+    EXPECT_TRUE(live_->active());
+
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    ASSERT_FALSE(live_->active());
+    EXPECT_EQ(sessionStatus(*view_->currentMap()), QStringLiteral("paused"));
+    EXPECT_FALSE(view_->opsLock());
+    waitFor([] { return false; }, 100);
+    EXPECT_EQ(sessionStatus(*sync::mapFromDocJson(ws_.doc.toJson())), QStringLiteral("running"));
+    view_->undoStack()->setClean();
+}
+
+// A file that can't be opened leaves the live layout live.
+TEST_F(MainWindowLive, AFileThatCantBeOpenedLeavesTheLiveLayoutLive) {
+    QTemporaryDir dir;
+    const QString bad = dir.filePath(QStringLiteral("broken.bbm"));
+    {
+        QFile f(bad);
+        ASSERT_TRUE(f.open(QIODevice::WriteOnly));
+        f.write("<Map><Version>9</Ver");
+    }
+    Answers told{ { box(QStringLiteral("broken.bbm couldn't be opened"), QStringLiteral("OK")) } };
+    bool opened = true;
+    told.during([&] { opened = window_->openFile(bad); });
+    EXPECT_FALSE(opened);
+    EXPECT_TRUE(live_->active());
+    core::Map& m = *view_->currentMap();
+    const QPointF at = brickAt(m, 0).displayArea.topLeft();
+    view_->undoStack()->push(new edit::MoveBricksCommand(m, { { brickRef(m, 0), at, at + QPointF(8, 0) } }));
+    EXPECT_TRUE(waitFor([&] { return brickArea(ws_.doc, 0) == original_.translated(8, 0); }));
+}
+
+// Changes made offline while a session had started on the server: the card
+// says so in words, and offers to keep them as a new layout.
+TEST_F(MainWindowLive, OfflineChangesDuringASessionAreSaidAndKept) {
+    ws_.dropAll(QWebSocketProtocol::CloseCodeGoingAway);
+    ASSERT_TRUE(waitFor([&] { return session().status() != Status::Synced; }));
+    core::Map& m = *view_->currentMap();
+    const QPointF at = brickAt(m, 0).displayArea.topLeft();
+    view_->undoStack()->push(new edit::MoveBricksCommand(m, { { brickRef(m, 0), at, at + QPointF(8, 0) } }));
+    ASSERT_TRUE(waitFor([&] { return session().offlineEdits().has_value(); }));
+    ws_.remoteEdit([](core::Map& s) { s.sidecar.opsSessions.append(runningSession()); });
+    auto* notices = window_->notices();
+    ASSERT_TRUE(waitFor([&] { return notices->isShown(QStringLiteral("live-not-taken")); }));
+    auto* card = notices->card(QStringLiteral("live-not-taken"));
+    QStringList words;
+    for (auto* l : card->findChildren<QLabel*>()) words << l->text();
+    const QString all = words.join(QLatin1Char('\n'));
+    EXPECT_TRUE(all.contains(QStringLiteral("An operating session is running in “Show 2026”"))) << all.toStdString();
+    EXPECT_FALSE(all.contains(QStringLiteral("view only"))) << all.toStdString();
+    bool keep = false;
+    for (auto* b : card->findChildren<QPushButton*>())
+        keep = keep || QString(b->text()).remove(QLatin1Char('&')) == QStringLiteral("Save My Changes as a New Layout");
+    EXPECT_TRUE(keep);
+    EXPECT_TRUE(live_->active());
+    EXPECT_EQ(brickArea(ws_.doc, 0), original_);
+}
+
+// Someone else's change arrives while a window here is open to change
+// something on the map: it waits, and both changes are kept. The window
+// answered about a map that was gone by then.
+TEST_F(MainWindowLive, SomeoneElsesChangeWaitsForAnOpenWindow) {
+    Answers info{ { [&](QWidget* w) {
+        auto* author = w->findChild<QLineEdit*>();
+        ASSERT_NE(author, nullptr);
+        ws_.remoteEdit([](core::Map& s) { brickAt(s, 1).displayArea.translate(0, 16); });
+        waitFor([] { return false; }, 300);
+        EXPECT_EQ(brickAt(*view_->currentMap(), 1).displayArea, otherOriginal_);
+        author->setText(QStringLiteral("Riverside LUG"));
+        qobject_cast<QDialog*>(w)->accept();
+    } } };
+    info.during([&] { actionCalled(*window_, QStringLiteral("General Info…"))->trigger(); });
+    EXPECT_EQ(info.unexpected, 0);
+    EXPECT_TRUE(waitFor([&] { return brickAt(*view_->currentMap(), 1).displayArea == otherOriginal_.translated(0, 16); }));
+    EXPECT_TRUE(waitFor([&] {
+        const auto there = sync::mapFromDocJson(ws_.doc.toJson());
+        return there && there->author == QStringLiteral("Riverside LUG");
+    }));
+    EXPECT_EQ(brickArea(ws_.doc, 1), otherOriginal_.translated(0, 16));
+    EXPECT_EQ(view_->currentMap()->author, QStringLiteral("Riverside LUG"));
+}
+
+// Other people's pointers and picks are on the map, not in its pictures.
+TEST_F(MainWindowLive, OthersPointersArentInAnExportedPicture) {
+    QTemporaryDir dir;
+    const auto exported = [&](const QString& name) {
+        const QString path = dir.filePath(name);
+        Answers ok{ { [&](QWidget* w) {
+            w->findChild<QLineEdit*>(QStringLiteral("exportImagePath"))->setText(path);
+            press(QStringLiteral("OK"))(w);
+        } } };
+        ok.during([&] { actionCalled(*window_, QStringLiteral("Export as Image…"))->trigger(); });
+        return QImage(path);
+    };
+    const QImage before = exported(QStringLiteral("before.png"));
+    ASSERT_FALSE(before.isNull());
+    sync::SyncSession other;
+    other.open(ws_.url(), {}, false);
+    ASSERT_TRUE(waitFor([&] { return other.status() == Status::Synced; }));
+    other.setPresence(sync::presence::state({ QStringLiteral("u-sam"), QStringLiteral("Sam"), QStringLiteral("#60a5fa") },
+                                            original_.center() + QPointF(400, 0), {}, 1));
+    ASSERT_TRUE(waitFor([&] { return live_->people().size() == 1; }));
+    const QImage with = exported(QStringLiteral("with.png"));
+    EXPECT_EQ(with.size(), before.size());
+    EXPECT_EQ(with, before);
+}
+
+// Opening a layout from the server asks about unsaved changes first; what is
+// changed while the server answers is asked about too.
+TEST_F(MainWindowLive, ALayoutOpenedFromTheServerAsksAboutChangesMadeMeanwhile) {
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    view_->undoStack()->setClean();
+    http_.reply("/api/version", 200,
+                { { QStringLiteral("version"), QStringLiteral("9.0.0") },
+                  { QStringLiteral("schemaVersion"), sync::kDocSchemaVersion },
+                  { QStringLiteral("protocols"), QJsonArray{ QStringLiteral("y-websocket/1") } } });
+    http_.hold.insert("/api/version");
+    sync::LayoutEntry layout;
+    layout.id = QStringLiteral("L2");
+    layout.title = QStringLiteral("Winter show");
+    layout.role = QStringLiteral("editor");
+    window_->openServerLayoutOn(http_.base(), QStringLiteral("bld_pat_test"), layout);
+    ASSERT_TRUE(waitFor([&] {
+        return std::any_of(http_.requests.begin(), http_.requests.end(), [](const auto& r) { return r.path == "/api/version"; });
+    }));
+    core::Map& m = *view_->currentMap();
+    const QPointF at = brickAt(m, 0).displayArea.topLeft();
+    view_->undoStack()->push(new edit::MoveBricksCommand(m, { { brickRef(m, 0), at, at + QPointF(8, 0) } }));
+    Answers asks{ { box(QStringLiteral("unsaved changes"), QStringLiteral("Cancel")) } };
+    asks.during([&] {
+        http_.release("/api/version");
+        waitFor([&] { return asks.done(); }, 3000);
+        waitFor([] { return false; }, 100);
+    });
+    EXPECT_FALSE(live_->active());
+    EXPECT_EQ(brickAt(*view_->currentMap(), 0).displayArea, original_.translated(8, 0));
+    view_->undoStack()->setClean();
+}
+
+// Disconnected before the live layout came in: what is open is the layout
+// from before, which isn't a copy of the server's.
+TEST_F(MainWindowLive, ALayoutThatNeverCameInDoesntNameTheOneThatStayed) {
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    view_->undoStack()->setClean();
+    ASSERT_TRUE(window_->openFile(QStringLiteral(BLD_SOURCE_DIR "/fixtures/bbm-corpus/tight-corner.bbm")));
+    ASSERT_FALSE(window_->manifestExtras().source);
+    http_.upgrade = [](QTcpSocket* s) { s->abort(); }; // (no way to the live layout)
+    window_->openLive({ http_.base(), QStringLiteral("bld_pat_test"), QStringLiteral("L9"), QStringLiteral("Elsewhere"), false, {} });
+    waitFor([] { return false; }, 200);
+    EXPECT_FALSE(window_->manifestExtras().source);
+    actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
+    ASSERT_FALSE(live_->active());
+    EXPECT_FALSE(window_->manifestExtras().source);
+    view_->undoStack()->setClean();
+}
+
+// Sheet options… on a live layout: they were set here and never sent, so the
+// next change from anyone put them back.
+TEST_F(MainWindowLive, SheetOptionsGoToTheServer) {
+    const auto hulls = [](const core::Map& m) {
+        for (const auto& l : m.layers())
+            if (l->kind() == core::LayerKind::Brick) return l->hull.displayHulls;
+        return false;
+    };
+    int sheet = -1;
+    for (int i = 0; i < static_cast<int>(view_->currentMap()->layers().size()) && sheet < 0; ++i)
+        if (view_->currentMap()->layers()[static_cast<size_t>(i)]->kind() == core::LayerKind::Brick) sheet = i;
+    ASSERT_GE(sheet, 0);
+    ASSERT_FALSE(hulls(*view_->currentMap()));
+    Answers options{ { [](QWidget* w) {
+        for (auto* box : w->findChildren<QCheckBox*>())
+            if (box->text() == QStringLiteral("Display selection hulls")) box->setChecked(true);
+        press(QStringLiteral("OK"))(w);
+    } } };
+    options.during([&] { emit window_->findChild<ui::LayerPanel*>()->layerOptionsRequested(sheet); });
+    EXPECT_TRUE(waitFor([&] { return hulls(*sync::mapFromDocJson(ws_.doc.toJson())); }));
+    ws_.remoteEdit([](core::Map& s) { brickAt(s, 1).displayArea.translate(0, 16); });
+    ASSERT_TRUE(waitFor([&] { return brickAt(*view_->currentMap(), 1).displayArea == otherOriginal_.translated(0, 16); }));
+    EXPECT_TRUE(hulls(*view_->currentMap()));
+}
+
+// While someone else's session runs, the Trains panel offers only what the
+// session takes from you: a car's own facts, not where it stands or what it
+// carries. A pause brings it all back.
+TEST_F(MainWindowLive, TheTrainsPanelHoldsBackInSomeoneElsesSession) {
+    auto* trains = window_->findChild<ui::TrainsPanel*>();
+    ASSERT_NE(trains, nullptr);
+    ws_.remoteEdit([](core::Map& m) { m.sidecar.rollingStock.push_back(core::simpleStock(QStringLiteral("car-1"), 24)); });
+    const auto offered = [&] {
+        QStringList out;
+        auto* row = trains->findChild<QFrame*>(QStringLiteral("stock_car-1"));
+        for (const char* name : { "carPlace", "carLoad", "stockChange" })
+            if (row && row->findChild<QWidget*>(QLatin1String(name))) out << QLatin1String(name);
+        if (trains->findChild<QPushButton*>(QStringLiteral("trainNew"))->isEnabled()) out << QStringLiteral("trainNew");
+        return out.join(QLatin1Char(' ')).toStdString();
+    };
+    const std::string all = "carPlace carLoad stockChange trainNew";
+    ASSERT_TRUE(waitFor([&] { return offered() == all; })) << offered();
+    ws_.remoteEdit([](core::Map& m) { m.sidecar.opsSessions.append(runningSession()); });
+    EXPECT_TRUE(waitFor([&] { return offered() == "stockChange"; })) << offered();
+    ws_.remoteEdit([](core::Map& m) {
+        QJsonObject s = m.sidecar.opsSessions.at(0).toObject();
+        s.insert(QStringLiteral("status"), QStringLiteral("paused"));
+        m.sidecar.opsSessions.replace(0, s);
+    });
+    EXPECT_TRUE(waitFor([&] { return offered() == all; })) << offered();
 }

@@ -35,6 +35,7 @@ class QFileSystemWatcher;
 class QLabel;
 class QToolButton;
 class QMenu;
+class QPrinter;
 class QComboBox;
 class QJsonObject;
 
@@ -251,6 +252,9 @@ private:
     void offerOldBudget();
     void updateTitle();
     bool maybeSave();              // prompts on dirty close
+    // Counts every change to the layout: what maybeSave() asked about is out
+    // of date when it has moved on (a download that finishes later).
+    quint64 changes_ = 0;
     // Venue Library "Start Layout": a new layout (after the usual unsaved-
     // changes prompt) with that venue in place.
     void startLayoutFromVenue(const core::Venue& venue);
@@ -400,6 +404,14 @@ protected:
     // fields, and the source (the live layout while live, else the opened
     // file's own, else none).
     import::LayoutManifestExtras manifestExtras() const;
+    // File > Export as PDF and Print: what shows on the map, its background
+    // image included. savePdfTo() keeps the PDF that was there when it can't
+    // write a new one; printOn() says how many pages it printed (0: it couldn't).
+    QRectF pictureRect() const;
+    bool savePdfTo(const QString& path);
+    int printOn(QPrinter& printer);
+    // openServerLayout() for any of your servers.
+    void openServerLayoutOn(const QUrl& server, const QString& token, const bld::sync::LayoutEntry& layout);
     // The opened file came from a server layout: a card offers the live
     // version (from one of your servers) or to add the server. Never connects
     // by itself.
@@ -714,7 +726,6 @@ private:
     // library too), keep a venue or a module on this computer, and bring a
     // custom part into the parts library.
     void openServerLayout(const bld::sync::LayoutEntry& layout);
-    void openServerLayoutOn(const QUrl& server, const QString& token, const bld::sync::LayoutEntry& layout);
     void useServerVenue(const QString& venueId);
     void addServerVenue(const QString& venueId, const QString& name);
     void saveServerModuleCopy(const QString& moduleId);

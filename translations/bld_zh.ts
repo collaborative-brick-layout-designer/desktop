@@ -9668,10 +9668,6 @@ Save anyway?</source>
         <translation>PDF 文件 (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>无法打开 PDF 进行写入。</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>已把 PDF 导出到 %1</translation>
     </message>

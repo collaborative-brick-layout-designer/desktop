@@ -12,6 +12,7 @@
 
 #include "../core/SavedView.h"
 
+#include <QBrush>
 #include <QColor>
 #include <QImage>
 #include <QRectF>
@@ -25,8 +26,9 @@
 #include <vector>
 
 class QGraphicsScene;
+class QPainter;
 
-namespace bld::core { class Layer; class Map; }
+namespace bld::core { class Layer; class Map; struct Sidecar; }
 namespace bld::parts { class PartsLibrary; }
 namespace bld::rendering { class SceneBuilder; }
 
@@ -107,6 +109,29 @@ struct ExportSize {
 };
 std::vector<ExportSize> exportSizes();
 inline constexpr int kDefaultExportMaxSide = 2560;
+
+// The layout's background image where it lies under `source` (scene px),
+// painted into `target` as QGraphicsScene::render() places the map there.
+void paintBackgroundImage(QPainter& p, const core::Sidecar& sidecar, const QRectF& target, const QRectF& source,
+                          Qt::AspectRatioMode aspect);
+
+// While one lives, the scene paints no background color of its own: it would
+// cover what a picture puts under the map, or a see-through background.
+class BareScene {
+public:
+    explicit BareScene(QGraphicsScene& scene);
+    ~BareScene();
+    BareScene(const BareScene&) = delete;
+    BareScene& operator=(const BareScene&) = delete;
+
+private:
+    QGraphicsScene& scene_;
+    QBrush brush_;
+};
+
+// A page of the layout, for a PDF or a printer: its color, its background
+// image and the map from `source` (scene pixels), as big as fits in `target`.
+void paintLayout(QPainter& p, QGraphicsScene& scene, const core::Map& map, const QRectF& target, const QRectF& source);
 
 // The map drawn from `source` (scene pixels) into a `size` image: the
 // renderer File > Export as Image uses, and every picture. `background`

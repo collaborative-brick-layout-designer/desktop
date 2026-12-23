@@ -882,7 +882,9 @@ void ServerModulesTab::share(const QString& id) {
 }
 
 void ServerModulesTab::removeFromClub(const QString& id, const sync::ClubRef& club) {
-    const sync::ServerModule* m = library_.sharedModule(id);
+    // (A copy: the list may be read again while the question is open.)
+    const sync::ServerModule* found = library_.sharedModule(id);
+    const auto m = found ? std::make_optional(*found) : std::nullopt;
     if (!m || !confirmRemoveFromClub(*m, club)) return;
     const QString title = m->title;
     library_.api().stopClubShare(id, club.id, sync::whileAlive(this, [this, title, club] {
@@ -898,7 +900,8 @@ void ServerModulesTab::removeFromClub(const QString& id, const sync::ClubRef& cl
 }
 
 void ServerModulesTab::rename(const QString& id) {
-    const sync::ServerModule* m = library_.module(id);
+    const sync::ServerModule* found = library_.module(id);
+    const auto m = found ? std::make_optional(*found) : std::nullopt;
     if (!m || !askName) return;
     const QString title = askName(*m);
     if (title.isEmpty() || title == m->title) return;
@@ -934,7 +937,8 @@ void ServerModulesTab::editSetup(const QString& id) {
 }
 
 void ServerModulesTab::giveOrTakeBack(const QString& id, bool give) {
-    const sync::ServerModule* m = library_.module(id);
+    const sync::ServerModule* found = library_.module(id);
+    const auto m = found ? std::make_optional(*found) : std::nullopt;
     if (!m || !(give ? m->credit.canGiveBack : m->credit.canTakeBack)) return;
     if (!confirmReturn || !confirmReturn(*m, give)) return;
     const QString title = m->title;
@@ -953,7 +957,8 @@ void ServerModulesTab::giveOrTakeBack(const QString& id, bool give) {
 }
 
 void ServerModulesTab::remove(const QString& id) {
-    const sync::ServerModule* m = library_.module(id);
+    const sync::ServerModule* found = library_.module(id);
+    const auto m = found ? std::make_optional(*found) : std::nullopt;
     if (!m || !confirmDelete || !confirmDelete(*m)) return;
     const QString title = m->title;
     library_.api().deleteModule(id, sync::whileAlive(this, [this, title] {

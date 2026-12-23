@@ -111,6 +111,7 @@ void MainWindow::onMakeModule() {
         if (it->data(2).toString() != QStringLiteral("brick")) continue;
         members.push_back({ it->data(0).toInt(), it->data(1).toString() });
     }
+    const MapView::HoldUpdates hold(mapView_);
     if (members.empty()) {
         QMessageBox::information(this, tr("Make a module"), tr("Select one or more parts first, then choose Make a module."));
         return;
@@ -330,7 +331,9 @@ void MainWindow::publishModule(const QString& moduleId) {
     auto module = moduleMapOf(*map, *mod);
     if (!module) return;
     if (const auto link = edit::libraryLink(*mod)) {
-        const sync::ServerModule* sm = serverLibrary_ ? serverLibrary_->module(link->id) : nullptr;
+        // (A copy: the library may be read again while the window is open.)
+        const sync::ServerModule* found = serverLibrary_ ? serverLibrary_->module(link->id) : nullptr;
+        const auto sm = found ? std::make_optional(*found) : std::nullopt;
         if (!sm) return;
         PublishModuleDialog dialog(sm->title, link->version, sm->latestVersion, sm->canEdit(), this);
         dialog.setSheets(edit::moduleSheetNames(*module), edit::oneSheetName(*module));
@@ -395,6 +398,7 @@ void MainWindow::pullModule(const QString& moduleId, bool askIfChanged) {
     auto* map = mapView_->currentMap();
     const core::Module* mod = map ? core::findModule(map->sidecar.modules, moduleId) : nullptr;
     if (!mod) return;
+    const MapView::HoldUpdates hold(mapView_);
     const QString name = mod->name.isEmpty() ? tr("this module") : mod->name;
     const bool byServer = sharedByServer() && serverLibrary_
                           && liveServer_.toString(QUrl::StripTrailingSlash) == serverLibrary_->server().toString(QUrl::StripTrailingSlash);

@@ -69,7 +69,9 @@
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPrintDialog>
+#include <QPdfWriter>
 #include <QPrinter>
+#include <QSaveFile>
 #include <QLineEdit>
 #include <QMenu>
 #include <QTimer>
@@ -87,6 +89,76 @@
 #include <QUndoStack>
 
 namespace bld::ui {
+
+// What a picture, PDF or print of the layout covers, in scene px: what shows
+// on the map (a hidden sheet leaves no empty space), with a small margin.
+// Empty when nothing shows.
+QRectF MainWindow::pictureRect() const {
+    const QRectF shown = mapView_->shownRect();
+    return shown.isEmpty() ? QRectF() : shown.adjusted(-20, -20, 20, 20);
+}
+
+bool MainWindow::savePdfTo(const QString& path) {
+    const core::Map* map = mapView_->currentMap();
+    const QRectF bounds = pictureRect();
+    if (!map || bounds.isEmpty()) return false;
+    // Whole or not at all: a full disk is said, and the PDF that was there stays.
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) return false;
+    QPdfWriter pdf(&file);
+    pdf.setCreator(QCoreApplication::applicationName());
+    // Fine enough to keep the parts crisp when the PDF is scaled up.
+    pdf.setResolution(1200);
+    // Fit the layout to a sensible page. Portrait vs landscape is chosen to
+    // match the layout's shape, so it fills the page.
+    pdf.setPageLayout(QPageLayout(QPageSize(QPageSize::A3),
+                                  bounds.width() >= bounds.height() ? QPageLayout::Landscape : QPageLayout::Portrait,
+                                  QMarginsF(12, 12, 12, 12), QPageLayout::Millimeter));
+    QPainter p;
+    if (!p.begin(&pdf)) return false;
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+    {
+        // The picture never shows "Fade other sheets while editing".
+        const MapView::SheetFadeOff unfaded(mapView_);
+        // (0, 0) is where the margins end: they are not to be added again.
+        const QRectF page(QPointF(), QSizeF(pdf.pageLayout().paintRectPixels(pdf.resolution()).size()));
+        views::paintLayout(p, *mapView_->scene(), *map, page, bounds);
+    }
+    return p.end() && file.commit();
+}
+
+int MainWindow::printOn(QPrinter& printer) {
+    const core::Map* map = mapView_->currentMap();
+    const QRectF bounds = pictureRect();
+    if (!map || bounds.isEmpty()) return 0;
+    QPainter p(&printer);
+    if (!p.isActive()) return 0;
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+
+    // The part of the page that prints, in printer device pixels. (0, 0) is
+    // where the margins end: they are not to be added again, or the last
+    // strip of every page falls off the paper.
+    const QRectF pagePx(QPointF(), QSizeF(printer.pageLayout().paintRectPixels(printer.resolution()).size()));
+    // Actual size: 1 stud = 8 mm.
+    const double k = rendering::SceneBuilder::kPixelsPerStud;
+    const double pxPerStud = 8.0 * printer.resolution() / 25.4;
+    const double tileW = pagePx.width() / pxPerStud * k;
+    const double tileH = pagePx.height() / pxPerStud * k;
+    const int cols = std::max(1, static_cast<int>(std::ceil(bounds.width() / tileW)));
+    const int rows = std::max(1, static_cast<int>(std::ceil(bounds.height() / tileH)));
+    // The picture never shows "Fade other sheets while editing".
+    const MapView::SheetFadeOff unfaded(mapView_);
+    for (int row = 0; row < rows; ++row) {
+        for (int col = 0; col < cols; ++col) {
+            if (!(row == 0 && col == 0)) printer.newPage();
+            const QRectF tile(bounds.x() + col * tileW, bounds.y() + row * tileH, tileW, tileH);
+            views::paintLayout(p, *mapView_->scene(), *map, pagePx, tile);
+        }
+    }
+    return p.end() ? rows * cols : 0;
+}
 
 void MainWindow::setupMenus() {
     auto* file = menuBar()->addMenu(tr("&File"));
@@ -132,7 +204,7 @@ void MainWindow::setupMenus() {
     connect(exportAct, &QAction::triggered, this, [this]{
         if (!mapView_->currentMap()) return;
         auto* scene = mapView_->scene();
-        const QRectF bounds = scene->itemsBoundingRect().adjusted(-20, -20, 20, 20);
+        const QRectF bounds = pictureRect();
         if (bounds.isEmpty()) {
             QMessageBox::information(this, tr("Export"), tr("The map is empty."));
             return;
@@ -159,6 +231,8 @@ void MainWindow::setupMenus() {
         browseBtn->setToolTip(tr("Choose the output file"));
         auto* pathRow = new QHBoxLayout(); pathRow->addWidget(pathEdit); pathRow->addWidget(browseBtn);
         auto* pathWrap = new QWidget(&dlg); pathWrap->setLayout(pathRow);
+        // (Room to read the file's name, in any language.)
+        pathEdit->setMinimumWidth(260);
         form->addRow(tr("Output file:"), pathWrap);
         connect(browseBtn, &QPushButton::clicked, &dlg, [pathEdit, &dlg]{
             const QString p = QFileDialog::getSaveFileName(&dlg, tr("Export map as image"),
@@ -242,6 +316,9 @@ void MainWindow::setupMenus() {
         }
         // The picture never shows "Fade other sheets while editing".
         const MapView::SheetFadeOff unfaded(mapView_);
+        opts.underlay = [this, bounds, size = QSizeF(width, height), aspect = opts.aspect](QPainter& p) {
+            views::paintBackgroundImage(p, mapView_->currentMap()->sidecar, QRectF(QPointF(), size), bounds, aspect);
+        };
         const QImage img = views::renderSceneImage(*scene, bounds, QSize(width, height), opts);
         if (swapElectric) {
             s.setValue(electricKey, shownElectric);
@@ -276,49 +353,21 @@ void MainWindow::setupMenus() {
     pdfAct->setToolTip(tr("Save the layout as a PDF, ready to print or send"));
     connect(pdfAct, &QAction::triggered, this, [this]{
         if (!mapView_->currentMap()) return;
-        auto* scene = mapView_->scene();
-        const QRectF bounds = scene->itemsBoundingRect().adjusted(-20, -20, 20, 20);
-        if (bounds.isEmpty()) {
+        if (pictureRect().isEmpty()) {
             QMessageBox::information(this, tr("Export"), tr("The map is empty."));
             return;
         }
         const QString suggested = currentFilePath_.isEmpty()
             ? QStringLiteral("layout.pdf")
-            : QFileInfo(currentFilePath_).baseName() + QStringLiteral(".pdf");
+            : QFileInfo(currentFilePath_).completeBaseName() + QStringLiteral(".pdf");
         const QString path = withEnding(this, QFileDialog::getSaveFileName(this,
             tr("Export map as PDF"), suggested, tr("PDF (*.pdf)")), QStringLiteral(".pdf"));
         if (path.isEmpty()) return;
 
-        // A3 at 300dpi is plenty for typical BlueBrick layouts; the
-        // QPrinter::HighResolution preset gives us 1200dpi though which
-        // keeps sprites crisp when users scale the PDF up further.
-        QPrinter printer(QPrinter::HighResolution);
-        printer.setOutputFormat(QPrinter::PdfFormat);
-        printer.setOutputFileName(path);
-        // Fit the layout to a sensible page. Portrait vs landscape is
-        // chosen to match the layout's aspect ratio so content fills
-        // the page rather than leaving big margins.
-        QPageLayout layout(
-            QPageSize(QPageSize::A3),
-            bounds.width() >= bounds.height()
-                ? QPageLayout::Landscape
-                : QPageLayout::Portrait,
-            QMarginsF(12, 12, 12, 12), QPageLayout::Millimeter);
-        printer.setPageLayout(layout);
-
-        QPainter p(&printer);
-        if (!p.isActive()) {
-            QMessageBox::warning(this, tr("Export failed"),
-                tr("Could not open the PDF for writing."));
+        if (!savePdfTo(path)) {
+            QMessageBox::warning(this, tr("Export failed"), tr("Could not write %1").arg(path));
             return;
         }
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setRenderHint(QPainter::SmoothPixmapTransform);
-        // The picture never shows "Fade other sheets while editing".
-        const MapView::SheetFadeOff unfaded(mapView_);
-        scene->render(&p, QRectF(printer.pageLayout().paintRectPixels(printer.resolution())),
-                      bounds, Qt::KeepAspectRatio);
-        p.end();
         showFileMessage(statusBar(), tr("Exported PDF to %1").arg(fileNameOf(path)), path, 5000);
     });
 
@@ -327,9 +376,7 @@ void MainWindow::setupMenus() {
     printAct->setShortcut(QKeySequence::Print);
     connect(printAct, &QAction::triggered, this, [this]{
         if (!mapView_->currentMap()) return;
-        auto* scene = mapView_->scene();
-        const QRectF bounds = scene->itemsBoundingRect().adjusted(-20, -20, 20, 20);
-        if (bounds.isEmpty()) {
+        if (pictureRect().isEmpty()) {
             QMessageBox::information(this, tr("Print"), tr("The map is empty."));
             return;
         }
@@ -343,45 +390,13 @@ void MainWindow::setupMenus() {
         dlg.setWindowTitle(tr("Print layout"));
         if (dlg.exec() != QDialog::Accepted) return;
 
-        QPainter p(&printer);
-        if (!p.isActive()) {
+        const int pages = printOn(printer);
+        if (pages == 0) {
             QMessageBox::warning(this, tr("Print failed"),
                 tr("Could not start the print job."));
             return;
         }
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setRenderHint(QPainter::SmoothPixmapTransform);
-
-        // Page (paint) rect in printer device pixels.
-        const QRectF pagePx = printer.pageLayout().paintRectPixels(printer.resolution());
-        // Pick a scale that prints "actual size" — 1 stud = 8 mm in
-        // BlueBrick convention. Use the device's resolution to convert
-        // mm into device pixels, then 1 stud = 8 * (px per mm).
-        const double dpmm = printer.resolution() / 25.4;
-        const double pxPerStud = 8.0 * dpmm;
-        const double sceneStudW = bounds.width()  / rendering::SceneBuilder::kPixelsPerStud;
-        const double sceneStudH = bounds.height() / rendering::SceneBuilder::kPixelsPerStud;
-        const double tileStudW = pagePx.width()  / pxPerStud;
-        const double tileStudH = pagePx.height() / pxPerStud;
-        const int cols = std::max(1, static_cast<int>(std::ceil(sceneStudW / tileStudW)));
-        const int rows = std::max(1, static_cast<int>(std::ceil(sceneStudH / tileStudH)));
-        // The picture never shows "Fade other sheets while editing".
-        const MapView::SheetFadeOff unfaded(mapView_);
-
-        for (int row = 0; row < rows; ++row) {
-            for (int col = 0; col < cols; ++col) {
-                if (!(row == 0 && col == 0)) printer.newPage();
-                const QRectF sourceStuds(
-                    bounds.x() + col * tileStudW * rendering::SceneBuilder::kPixelsPerStud,
-                    bounds.y() + row * tileStudH * rendering::SceneBuilder::kPixelsPerStud,
-                    tileStudW * rendering::SceneBuilder::kPixelsPerStud,
-                    tileStudH * rendering::SceneBuilder::kPixelsPerStud);
-                scene->render(&p, pagePx, sourceStuds, Qt::KeepAspectRatio);
-            }
-        }
-        p.end();
-        statusBar()->showMessage(
-            tr("Printed %n page(s)", nullptr, rows * cols), 5000);
+        statusBar()->showMessage(tr("Printed %n page(s)", nullptr, pages), 5000);
     });
 
     file->addSeparator();
@@ -535,6 +550,7 @@ void MainWindow::setupMenus() {
     addLabel->setToolTip(tr("A label that stays next to the part it is attached to"));
     addLabel->setShortcut(QKeySequence(tr("Ctrl+L")));
     connect(addLabel, &QAction::triggered, this, [this]{
+        const MapView::HoldUpdates hold(mapView_);
         auto* map = mapView_->currentMap();
         if (!map) return;
         QString targetId;

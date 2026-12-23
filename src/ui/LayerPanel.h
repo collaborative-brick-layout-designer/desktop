@@ -4,6 +4,9 @@
 
 #include <QDockWidget>
 
+#include <functional>
+#include <memory>
+
 class QIcon;
 class QListWidget;
 
@@ -54,6 +57,9 @@ public:
     // Item data roles the row painter reads (tests too).
     static constexpr int kActiveRole = Qt::UserRole + 2;
     static constexpr int kFlashRole = Qt::UserRole + 3;
+
+    // Kept while its menu, and a window opened from it, are open (MapView::HoldUpdates).
+    std::function<std::shared_ptr<void>()> holdUpdates;
 
 signals:
     // MainWindow handles these by pushing the corresponding undo commands.

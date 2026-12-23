@@ -944,7 +944,8 @@ void MainWindow::showPartsSyncFailed(const QString& summary, const QStringList& 
 }
 
 void MainWindow::keepLiveSource() {
-    if (liveLayoutId_.isEmpty() || !liveServer_.isValid()) return;
+    // (Never came in: what is open is the layout from before, not a copy of it.)
+    if (liveLayoutId_.isEmpty() || !liveServer_.isValid() || !live_->shown()) return;
     fileSource_ = import::LayoutSource{ import::layoutServerBase(liveServer_.toString()), liveLayoutId_, live_->title(),
                                         QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs) };
 }
@@ -954,7 +955,11 @@ void MainWindow::onDisconnect() {
     const bool wasLive = live_->active();
     if (wasLive) keepLiveSource();
     live_->close();
-    if (wasLive) pauseCopiedSession();
+    if (wasLive) {
+        pauseCopiedSession();
+        // The copy is no longer on the server: unsaved, so closing or opening another layout asks first.
+        mapView_->undoStack()->resetClean();
+    }
     liveRolePoll_->stop();
     notices_->hideNotice(QStringLiteral("live-access"));
     notices_->hideNotice(QStringLiteral("live-signin"));

@@ -50,6 +50,7 @@ void MapView::contextMenuEvent(QContextMenuEvent* e) {
         e->accept();
         return;
     }
+    const HoldUpdates hold(this);  // (the menu, and the windows opened from it)
     // A car standing on the track: its own menu.
     if (carsMove())
         if (const auto car = carAt(mapToScene(e->pos()) / rendering::SceneBuilder::kPixelsPerStud)) {

@@ -130,8 +130,10 @@ void MainWindow::setupBudgetMenu() {
     editAct->setToolTip(tr("Set how many of each part this layout may use"));
     connect(editAct, &QAction::triggered, this, [this]{
         if (!mapView_->currentMap() || !budget_->exists()) return;
-        auto* dlg = new BudgetDialog(*mapView_->currentMap(), *budget_, this);
+        auto* dlg = new BudgetDialog([this] { return mapView_->currentMap(); }, *budget_, this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
+        // How many are used follows the map beside it.
+        connect(mapView_->undoStack(), &QUndoStack::indexChanged, dlg, &BudgetDialog::refresh);
         dlg->show();
     });
 

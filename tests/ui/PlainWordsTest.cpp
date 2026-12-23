@@ -33,6 +33,7 @@
 #include <QGraphicsScene>
 #include <QGraphicsItem>
 #include <QTimer>
+#include <QUndoStack>
 
 using namespace bld;
 
@@ -220,4 +221,66 @@ TEST(PlainWords, TheVenueLibrarySaysLayoutNotProject) {
     EXPECT_TRUE(button(panel, QStringLiteral("Use in This Layout")));
     EXPECT_TRUE(button(panel, QStringLiteral("Save This Layout’s Venue…")));
     EXPECT_FALSE(button(panel, QStringLiteral("Load into Project")));
+}
+
+// Replace is for the match Find Next is on. It replaced the first one of the
+// layout instead, wherever Find Next was, and matches on hidden sheets that
+// Find doesn't count.
+TEST(PlainWords, ReplaceIsForTheMatchFoundAndNothingChangedIsNoStep) {
+    ui::MapView view(library());
+    view.resize(800, 600);
+    view.show();
+    auto map = std::make_unique<core::Map>();
+    for (const char* sheet : { "shown", "hidden" }) {
+        auto l = std::make_unique<core::LayerBrick>();
+        l->guid = l->name = QLatin1String(sheet);
+        l->visible = l->name == QLatin1String("shown");
+        for (int i = 0; i < 3; ++i) {
+            core::Brick b;
+            b.guid = QStringLiteral("%1-%2").arg(l->name).arg(i);
+            b.partNumber = QStringLiteral("QQQ.%1").arg(i);
+            b.displayArea = QRectF(20 * i, 0, 4, 2);
+            l->bricks.push_back(b);
+        }
+        map->layers().push_back(std::move(l));
+    }
+    view.loadMap(std::move(map));
+    const auto parts = [&](int sheet) {
+        QStringList out;
+        for (const auto& b : static_cast<const core::LayerBrick&>(*view.currentMap()->layers()[sheet]).bricks) out << b.partNumber;
+        return out;
+    };
+    ui::FindDialog d(view);
+    d.show();
+    auto* findE = d.findChild<QLineEdit*>(QStringLiteral("findText"));
+    auto* next = d.findChild<QPushButton*>(QStringLiteral("findNext"));
+    QLabel* status = d.findChild<QLabel*>(QStringLiteral("findStatus"));
+    findE->setText(QStringLiteral("QQQ"));
+    QTest::qWait(400);
+    EXPECT_TRUE(status->text().startsWith(QStringLiteral("3 matches"))) << status->text().toStdString();
+
+    // The same in its place: no change, no undo step.
+    d.findChildren<QLineEdit*>()[1]->setText(QStringLiteral("QQQ"));
+    button(d, QStringLiteral("Replace All"))->click();
+    EXPECT_EQ(status->text(), QStringLiteral("Nothing changed."));
+    EXPECT_EQ(view.undoStack()->count(), 0);
+
+    next->click();
+    next->click();
+    EXPECT_EQ(status->text(), QStringLiteral("Match 2 of 3."));
+    d.findChildren<QLineEdit*>()[1]->setText(QStringLiteral("RRR"));
+    QString asked;
+    answerNext(true, &asked);
+    button(d, QStringLiteral("Replace"))->click();
+    EXPECT_EQ(parts(0), (QStringList{ QStringLiteral("QQQ.0"), QStringLiteral("RRR.1"), QStringLiteral("QQQ.2") }));
+    // Find Next goes on from there.
+    QTest::qWait(400);
+    next->click();
+    EXPECT_EQ(status->text(), QStringLiteral("Match 2 of 2."));
+    EXPECT_EQ(view.scene()->selectedItems().size(), 1);
+
+    answerNext(true, &asked);
+    button(d, QStringLiteral("Replace All"))->click();
+    EXPECT_EQ(parts(0), (QStringList{ QStringLiteral("RRR.0"), QStringLiteral("RRR.1"), QStringLiteral("RRR.2") }));
+    EXPECT_EQ(parts(1), (QStringList{ QStringLiteral("QQQ.0"), QStringLiteral("QQQ.1"), QStringLiteral("QQQ.2") }));
 }

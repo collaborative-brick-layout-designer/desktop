@@ -9721,10 +9721,6 @@ Save anyway?</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>No se pudo abrir el PDF para escribir.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>PDF exportado a %1</translation>
     </message>

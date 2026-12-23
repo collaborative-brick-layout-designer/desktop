@@ -9721,10 +9721,6 @@ Toch opslaan?</translation>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>De PDF kon niet worden geopend om te schrijven.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>PDF geëxporteerd naar %1</translation>
     </message>

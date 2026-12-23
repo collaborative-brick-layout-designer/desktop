@@ -1243,7 +1243,7 @@ void MainWindow::forgetFileSource() {
 
 import::LayoutManifestExtras MainWindow::manifestExtras() const {
     import::LayoutManifestExtras extras{ keptManifest_, fileSource_ };
-    if (live_ && live_->active() && !liveLayoutId_.isEmpty()) {
+    if (live_ && live_->active() && live_->shown() && !liveLayoutId_.isEmpty()) {
         extras.source = import::LayoutSource{
             import::layoutServerBase(liveServer_.toString()), liveLayoutId_, live_->title(),
             QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs) };

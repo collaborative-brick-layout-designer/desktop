@@ -133,8 +133,9 @@ public:
     void setFadeOtherSheets(bool on);
     bool fadeOtherSheets() const { return fadeOtherSheets_; }
     void refreshSheetFade();
-    // While one lives, every sheet draws at its own strength: a picture,
-    // PDF or print made from this view's scene never shows the fade.
+    // While one lives, every sheet draws at its own strength and other
+    // people's pointers and picks are off the map: a picture, PDF or print
+    // made from this view's scene never shows them.
     class SheetFadeOff {
     public:
         explicit SheetFadeOff(MapView* view);
@@ -143,7 +144,31 @@ public:
         SheetFadeOff& operator=(const SheetFadeOff&) = delete;
     private:
         MapView* view_;
+        QList<QGraphicsItem*> peers_;  // hidden by this one
     };
+    // While one lives, others' changes to a live layout wait, as they do
+    // during a drag: a change replaces the map, and a window that is open to
+    // change something on it would answer about one that is gone.
+    struct Holds {
+        explicit Holds(MapView* v) : view(v) {}
+        MapView* view;  // null once it is gone (closed under an open window)
+        int alive = 0;
+    };
+    class HoldUpdates {
+    public:
+        explicit HoldUpdates(MapView* view);
+        ~HoldUpdates();
+        HoldUpdates(const HoldUpdates&) = delete;
+        HoldUpdates& operator=(const HoldUpdates&) = delete;
+    private:
+        std::shared_ptr<Holds> holds_;
+    };
+    bool holdingUpdates() const { return holds_->alive > 0; }
+    // The live layout's part of it: hold (true), or let them come in again.
+    std::function<void(bool)> holdUpdates;
+    // Everything that shows on the map, in scene px: hidden sheets and other
+    // people's pointers and picks don't count. Empty when nothing does.
+    QRectF shownRect() const;
     // The part of the map on screen now, in studs; unset with no map.
     std::optional<QRectF> screenRectStuds() const;
     // What Fit (and opening a layout) shows, in scene px: everything drawn,
@@ -834,6 +859,7 @@ private:
     void applyViewFilter();
     bool fadeOtherSheets_ = false;
     int sheetFadeOff_ = 0;  // SheetFadeOffs alive
+    std::shared_ptr<Holds> holds_ = std::make_shared<Holds>(this);  // HoldUpdates alive
     bool sheetFadeShown_ = false;  // some item may be faded now
     // Set each sheet's items to its fade; `only`: just these (new) items.
     void applySheetFade(const QList<QGraphicsItem*>* only = nullptr);

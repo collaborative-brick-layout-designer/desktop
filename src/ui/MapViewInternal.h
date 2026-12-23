@@ -19,6 +19,7 @@ constexpr double kMaxZoom = 40.0;
 constexpr int kBrickDataLayerIndex = 0;
 constexpr int kBrickDataGuid       = 1;
 constexpr int kBrickDataKind       = 2;
+constexpr int kPeerItemKey         = 0x9EE2;  // set on LiveLayout's drawings of others
 
 inline bool isBrickItem(const QGraphicsItem* it) {
     return it && it->data(kBrickDataKind).toString() == QStringLiteral("brick");
@@ -34,6 +35,10 @@ inline bool isLabelItem(const QGraphicsItem* it) {
 }
 inline bool isVenueItem(const QGraphicsItem* it) {
     return it && it->data(kBrickDataKind).toString() == QStringLiteral("venue");
+}
+// Someone else's pointer or picked part, on a live layout.
+inline bool isPeerItem(const QGraphicsItem* it) {
+    return it && it->data(kPeerItemKey).toBool();
 }
 
 inline double studToPx() { return rendering::SceneBuilder::kPixelsPerStud; }

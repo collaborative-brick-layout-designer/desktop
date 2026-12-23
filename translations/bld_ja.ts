@@ -9668,10 +9668,6 @@ Save anyway?</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>PDF を書き込み用に開けませんでした。</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>PDF を %1 にエクスポートしました</translation>
     </message>

@@ -435,9 +435,11 @@ void PartsBrowser::showPartMenu(const QPoint& pos) {
                 const QFileInfo fi(meta->xmlFilePath);
                 const QString stem = fi.completeBaseName();
                 const QDir dir = fi.absoluteDir();
+                // (Its own only: "Loop_v1.5.xml" and "Loop_v1.set.xml" aren't Loop_v1's.)
                 for (const QFileInfo& sibling :
                      dir.entryInfoList({ stem + QStringLiteral(".*") }, QDir::Files)) {
-                    QFile::remove(sibling.absoluteFilePath());
+                    if (sibling.completeBaseName().compare(stem, Qt::CaseInsensitive) == 0)
+                        QFile::remove(sibling.absoluteFilePath());
                 }
                 emit partDeleted();
             });

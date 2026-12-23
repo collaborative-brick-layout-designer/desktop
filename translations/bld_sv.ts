@@ -10272,10 +10272,6 @@ Spara ändå?</translation>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>Kunde inte öppna PDF-filen för skrivning.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>Exporterade PDF till %1</translation>
     </message>

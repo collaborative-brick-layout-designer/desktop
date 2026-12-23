@@ -173,7 +173,11 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
         mapView_->undoStack()->push(new edit::RenameLayerCommand(*mapView_->currentMap(), idx, name));
         layerPanel_->setMap(mapView_->currentMap(), mapView_->builder());
     });
+    layerPanel_->holdUpdates = [this]() -> std::shared_ptr<void> {
+        return std::make_shared<MapView::HoldUpdates>(mapView_);
+    };
     connect(layerPanel_, &LayerPanel::layerOptionsRequested, this, [this](int idx){
+        const MapView::HoldUpdates hold(mapView_);
         auto* map = mapView_->currentMap();
         if (!map || idx < 0 || idx >= static_cast<int>(map->layers().size())) return;
         auto& layer = *map->layers()[idx];
@@ -265,33 +269,32 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
         connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
         connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
         if (dlg.exec() != QDialog::Accepted) return;
-        mapView_->undoStack()->beginMacro(tr("Sheet options"));
-        if (const QString next = renamedSheet(layer.name, nameE->text()); !next.isEmpty()) {
-            mapView_->undoStack()->push(new edit::RenameLayerCommand(*map, idx, next));
+        // Everything changed is one undo step, and goes to a live layout with it.
+        edit::SheetOptions next = edit::sheetOptionsOf(layer);
+        next.displayHulls = hullChk->isChecked();
+        next.hullThickness = hullThick->value();
+        if (gridSize) {
+            next.gridSizeInStud = gridSize->value();
+            // (The box shows whole numbers: a finer one that wasn't changed stays.)
+            if (gridThick->value() != static_cast<int>(next.gridThickness)) next.gridThickness = static_cast<float>(gridThick->value());
+            next.subDivisionNumber = subDiv->value();
+            next.displayGrid = showGrid->isChecked();
+            next.displaySubGrid = showSub->isChecked();
+            next.displayCellIndex = showCellIdx->isChecked();
         }
-        if (alphaSpin->value() != layer.transparency) {
-            mapView_->undoStack()->push(new edit::SetLayerTransparencyCommand(*map, idx, alphaSpin->value()));
-        }
-        mapView_->undoStack()->endMacro();
+        if (brickElev) next.displayBrickElevation = brickElev->isChecked();
+        if (areaCell) next.areaCellSizeInStud = areaCell->value();
         layer.visible = visChk->isChecked();
-        layer.hull.displayHulls = hullChk->isChecked();
-        layer.hull.thickness = hullThick->value();
-        if (layer.kind() == core::LayerKind::Grid) {
-            auto& G = static_cast<core::LayerGrid&>(layer);
-            G.gridSizeInStud = gridSize->value();
-            G.gridThickness = static_cast<float>(gridThick->value());
-            G.subDivisionNumber = subDiv->value();
-            G.displayGrid = showGrid->isChecked();
-            G.displaySubGrid = showSub->isChecked();
-            G.displayCellIndex = showCellIdx->isChecked();
-        }
-        if (layer.kind() == core::LayerKind::Brick && brickElev) {
-            static_cast<core::LayerBrick&>(layer).displayBrickElevation
-                = brickElev->isChecked();
-        }
-        if (layer.kind() == core::LayerKind::Area && areaCell) {
-            static_cast<core::LayerArea&>(layer).areaCellSizeInStud
-                = areaCell->value();
+        const QString name = renamedSheet(layer.name, nameE->text());
+        const bool fade = alphaSpin->value() != layer.transparency;
+        const bool options = next != edit::sheetOptionsOf(layer);
+        if (!name.isEmpty() || fade || options) {
+            auto* stack = mapView_->undoStack();
+            stack->beginMacro(tr("Sheet options"));
+            if (!name.isEmpty()) stack->push(new edit::RenameLayerCommand(*map, idx, name));
+            if (fade) stack->push(new edit::SetLayerTransparencyCommand(*map, idx, alphaSpin->value()));
+            if (options) stack->push(new edit::SetSheetOptionsCommand(*map, idx, next));
+            stack->endMacro();
         }
         mapView_->rebuildScene();
         layerPanel_->setMap(map, mapView_->builder());
@@ -316,6 +319,7 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
         if (budget_->exists() && budget_->showBudgetNumbers()) partsBrowser_->refreshBudget();
     };
     connect(mapView_->undoStack(), &QUndoStack::indexChanged, this, recountBudget);
+    connect(mapView_->undoStack(), &QUndoStack::indexChanged, this, [this](int) { ++changes_; });
     connect(mapView_, &MapView::layersChanged, this, recountBudget);
     connect(partsBrowser_, &PartsBrowser::partActivated,
             mapView_, &MapView::addPartAtViewCenter);
@@ -370,6 +374,7 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
     connect(partsBrowser_, &PartsBrowser::partDeleted, this, [this] {
         rescanLibrary(allLibraryPaths());
         partsBrowser_->rebuild();
+        mapView_->reloadPictures();
     });
 
     modulesPanel_ = new ModulesPanel(this);
@@ -418,6 +423,7 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
             this, &MainWindow::onImportModuleFromLibraryPath);
     connect(venueLibraryPanel_, &VenueLibraryPanel::venueLoadRequested,
             this, [this](const core::Venue& v){
+        const MapView::HoldUpdates hold(mapView_);
         auto* m = mapView_->currentMap();
         if (!m) return;
         if (m->sidecar.venue) {
@@ -516,6 +522,7 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
 
     // Rename: undoable name edit via a simple input dialog.
     connect(modulesPanel_, &ModulesPanel::renameRequested, this, [this](const QString& id){
+        const MapView::HoldUpdates hold(mapView_);
         auto* map = mapView_->currentMap();
         if (!map) return;
         const core::Module* mod = nullptr;
@@ -624,7 +631,7 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
     statusBar()->addPermanentWidget(dimsLabel);
     auto refreshDims = [this, dimsLabel]{
         if (!mapView_->currentMap()) { dimsLabel->clear(); return; }
-        const QRectF bb = mapView_->scene()->itemsBoundingRect();
+        const QRectF bb = mapView_->shownRect();
         if (bb.isEmpty()) { dimsLabel->setText(tr("Empty")); return; }
         const double studsPerPx = 1.0 / 8.0;
         const double wStud = bb.width()  * studsPerPx;
@@ -634,6 +641,9 @@ MainWindow::MainWindow(parts::PartsLibrary& parts, QWidget* parent)
             .arg(wStud * 0.008, 0, 'f', 2).arg(hStud * 0.008, 0, 'f', 2));
     };
     connect(mapView_->undoStack(), &QUndoStack::indexChanged, this, [refreshDims](int){ refreshDims(); });
+    // Another layout opened, or someone else's change (opening one doesn't
+    // move the undo stack when it was empty: the size stayed the last one's).
+    connect(mapView_, &MapView::mapLoaded, this, refreshDims);
     QTimer::singleShot(0, this, refreshDims);
 
     // Live selection readout — helps confirm that clicks and drag-select
@@ -1032,6 +1042,7 @@ batchesFromModuleMap(const core::Map& loaded) {
 }
 
 void MainWindow::onImportModuleFromLibraryPath(const QString& bbmPath) {
+    const MapView::HoldUpdates hold(mapView_);
     auto* map = mapView_->currentMap();
     if (!map) return;
     auto loaded = saveload::readBbm(bbmPath);
@@ -1045,7 +1056,7 @@ void MainWindow::onImportModuleFromLibraryPath(const QString& bbmPath) {
     if (batches.empty()) return;
     int total = 0;
     for (const auto& b : batches) total += static_cast<int>(b.bricks.size());
-    const QString name = QFileInfo(bbmPath).baseName();
+    const QString name = QFileInfo(bbmPath).completeBaseName();  // ("Yard v1.2" keeps its .2)
     if (!SheetChoiceDialog::choose(this, *map, name, batches)) return;
     mapView_->undoStack()->push(new edit::ImportBbmAsModuleCommand(
         *map, bbmPath, name, std::move(batches)));
@@ -1056,6 +1067,7 @@ void MainWindow::onImportModuleFromLibraryPath(const QString& bbmPath) {
 }
 
 void MainWindow::onImportBbmAsModule() {
+    const MapView::HoldUpdates hold(mapView_);
     auto* map = mapView_->currentMap();
     if (!map) return;
     const QString path = QFileDialog::getOpenFileName(
@@ -1077,7 +1089,7 @@ void MainWindow::onImportBbmAsModule() {
     }
     int imported = 0;
     for (const auto& b : batches) imported += static_cast<int>(b.bricks.size());
-    const QString name = QFileInfo(path).baseName();
+    const QString name = QFileInfo(path).completeBaseName();
     if (!SheetChoiceDialog::choose(this, *map, name, batches)) return;
     mapView_->undoStack()->push(new edit::ImportBbmAsModuleCommand(
         *map, path, name, std::move(batches)));

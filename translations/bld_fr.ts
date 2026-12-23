@@ -9721,10 +9721,6 @@ Enregistrer quand même ?</translation>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <source>Could not open the PDF for writing.</source>
-        <translation>Impossible d’ouvrir le PDF en écriture.</translation>
-    </message>
-    <message>
         <source>Exported PDF to %1</source>
         <translation>PDF exporté vers %1</translation>
     </message>
