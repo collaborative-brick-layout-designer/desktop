@@ -1,0 +1,309 @@
+{
+ "expect": "a job that had a machine failed",
+ "run": {
+  "id": 50994127827,
+  "name": "CI",
+  "run_number": 700,
+  "event": "pull_request",
+  "head_branch": "feat/hd-part-renderer",
+  "head_repository": {
+   "id": 1216678115
+  },
+  "status": "completed",
+  "conclusion": "failure",
+  "run_attempt": 1
+ },
+ "jobs": [
+  {
+   "id": 157431419498,
+   "name": "Tests (ASan + UBSan)",
+   "conclusion": "success",
+   "runner_id": 1000025735,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431419722,
+   "name": "Vanilla BlueBrick compatibility",
+   "conclusion": "success",
+   "runner_id": 1000025736,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431419776,
+   "name": "Lint changed lines",
+   "conclusion": "success",
+   "runner_id": 1000025739,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431419812,
+   "name": "Fuzz parsers",
+   "conclusion": "success",
+   "runner_id": 1000025738,
+   "steps": [
+    {
+     "name": "Upload crash inputs",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431419879,
+   "name": "Coverage",
+   "conclusion": "success",
+   "runner_id": 1000025740,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431419886,
+   "name": "Conventional Commits",
+   "conclusion": "success",
+   "runner_id": 1000025741,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431419910,
+   "name": "build / Build (macos-universal)",
+   "conclusion": "cancelled",
+   "runner_id": 0,
+   "steps": [],
+   "annotations": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+   ]
+  },
+  {
+   "id": 157431419913,
+   "name": "OSV-Scanner (Rust lock file)",
+   "conclusion": "success",
+   "runner_id": 1000025742,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431420113,
+   "name": "build / Build (linux-x86_64)",
+   "conclusion": "success",
+   "runner_id": 1000025743,
+   "steps": [
+    {
+     "name": "MSVC environment (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Keep the parts packs in the cache (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Upload the render goldens' renders",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Notarize (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (macOS .zip + .dmg)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign exe (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (Windows .zip + MSI)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the MSI (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign MSI (Windows)",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 157431420270,
+   "name": "build / Build (windows-x86_64)",
+   "conclusion": "failure",
+   "runner_id": 1000025737,
+   "steps": [
+    {
+     "name": "Install dependencies (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Build",
+     "conclusion": null
+    },
+    {
+     "name": "No warnings",
+     "conclusion": null
+    },
+    {
+     "name": "Third-party notices are current (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Fetch the web's help texts (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Cached parts packs for the render goldens (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Parts packs for the render goldens (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Keep the parts packs in the cache (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Test",
+     "conclusion": null
+    },
+    {
+     "name": "Upload the render goldens' renders",
+     "conclusion": null
+    },
+    {
+     "name": "Package (Linux AppImage + tar.gz)",
+     "conclusion": null
+    },
+    {
+     "name": "Smoke test packages (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Package the website's converter (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Smoke test the converter on the web image's base (Linux)",
+     "conclusion": null
+    },
+    {
+     "name": "Install (macOS)",
+     "conclusion": null
+    },
+    {
+     "name": "Codesign (macOS)",
+     "conclusion": null
+    },
+    {
+     "name": "Notarize (macOS)",
+     "conclusion": null
+    },
+    {
+     "name": "Package (macOS .zip + .dmg)",
+     "conclusion": null
+    },
+    {
+     "name": "Install (Windows)",
+     "conclusion": null
+    },
+    {
+     "name": "Codesign exe (Windows)",
+     "conclusion": null
+    },
+    {
+     "name": "Package (Windows .zip + MSI)",
+     "conclusion": null
+    },
+    {
+     "name": "Check the MSI (Windows)",
+     "conclusion": null
+    },
+    {
+     "name": "Codesign MSI (Windows)",
+     "conclusion": null
+    },
+    {
+     "name": "Upload artifact",
+     "conclusion": null
+    },
+    {
+     "name": "Post Compiler cache",
+     "conclusion": null
+    },
+    {
+     "name": "Post Install Qt",
+     "conclusion": null
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": null
+    }
+   ],
+   "annotations": []
+  }
+ ],
+ "runs": [
+  {
+   "id": 50994127827,
+   "name": "CI",
+   "run_number": 700,
+   "event": "pull_request",
+   "head_branch": "feat/hd-part-renderer",
+   "head_repository": {
+    "id": 1216678115
+   },
+   "status": "completed",
+   "conclusion": "failure",
+   "run_attempt": 1
+  }
+ ]
+}

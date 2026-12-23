@@ -4299,6 +4299,31 @@
     </message>
 </context>
 <context>
+    <name>bld::import::ImportToPart</name>
+    <message>
+        <source>Couldn&apos;t write %1.</source>
+        <translation>Kunde inte skriva %1.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDDReader</name>
+    <message>
+        <source>This isn&apos;t an LDD model, or the file is damaged.</source>
+        <translation>Det här är ingen LDD-modell, eller så är filen skadad.</translation>
+    </message>
+    <message>
+        <source>This LDD file has no model in it.</source>
+        <translation>Det finns ingen modell i den här LDD-filen.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDrawReader</name>
+    <message>
+        <source>The model is too big, or its submodels are nested too deeply.</source>
+        <translation>Modellen är för stor, eller så är dess undermodeller nästlade för djupt.</translation>
+    </message>
+</context>
+<context>
     <name>bld::import::LayoutFile</name>
     <message>
         <source>This is not a Collaborative Brick Layout Designer layout file.</source>
@@ -4372,6 +4397,57 @@
     </message>
 </context>
 <context>
+    <name>bld::import::StudioReader</name>
+    <message>
+        <source>This Studio file is locked with a password, so it can&apos;t be opened. Save it again in Studio without a password and import that copy.</source>
+        <translation>Den här Studio-filen är låst med lösenord och kan inte öppnas. Spara den igen i Studio utan lösenord och importera den kopian.</translation>
+    </message>
+    <message>
+        <source>This Studio file is encrypted in a way the app doesn&apos;t recognize. Open it in a current version of Studio, save it again and import that copy.</source>
+        <translation>Den här Studio-filen är krypterad på ett sätt som appen inte känner igen. Öppna den i en aktuell version av Studio, spara den igen och importera den kopian.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is too big to import.</source>
+        <translation>Modellen i den här Studio-filen är för stor för att importeras.</translation>
+    </message>
+    <message>
+        <source>This Studio file is packed in a way the app can&apos;t read. Save it again in Studio and import that copy.</source>
+        <translation>Den här Studio-filen är packad på ett sätt som appen inte kan läsa. Spara den igen i Studio och importera den kopian.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is damaged.</source>
+        <translation>Modellen i den här Studio-filen är skadad.</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>Filen finns inte där längre.</translation>
+    </message>
+    <message>
+        <source>This isn&apos;t a Studio model, or the file is damaged.</source>
+        <translation>Det här är ingen Studio-modell, eller så är filen skadad.</translation>
+    </message>
+    <message>
+        <source>This Studio file has no model in it.</source>
+        <translation>Det finns ingen modell i den här Studio-filen.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is empty.</source>
+        <translation>Modellen i den här Studio-filen är tom.</translation>
+    </message>
+    <message>
+        <source>The Studio file couldn&apos;t be unpacked: %1</source>
+        <translation>Studio-filen kunde inte packas upp: %1</translation>
+    </message>
+    <message>
+        <source>This Studio file has more custom parts than the app unpacks, so some may be missing.</source>
+        <translation>Den här Studio-filen har fler egna delar än appen packar upp, så några kan saknas.</translation>
+    </message>
+    <message>
+        <source>Some custom parts in this Studio file couldn&apos;t be unpacked, so they&apos;re left out: %1</source>
+        <translation>Några egna delar i den här Studio-filen kunde inte packas upp och har utelämnats: %1</translation>
+    </message>
+</context>
+<context>
     <name>bld::saveload::BbmReader</name>
     <message numerus="yes">
         <source>%n sheet(s) of a kind this version can&apos;t show were left out.</source>
@@ -4433,6 +4509,13 @@
     <message>
         <source>The labels, modules and venue were saved by a newer version of the app. Anything this version doesn&apos;t know is kept as it is, but isn&apos;t shown.</source>
         <translation>Etiketterna, modulerna och lokalen sparades av en nyare version av appen. Det som den här versionen inte känner till behålls som det är men visas inte.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::saveload::VenueIO</name>
+    <message>
+        <source>This isn&apos;t a venue file.</source>
+        <translation>Det här är ingen lokalfil.</translation>
     </message>
 </context>
 <context>
@@ -6472,8 +6555,16 @@
         <translation>Importerar %1…</translation>
     </message>
     <message>
+        <source>This model is too big to draw, or its file is damaged.</source>
+        <translation>Den här modellen är för stor för att ritas, eller så är filen skadad.</translation>
+    </message>
+    <message>
         <source>The LDraw library at %1 has no geometry for any part in this model.</source>
         <translation>LDraw-biblioteket i %1 har ingen geometri för någon del i den här modellen.</translation>
+    </message>
+    <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>Det är så mycket i den här modellen att bilden är mindre detaljerad.</translation>
     </message>
     <message>
         <source>The model is empty.</source>
@@ -6502,6 +6593,10 @@
     <message>
         <source>LDraw import</source>
         <translation>LDraw-import</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>Filen finns inte där längre.</translation>
     </message>
     <message>
         <source>Could not read %1: %2</source>

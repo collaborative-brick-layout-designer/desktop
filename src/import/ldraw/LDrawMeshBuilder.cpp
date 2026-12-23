@@ -51,8 +51,15 @@ BakedModel bakeMeshFromLDraw(const LDrawReadResult& src,
     std::vector<std::shared_ptr<const geom::Mesh>> meshes;
     meshes.reserve(src.parts.size());
     std::size_t tris = 0, edges = 0;
+    // Faces and lines: over 10 GB, for a damaged file placing one heavy part
+    // many thousand times. The biggest sets reach some twenty million.
+    constexpr std::size_t kMaxModelFaces = 80'000'000;
     for (const auto& ref : src.parts) {
         auto mesh = loader.loadPartShared(ref.filename, ref.colorCode);
+        if (loader.tooBig() || tris + edges > kMaxModelFaces) {
+            out.tooBig = true;
+            return out;
+        }
         if (mesh && mesh->tris.empty()) mesh.reset();
         if (mesh) {
             tris += mesh->tris.size();

@@ -383,3 +383,16 @@ TEST_F(LDrawMapTest, FourDBrixWriterHoldsHugeAreasAtIntLimits) {
     EXPECT_TRUE(QString::fromUtf8(f.readAll())
                     .contains(QStringLiteral("width=\"2147483647\" height=\"2147483647\"")));
 }
+
+// A line that hides a hidden line, many times over (a damaged
+// file): read, not a run-away.
+TEST_F(LDrawMapTest, ALineHiddenManyTimesOverIsRead) {
+    const QString path = tmp_.filePath(QStringLiteral("hidden.ldr"));
+    QFile f(path);
+    ASSERT_TRUE(f.open(QIODevice::WriteOnly));
+    f.write("0 " + QByteArray("MLCAD HIDE 0 ").repeated(200000) + "Author: x\n1 8 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n");
+    f.close();
+    const auto r = import::readLDrawMap(path, lib_);
+    ASSERT_TRUE(r.ok()) << r.error.toStdString();
+    EXPECT_EQ(r.map->layers().size(), 1u);
+}

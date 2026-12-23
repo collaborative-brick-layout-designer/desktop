@@ -3390,6 +3390,8 @@ TEST_F(MainWindowLive, ALayoutThatNeverCameInLeavesYourOwnAsItWas) {
     actionCalled(*window_, QStringLiteral("Disconnect"))->trigger();
     ASSERT_FALSE(live_->active());
     EXPECT_TRUE(view_->undoStack()->isClean());
+    // Still that file: its name shows, and Save goes there.
+    EXPECT_TRUE(window_->windowTitle().contains(QStringLiteral("mine.bld-layout"))) << window_->windowTitle().toStdString();
     EXPECT_EQ(sessionStatus(*view_->currentMap()), QStringLiteral("running"));
 
     openMineThenLive();

@@ -14,8 +14,16 @@
 // sprite needs. Transparency is carried separately via alpha.
 
 #include <QColor>
+#include <QString>
+
+#include <optional>
 
 namespace bld::import {
+
+// The color number in a model or part line: a code, or a color written out
+// as 0x2RRGGBB (0x3RRGGBB: see-through), which is its own code. nullopt
+// when it is neither.
+std::optional<int> parseLDrawColor(const QString& token);
 
 // Look up a standard LDraw color. Returns the "main" diffuse RGB.
 // Unknown codes fall back to code 16 (main-color slot) — vanilla

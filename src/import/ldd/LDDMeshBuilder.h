@@ -32,6 +32,7 @@ struct LDDLDrawBakedModel {
     QStringList   errors;
     int           rendered = 0;        // refs that produced geometry
     int           skipped  = 0;        // refs whose .g couldn't be found
+    bool          tooBig = false;      // more than can be drawn: no mesh
 };
 
 class LDDMeshBuilder {

@@ -1,6 +1,7 @@
 #include "LDDReader.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QTextStream>
@@ -14,13 +15,16 @@ namespace bld::import {
 
 namespace {
 
+// lupdate reads the context from Q_DECLARE_TR_FUNCTIONS; call Text::tr().
+struct Text { Q_DECLARE_TR_FUNCTIONS(bld::import::LDDReader) };
+
 // Pull the LXFML document out of an .lxf ZIP. LDD stores it at the
 // archive root with the filename `LXFML` (no extension). Falls back to
 // any `.lxfml` file on mismatch.
 QByteArray extractLxfmlFromLxf(const QString& path, QString* err) {
     const auto zip = SafeZip::open(path);
     if (!zip) {
-        if (err) *err = QStringLiteral("Not a readable LDD .lxf archive: %1").arg(path);
+        if (err) *err = Text::tr("This isn't an LDD model, or the file is damaged.");
         return {};
     }
     const SafeZip::Entry* entry = zip->find(QStringLiteral("LXFML"), Qt::CaseInsensitive);
@@ -29,13 +33,13 @@ QByteArray extractLxfmlFromLxf(const QString& path, QString* err) {
             if (!e.isDir && e.name.endsWith(QStringLiteral(".lxfml"), Qt::CaseInsensitive)) { entry = &e; break; }
     }
     if (!entry) {
-        if (err) *err = QStringLiteral("No LXFML entry found inside %1").arg(path);
+        if (err) *err = Text::tr("This LDD file has no model in it.");
         return {};
     }
     constexpr qint64 kMaxModelBytes = qint64(64) << 20;
     auto data = zip->read(*entry, kMaxModelBytes);
     if (!data) {
-        if (err) *err = QStringLiteral("The LXFML inside %1 is damaged").arg(path);
+        if (err) *err = Text::tr("This isn't an LDD model, or the file is damaged.");
         return {};
     }
     return *data;
@@ -86,7 +90,7 @@ LDrawReadResult readLDD(const QString& path) {
     } else if (lower.endsWith(QStringLiteral(".lxfml"))) {
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly)) {
-            out.error = QStringLiteral("Cannot open %1: %2").arg(path, f.errorString());
+            out.error = f.errorString();
             return out;
         }
         xmlBytes = f.readAll();
@@ -182,8 +186,7 @@ LDrawReadResult readLDD(const QString& path) {
 
     out.ok = !r.hasError();
     if (!out.ok) {
-        out.error = QStringLiteral("LXFML parse error at line %1 col %2: %3")
-            .arg(r.lineNumber()).arg(r.columnNumber()).arg(r.errorString());
+        out.error = Text::tr("This isn't an LDD model, or the file is damaged.");
     }
     return out;
 }

@@ -4279,6 +4279,31 @@
     </message>
 </context>
 <context>
+    <name>bld::import::ImportToPart</name>
+    <message>
+        <source>Couldn&apos;t write %1.</source>
+        <translation>无法写入 %1。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDDReader</name>
+    <message>
+        <source>This isn&apos;t an LDD model, or the file is damaged.</source>
+        <translation>这不是 LDD 模型，或者文件已损坏。</translation>
+    </message>
+    <message>
+        <source>This LDD file has no model in it.</source>
+        <translation>此 LDD 文件中没有模型。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDrawReader</name>
+    <message>
+        <source>The model is too big, or its submodels are nested too deeply.</source>
+        <translation>模型太大，或者其子模型嵌套过深。</translation>
+    </message>
+</context>
+<context>
     <name>bld::import::LayoutFile</name>
     <message>
         <source>This is not a Collaborative Brick Layout Designer layout file.</source>
@@ -4351,6 +4376,57 @@
     </message>
 </context>
 <context>
+    <name>bld::import::StudioReader</name>
+    <message>
+        <source>This Studio file is locked with a password, so it can&apos;t be opened. Save it again in Studio without a password and import that copy.</source>
+        <translation>此 Studio 文件受密码保护，无法打开。请在 Studio 中重新保存为不带密码的文件，然后导入该副本。</translation>
+    </message>
+    <message>
+        <source>This Studio file is encrypted in a way the app doesn&apos;t recognize. Open it in a current version of Studio, save it again and import that copy.</source>
+        <translation>此 Studio 文件的加密方式无法被应用识别。请用最新版 Studio 打开并重新保存，然后导入该副本。</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is too big to import.</source>
+        <translation>此 Studio 文件中的模型太大，无法导入。</translation>
+    </message>
+    <message>
+        <source>This Studio file is packed in a way the app can&apos;t read. Save it again in Studio and import that copy.</source>
+        <translation>此 Studio 文件的压缩方式无法被应用读取。请在 Studio 中重新保存，然后导入该副本。</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is damaged.</source>
+        <translation>此 Studio 文件中的模型已损坏。</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>文件已不存在。</translation>
+    </message>
+    <message>
+        <source>This isn&apos;t a Studio model, or the file is damaged.</source>
+        <translation>这不是 Studio 模型，或者文件已损坏。</translation>
+    </message>
+    <message>
+        <source>This Studio file has no model in it.</source>
+        <translation>此 Studio 文件中没有模型。</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is empty.</source>
+        <translation>此 Studio 文件中的模型是空的。</translation>
+    </message>
+    <message>
+        <source>The Studio file couldn&apos;t be unpacked: %1</source>
+        <translation>无法解压 Studio 文件：%1</translation>
+    </message>
+    <message>
+        <source>This Studio file has more custom parts than the app unpacks, so some may be missing.</source>
+        <translation>此 Studio 文件中的自定义零件数量超出应用可解压的上限，因此可能缺少一些。</translation>
+    </message>
+    <message>
+        <source>Some custom parts in this Studio file couldn&apos;t be unpacked, so they&apos;re left out: %1</source>
+        <translation>此 Studio 文件中的一些自定义零件无法解压，因此已省略：%1</translation>
+    </message>
+</context>
+<context>
     <name>bld::saveload::BbmReader</name>
     <message numerus="yes">
         <source>%n sheet(s) of a kind this version can&apos;t show were left out.</source>
@@ -4411,6 +4487,13 @@
     <message>
         <source>The labels, modules and venue were saved by a newer version of the app. Anything this version doesn&apos;t know is kept as it is, but isn&apos;t shown.</source>
         <translation>标签、模块和场地是由较新版本的应用保存的。此版本不认识的内容会原样保留，但不会显示。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::saveload::VenueIO</name>
+    <message>
+        <source>This isn&apos;t a venue file.</source>
+        <translation>这不是场地文件。</translation>
     </message>
 </context>
 <context>
@@ -6436,8 +6519,16 @@
         <translation>正在导入 %1…</translation>
     </message>
     <message>
+        <source>This model is too big to draw, or its file is damaged.</source>
+        <translation>此模型太大，无法绘制，或者其文件已损坏。</translation>
+    </message>
+    <message>
         <source>The LDraw library at %1 has no geometry for any part in this model.</source>
         <translation>位于 %1 的 LDraw 库没有这个模型中任何零件的几何数据。</translation>
+    </message>
+    <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>此模型的内容非常多，因此其图片的细节较少。</translation>
     </message>
     <message>
         <source>The model is empty.</source>
@@ -6466,6 +6557,10 @@
     <message>
         <source>LDraw import</source>
         <translation>LDraw 导入</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>文件已不存在。</translation>
     </message>
     <message>
         <source>Could not read %1: %2</source>

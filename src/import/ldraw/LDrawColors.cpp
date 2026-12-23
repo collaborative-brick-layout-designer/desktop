@@ -116,7 +116,20 @@ const QHash<int, const Entry*>& table() {
 
 }  // namespace
 
+std::optional<int> parseLDrawColor(const QString& token) {
+    const bool hex = token.startsWith(QLatin1String("0x"), Qt::CaseInsensitive);
+    bool ok = false;
+    const int code = hex ? token.mid(2).toInt(&ok, 16) : token.toInt(&ok);
+    return ok ? std::optional<int>(code) : std::nullopt;
+}
+
 QColor ldrawColor(int code) {
+    // A color written out: 0x2RRGGBB, or see-through 0x3RRGGBB.
+    if (const int kind = code >> 24; kind == 2 || kind == 3) {
+        QColor c = QColor::fromRgb(static_cast<QRgb>(code & 0xFFFFFF));
+        if (kind == 3) c.setAlpha(128);
+        return c;
+    }
     const auto& t = table();
     auto it = t.constFind(code);
     if (it != t.constEnd()) {
@@ -131,6 +144,7 @@ QColor ldrawColor(int code) {
 }
 
 bool ldrawColorIsTransparent(int code) {
+    if (code >> 24 == 3) return true;
     const auto& t = table();
     auto it = t.constFind(code);
     return it != t.constEnd() && (*it)->transparent;

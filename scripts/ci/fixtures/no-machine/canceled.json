@@ -1,0 +1,374 @@
+{
+ "expect": "it ended as cancelled",
+ "run": {
+  "id": 51237490657,
+  "name": "CI",
+  "run_number": 720,
+  "event": "pull_request",
+  "head_branch": "fix/bug-hunt-1222c",
+  "head_repository": {
+   "id": 1216678115
+  },
+  "status": "completed",
+  "conclusion": "cancelled",
+  "run_attempt": 1
+ },
+ "jobs": [
+  {
+   "id": 158265589378,
+   "name": "OSV-Scanner (Rust lock file)",
+   "conclusion": "cancelled",
+   "runner_id": 1000026514,
+   "steps": [
+    {
+     "name": "Pull ghcr.io/google/osv-scanner-action:v2.8.0",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Run google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158265589647,
+   "name": "Tests (ASan + UBSan)",
+   "conclusion": "cancelled",
+   "runner_id": 1000026515,
+   "steps": [
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "Install Qt",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Rust",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Compiler cache",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install dependencies",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Configure",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Build",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Test",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158265589753,
+   "name": "Conventional Commits",
+   "conclusion": "cancelled",
+   "runner_id": 1000026518,
+   "steps": [
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "Validate PR commits",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158265589768,
+   "name": "Vanilla BlueBrick compatibility",
+   "conclusion": "cancelled",
+   "runner_id": 1000026516,
+   "steps": [
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "Install Qt",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Rust",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Compiler cache",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install dependencies",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Get BlueBrick 1.9.2",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Build bld-convert",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Compare with vanilla BlueBrick",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158265589785,
+   "name": "build / Build (windows-x86_64)",
+   "conclusion": "cancelled",
+   "runner_id": 1000026519,
+   "steps": [
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "Install Qt",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Rust",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Compiler cache",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Ninja",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "MSVC environment (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install dependencies (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Configure",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Build",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "No warnings",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Third-party notices are current (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Fetch the web's help texts (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Cached parts packs for the render goldens (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Parts packs for the render goldens (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Keep the parts packs in the cache (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Test",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Upload the render goldens' renders",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (Linux AppImage + tar.gz)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Smoke test packages (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package the website's converter (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Smoke test the converter on the web image's base (Linux)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Notarize (macOS)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (macOS .zip + .dmg)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign exe (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Package (Windows .zip + MSI)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the MSI (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Codesign MSI (Windows)",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Upload artifact",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158265589802,
+   "name": "Coverage",
+   "conclusion": "cancelled",
+   "runner_id": 1000026517,
+   "steps": [
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "Install Qt",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Rust",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Compiler cache",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Install dependencies",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Build",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Test",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Report",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+     "conclusion": "skipped"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158265589893,
+   "name": "Lint changed lines",
+   "conclusion": "cancelled",
+   "runner_id": 1000026522,
+   "steps": [],
+   "annotations": []
+  },
+  {
+   "id": 158265590071,
+   "name": "Fuzz parsers",
+   "conclusion": "cancelled",
+   "runner_id": 0,
+   "steps": [],
+   "annotations": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+   ]
+  },
+  {
+   "id": 158265590244,
+   "name": "build / Build (linux-x86_64)",
+   "conclusion": "cancelled",
+   "runner_id": 1000026520,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "cancelled"
+    }
+   ],
+   "annotations": []
+  },
+  {
+   "id": 158265590308,
+   "name": "build / Build (macos-universal)",
+   "conclusion": "cancelled",
+   "runner_id": 0,
+   "steps": [],
+   "annotations": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "id": 51237490657,
+   "name": "CI",
+   "run_number": 720,
+   "event": "pull_request",
+   "head_branch": "fix/bug-hunt-1222c",
+   "head_repository": {
+    "id": 1216678115
+   },
+   "status": "completed",
+   "conclusion": "cancelled",
+   "run_attempt": 1
+  }
+ ]
+}

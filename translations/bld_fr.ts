@@ -4299,6 +4299,31 @@
     </message>
 </context>
 <context>
+    <name>bld::import::ImportToPart</name>
+    <message>
+        <source>Couldn&apos;t write %1.</source>
+        <translation>Impossible d’écrire %1.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDDReader</name>
+    <message>
+        <source>This isn&apos;t an LDD model, or the file is damaged.</source>
+        <translation>Ce n’est pas un modèle LDD, ou le fichier est endommagé.</translation>
+    </message>
+    <message>
+        <source>This LDD file has no model in it.</source>
+        <translation>Ce fichier LDD ne contient aucun modèle.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDrawReader</name>
+    <message>
+        <source>The model is too big, or its submodels are nested too deeply.</source>
+        <translation>Le modèle est trop grand, ou ses sous-modèles sont imbriqués trop profondément.</translation>
+    </message>
+</context>
+<context>
     <name>bld::import::LayoutFile</name>
     <message>
         <source>This is not a Collaborative Brick Layout Designer layout file.</source>
@@ -4372,6 +4397,57 @@
     </message>
 </context>
 <context>
+    <name>bld::import::StudioReader</name>
+    <message>
+        <source>This Studio file is locked with a password, so it can&apos;t be opened. Save it again in Studio without a password and import that copy.</source>
+        <translation>Ce fichier Studio est protégé par un mot de passe et ne peut pas être ouvert. Enregistrez-le à nouveau dans Studio sans mot de passe et importez cette copie.</translation>
+    </message>
+    <message>
+        <source>This Studio file is encrypted in a way the app doesn&apos;t recognize. Open it in a current version of Studio, save it again and import that copy.</source>
+        <translation>Ce fichier Studio est chiffré d’une façon que l’application ne reconnaît pas. Ouvrez-le dans une version actuelle de Studio, enregistrez-le à nouveau et importez cette copie.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is too big to import.</source>
+        <translation>Le modèle de ce fichier Studio est trop grand pour être importé.</translation>
+    </message>
+    <message>
+        <source>This Studio file is packed in a way the app can&apos;t read. Save it again in Studio and import that copy.</source>
+        <translation>Ce fichier Studio est compressé d’une façon que l’application ne peut pas lire. Enregistrez-le à nouveau dans Studio et importez cette copie.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is damaged.</source>
+        <translation>Le modèle de ce fichier Studio est endommagé.</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>Le fichier n’est plus là.</translation>
+    </message>
+    <message>
+        <source>This isn&apos;t a Studio model, or the file is damaged.</source>
+        <translation>Ce n’est pas un modèle Studio, ou le fichier est endommagé.</translation>
+    </message>
+    <message>
+        <source>This Studio file has no model in it.</source>
+        <translation>Ce fichier Studio ne contient aucun modèle.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is empty.</source>
+        <translation>Le modèle de ce fichier Studio est vide.</translation>
+    </message>
+    <message>
+        <source>The Studio file couldn&apos;t be unpacked: %1</source>
+        <translation>Le fichier Studio n’a pas pu être décompressé : %1</translation>
+    </message>
+    <message>
+        <source>This Studio file has more custom parts than the app unpacks, so some may be missing.</source>
+        <translation>Ce fichier Studio contient plus de pièces personnalisées que l’application n’en décompresse ; certaines peuvent manquer.</translation>
+    </message>
+    <message>
+        <source>Some custom parts in this Studio file couldn&apos;t be unpacked, so they&apos;re left out: %1</source>
+        <translation>Certaines pièces personnalisées de ce fichier Studio n’ont pas pu être décompressées et sont omises : %1</translation>
+    </message>
+</context>
+<context>
     <name>bld::saveload::BbmReader</name>
     <message numerus="yes">
         <source>%n sheet(s) of a kind this version can&apos;t show were left out.</source>
@@ -4433,6 +4509,13 @@
     <message>
         <source>The labels, modules and venue were saved by a newer version of the app. Anything this version doesn&apos;t know is kept as it is, but isn&apos;t shown.</source>
         <translation>Les étiquettes, les modules et le lieu ont été enregistrés par une version plus récente de l’application. Ce que cette version ne connaît pas est gardé tel quel, mais n’est pas affiché.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::saveload::VenueIO</name>
+    <message>
+        <source>This isn&apos;t a venue file.</source>
+        <translation>Ce n’est pas un fichier de salle.</translation>
     </message>
 </context>
 <context>
@@ -6472,8 +6555,16 @@
         <translation>Import de %1…</translation>
     </message>
     <message>
+        <source>This model is too big to draw, or its file is damaged.</source>
+        <translation>Ce modèle est trop grand pour être dessiné, ou son fichier est endommagé.</translation>
+    </message>
+    <message>
         <source>The LDraw library at %1 has no geometry for any part in this model.</source>
         <translation>La bibliothèque LDraw de %1 n’a de forme pour aucune pièce de ce modèle.</translation>
+    </message>
+    <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>Ce modèle contient tellement d’éléments que son image est moins détaillée.</translation>
     </message>
     <message>
         <source>The model is empty.</source>
@@ -6502,6 +6593,10 @@
     <message>
         <source>LDraw import</source>
         <translation>Import LDraw</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>Le fichier n’est plus là.</translation>
     </message>
     <message>
         <source>Could not read %1: %2</source>

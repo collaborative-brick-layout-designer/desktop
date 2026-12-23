@@ -4299,6 +4299,31 @@
     </message>
 </context>
 <context>
+    <name>bld::import::ImportToPart</name>
+    <message>
+        <source>Couldn&apos;t write %1.</source>
+        <translation>Kunne ikke skrive %1.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDDReader</name>
+    <message>
+        <source>This isn&apos;t an LDD model, or the file is damaged.</source>
+        <translation>Dette er ikke en LDD-modell, eller filen er skadet.</translation>
+    </message>
+    <message>
+        <source>This LDD file has no model in it.</source>
+        <translation>Det er ingen modell i denne LDD-filen.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDrawReader</name>
+    <message>
+        <source>The model is too big, or its submodels are nested too deeply.</source>
+        <translation>Modellen er for stor, eller undermodellene er nøstet for dypt.</translation>
+    </message>
+</context>
+<context>
     <name>bld::import::LayoutFile</name>
     <message>
         <source>This is not a Collaborative Brick Layout Designer layout file.</source>
@@ -4372,6 +4397,57 @@
     </message>
 </context>
 <context>
+    <name>bld::import::StudioReader</name>
+    <message>
+        <source>This Studio file is locked with a password, so it can&apos;t be opened. Save it again in Studio without a password and import that copy.</source>
+        <translation>Denne Studio-filen er låst med passord og kan ikke åpnes. Lagre den på nytt i Studio uten passord og importer den kopien.</translation>
+    </message>
+    <message>
+        <source>This Studio file is encrypted in a way the app doesn&apos;t recognize. Open it in a current version of Studio, save it again and import that copy.</source>
+        <translation>Denne Studio-filen er kryptert på en måte appen ikke kjenner igjen. Åpne den i en ny versjon av Studio, lagre den på nytt og importer den kopien.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is too big to import.</source>
+        <translation>Modellen i denne Studio-filen er for stor til å importeres.</translation>
+    </message>
+    <message>
+        <source>This Studio file is packed in a way the app can&apos;t read. Save it again in Studio and import that copy.</source>
+        <translation>Denne Studio-filen er pakket på en måte appen ikke kan lese. Lagre den på nytt i Studio og importer den kopien.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is damaged.</source>
+        <translation>Modellen i denne Studio-filen er skadet.</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>Filen er ikke der lenger.</translation>
+    </message>
+    <message>
+        <source>This isn&apos;t a Studio model, or the file is damaged.</source>
+        <translation>Dette er ikke en Studio-modell, eller filen er skadet.</translation>
+    </message>
+    <message>
+        <source>This Studio file has no model in it.</source>
+        <translation>Det er ingen modell i denne Studio-filen.</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is empty.</source>
+        <translation>Modellen i denne Studio-filen er tom.</translation>
+    </message>
+    <message>
+        <source>The Studio file couldn&apos;t be unpacked: %1</source>
+        <translation>Studio-filen kunne ikke pakkes ut: %1</translation>
+    </message>
+    <message>
+        <source>This Studio file has more custom parts than the app unpacks, so some may be missing.</source>
+        <translation>Denne Studio-filen har flere egendefinerte deler enn appen pakker ut, så noen kan mangle.</translation>
+    </message>
+    <message>
+        <source>Some custom parts in this Studio file couldn&apos;t be unpacked, so they&apos;re left out: %1</source>
+        <translation>Noen egendefinerte deler i denne Studio-filen kunne ikke pakkes ut og er utelatt: %1</translation>
+    </message>
+</context>
+<context>
     <name>bld::saveload::BbmReader</name>
     <message numerus="yes">
         <source>%n sheet(s) of a kind this version can&apos;t show were left out.</source>
@@ -4433,6 +4509,13 @@
     <message>
         <source>The labels, modules and venue were saved by a newer version of the app. Anything this version doesn&apos;t know is kept as it is, but isn&apos;t shown.</source>
         <translation>Etikettene, modulene og lokalet ble lagret av en nyere versjon av appen. Det denne versjonen ikke kjenner til, beholdes som det er, men vises ikke.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::saveload::VenueIO</name>
+    <message>
+        <source>This isn&apos;t a venue file.</source>
+        <translation>Dette er ikke en lokalefil.</translation>
     </message>
 </context>
 <context>
@@ -6472,8 +6555,16 @@
         <translation>Importerer %1…</translation>
     </message>
     <message>
+        <source>This model is too big to draw, or its file is damaged.</source>
+        <translation>Denne modellen er for stor til å tegnes, eller filen er skadet.</translation>
+    </message>
+    <message>
         <source>The LDraw library at %1 has no geometry for any part in this model.</source>
         <translation>LDraw-biblioteket i %1 har ingen geometri for noen del i denne modellen.</translation>
+    </message>
+    <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>Det er så mye i denne modellen at bildet er mindre detaljert.</translation>
     </message>
     <message>
         <source>The model is empty.</source>
@@ -6502,6 +6593,10 @@
     <message>
         <source>LDraw import</source>
         <translation>LDraw-import</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>Filen er ikke der lenger.</translation>
     </message>
     <message>
         <source>Could not read %1: %2</source>

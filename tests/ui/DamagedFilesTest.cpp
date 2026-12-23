@@ -164,6 +164,19 @@ TEST_F(DamagedFiles, ACutOffVenueIsRefused) {
     EXPECT_FALSE(err.isEmpty());
 }
 
+// Any JSON file read as an empty venue, which then took the place of the
+// layout's own.
+TEST_F(DamagedFiles, AnotherKindOfJsonIsNotAVenue) {
+    for (const char* json : { "{}", "[]", "[1, 2]", R"({"name":"package","version":"1.0"})", R"({"edges":3})" }) {
+        QString err;
+        EXPECT_FALSE(saveload::readVenueFile(writeTo(dir_, QStringLiteral("other.bld-venue"), json), &err)) << json;
+        EXPECT_EQ(err, QStringLiteral("This isn't a venue file.")) << json;
+    }
+    // Written without its schema line, or drawn no further than its name.
+    EXPECT_TRUE(saveload::readVenueFile(writeTo(dir_, QStringLiteral("a.bld-venue"), R"({"name":"Hall","edges":[]})")));
+    EXPECT_TRUE(saveload::readVenueFile(writeTo(dir_, QStringLiteral("b.bld-venue"), R"({"schema":"bld-venue/1","name":"Hall"})")));
+}
+
 TEST_F(DamagedFiles, ACutOffBudgetIsRefused) {
     const QByteArray whole = bytesOf(oracle("budget.bbb"));
     ASSERT_FALSE(whole.isEmpty());

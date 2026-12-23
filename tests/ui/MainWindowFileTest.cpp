@@ -216,6 +216,29 @@ TEST_F(MainWindowFile, OpeningAndSavingAnUntouchedFileChangesNothing) {
 
 // Every menu item that opens a window ("…") says in its tooltip what it
 // does, not just its own name again ("Save As": "Save As").
+// OK in General Info with nothing changed left the layout marked unsaved.
+TEST_F(MainWindowFile, GeneralInfoWithoutAChangeLeavesTheLayoutSaved) {
+    ASSERT_TRUE(window_->openFile(bbm_));
+    auto* view = window_->findChild<ui::MapView*>();
+    ASSERT_NE(view, nullptr);
+    ASSERT_TRUE(view->undoStack()->isClean());
+    QAction* info = nullptr;
+    for (QAction* a : window_->findChildren<QAction*>())
+        if (QString(a->text()).remove(QLatin1Char('&')) == QStringLiteral("General Info…")) info = a;
+    ASSERT_NE(info, nullptr);
+    Answers ok{ { clickIn(QStringLiteral("OK")) } };
+    ok.during([&] { info->trigger(); });
+    EXPECT_TRUE(view->undoStack()->isClean());
+    EXPECT_EQ(view->undoStack()->count(), 0);
+
+    Answers changed{ { clickIn(QStringLiteral("OK"), [](QWidget* w) {
+        w->findChild<QLineEdit*>()->setText(QStringLiteral("Riverside LUG"));
+    }) } };
+    changed.during([&] { info->trigger(); });
+    EXPECT_FALSE(view->undoStack()->isClean());
+    EXPECT_EQ(view->currentMap()->author, QStringLiteral("Riverside LUG"));
+}
+
 TEST_F(MainWindowFile, MenuItemsThatOpenAWindowSayWhatTheyDo) {
     QStringList bare;
     std::function<void(QMenu*)> walk = [&](QMenu* menu) {

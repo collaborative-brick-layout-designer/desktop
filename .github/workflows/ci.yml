@@ -220,7 +220,7 @@ jobs:
 
       - name: Get BlueBrick 1.9.2
         run: |
-          curl -fsSL -o bluebrick.zip https://bluebrick.lswproject.com/download/BlueBrick.1.9.2.zip
+          curl -fsSL --retry 3 -o bluebrick.zip https://bluebrick.lswproject.com/download/BlueBrick.1.9.2.zip
           echo "4e0682a9083b4026cbf2a03e71dc9e8b3865cc72e3beac65c299197c7e492847  bluebrick.zip" | sha256sum -c
           unzip -q bluebrick.zip -d bluebrick
           # Both sides use this repository's parts library.
@@ -294,6 +294,10 @@ jobs:
       # its version).
       - name: Translations match the source
         run: python3 scripts/ci/check-translations.py
+
+      # Which runs retry-no-machine.yml may ask for again, on saved run data.
+      - name: The rule for jobs that got no machine
+        run: scripts/ci/test-retry-no-machine.sh
 
   coverage:
     # Line / function / branch coverage of src/ by the test suite, as a job

@@ -171,13 +171,13 @@ TEST(StudioReader, ExplainsWrongPasswordAndAes) {
     other.password = QByteArrayLiteral("someone else's");
     auto r = import::readStudioIo(writeBytes(dir, QStringLiteral("pw.io"), bld::test::buildZip({ other })));
     EXPECT_FALSE(r.ok);
-    EXPECT_TRUE(r.error.contains(QStringLiteral("encrypted in a way we don't recognise"))) << r.error.toStdString();
+    EXPECT_TRUE(r.error.contains(QStringLiteral("encrypted in a way the app doesn't recognize"))) << r.error.toStdString();
 
     bld::test::CryptEntry aes{ QStringLiteral("model.ldr"), kOneBrick };
     aes.aes = true;
     r = import::readStudioIo(writeBytes(dir, QStringLiteral("aes.io"), bld::test::buildZip({ aes })));
     EXPECT_FALSE(r.ok);
-    EXPECT_TRUE(r.error.contains(QStringLiteral("AES"))) << r.error.toStdString();
+    EXPECT_TRUE(r.error.contains(QStringLiteral("locked with a password"))) << r.error.toStdString();
 
     r = import::readStudioIo(writeBytes(dir, QStringLiteral("none.io"),
                                         bld::test::buildZip({ { QStringLiteral("thumbnail.png"), "png" } })));
@@ -226,7 +226,7 @@ TEST(StudioReader, BombsAreRefusedQuickly) {
     t.start();
     const auto r = import::readStudioIo(writeBytes(dir, QStringLiteral("bomb.io"), bytes));
     EXPECT_FALSE(r.ok);
-    EXPECT_TRUE(r.error.contains(QStringLiteral("too large"))) << r.error.toStdString();
+    EXPECT_TRUE(r.error.contains(QStringLiteral("too big"))) << r.error.toStdString();
     EXPECT_LT(t.elapsed(), 1000);
 }
 
@@ -273,7 +273,7 @@ TEST(StudioReader, DeepSubmodelChainsAreRefused) {
     auto r = import::readStudioIo(writeBytes(dir, QStringLiteral("deep.io"),
                                              bld::test::buildZip({ { QStringLiteral("model.ldr"), model } })));
     EXPECT_FALSE(r.ok);
-    EXPECT_TRUE(r.error.contains(QStringLiteral("nest too deeply"))) << r.error.toStdString();
+    EXPECT_TRUE(r.error.contains(QStringLiteral("nested too deeply"))) << r.error.toStdString();
     // Ten deep is fine.
     model.clear();
     for (int i = 0; i < 10; ++i)
@@ -283,4 +283,25 @@ TEST(StudioReader, DeepSubmodelChainsAreRefused) {
                                         bld::test::buildZip({ { QStringLiteral("model.ldr"), model } })));
     ASSERT_TRUE(r.ok) << r.error.toStdString();
     EXPECT_EQ(r.parts.size(), 1u);
+}
+
+// A damaged file can list any number of empty models: only so much is
+// unpacked looking for one with parts.
+TEST(StudioReader, ThousandsOfEmptyModelsArentAllUnpacked) {
+    const QByteArray blank(8 << 20, '\n');
+    QList<bld::test::CryptEntry> entries;
+    for (int i = 0; i < 40; ++i) {
+        entries << bld::test::CryptEntry{ QStringLiteral("m%1.ldr").arg(i), blank };
+        entries.last().encrypt = false;
+    }
+    entries << bld::test::CryptEntry{ QStringLiteral("z.ldr"), kOneBrick };
+    QTemporaryDir dir;
+    const auto r = import::readStudioIo(writeBytes(dir, QStringLiteral("blanks.io"), bld::test::buildZip(entries)));
+    EXPECT_FALSE(r.ok);
+    EXPECT_FALSE(r.error.isEmpty());
+    // A few before the real one are looked past.
+    entries.remove(2, 38);
+    const auto few = import::readStudioIo(writeBytes(dir, QStringLiteral("few.io"), bld::test::buildZip(entries)));
+    ASSERT_TRUE(few.ok) << few.error.toStdString();
+    EXPECT_EQ(few.parts.size(), 1u);
 }

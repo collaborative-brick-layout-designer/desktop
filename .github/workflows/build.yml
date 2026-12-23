@@ -50,8 +50,11 @@ jobs:
           - os: windows-2022
             name: windows-x86_64
           # One universal (arm64 + x86_64) bundle; Qt's macOS binaries are
-          # universal already.
-          - os: macos-15
+          # universal already. Built on an Intel machine: GitHub often has
+          # no arm64 one free, and gives the job up after 15 minutes. So the
+          # tests run as x86_64 only; the arm64 half is built with the same
+          # sources and warnings, and checked to be there in every binary.
+          - os: macos-15-intel
             name: macos-universal
             # The macOS minimum (CMAKE_OSX_DEPLOYMENT_TARGET) is set in
             # CMakeLists.txt, from Qt's own.
@@ -94,6 +97,20 @@ jobs:
           toolchain: stable
           targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
+      # The Intel image has Homebrew's Rust too, which CMake would find first
+      # and which has no arm64 target: name rustup's.
+      - name: Rust for both architectures (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cargo=$(rustup which cargo)
+          rustc=$(rustup which rustc)
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            test -d "$("$rustc" --print target-libdir --target $target)" || { echo "::error::No Rust library for $target"; exit 1; }
+          done
+          dirname "$cargo" >> "$GITHUB_PATH"
+          echo "RUSTC=$rustc" >> "$GITHUB_ENV"
+          echo "BLD_CARGO=$cargo" >> "$GITHUB_ENV"
+
       # Compiler cache, saved per platform. PR runs restore main's cache,
       # so only what changed recompiles. ccache understands macOS's
       # two-arch compiles; sccache is the one that caches MSVC.
@@ -103,6 +120,8 @@ jobs:
           key: ${{ matrix.name }}
           variant: ${{ runner.os == 'Windows' && 'sccache' || 'ccache' }}
           max-size: 1G
+          # On Intel, Homebrew's install of ccache took over ten minutes.
+          install: ${{ runner.os == 'macOS' && 'binary' || 'detect' }}
 
       - name: Ninja
         uses: seanmiddleditch/gha-setup-ninja@3b1f8f94a2f8254bd26914c4ab9474d4f0015f67 # v6
@@ -127,6 +146,7 @@ jobs:
           VERSION_ARG=()
           if [ -n "${{ inputs.version }}" ]; then VERSION_ARG=(-DBLD_VERSION="${{ inputs.version }}"); fi
           VERSION_ARG+=(-DBLD_CHANNEL="${{ inputs.channel }}")
+          if [ -n "${BLD_CARGO:-}" ]; then VERSION_ARG+=(-DBLD_CARGO="$BLD_CARGO"); fi
           LAUNCHER=${{ runner.os == 'Windows' && 'sccache' || 'ccache' }}
           # Warnings are errors in CI (off by default for local builds).
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBLD_WARNINGS_AS_ERRORS=ON \
@@ -244,9 +264,9 @@ jobs:
           # Tagged releases, checked against their SHA-256, not the moving
           # "continuous" builds: the same tools build every AppImage, and a
           # replaced download can't run in this job.
-          curl -sSfL -o linuxdeploy \
+          curl -sSfL --retry 3 -o linuxdeploy \
             https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
-          curl -sSfL -o linuxdeploy-plugin-qt \
+          curl -sSfL --retry 3 -o linuxdeploy-plugin-qt \
             https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/1-alpha-20250213-1/linuxdeploy-plugin-qt-x86_64.AppImage
           sha256sum -c - <<'SUMS'
           c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d  linuxdeploy
@@ -332,8 +352,7 @@ jobs:
           # invalidates its ad-hoc signature; re-seal. Replaced by the real
           # identity below when signing secrets are configured.
           codesign --force --deep --sign - "$APP"
-          lipo -archs "$APP/Contents/MacOS/brick-layout-designer"
-          lipo "$APP/Contents/MacOS/brick-layout-designer" -verify_arch arm64 x86_64
+          scripts/ci/check-macos-archs.sh "$APP"
           # The server features are in: the app links Qt WebSockets (only
           # src/sync uses it) and the bundle has it.
           test -d "$APP/Contents/Frameworks/QtWebSockets.framework"

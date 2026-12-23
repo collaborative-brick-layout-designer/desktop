@@ -4279,6 +4279,31 @@
     </message>
 </context>
 <context>
+    <name>bld::import::ImportToPart</name>
+    <message>
+        <source>Couldn&apos;t write %1.</source>
+        <translation>%1 を書き込めませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDDReader</name>
+    <message>
+        <source>This isn&apos;t an LDD model, or the file is damaged.</source>
+        <translation>これは LDD のモデルではないか、ファイルが壊れています。</translation>
+    </message>
+    <message>
+        <source>This LDD file has no model in it.</source>
+        <translation>この LDD ファイルにはモデルが入っていません。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::import::LDrawReader</name>
+    <message>
+        <source>The model is too big, or its submodels are nested too deeply.</source>
+        <translation>モデルが大きすぎるか、サブモデルの入れ子が深すぎます。</translation>
+    </message>
+</context>
+<context>
     <name>bld::import::LayoutFile</name>
     <message>
         <source>This is not a Collaborative Brick Layout Designer layout file.</source>
@@ -4351,6 +4376,57 @@
     </message>
 </context>
 <context>
+    <name>bld::import::StudioReader</name>
+    <message>
+        <source>This Studio file is locked with a password, so it can&apos;t be opened. Save it again in Studio without a password and import that copy.</source>
+        <translation>この Studio ファイルはパスワードで保護されているため開けません。Studio でパスワードなしで保存し直し、そのコピーをインポートしてください。</translation>
+    </message>
+    <message>
+        <source>This Studio file is encrypted in a way the app doesn&apos;t recognize. Open it in a current version of Studio, save it again and import that copy.</source>
+        <translation>この Studio ファイルは、アプリが認識できない方法で暗号化されています。最新の Studio で開いて保存し直し、そのコピーをインポートしてください。</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is too big to import.</source>
+        <translation>この Studio ファイルのモデルは大きすぎてインポートできません。</translation>
+    </message>
+    <message>
+        <source>This Studio file is packed in a way the app can&apos;t read. Save it again in Studio and import that copy.</source>
+        <translation>この Studio ファイルは、アプリが読み込めない方法で圧縮されています。Studio で保存し直し、そのコピーをインポートしてください。</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is damaged.</source>
+        <translation>この Studio ファイルのモデルは壊れています。</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>ファイルはもうありません。</translation>
+    </message>
+    <message>
+        <source>This isn&apos;t a Studio model, or the file is damaged.</source>
+        <translation>これは Studio のモデルではないか、ファイルが壊れています。</translation>
+    </message>
+    <message>
+        <source>This Studio file has no model in it.</source>
+        <translation>この Studio ファイルにはモデルが入っていません。</translation>
+    </message>
+    <message>
+        <source>The model in this Studio file is empty.</source>
+        <translation>この Studio ファイルのモデルは空です。</translation>
+    </message>
+    <message>
+        <source>The Studio file couldn&apos;t be unpacked: %1</source>
+        <translation>Studio ファイルを展開できませんでした: %1</translation>
+    </message>
+    <message>
+        <source>This Studio file has more custom parts than the app unpacks, so some may be missing.</source>
+        <translation>この Studio ファイルには、アプリが展開できる数を超えるカスタムパーツがあるため、一部が欠けている場合があります。</translation>
+    </message>
+    <message>
+        <source>Some custom parts in this Studio file couldn&apos;t be unpacked, so they&apos;re left out: %1</source>
+        <translation>この Studio ファイルの一部のカスタムパーツを展開できなかったため、省かれています: %1</translation>
+    </message>
+</context>
+<context>
     <name>bld::saveload::BbmReader</name>
     <message numerus="yes">
         <source>%n sheet(s) of a kind this version can&apos;t show were left out.</source>
@@ -4411,6 +4487,13 @@
     <message>
         <source>The labels, modules and venue were saved by a newer version of the app. Anything this version doesn&apos;t know is kept as it is, but isn&apos;t shown.</source>
         <translation>ラベル、モジュール、会場は新しいバージョンのアプリで保存されています。このバージョンが知らないものはそのまま残りますが、表示されません。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::saveload::VenueIO</name>
+    <message>
+        <source>This isn&apos;t a venue file.</source>
+        <translation>これは会場ファイルではありません。</translation>
     </message>
 </context>
 <context>
@@ -6436,8 +6519,16 @@
         <translation>%1 をインポート中…</translation>
     </message>
     <message>
+        <source>This model is too big to draw, or its file is damaged.</source>
+        <translation>このモデルは大きすぎて描画できないか、ファイルが壊れています。</translation>
+    </message>
+    <message>
         <source>The LDraw library at %1 has no geometry for any part in this model.</source>
         <translation>%1 の LDraw ライブラリには、このモデルのどのパーツの形もありません。</translation>
+    </message>
+    <message>
+        <source>There is so much in this model that its picture is less detailed.</source>
+        <translation>このモデルは内容が非常に多いため、画像の細かさが抑えられています。</translation>
     </message>
     <message>
         <source>The model is empty.</source>
@@ -6466,6 +6557,10 @@
     <message>
         <source>LDraw import</source>
         <translation>LDraw のインポート</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t there any more.</source>
+        <translation>ファイルはもうありません。</translation>
     </message>
     <message>
         <source>Could not read %1: %2</source>

@@ -181,6 +181,7 @@ public:
         QString event;
         QDate   date;
         QString comment;
+        bool operator==(const Info&) const = default;
     };
     ChangeGeneralInfoCommand(core::Map& map, Info next, QUndoCommand* parent = nullptr);
     void undo() override;

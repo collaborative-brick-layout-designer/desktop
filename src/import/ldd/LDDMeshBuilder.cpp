@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 
 namespace bld::import {
 
@@ -54,6 +55,28 @@ QByteArray LDDMeshBuilder::fetchPart(const QString& designId) {
 
 LDDLDrawBakedModel LDDMeshBuilder::bake(const LDrawReadResult& read) {
     LDDLDrawBakedModel out;
+    // Each shape is read once, however many bricks have it; and how much
+    // there is to draw is known before any of it is.
+    QHash<QString, LDDGeomReadResult> shapes;
+    std::size_t tris = 0, edges = 0;
+    constexpr std::size_t kMaxModelFaces = 80'000'000;  // as LDraw models (LDrawMeshBuilder)
+    for (const auto& ref : read.parts) {
+        const QString designId = stripDesignDecorations(ref.filename);
+        if (mapping_ && !mapping_->partFor(designId).isEmpty()) continue;
+        auto shape = shapes.constFind(designId);
+        if (shape == shapes.cend()) {
+            const QByteArray bytes = fetchPart(designId);
+            shape = shapes.insert(designId, bytes.isEmpty() ? LDDGeomReadResult() : readLDDGeom(bytes));
+        }
+        tris += shape->mesh.tris.size();
+        edges += shape->mesh.edges.size();
+        if (tris + edges > kMaxModelFaces) {
+            out.tooBig = true;
+            return out;
+        }
+    }
+    out.mesh.tris.reserve(tris);
+    out.mesh.edges.reserve(edges);
 
     for (const auto& ref : read.parts) {
         const QString designId = stripDesignDecorations(ref.filename);
@@ -61,13 +84,12 @@ LDDLDrawBakedModel LDDMeshBuilder::bake(const LDrawReadResult& read) {
         // pipeline already handled (or will handle) it. Skip here.
         if (mapping_ && !mapping_->partFor(designId).isEmpty()) continue;
 
-        const QByteArray bytes = fetchPart(designId);
-        if (bytes.isEmpty()) {
+        const LDDGeomReadResult& geomResult = *shapes.constFind(designId);
+        if (!geomResult.ok && geomResult.error.isEmpty()) {
             out.errors.append(QStringLiteral("missing .g for designID %1").arg(designId));
             ++out.skipped;
             continue;
         }
-        const auto geomResult = readLDDGeom(bytes);
         if (!geomResult.ok) {
             out.errors.append(QStringLiteral("bad .g for %1: %2")
                                   .arg(designId, geomResult.error));
@@ -96,7 +118,6 @@ LDDLDrawBakedModel LDDMeshBuilder::bake(const LDrawReadResult& read) {
         // Carry the synthesized stud-rim / top-edge wireframe through
         // the same transform so it lands at the same world position
         // as the triangles.
-        out.mesh.edges.reserve(out.mesh.edges.size() + geomResult.mesh.edges.size());
         for (const auto& e : geomResult.mesh.edges) {
             geom::Edge baked;
             baked.v[0] = xform.transform(e.v[0]);
