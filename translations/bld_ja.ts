@@ -911,10 +911,6 @@
         <translation>セッションは一晩の運転会です。各自に役割があり、ジョブが出発し、各自は役割で許された車両を動かします。</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>クルーを決めてから「セッションを開始」を押します。実行中は線路がロックされ、「一時停止」で解除されます。終了するときは、次回のために車両をそのまま残すか、すべての車両をセッション開始時の位置に戻せます。過去のセッションにはすべての移動の記録が残ります。</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>クルー</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>スプリングポイントのように、ポイントは列車に合わせて切り替わり、そのことが記録されます。切り替わるのはあなたの画面で、この運転の間だけです。最初からでレイアウトどおりに戻ります。</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>クルーを決めてから「セッションを開始」を押します。実行中は線路がロックされ、「一時停止」で解除されます。終了するときは、次回のために車両をそのまま残すか、すべての車両をセッション開始時の位置に戻せます。過去のセッションにはすべての移動の記録が残ります。不要になったものは削除できます。</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7474,6 +7474,14 @@
         <translation>次のセッション</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>このセッションとその記録（%1）は、このレイアウトの全員から消えます。</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>車両、仕業、運送状はそのまま残ります。</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>セッションは運転会の一晩です。参加者に役割（指令員、ヤードマスター、クルー）が割り当てられ、仕業が出発し、各自は役割で許された車両を動かします。セッション中は線路がロックされます。</translation>
     </message>
@@ -7648,6 +7656,10 @@
     <message>
         <source>Show its log</source>
         <translation>ログを表示</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>%1 を削除</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -11544,6 +11556,18 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
         <translation>セッションのファストクロック。セッション開始前に Live Ops › セッション で設定します。</translation>
     </message>
     <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>セッションが実行中または一時停止中です。先に終了してから、過去のセッションを削除してください。</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>接続されていません。オンラインに戻ってからもう一度お試しください。セッションはまだ残っています。</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>「%1」を削除しました</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>セッション中のため線路はロックされています。線路を変更するにはホストが一時停止します。</translation>
     </message>
@@ -13748,8 +13772,12 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
         <translation>すでにセッションが実行中です。</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>セッションログがいっぱいです。先に過去のセッションを削除してください。</translation>
+        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
+        <translation>セッションの記録がいっぱいです。先にこのセッションを終了してください。その後、「過去のセッション」で過去のセッションを削除すると空きができます。</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
+        <translation>セッションの記録がいっぱいです。「過去のセッション」で過去のセッションを削除して、次のセッションのための空きを作ってください。</translation>
     </message>
     <message>
         <source>Host</source>

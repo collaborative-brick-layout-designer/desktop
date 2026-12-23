@@ -911,10 +911,6 @@
         <translation>Una sessione è una serata di esercizio: le persone ricevono un ruolo, i servizi partono e ognuno sposta i carri che il suo ruolo consente.</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>Prepara l’equipaggio, poi premi Avvia la sessione: il binario resta bloccato finché è in corso, e Pausa lo sblocca. Quando la termini, lascia i carri dove sono per la prossima volta, oppure riporta ogni carro dov’era all’inizio della sessione. Le sessioni passate conservano un registro di ogni movimento.</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>Equipaggio</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>Come uno scambio a molla, lo scambio si sposta per il treno e la circolazione lo annota. Si sposta solo sul tuo schermo, per questa circolazione; Ricomincia lo rimette come nel plastico.</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>Prepara l’equipaggio, poi premi Avvia la sessione: il binario resta bloccato finché è in corso, e Pausa lo sblocca. Quando la termini, lascia i carri dove sono per la prossima volta, oppure riporta ogni carro dov’era all’inizio della sessione. Le sessioni passate conservano un registro di ogni movimento; elimina quelle che non ti servono più.</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7520,6 +7520,14 @@
         <translation>Sessione successiva</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>La sessione e il suo registro (%1) spariscono per tutti su questo layout.</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>I vagoni, i servizi e le lettere di vettura restano dove sono.</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>Una sessione è una serata di esercizio: le persone ricevono un ruolo (dirigente movimento, capo scalo, equipaggi), i servizi partono e ognuno sposta i vagoni che il suo ruolo consente. Mentre è in corso, il binario è bloccato.</translation>
     </message>
@@ -7694,6 +7702,10 @@
     <message>
         <source>Show its log</source>
         <translation>Mostra il registro</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>Elimina %1</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -11622,6 +11634,18 @@ Tienilo come %2 se lo apri ancora in un altro programma; File › Esporta come m
         <translation>L’orologio veloce della sessione, impostato in Live Ops › Sessione prima che la sessione inizi.</translation>
     </message>
     <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>Una sessione è in corso o in pausa. Terminala prima, poi elimina quella passata.</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>Non connesso: riprova quando sei di nuovo online. La sessione è ancora lì.</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>Eliminato “%1”</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>Una sessione è in corso, quindi il binario è bloccato: l’host la mette in pausa per cambiare il binario.</translation>
     </message>
@@ -13839,8 +13863,12 @@ Tienilo come %2 se lo apri ancora in un altro programma; File › Esporta come m
         <translation>Una sessione è già in corso.</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>Il registro delle sessioni è pieno; togli prima una sessione passata.</translation>
+        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
+        <translation>Il registro delle sessioni è pieno. Termina prima questa sessione. Poi puoi eliminare una sessione passata, in Sessioni passate, per fare spazio.</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
+        <translation>Il registro delle sessioni è pieno. Elimina una sessione passata, in Sessioni passate, per fare spazio alla prossima.</translation>
     </message>
     <message>
         <source>Host</source>

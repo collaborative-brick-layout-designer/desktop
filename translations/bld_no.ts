@@ -911,10 +911,6 @@
         <translation>En økt er en driftskveld: folk får roller, oppdrag går ut, og hver person flytter vognene rollen deres tillater.</translation>
     </message>
     <message>
-        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move.</source>
-        <translation>Sett sammen mannskapet, og trykk så Start økten: sporet er låst mens den pågår, og Pause låser det opp. Når du avslutter den, lar du vognene stå til neste gang, eller setter hver vogn tilbake der økten begynte. Tidligere økter har en logg over hver flytting.</translation>
-    </message>
-    <message>
         <source>Crew</source>
         <translation>Mannskap</translation>
     </message>
@@ -1537,6 +1533,10 @@
     <message>
         <source>Like a spring switch, the switch flips for the train and the run notes it. It flips on your screen only, for this run; Restart puts it back the way the layout has it.</source>
         <translation>Som en fjærveksel legger sporvekselen seg om for toget, og kjøringen noterer det. Den legges om bare på din skjerm, for denne kjøringen; Start på nytt legger den tilbake slik layouten har den.</translation>
+    </message>
+    <message>
+        <source>Set up the crew, then press Start the session: the track is locked while it runs, and Pause unlocks it. When you end it, leave the cars where they are for next time, or put every car back where the session started. Past sessions keep a log of every move; delete the ones you no longer need.</source>
+        <translation>Sett sammen mannskapet, og trykk så Start økten: sporet er låst mens den pågår, og Pause låser det opp. Når du avslutter den, lar du vognene stå til neste gang, eller setter hver vogn tilbake der økten begynte. Tidligere økter har en logg over hver flytting; slett dem du ikke trenger lenger.</translation>
     </message>
     <message>
         <source>How things snap</source>
@@ -7520,6 +7520,14 @@
         <translation>Neste økt</translation>
     </message>
     <message>
+        <source>The session and its log (%1) go away for everyone on this layout.</source>
+        <translation>Økten og loggen dens (%1) forsvinner for alle på denne layouten.</translation>
+    </message>
+    <message>
+        <source>The cars, jobs and waybills stay where they are.</source>
+        <translation>Vognene, oppdragene og fraktbrevene blir der de er.</translation>
+    </message>
+    <message>
         <source>A session is one evening of operating: people get roles (dispatcher, yardmaster, crews), jobs go out, and each person moves the cars their role allows. While it runs, the track is locked.</source>
         <translation>En økt er en kveld med drift: folk får roller (togekspeditør, skiftemester, mannskaper), oppdrag sendes ut, og hver og en flytter de vognene rollen tillater. Mens den pågår, er sporet låst.</translation>
     </message>
@@ -7694,6 +7702,10 @@
     <message>
         <source>Show its log</source>
         <translation>Vis loggen</translation>
+    </message>
+    <message>
+        <source>Delete %1</source>
+        <translation>Slett %1</translation>
     </message>
     <message>
         <source>Nothing was moved.</source>
@@ -11622,6 +11634,18 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
         <translation>Øktens hurtigklokke, stilt i Live Ops › Økt før økten starter.</translation>
     </message>
     <message>
+        <source>A session is running or paused. End it first, then delete the past one.</source>
+        <translation>En økt pågår eller er satt på pause. Avslutt den først, og slett så den tidligere.</translation>
+    </message>
+    <message>
+        <source>Not connected: try again once you’re back online. The session is still there.</source>
+        <translation>Ikke tilkoblet: prøv igjen når du er på nett igjen. Økten er der fortsatt.</translation>
+    </message>
+    <message>
+        <source>Deleted “%1”</source>
+        <translation>Slettet «%1»</translation>
+    </message>
+    <message>
         <source>A session is running, so the track is locked: the host pauses it to change the track.</source>
         <translation>En økt pågår, så sporet er låst: verten setter den på pause for å endre sporet.</translation>
     </message>
@@ -13839,8 +13863,12 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
         <translation>En økt pågår allerede.</translation>
     </message>
     <message>
-        <source>The session log is full; remove a past session first.</source>
-        <translation>Øktloggen er full; fjern først en tidligere økt.</translation>
+        <source>The session log is full. End this session first. Then you can delete a past session, under Past sessions, to make room.</source>
+        <translation>Øktloggen er full. Avslutt denne økten først. Deretter kan du slette en tidligere økt under Tidligere økter for å få plass.</translation>
+    </message>
+    <message>
+        <source>The session log is full. Delete a past session, under Past sessions, to make room for the next one.</source>
+        <translation>Øktloggen er full. Slett en tidligere økt under Tidligere økter for å få plass til den neste.</translation>
     </message>
     <message>
         <source>Host</source>

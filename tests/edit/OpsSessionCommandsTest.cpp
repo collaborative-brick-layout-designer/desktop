@@ -233,3 +233,78 @@ TEST(OpsSessionCommands, AYardOnLooseTrackCoversTheTrackJoinedToItsSpot) {
     EXPECT_FALSE(track::mayFlip(reach, QStringLiteral("m1/0")));
     EXPECT_TRUE(edit::sessionState(m, QStringLiteral("u1"), QStringLiteral("L1"), false).reach.all);
 }
+
+namespace {
+
+QJsonObject pastSession(const QString& id, const QString& name) {
+    return { { QStringLiteral("id"), id }, { QStringLiteral("name"), name }, { QStringLiteral("status"), QStringLiteral("ended") } };
+}
+
+void logMoves(core::Map& m, const QString& session, int n) {
+    for (int i = 0; i < n; ++i)
+        m.sidecar.opsLog.append(QJsonObject{ { QStringLiteral("id"), QStringLiteral("log-%1-%2").arg(session).arg(i) },
+                                             { QStringLiteral("session"), session },
+                                             { QStringLiteral("kind"), QStringLiteral("move") } });
+}
+
+} // namespace
+
+// A past session goes with all of its log, and so does what was left of one
+// that is gone already; the cars and jobs stay.
+TEST(OpsSessionCommands, APastSessionIsDeletedWithItsLog) {
+    core::Map m = layout();
+    m.sidecar.opsSessions = QJsonArray{ pastSession(QStringLiteral("s1"), QStringLiteral("Session 1 — Nov 1")),
+                              pastSession(QStringLiteral("s2"), QStringLiteral("Session 2 — Nov 8")) };
+    logMoves(m, QStringLiteral("s1"), 3);
+    logMoves(m, QStringLiteral("s2"), 2);
+    logMoves(m, QStringLiteral("long-gone"), 1);
+    // (Not shown, nor counted.)
+    EXPECT_EQ(edit::sessionState(m, edit::kLocalUser, {}, true).log.size(), 5u);
+    const auto trains = m.sidecar.trains.size();
+    EXPECT_TRUE(edit::deleteSession(m, QStringLiteral("s1")));
+    EXPECT_EQ(onlySession(m), QStringLiteral("s2"));
+    EXPECT_EQ(m.sidecar.opsSessions.size(), 1);
+    ASSERT_EQ(m.sidecar.opsLog.size(), 2);
+    for (const auto& e : m.sidecar.opsLog)
+        EXPECT_EQ(e.toObject().value(QLatin1String("session")).toString(), QStringLiteral("s2"));
+    EXPECT_EQ(m.sidecar.trains.size(), trains);
+    EXPECT_EQ(m.sidecar.opsJobs.size(), 1);
+    // The next one has a number of its own, though one is gone.
+    EXPECT_EQ(edit::nextSessionNumber(m), 3);
+    // Gone already: fine.
+    EXPECT_TRUE(edit::deleteSession(m, QStringLiteral("s1")));
+    EXPECT_EQ(m.sidecar.opsLog.size(), 2);
+}
+
+TEST(OpsSessionCommands, NoSessionIsDeletedWhileOneRunsOrIsPausedNorOneThatIsntOver) {
+    core::Map m = layout();
+    m.sidecar.opsSessions = QJsonArray{ pastSession(QStringLiteral("s1"), QStringLiteral("Session 1")) };
+    logMoves(m, QStringLiteral("s1"), 1);
+    apply(m, edit::newSession(m, QStringLiteral("Session 2"), 1000, nullptr, QStringLiteral("s2")));
+    EXPECT_FALSE(edit::deleteSession(m, QStringLiteral("s2")));
+    apply(m, edit::startSession(m, QStringLiteral("s2"), edit::kLocalUser, {}, 2000).ops);
+    EXPECT_FALSE(edit::deleteSession(m, QStringLiteral("s1")));
+    EXPECT_FALSE(edit::deleteSession(m, QStringLiteral("s2")));
+    apply(m, edit::pauseSession(m, QStringLiteral("s2"), edit::kLocalUser, 3000));
+    EXPECT_FALSE(edit::deleteSession(m, QStringLiteral("s1")));
+    EXPECT_FALSE(edit::deleteSession(m, QStringLiteral("s2")));
+    EXPECT_EQ(m.sidecar.opsSessions.size(), 2);
+    EXPECT_EQ(m.sidecar.opsLog.size(), 2);
+}
+
+TEST(OpsSessionCommands, AFullLogSaysWhatToDoAndDeletingAPastSessionMakesRoom) {
+    core::Map m = layout();
+    m.sidecar.opsSessions = QJsonArray{ pastSession(QStringLiteral("s1"), QStringLiteral("Session 1")),
+                              pastSession(QStringLiteral("s2"), QStringLiteral("Session 2")) };
+    logMoves(m, QStringLiteral("s1"), 12000);
+    logMoves(m, QStringLiteral("s2"), 8000);
+    apply(m, edit::newSession(m, QStringLiteral("Session 3"), 1000, nullptr, QStringLiteral("s3")));
+    EXPECT_TRUE(edit::logIsFull(edit::sessionState(m, edit::kLocalUser, {}, true)));
+    const auto full = edit::startSession(m, QStringLiteral("s3"), edit::kLocalUser, {}, 2000);
+    EXPECT_TRUE(full.ops.isEmpty());
+    EXPECT_TRUE(full.why.contains(QStringLiteral("Delete a past session, under Past sessions")));
+    EXPECT_TRUE(edit::deleteSession(m, QStringLiteral("s1")));
+    const auto step = edit::startSession(m, QStringLiteral("s3"), edit::kLocalUser, {}, 3000);
+    EXPECT_TRUE(step.why.isEmpty());
+    EXPECT_FALSE(step.ops.isEmpty());
+}

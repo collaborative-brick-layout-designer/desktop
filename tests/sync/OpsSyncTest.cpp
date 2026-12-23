@@ -313,3 +313,111 @@ TEST(OpsSync, OfflineChangesAreKeptWhenASessionRunsNow) {
     EXPECT_EQ(firstBrickArea(server.doc), area);
     EXPECT_EQ(firstBrick(*session.editorMap()).displayArea, area);
 }
+
+namespace {
+
+// Two past sessions, `n` moves logged in the first, one in the second, and
+// one left of a session that is gone.
+void pastSessions(FakeServer& server, int n) {
+    server.remoteEdit([n](core::Map& m) {
+        for (const char* id : { "os-1", "os-2" })
+            m.sidecar.opsSessions.append(QJsonObject{ { QStringLiteral("id"), QLatin1String(id) },
+                                                      { QStringLiteral("name"), QLatin1String(id) },
+                                                      { QStringLiteral("status"), QStringLiteral("ended") } });
+        const auto entry = [&m](const QString& id, const QString& of) {
+            m.sidecar.opsLog.append(QJsonObject{ { QStringLiteral("id"), id },
+                                                 { QStringLiteral("session"), of },
+                                                 { QStringLiteral("at"), 1 },
+                                                 { QStringLiteral("by"), QStringLiteral("u1") },
+                                                 { QStringLiteral("kind"), QStringLiteral("move") },
+                                                 { QStringLiteral("what"), QStringLiteral("cut") } });
+        };
+        for (int i = 0; i < n; ++i) entry(QStringLiteral("log-a%1").arg(i), QStringLiteral("os-1"));
+        entry(QStringLiteral("log-b"), QStringLiteral("os-2"));
+        entry(QStringLiteral("log-c"), QStringLiteral("long-gone"));
+    });
+}
+
+QStringList keysOf(const sync::SyncDoc& d, const char* list) {
+    return metaOf(d).value(QLatin1String(list)).toObject().keys();
+}
+
+} // namespace
+
+// A past session deleted: it and its log go for everyone, in one message
+// that stays small however long the log, and it is no undo step.
+TEST(OpsSync, APastSessionIsDeletedWithItsLogForEveryone) {
+    FakeServer server;
+    pastSessions(server, 20000);
+    sync::SyncSession session, other;
+    session.open(server.url(), {}, false);
+    other.open(server.url(), {}, false);
+    ASSERT_TRUE(waitFor([&] { return session.status() == Status::Synced && other.status() == Status::Synced; }, 60000));
+    // Something done before it, to undo after.
+    auto map = session.currentMap();
+    map->sidecar.switchStates.insert(QStringLiteral("9/0"), 2);
+    session.localEdit(*map);
+    ASSERT_TRUE(session.canUndo());
+    ASSERT_TRUE(waitFor([&] { return metaOf(server.doc).value(QLatin1String("switchStates")).toObject().value(QLatin1String("9/0")).toInt() == 2; }, 60000));
+    const int sent = server.updatesReceived;
+    int changed = 0;
+    QObject::connect(&session, &sync::SyncSession::mapChanged, [&] { ++changed; });
+    const QByteArray sv = server.doc.stateVector();
+    EXPECT_EQ(session.deletePastSession(QStringLiteral("os-1")), sync::SyncSession::SessionDelete::Done);
+    EXPECT_EQ(changed, 1);
+    EXPECT_EQ(session.currentMap()->sidecar.opsLog.size(), 1);
+    ASSERT_TRUE(waitFor([&] { return keysOf(server.doc, "opsSessions") == QStringList{ QStringLiteral("os-2") }; }, 60000));
+    EXPECT_EQ(server.updatesReceived, sent + 1);
+    EXPECT_EQ(keysOf(server.doc, "opsLog"), QStringList{ QStringLiteral("log-b") });
+    EXPECT_LT(server.doc.diffSince(sv).size(), 64 * 1024);
+    ASSERT_TRUE(waitFor([&] { return other.currentMap()->sidecar.opsSessions.size() == 1; }, 60000));
+    // The other one deletes it too: gone already, nothing sent.
+    EXPECT_EQ(other.deletePastSession(QStringLiteral("os-1")), sync::SyncSession::SessionDelete::Done);
+    EXPECT_EQ(server.updatesReceived, sent + 1);
+    // Undo takes back what was done before, not the deletion.
+    EXPECT_TRUE(session.undo());
+    EXPECT_FALSE(session.currentMap()->sidecar.switchStates.contains(QStringLiteral("9/0")));
+    while (session.canUndo() && session.undo()) {}
+    EXPECT_EQ(keysOf(server.doc, "opsSessions"), QStringList{ QStringLiteral("os-2") });
+    EXPECT_EQ(session.currentMap()->sidecar.opsSessions.size(), 1);
+}
+
+TEST(OpsSync, NoSessionIsDeletedWhileOneRunsOrOutOfStep) {
+    FakeServer server;
+    pastSessions(server, 1);
+    sync::SyncSession session;
+    session.open(server.url(), {}, false);
+    ASSERT_TRUE(waitFor([&] { return session.status() == Status::Synced; }));
+    server.remoteEdit([](core::Map& m) {
+        m.sidecar.opsSessions.append(QJsonObject{ { QStringLiteral("id"), QStringLiteral("os-3") },
+                                                  { QStringLiteral("status"), QStringLiteral("paused") } });
+    });
+    ASSERT_TRUE(waitFor([&] { return session.currentMap()->sidecar.opsSessions.size() == 3; }));
+    EXPECT_EQ(session.deletePastSession(QStringLiteral("os-1")), sync::SyncSession::SessionDelete::NotNow);
+    EXPECT_EQ(session.deletePastSession(QStringLiteral("os-3")), sync::SyncSession::SessionDelete::NotNow);
+    server.dropAll(1012);
+    ASSERT_TRUE(waitFor([&] { return session.status() != Status::Synced; }));
+    EXPECT_EQ(session.deletePastSession(QStringLiteral("os-1")), sync::SyncSession::SessionDelete::NotConnected);
+    EXPECT_EQ(keysOf(server.doc, "opsSessions").size(), 3);
+}
+
+// Someone deletes a past session while this computer is offline with a copy
+// that still has it: it is gone here too, and what was changed offline goes in.
+TEST(OpsSync, ASessionDeletedWhileOfflineIsGoneHereToo) {
+    FakeServer server;
+    pastSessions(server, 3);
+    sync::SyncSession session;
+    session.open(server.url(), {}, false);
+    ASSERT_TRUE(waitFor([&] { return session.status() == Status::Synced; }));
+    server.dropAll(1012);
+    ASSERT_TRUE(waitFor([&] { return session.status() != Status::Synced; }));
+    auto map = session.currentMap();
+    map->sidecar.switchStates.insert(QStringLiteral("9/0"), 2);
+    session.localEdit(*map);
+    server.doc.deleteSession(QStringLiteral("os-1"));
+    ASSERT_TRUE(waitFor([&] { return session.status() == Status::Synced && !session.offlineEdits(); }, 30000));
+    ASSERT_TRUE(waitFor([&] { return metaOf(server.doc).value(QLatin1String("switchStates")).toObject().value(QLatin1String("9/0")).toInt() == 2; }));
+    EXPECT_EQ(keysOf(server.doc, "opsSessions"), QStringList{ QStringLiteral("os-2") });
+    EXPECT_EQ(keysOf(server.doc, "opsLog"), QStringList{ QStringLiteral("log-b") });
+    EXPECT_EQ(session.currentMap()->sidecar.opsSessions.size(), 1);
+}

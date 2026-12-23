@@ -310,6 +310,8 @@ private:
     void refreshOps();
     // Start, pause, carry on or end a session (its cars put back too): no undo step.
     void turnSession(const edit::OpsChange& change, const track::CutChange& cars, const QString& what);
+    // Delete a past session with its log (Live Ops' Session tab), here or for everyone on a live layout.
+    void deletePastSession(const QString& id, const QString& name);
     // The layout here is a copy now (saved as a new one, or no longer live):
     // a session that ran in the one it came from is paused in it.
     void pauseCopiedSession();

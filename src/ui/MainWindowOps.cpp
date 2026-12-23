@@ -93,6 +93,7 @@ void MainWindow::setupOps() {
     });
     // Ending a session and putting every car back.
     connect(opsPanel_, &LiveOpsPanel::sessionStep, this, &MainWindow::turnSession);
+    connect(opsPanel_, &LiveOpsPanel::sessionDeleted, this, &MainWindow::deletePastSession);
     connect(opsPanel_, &LiveOpsPanel::told, this,
             [this](const QString& text) { statusBar()->showMessage(text, 5000); });
     // The people the live layout is shared with, for the crew.
@@ -159,6 +160,32 @@ void MainWindow::turnSession(const edit::OpsChange& change, const track::CutChan
     stack->resetClean();
     // Everything that follows the layout follows this too.
     emit stack->indexChanged(stack->index());
+}
+
+void MainWindow::deletePastSession(const QString& id, const QString& name) {
+    core::Map* map = mapView_->currentMap();
+    if (!map) return;
+    // (It may have started, or someone may have started the next one, while the question was open.)
+    const QString notNow = tr("A session is running or paused. End it first, then delete the past one.");
+    if (live_ && live_->active()) {
+        switch (live_->session().deletePastSession(id)) {
+        case sync::SyncSession::SessionDelete::Done: break;
+        case sync::SyncSession::SessionDelete::NotConnected:
+            statusBar()->showMessage(tr("Not connected: try again once you’re back online. The session is still there."), 6000);
+            return;
+        case sync::SyncSession::SessionDelete::NotNow: statusBar()->showMessage(notNow, 6000); return;
+        }
+    } else {
+        if (!edit::deleteSession(*map, id)) {
+            statusBar()->showMessage(notNow, 6000);
+            return;
+        }
+        // No undo step, and those there are stay as they are; the file has changed.
+        QUndoStack* stack = mapView_->undoStack();
+        stack->resetClean();
+        emit stack->indexChanged(stack->index());
+    }
+    statusBar()->showMessage(tr("Deleted “%1”").arg(name), 5000);
 }
 
 void MainWindow::pauseCopiedSession() {

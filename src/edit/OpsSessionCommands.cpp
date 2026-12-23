@@ -5,6 +5,8 @@
 #include "../saveload/SidecarIO.h"
 
 #include <QJsonArray>
+#include <QRegularExpression>
+#include <QSet>
 
 #include <algorithm>
 #include <cmath>
@@ -119,11 +121,64 @@ SessionState sessionState(const core::Map& map, const QString& userId, const QSt
     for (const auto& x : s.sessions)
         if (x.status == QLatin1String("ended")) s.past.push_back(x);
     s.log = logOf(map);
+    QSet<QString> known;
+    for (const auto& x : s.sessions) known.insert(x.id);
+    std::erase_if(s.log, [&](const track::LogEntry& e) { return !known.contains(e.session); });
     s.reach = track::opsReach(s.sessions, jobsWithStatus(map), {}, userId, layoutId, owner);
     // Only a role that reaches some places needs what they cover (every part's links are read for it).
     if (!s.reach.all && !s.reach.role.isEmpty())
         s.reach = track::opsReach(s.sessions, jobsWithStatus(map), reachPlaces(map), userId, layoutId, owner);
     return s;
+}
+
+bool logIsFull(const SessionState& s) {
+    return static_cast<qsizetype>(s.log.size()) >= track::kMaxLogEntries;
+}
+
+QString logFullText(const QString& status) {
+    return status == QLatin1String("paused")
+               ? QStringLiteral("The session log is full. End this session first. Then you can delete a past session, "
+                                "under Past sessions, to make room.")
+               : QStringLiteral("The session log is full. Delete a past session, under Past sessions, to make room "
+                                "for the next one.");
+}
+
+int nextSessionNumber(const core::Map& map) {
+    static const QRegularExpression numbered(QStringLiteral("^\\D+(\\d{1,3}) — "));
+    int n = static_cast<int>(map.sidecar.opsSessions.size());
+    for (const auto& v : map.sidecar.opsSessions)
+        if (const auto m = numbered.match(v.toObject().value(QLatin1String("name")).toString()); m.hasMatch())
+            n = std::max(n, m.captured(1).toInt());
+    return n + 1;
+}
+
+bool mayDeleteSessions(const core::Sidecar& s) {
+    return std::none_of(s.opsSessions.begin(), s.opsSessions.end(), [](const QJsonValue& v) {
+        const QString status = v.toObject().value(QLatin1String("status")).toString();
+        return status == QLatin1String("running") || status == QLatin1String("paused");
+    });
+}
+
+bool deleteSession(core::Map& map, const QString& id) {
+    if (!mayDeleteSessions(map.sidecar)) return false;
+    QJsonArray sessions, log;
+    QSet<QString> stay;
+    for (const auto& v : std::as_const(map.sidecar.opsSessions)) {
+        const QJsonObject o = v.toObject();
+        const QString sid = o.value(QLatin1String("id")).toString();
+        if (sid == id) {
+            if (o.value(QLatin1String("status")).toString() != QLatin1String("ended")) return false;
+            continue;
+        }
+        stay.insert(sid);
+        sessions.append(v);
+    }
+    // (The whole log once: it may hold 20,000 entries.)
+    for (const auto& v : std::as_const(map.sidecar.opsLog))
+        if (stay.contains(v.toObject().value(QLatin1String("session")).toString())) log.append(v);
+    map.sidecar.opsSessions = sessions;
+    map.sidecar.opsLog = log;
+    return true;
 }
 
 std::optional<QJsonObject> logEntry(const QString& session, const QString& by, const QString& kind,
@@ -201,8 +256,13 @@ SessionStep startSession(const core::Map& map, const QString& id, const QString&
         step.why = QStringLiteral("A session is running already.");
         return step;
     }
-    if (map.sidecar.opsLog.size() >= track::kMaxLogEntries) {
-        step.why = QStringLiteral("The session log is full; remove a past session first.");
+    // (Entries of sessions that are gone don't count: they go with the next one deleted.)
+    QSet<QString> known;
+    for (const auto& s : all) known.insert(s.id);
+    if (std::count_if(map.sidecar.opsLog.begin(), map.sidecar.opsLog.end(), [&](const QJsonValue& v) {
+            return known.contains(v.toObject().value(QLatin1String("session")).toString());
+        }) >= track::kMaxLogEntries) {
+        step.why = logFullText(it->status);
         return step;
     }
     QJsonObject fields{ { QStringLiteral("status"), QStringLiteral("running") },
