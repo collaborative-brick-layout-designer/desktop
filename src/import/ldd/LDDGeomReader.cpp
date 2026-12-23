@@ -22,14 +22,14 @@ constexpr double kLddToLdu = 25.0;
 
 bool readU32(const QByteArray& d, qsizetype& off, quint32& out) {
     if (off + 4 > d.size()) return false;
-    out = qFromLittleEndian<quint32>(d.constData() + off);
+    out = qFromLittleEndian<quint32>(d.cbegin() + off);
     off += 4;
     return true;
 }
 
 bool readF32(const QByteArray& d, qsizetype& off, float& out) {
     if (off + 4 > d.size()) return false;
-    quint32 raw = qFromLittleEndian<quint32>(d.constData() + off);
+    quint32 raw = qFromLittleEndian<quint32>(d.cbegin() + off);
     std::memcpy(&out, &raw, 4);
     off += 4;
     return true;

@@ -209,10 +209,13 @@ TEST_F(PartCounts, AFolderAddedInPartsFoldersShowsItsPartsOnTheMap) {
 TEST_F(PartCounts, TheSizeInTheStatusBarFollowsAnOpenedLayout) {
     QTest::qWait(20);  // (the start's own reading)
     open(QStringLiteral("AAA"), 10);
-    QTest::qWait(20);
     QStringList said;
-    for (auto* l : window_->statusBar()->findChildren<QLabel*>()) said << l->text();
-    EXPECT_EQ(said.filter(QRegularExpression(QStringLiteral("^(49|50) × [23] studs"))).size(), 1) << said.join(QStringLiteral(" | ")).toStdString();
+    const bool follows = QTest::qWaitFor([&] {
+        said.clear();
+        for (auto* l : window_->statusBar()->findChildren<QLabel*>()) said << l->text();
+        return said.filter(QRegularExpression(QStringLiteral("^(49|50) × [23] studs"))).size() == 1;
+    });
+    EXPECT_TRUE(follows) << said.join(QStringLiteral(" | ")).toStdString();
 }
 
 // Settings > Parts: whether parts without a number are free counts at once in

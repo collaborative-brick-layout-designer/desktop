@@ -30,6 +30,7 @@
 #include <QContextMenuEvent>
 #include <QDir>
 #include <QDockWidget>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
@@ -381,7 +382,7 @@ TEST_F(TouchTest, LongPressOpensTheContextMenuWithARing) {
     });
     closer.start();
     QTest::touchEvent(view_->viewport(), touchScreen()).press(0, at);
-    QTest::qWait(ui::MapView::kLongPressMs + 300);
+    EXPECT_TRUE(QTest::qWaitFor([&] { return !actions.isEmpty(); }, 10000));
     QTest::touchEvent(view_->viewport(), touchScreen()).release(0, at);
     EXPECT_TRUE(ringShown);
     EXPECT_TRUE(actions.contains(QStringLiteral("Turn right"))) << actions.join(u',').toStdString();
@@ -590,10 +591,13 @@ TEST_F(TouchTest, PartsPanelLongPressOpensTheRightClickMenu) {
     QStringList rightClick;
     QStringList held;
     QStringList* into = &rightClick;
+    QElapsedTimer pressed;
+    qint64 openedAfter = -1;  // ms from the press
     QTimer closer;
     closer.setInterval(20);
     QObject::connect(&closer, &QTimer::timeout, [&] {
         if (auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget())) {
+            if (pressed.isValid() && openedAfter < 0) openedAfter = pressed.elapsed();
             for (QAction* a : menu->actions())
                 if (!a->isSeparator()) *into << a->text();
             menu->close();
@@ -605,10 +609,12 @@ TEST_F(TouchTest, PartsPanelLongPressOpensTheRightClickMenu) {
 
     into = &held;
     QSignalSpy tapped(&browser, &ui::PartsBrowser::partTapped);
+    pressed.start();
     QTest::touchEvent(grid->viewport(), touchScreen()).press(0, at);
-    QTest::qWait(ui::PartsBrowser::kLongPressMs / 2);
-    EXPECT_TRUE(held.isEmpty()) << "not before it has been held long enough";
-    QTest::qWait(ui::PartsBrowser::kLongPressMs / 2 + 300);
+    EXPECT_TRUE(QTest::qWaitFor([&] { return !held.isEmpty(); }, 10000));
+    // By when the menu came, not by looking halfway: on a slow machine halfway can be too late.
+    // (Qt's timers may be a twentieth early.)
+    EXPECT_GE(openedAfter, ui::PartsBrowser::kLongPressMs * 9 / 10) << "not before it has been held long enough";
     QTest::touchEvent(grid->viewport(), touchScreen()).release(0, at);
     EXPECT_EQ(held, rightClick);
     EXPECT_EQ(tapped.count(), 0) << "a long press isn't a tap";

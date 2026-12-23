@@ -2586,13 +2586,15 @@ TEST_F(SharedModulesWindow, ACopyChangedOutsideTheAppOffersToPutTheOwnersVersion
         QString error;
         ASSERT_TRUE(import::writeLayoutFile(now, path, &error)) << error.toStdString();
     }
-    const int asked = count(http_, "GET", ("/api/modules/" + kShared + "/versions/1/snapshot").toUtf8());
+    // (The check of the copy just placed is on its way: it is counted first.)
+    const auto asks = [&] { return count(http_, "GET", ("/api/modules/" + kShared + "/versions/1/snapshot").toUtf8()); };
+    ASSERT_TRUE(waitFor([&] { return asks() == 1; }));
     view_->undoStack()->setClean();
     ASSERT_TRUE(window_->openFile(path));
     ASSERT_TRUE(core::isSharedModule(mod())) << "the file keeps the lock";
     const QString drift = QStringLiteral("shared-drift:") + id;
     ASSERT_TRUE(waitFor([&] { return notices()->isShown(drift); }));
-    EXPECT_EQ(count(http_, "GET", ("/api/modules/" + kShared + "/versions/1/snapshot").toUtf8()), asked + 1);
+    EXPECT_EQ(asks(), 2) << "told from the file's own check, not from the one before it";
     EXPECT_TRUE(panelLine().contains(QStringLiteral("Changed outside the app"))) << panelLine().toStdString();
 
     // Put back: the owner's version, where the module sits.
@@ -2605,6 +2607,12 @@ TEST_F(SharedModulesWindow, ACopyChangedOutsideTheAppOffersToPutTheOwnersVersion
     EXPECT_FALSE(core::sharedPlaced(mod())->review) << "the same version put back isn't news";
     EXPECT_FALSE(panelLine().contains(QStringLiteral("Changed outside the app")));
     EXPECT_EQ(mod().libraryVersion, 1);
+
+    // The same file opened again (not saved since): it is looked at again.
+    view_->undoStack()->setClean();
+    ASSERT_TRUE(window_->openFile(path));
+    ASSERT_TRUE(waitFor([&] { return notices()->isShown(drift); }));
+    EXPECT_TRUE(panelLine().contains(QStringLiteral("Changed outside the app"))) << panelLine().toStdString();
     view_->undoStack()->setClean();
 }
 

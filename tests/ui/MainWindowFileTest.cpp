@@ -558,6 +558,13 @@ std::function<void(QWidget*)> chooseForEachPart(const QString& choice) {
     };
 }
 
+// Closes the part differences dialog without choosing.
+void cancelPartDifferences(QWidget* w) {
+    auto* dialog = qobject_cast<ui::PartDifferencesDialog*>(w);
+    ASSERT_NE(dialog, nullptr);
+    dialog->reject();
+}
+
 QByteArray theirXml() {
     return QByteArrayLiteral("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<part>\n\t<Author>Someone else</Author>\n"
                              "\t<Description>\n\t\t<en>Their part</en>\n\t</Description>\n</part>\n");
@@ -671,11 +678,7 @@ TEST_F(MainWindowPartDifferences, KeepingBothIsAnUndoStepAndReusesTheCopy) {
 }
 
 TEST_F(MainWindowPartDifferences, KeepAllMineChangesNothing) {
-    Answers answers{ { [](QWidget* w) {
-        auto* dialog = qobject_cast<ui::PartDifferencesDialog*>(w);
-        ASSERT_NE(dialog, nullptr);
-        dialog->reject();
-    } } };
+    Answers answers{ { cancelPartDifferences } };
     answers.during([&] { ASSERT_TRUE(window_->openFile(file_)); });
     EXPECT_EQ(parts_.metadata(QStringLiteral("MYPART.1"))->author, QStringLiteral("Me"));
     EXPECT_EQ(readBytes(mine_ + QStringLiteral("/MYPART.1.xml")), partXml());

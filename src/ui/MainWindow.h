@@ -715,6 +715,7 @@ private:
     bool sharedCantCheck_ = false;
     QString sharedStamp_;
     QString sharedDoc_;                 // which layout the checks below were made for
+    int sharedLoads_ = 0;               // files opened: each is a layout of its own, the same file again too
     QSet<QString> sharedDriftChecked_;  // "<placed id>:<version>" looked at already
     QSet<QString> sharedChangedOutside_;
     QHash<QString, QString> sharedBadges_;

@@ -48,6 +48,7 @@ add_executable(bld_ui_tests
     ToursTest.cpp
     RecentFilesTest.cpp
     FileBackupsTest.cpp
+    DialogAnswersTest.cpp
     TouchTest.cpp
     PartsPacksTest.cpp
     PartsIconSizeTest.cpp
