@@ -49,8 +49,10 @@ if [ -n "$pin" ]; then
 fi
 
 # cargo audit on the lock file yffi is built with (the crates the app links).
+# Left out: what third_party/yrs/osv-scanner.toml ignores, until the date it says.
 lock=third_party/yrs/Cargo.lock
-if ! audit=$(cargo audit --file "$lock" --deny warnings 2>&1); then
+read -ra ignores <<< "$(python3 scripts/ci/audit-ignores.py | paste -sd' ' -)"
+if ! audit=$(cargo audit --file "$lock" --deny warnings "${ignores[@]}" 2>&1); then
     items+=("**cargo audit** reports advisories for $lock (yffi $yffi and its crates):"$'\n\n```\n'"$(echo "$audit" | grep -E '^(Crate|Version|Title|ID|Warning|Error|Solution):|^error|^warning' | head -60)"$'\n```')
 fi
 
