@@ -7,7 +7,8 @@ QtKeychain. Embedded: the Figtree, Bricolage Grotesque and Liberation Sans
 fonts. Qt itself is listed in Help > About Qt.
 
 Run it from the repo root after a build has fetched the dependencies (or
-after bumping yffi or QtKeychain in src/sync/CMakeLists.txt):
+after bumping yffi or QtKeychain in src/sync/CMakeLists.txt, or a crate in
+third_party/yrs/Cargo.lock):
 
     scripts/gen-third-party-notices.py <build dir>
 
@@ -117,7 +118,7 @@ def render(build: Path) -> str:
         for t in texts:
             out.extend([t, ""])
 
-    section("QtKeychain 0.15.0 (the sign-in token in the system keychain)",
+    section("QtKeychain 0.18.0 (the sign-in token in the system keychain)",
             "https://github.com/frankosterfeld/qtkeychain", "BSD-3-Clause",
             ["Copyright (c) Frank Osterfeldt and the QtKeychain contributors.",
              (qtkeychain_src / "COPYING").read_text(encoding="utf-8").strip()])

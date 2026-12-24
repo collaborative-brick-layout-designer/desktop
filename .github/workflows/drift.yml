@@ -2,7 +2,7 @@ name: Drift
 
 # Once a week: what has moved on since it was pinned (yffi, QtKeychain,
 # Corrosion, the BlueBrickParts submodule, the web's help texts) and what
-# cargo audit says about the crates the app links (yffi's Cargo.lock).
+# cargo audit says about the crates the app links (third_party/yrs/Cargo.lock).
 # Nothing else checks these: Dependabot sees only the GitHub Actions here.
 # One issue, "Dependency drift", stays open while there is something to
 # report, is updated each week, and closes when everything is current.
