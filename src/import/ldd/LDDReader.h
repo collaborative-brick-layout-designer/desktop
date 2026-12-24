@@ -14,6 +14,9 @@ namespace bld::import {
 // is close enough to LDraw's geometry model that we map into the shared
 // `LDrawReadResult` type and let `toBlueBrickMap()` handle the rest.
 //
+// Only LXFML version 5 is read. A model in version 4 (LDD 2 to 4.1) isn't
+// ok, and its error says to save it again in a newer LDD.
+//
 // Part numbering: LDD's designID and material id gets flattened to
 // "<designID>.<materialId>" to match BlueBrickParts' naming convention
 // where available. Unknown parts get the raw designID as the part

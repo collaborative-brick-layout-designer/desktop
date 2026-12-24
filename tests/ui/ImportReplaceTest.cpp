@@ -545,3 +545,22 @@ TEST_F(ImportReplace, BatchImportWaitsForACategory) {
     batchAct->trigger();
     EXPECT_TRUE(seen);
 }
+
+// Tools › Import with a model from an old LEGO Digital Designer (LXFML 4,
+// written by hand): a message that says what to do, no preview and no part.
+TEST_F(ImportReplace, AnOldLddFileSaysWhatToDo) {
+    const QString old = models_.filePath(QStringLiteral("Old hut.lxfml"));
+    writeFile(old, "<LXFML versionMajor=\"4\" versionMinor=\"0\"><Scene><Model><Group>"
+                   "<Part designID=\"3001\" materialID=\"21\" angle=\"0\" ax=\"0\" ay=\"1\" az=\"0\" tx=\"0\" ty=\"0\" tz=\"0\"/>"
+                   "</Group></Model></Scene></LXFML>");
+    const auto before = lib_.keys().size();
+    Person me;
+    me.okTheRest = true;
+    window_->importModelFile(old);
+    EXPECT_EQ(me.previews, 0);
+    ASSERT_EQ(me.told.size(), 1);
+    EXPECT_EQ(me.told.front(),
+              QStringLiteral("Could not read Old hut.lxfml: This model was saved in an old LEGO Digital Designer format that can't be read here. "
+                             "Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file."));
+    EXPECT_EQ(lib_.keys().size(), before);
+}

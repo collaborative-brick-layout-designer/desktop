@@ -337,6 +337,25 @@ TEST(ImportServer, RefusesWhatItShouldnt) {
         &bad, &err));
 }
 
+// A model from an old LEGO Digital Designer (LXFML 4, written by hand): the
+// website shows this message as it is.
+TEST(ImportServer, AnOldLddFileSaysToSaveItAgain) {
+    QTemporaryDir dir, out;
+    const QString model = dir.filePath(QStringLiteral("old.lxfml"));
+    writeFile(model, "<LXFML versionMajor=\"4\" versionMinor=\"0\"><Scene><Model><Group>"
+                     "<Part designID=\"3001\" materialID=\"21\" angle=\"0\" ax=\"0\" ay=\"1\" az=\"0\" tx=\"0\" ty=\"0\" tz=\"0\"/>"
+                     "</Group></Model></Scene></LXFML>");
+    importserver::Request convert = analyseRequest(model, out.path());
+    convert.command = QStringLiteral("convert");
+    for (const auto& request : { analyseRequest(model, out.path()), convert }) {
+        const QJsonObject answer = importserver::run(request);
+        EXPECT_FALSE(answer.value(QStringLiteral("ok")).toBool());
+        EXPECT_EQ(answer.value(QStringLiteral("message")).toString(),
+                  QStringLiteral("Could not read old.lxfml: This model was saved in an old LEGO Digital Designer format that can't be read here. "
+                                 "Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file."));
+    }
+}
+
 TEST(ImportServer, ZipBombsAndPathsOutOfTheFolderAreRefused) {
     QTemporaryDir dir;
     const auto zip = [&](const QString& name, const QList<test::CryptEntry>& entries) {

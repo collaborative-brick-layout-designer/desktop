@@ -188,3 +188,46 @@ TEST(LDDReader, AssembliesArePlacedPartByPart) {
     EXPECT_DOUBLE_EQ(r.parts[2].z, 9 * 25.0);
     EXPECT_EQ(r.parts[3].filename, QStringLiteral("3001.21.dat"));
 }
+
+// LXFML version 4, as LDD 2 to 4.1 saved it: no Bricks or Bones, the parts
+// are in the Scene's groups. Written by hand.
+namespace {
+QByteArray version4(const QByteArray& parts) {
+    return R"XML(<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<LXFML versionMajor="4" versionMinor="0" name="Old hut">
+  <Meta><Application name="LEGO Digital Designer" versionMajor="3" versionMinor="0"/></Meta>
+  <Scene cameraRefID="0"><Model><Group refID="0" angle="0" ax="0" ay="1" az="0" tx="0" ty="0" tz="0">)XML"
+         + parts + "</Group></Model></Scene></LXFML>";
+}
+const QByteArray kOldPart = R"(<Part refID="0" designID="3001" materialID="21" angle="0" ax="0" ay="1" az="0" tx="0" ty="0" tz="0"/>)";
+}  // namespace
+
+TEST(LDDReader, AnOldFormatSaysToSaveItAgain) {
+    QTemporaryDir dir;
+    for (const QString& path : { writeLxfml(dir, "old.lxfml", version4(kOldPart)), writeLxf(dir, "old.lxf", version4(kOldPart)) }) {
+        const auto r = import::readLDD(path);
+        EXPECT_FALSE(r.ok) << path.toStdString();
+        EXPECT_TRUE(r.parts.empty());
+        EXPECT_EQ(r.error, QStringLiteral("This model was saved in an old LEGO Digital Designer format that can't be read here. "
+                                          "Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file."));
+    }
+}
+
+// The version alone isn't the reason: an old file with nothing in it is
+// empty, a cut one is damaged, and one with today's bricks is read.
+TEST(LDDReader, OnlyOldFilesWithOldPartsAreCalledOld) {
+    QTemporaryDir dir;
+    const auto empty = import::readLDD(writeLxfml(dir, "empty.lxfml", version4({})));
+    EXPECT_TRUE(empty.ok);
+    EXPECT_TRUE(empty.parts.empty());
+
+    const auto cut = import::readLDD(writeLxfml(dir, "cut.lxfml", version4(kOldPart).chopped(20)));
+    EXPECT_FALSE(cut.ok);
+    EXPECT_EQ(cut.error, QStringLiteral("This isn't an LDD model, or the file is damaged."));
+
+    QByteArray bricks = makeMinimalLxfml();
+    bricks.replace("<LXFML ", "<LXFML versionMajor=\"4\" ");
+    const auto read = import::readLDD(writeLxfml(dir, "bricks.lxfml", bricks));
+    EXPECT_TRUE(read.ok);
+    EXPECT_EQ(read.parts.size(), 1u);
+}

@@ -107,6 +107,12 @@ LDrawReadResult readLDD(const QString& path) {
     // (16/20 = 0.8 = 20/25, exactly the missing factor).
     constexpr double kLddToLdu = 25.0;
 
+    // LXFML 5 is what we read. In version 4 (LDD 2 to 4.1; not LDD's own
+    // version number) there are no Bricks or Bones: <Scene>/<Model>/<Group>
+    // holds <Part designID materialID angle ax ay az tx ty tz/>.
+    bool oldFormat = false;
+    bool oldParts = false;
+
     while (!r.atEnd() && !r.hasError()) {
         const auto token = r.readNext();
         if (token != QXmlStreamReader::StartElement) continue;
@@ -114,8 +120,12 @@ LDrawReadResult readLDD(const QString& path) {
         if (name == QStringLiteral("LXFML")) {
             out.title = r.attributes().value(QStringLiteral("name")).toString();
             if (out.title.isEmpty()) out.title = QFileInfo(path).completeBaseName();
+            bool isNumber = false;
+            const int version = r.attributes().value(QStringLiteral("versionMajor")).toInt(&isNumber);
+            oldFormat = isNumber && version < 5;
             continue;
         }
+        if (name == QStringLiteral("Part")) oldParts = true;  // outside any Brick
         if (name == QStringLiteral("Brick")) {
             const QString designID = r.attributes().value(QStringLiteral("designID")).toString();
             // Each Part with its material and FIRST Bone transform — enough
@@ -187,6 +197,10 @@ LDrawReadResult readLDD(const QString& path) {
     out.ok = !r.hasError();
     if (!out.ok) {
         out.error = Text::tr("This isn't an LDD model, or the file is damaged.");
+    } else if (oldFormat && oldParts && out.parts.empty()) {
+        out.ok = false;
+        out.error = Text::tr("This model was saved in an old LEGO Digital Designer format that can't be read here. "
+                             "Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file.");
     }
     return out;
 }
