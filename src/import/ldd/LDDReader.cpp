@@ -199,6 +199,18 @@ constexpr Version4Shift kVersion4Shifts[] = {
     { "30363", 38, 0 }, { "30499", 38, 0 }, { "2460", 38, 3 }, { "3788", 39, 0 },
 };
 
+// Version 5 with a brick set up to and including `lastSet`: these parts' own
+// zero moved since, along Y (up) and Z, and two of them lean about X now.
+struct Version5Shift { const char* designID; int lastSet; double angle, y, z; };
+constexpr Version5Shift kVersion5Shifts[] = {
+    { "32059", 68, 0, 0, -0.4 }, { "30249", 68, 0, 0, -0.4 }, { "3896", 279, 0, 0.96, 0 },
+    { "6088", 279, 0, 0.105, 0 }, { "6131", 279, 15, 0.367, 0.097 }, { "30105", 279, 0, -0.11, 0 },
+    { "30114", 279, 0, 0.174, 0 }, { "30124", 279, 0, 0.1285, 0 }, { "30138", 279, 0, 0.204, 0 },
+    { "30167", 279, 0, 0.239, 0 }, { "30172", 279, 9, 0.193, 0.05 }, { "30273", 279, 0, 0.96, 0 },
+    { "30325", 279, 0, 0.263, 0 }, { "30408", 279, 0, 0.27, 0 }, { "40238", 279, 0, 0.17, 0 },
+    { "71966", 279, 0, 0.128, 0 }, { "85945", 279, 0, 0.14, 0.002 }, { "87556", 279, 0, -0.054, 0 },
+};
+
 // Deeper groups than anyone builds: a damaged file.
 constexpr std::size_t kMaxGroupDepth = 1000;
 
@@ -399,6 +411,13 @@ LDrawReadResult readLDD(const QString& path) {
                     if (!brickParts.last().xform.ok)
                         brickParts.last().xform = readBone(r.attributes());
                 }
+            }
+            for (LddPart& p : brickParts) {
+                const QString number = currentNumber(p.designID.isEmpty() ? designID : p.designID);
+                for (const Version5Shift& s : kVersion5Shifts)
+                    if (brickSetMajor > 0 && number == QLatin1String(s.designID)
+                        && (brickSetMajor < s.lastSet || (brickSetMajor == s.lastSet && brickSetMinor == 0)))
+                        p.xform = p.xform * turned(1, 0, 0, s.angle, 0, s.y, s.z);
             }
             // An assembly (a minifigure's torso with its arms and hands, legs
             // with hips): LDD has no shape for the assembly's own designID,
