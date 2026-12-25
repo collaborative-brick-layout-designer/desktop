@@ -95,7 +95,7 @@ An HD pack belongs to one folder of a parts library, its parent: "Train HD" to `
 | `id`, `name`, `version` | `hd-train`, `Train HD`, `1.0` |
 | `parent` | The library's folder it has pictures for |
 | `minAppVersion` | The oldest `desktop` and `web` that can use it; either may be missing |
-| `credits` | Who made what the pictures were drawn from: `author`, `license`, `source` |
+| `credits` | Who made what the pictures were drawn from: `author`, `license`, and if there is one the `source` and the `changes` we made (CC BY asks to say so; every set has it) |
 | `pictures` | For each part, the numbers of its `credits` (from 0), and `of`: the SHA-256 of the old picture it was drawn from |
 
 A picture is used only for the part it was drawn from: `of` must be the part's own picture, and the new one exactly 4 times its size. So a part somebody changed, or one its library changed later, shows its own picture.

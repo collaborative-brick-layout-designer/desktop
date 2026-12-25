@@ -1,9 +1,13 @@
 {
-  "about": "Whom make_packs.py names for a picture, by what it was drawn from. Every picture of a pack must have a credit. The sets' models have their own author, from the file that lists them.",
+  "about": "Whom make_packs.py names for a picture, by what it was drawn from. Every picture of a pack must have a credit. The sets' models have their own author, from the file that lists them, which can also say what was changed on one set; `sets` says it for the others. LDraw's parts have their own author too, and `ldraw`'s changes.",
   "ldraw": {
     "author": "LDraw Parts Library",
     "license": "CC BY 2.0 and CC BY 4.0",
-    "source": "https://www.ldraw.org/"
+    "source": "https://www.ldraw.org/",
+    "changes": "Drawn from above"
+  },
+  "sets": {
+    "changes": "Drawn from above; parts moved, left out or added"
   },
   "svg": {
     "author": "Collaborative Brick Layout Designer",
@@ -13,6 +17,7 @@
   "stl": {
     "author": "4DBrix",
     "license": "Pictures of 4DBrix's own models, which are not included",
-    "source": "https://www.4dbrix.com/"
+    "source": "https://www.4dbrix.com/",
+    "changes": "Drawn from above, in LEGO's colors"
   }
 }

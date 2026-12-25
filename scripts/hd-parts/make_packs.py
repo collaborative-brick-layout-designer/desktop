@@ -72,7 +72,7 @@ class Credits:
         self.list = []
 
     def number(self, credit):
-        entry = {k: credit[k].strip() for k in ("author", "license", "source") if credit.get(k, "").strip()}
+        entry = {k: credit[k].strip() for k in ("author", "license", "source", "changes") if credit.get(k, "").strip()}
         if "author" not in entry or "license" not in entry:
             raise PackError("its credit has no author or no license")
         if entry not in self.list:
@@ -80,7 +80,7 @@ class Credits:
         return self.list.index(entry)
 
 
-def ldraw_credit(ldraw, name):
+def ldraw_credit(ldraw, name, changes):
     """The author and the license an LDraw file states."""
     for sub in ("parts", "unofficial/parts"):
         path = ldraw / sub / name.lower()
@@ -90,7 +90,12 @@ def ldraw_credit(ldraw, name):
         author = re.search(r"^0 Author: *(.+?)\s*$", head, re.M)
         license_ = re.search(r"^0 !LICENSE Licensed under (.+?) *:", head, re.M)
         if author and license_:
-            return {"author": author[1], "license": license_[1], "source": f"https://library.ldraw.org/library/official/parts/{name.lower()}"}
+            return {
+                "author": author[1],
+                "license": license_[1],
+                "source": f"https://library.ldraw.org/library/official/parts/{name.lower()}",
+                "changes": changes,
+            }
         raise PackError(f"LDraw's {name} names no author or license")
     raise PackError(f"LDraw's {name} isn't in {ldraw}")
 
@@ -106,7 +111,7 @@ def from_parts(folder, sources, ldraw):
             elif p.get("stl"):
                 credits = [sources["stl"]]
             elif p.get("ldraw"):
-                credits = [ldraw_credit(ldraw, p["ldraw"]), sources["ldraw"]]
+                credits = [ldraw_credit(ldraw, p["ldraw"], sources["ldraw"]["changes"]), sources["ldraw"]]
             else:
                 raise PackError("the report doesn't say what it was drawn from")
         except PackError as e:
@@ -117,7 +122,9 @@ def from_parts(folder, sources, ldraw):
 def from_sets(listing, sources):
     """The sets drawn from models: `<part>/new.png` beside the list that names each model's author."""
     for s in json.loads(listing.read_text(encoding="utf-8"))["sets"]:
-        yield s["folder"], s["part"], listing.parent / s["part"] / "new.png", [s["model"], sources["ldraw"]]
+        # A set's model is somebody's own work: CC BY asks to say what we changed.
+        model = {**s["model"], "changes": s["model"].get("changes") or sources["sets"]["changes"]}
+        yield s["folder"], s["part"], listing.parent / s["part"] / "new.png", [model, sources["ldraw"]]
 
 
 def pack_id(parent):

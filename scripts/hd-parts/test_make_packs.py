@@ -98,6 +98,19 @@ class MakePacks(unittest.TestCase):
         self.assertEqual(authors("hd-train-1.2.zip", "7740-1.set")[0], ("Mo Deler", "CC BY 2.0"))
         self.assertEqual(authors("hd-table-1.2.zip", "Table64x64"), [("Collaborative Brick Layout Designer", "GPL-3.0")])
 
+    def test_the_credits_say_what_was_changed(self):
+        def changes(name, part):
+            info, _ = self.pack(name)
+            return [info["credits"][n].get("changes") for n in info["pictures"][part]["credits"]]
+
+        self.run_tool()
+        self.assertEqual(changes("hd-track-1.2.zip", "2865.8"), ["Drawn from above"] * 2)
+        self.assertEqual(changes("hd-train-1.2.zip", "7740-1.set")[0], "Drawn from above; parts moved, left out or added")
+        self.assertEqual(changes("hd-table-1.2.zip", "Table64x64"), [None])
+        self.set_["model"]["changes"] = "Drawn from above; the figure is left out"
+        self.run_tool()
+        self.assertEqual(changes("hd-train-1.2.zip", "7740-1.set")[0], "Drawn from above; the figure is left out")
+
     def test_the_same_pictures_give_the_same_zips(self):
         self.run_tool()
         first = {p.name: p.read_bytes() for p in self.out.iterdir()}
