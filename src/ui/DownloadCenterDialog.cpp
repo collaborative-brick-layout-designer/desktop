@@ -152,10 +152,6 @@ DownloadCenterDialog::DownloadCenterDialog(QString libraryRoot, QStringList libr
     connect(downloadBtn_, &QPushButton::clicked, this, &DownloadCenterDialog::onDownloadClicked);
     connect(cancelBtn_, &QPushButton::clicked, this, &DownloadCenterDialog::cancelDownload);
     // Close: what was installed stays installed (installedCount()).
-    // Closed while it looks for packs: that stops too.
-    connect(this, &QDialog::finished, this, [this] {
-        if (current_) current_->abort();
-    });
     connect(closeBtn_, &QPushButton::clicked, this, [this] { installedCount_ > 0 ? accept() : reject(); });
 }
 
@@ -198,11 +194,9 @@ QString DownloadCenterDialog::fetchUrl(const QUrl& url, QString* error) {
                      QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setTransferTimeout(kFetchTimeoutMs);
     QNetworkReply* rep = nam_->get(req);
-    current_ = rep;
     QEventLoop loop;
     QObject::connect(rep, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     loop.exec();
-    current_ = nullptr;
     if (rep->error() != QNetworkReply::NoError) {
         if (error) *error = rep->errorString();
         rep->deleteLater();
@@ -630,10 +624,21 @@ QString DownloadCenterDialog::getPackage(const QString& name) {
 HdPacksSection* DownloadCenterDialog::addHdPacks(const HdPackStore& store, const QUrl& address,
                                                  const QSet<QString>& packages) {
     HdPacksSection::Hooks hooks;
-    hooks.fetch = [this](const QUrl& url, QString* error) -> std::optional<QByteArray> {
-        const QString text = fetchUrl(url, error);
-        if (text.isEmpty()) return std::nullopt;
-        return text.toUtf8();
+    hooks.fetch = [this](const QUrl& url, const std::function<void(std::optional<QByteArray>)>& done) {
+        QNetworkRequest req(url);
+        req.setHeader(QNetworkRequest::UserAgentHeader, kUserAgent);
+        req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+        req.setTransferTimeout(kFetchTimeoutMs);
+        QNetworkReply* rep = nam_->get(req);
+        // It goes with the section, so a closed dialog is never called back.
+        connect(rep, &QNetworkReply::downloadProgress, rep, [rep](qint64 received, qint64) {
+            if (received > kMaxFetchBytes) rep->abort();
+        });
+        connect(rep, &QNetworkReply::finished, hdPacks_, [rep, done] {
+            rep->deleteLater();
+            if (rep->error() != QNetworkReply::NoError) done(std::nullopt);
+            else done(rep->readAll());
+        });
     };
     hooks.download = [this](const QUrl& url, qint64 max, const QString& name, QString* error) {
         setDownloading(true);

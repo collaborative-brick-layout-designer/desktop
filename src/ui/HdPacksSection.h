@@ -26,8 +26,9 @@ public:
         // Downloads `url` (at most `max` bytes, with the dialog's progress
         // and Cancel); nothing and a reason when it didn't come.
         std::function<std::optional<QByteArray>(const QUrl& url, qint64 max, const QString& name, QString* error)> download;
-        // The list, quietly.
-        std::function<std::optional<QByteArray>(const QUrl& url, QString* error)> fetch;
+        // Asks for the list and calls back when it's here, or with nothing.
+        // It doesn't wait: the dialog can be used, or closed, meanwhile.
+        std::function<void(const QUrl& url, std::function<void(std::optional<QByteArray>)> done)> fetch;
         // Gets a parts package from the places ticked above; "" or why not.
         std::function<QString(const QString& package)> getPackage;
         // The packages there are now, lower case.

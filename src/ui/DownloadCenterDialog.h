@@ -113,7 +113,7 @@ private:
     bool downloading_ = false;
     bool cancelled_ = false;
     QNetworkAccessManager* nam_ = nullptr;
-    QNetworkReply* current_ = nullptr;  // what is being fetched, only while that runs
+    QNetworkReply* current_ = nullptr;  // the download going, only while download() runs
 
     // ---- Source selection ----
     QCheckBox*  cbOfficial_   = nullptr;

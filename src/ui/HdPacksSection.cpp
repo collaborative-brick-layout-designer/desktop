@@ -55,14 +55,15 @@ void HdPacksSection::load() {
 }
 
 void HdPacksSection::fetchList() {
+    listFailed_ = false;
     again_->setVisible(false);
     say({});
-    QString error;
-    const auto json = hooks_.fetch(address_.resolved(QUrl(QStringLiteral("hd-packs.json"))), &error);
-    const auto list = json ? HdPackStore::parseList(*json, address_) : std::nullopt;
-    listFailed_ = !list;
-    if (list) offers_ = *list;
-    refresh();
+    hooks_.fetch(address_.resolved(QUrl(QStringLiteral("hd-packs.json"))), [this](const std::optional<QByteArray>& json) {
+        const auto list = json ? HdPackStore::parseList(*json, address_) : std::nullopt;
+        listFailed_ = !list;
+        if (list) offers_ = *list;
+        refresh();
+    });
 }
 
 void HdPacksSection::say(const QString& text) {

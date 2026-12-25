@@ -100,7 +100,7 @@ void putPart(const QString& dir, const QString& stem, QSize size = kSize, const 
 }
 
 void putPackage(const QString& root, const QString& name) {
-    put(root + QLatin1Char('/') + name + QStringLiteral("/config/About.txt"), "version=1.0\n");
+    put(root + QLatin1Char('/') + name + QStringLiteral("/config/About.txt"), "version=99.0\n");  // newer than the bundled one, if there is one
 }
 
 QJsonObject packJson(const QString& parent, const QString& version, const QHash<QString, QByteArray>& of) {
@@ -623,20 +623,21 @@ TEST_F(HdJourney, AListThatDoesNotComeCanBeAskedForAgain) {
 }
 
 // A pack without its parts: they come first, from the places ticked.
+// (Harbor: a package the bundled library doesn't have, which the app finds here too.)
 TEST_F(HdJourney, APackWhosePartsAreMissingGetsThemToo) {
-    const QJsonObject info = packJson(QStringLiteral("Space"), QStringLiteral("1.0"), { { QStringLiteral("2866.8"), sha(gif_) } });
-    const QByteArray zip = zipOf(info, { { QStringLiteral("2866.8.png"), png(kSize * 4, kHd) } });
+    const QJsonObject info = packJson(QStringLiteral("Harbor"), QStringLiteral("1.0"), { { QStringLiteral("PIER.8"), sha(gif_) } });
+    const QByteArray zip = zipOf(info, { { QStringLiteral("PIER.8.png"), png(kSize * 4, kHd) } });
     http_.clear("/hd/hd-packs.json");
     serve(QStringLiteral("1.0"), zip, info);
-    putPart(dir_.filePath(QStringLiteral("made")), QStringLiteral("2866.8"));
+    putPart(dir_.filePath(QStringLiteral("made")), QStringLiteral("PIER.8"));
     import::ZipWriter parts;
-    parts.add(QStringLiteral("Space/config/About.txt"), "version=1.0\n");
+    parts.add(QStringLiteral("Harbor/config/About.txt"), "version=1.0\n");
     for (const char* e : { ".xml", ".gif" })
-        parts.add(QStringLiteral("Space/2866.8") + QLatin1String(e), get(dir_.filePath(QStringLiteral("made/2866.8")) + QLatin1String(e)));
-    http_.replyRaw("/packs/", 200, "<a href=\"Space.1.0.zip\">Space.1.0.zip</a>", "text/html");
-    http_.replyRaw("/packs/Space.1.0.zip", 200, parts.finish(), "application/zip");
+        parts.add(QStringLiteral("Harbor/PIER.8") + QLatin1String(e), get(dir_.filePath(QStringLiteral("made/PIER.8")) + QLatin1String(e)));
+    http_.replyRaw("/packs/", 200, "<a href=\"Harbor.1.0.zip\">Harbor.1.0.zip</a>", "text/html");
+    http_.replyRaw("/packs/Harbor.1.0.zip", 200, parts.finish(), "application/zip");
     inDownloadCenter([&](ui::DownloadCenterDialog& d) {
-        auto* get = wait<QPushButton>(d, QStringLiteral("hdGet.hd-space"));
+        auto* get = wait<QPushButton>(d, QStringLiteral("hdGet.hd-harbor"));
         ASSERT_NE(get, nullptr);
         EXPECT_EQ(get->text(), QStringLiteral("Get both"));
         shot(d, "5-parent-missing");
@@ -647,12 +648,12 @@ TEST_F(HdJourney, APackWhosePartsAreMissingGetsThemToo) {
         for (auto* b : d.findChildren<QCheckBox*>())
             if (b->text().startsWith(QStringLiteral("Unofficial"))) b->setChecked(true);
         d.findChild<QLineEdit*>()->setText(http_.base().toString() + QStringLiteral("/packs/"));
-        wait<QPushButton>(d, QStringLiteral("hdGet.hd-space"))->click();
-        EXPECT_NE(wait<QCheckBox>(d, QStringLiteral("hdOn.hd-space")), nullptr);
+        wait<QPushButton>(d, QStringLiteral("hdGet.hd-harbor"))->click();
+        EXPECT_NE(wait<QCheckBox>(d, QStringLiteral("hdOn.hd-harbor")), nullptr);
     });
-    EXPECT_TRUE(parts_.hdLevels(QStringLiteral("2866.8")));
+    EXPECT_TRUE(parts_.hdLevels(QStringLiteral("PIER.8")));
     // Those parts were installed for the test.
-    QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/parts/Space")).removeRecursively();
+    QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/parts/Harbor")).removeRecursively();
     QSettings().remove(QStringLiteral("%1/%2").arg(QLatin1String(ui::LibraryPathsDialog::kSettingsGroup),
                                                    QLatin1String(ui::LibraryPathsDialog::kSettingsKey)));
 }
@@ -660,10 +661,10 @@ TEST_F(HdJourney, APackWhosePartsAreMissingGetsThemToo) {
 // Taking a folder of parts out takes its HD pack too, and asks first.
 TEST_F(HdJourney, APackGoesWithItsPartsFolder) {
     const QString folder = dir_.filePath(QStringLiteral("more"));
-    putPackage(folder, QStringLiteral("Space"));
-    putPart(folder + QStringLiteral("/Space"), QStringLiteral("2866.8"));
-    const QJsonObject info = packJson(QStringLiteral("Space"), QStringLiteral("1.0"), { { QStringLiteral("2866.8"), sha(gif_) } });
-    const QByteArray zip = zipOf(info, { { QStringLiteral("2866.8.png"), png(kSize * 4, kHd) } });
+    putPackage(folder, QStringLiteral("Harbor"));
+    putPart(folder + QStringLiteral("/Harbor"), QStringLiteral("PIER.8"));
+    const QJsonObject info = packJson(QStringLiteral("Harbor"), QStringLiteral("1.0"), { { QStringLiteral("PIER.8"), sha(gif_) } });
+    const QByteArray zip = zipOf(info, { { QStringLiteral("PIER.8.png"), png(kSize * 4, kHd) } });
     ASSERT_TRUE(ui::HdPackStore().install(zip, offerFor(info, zip), nullptr));
     ASSERT_TRUE(ui::HdPackStore().install(zip_, offerFor(info_, zip_), nullptr));
     const auto folders = [&](const std::function<void(QListWidget*, QWidget*)>& change) {
@@ -678,7 +679,7 @@ TEST_F(HdJourney, APackGoesWithItsPartsFolder) {
         EXPECT_EQ(a.unexpected, 0);
     };
     run({ folders([&](QListWidget* list, QWidget*) { list->addItem(folder); }) });
-    ASSERT_TRUE(parts_.hdLevels(QStringLiteral("2866.8")));
+    ASSERT_TRUE(parts_.hdLevels(QStringLiteral("PIER.8")));
     const auto takeOut = folders([&](QListWidget* list, QWidget* w) {
         for (int i = 0; i < list->count(); ++i)
             if (list->item(i)->text() == folder) list->setCurrentRow(i);
@@ -690,11 +691,11 @@ TEST_F(HdJourney, APackGoesWithItsPartsFolder) {
              shot(*w, "6-folder-taken-out");
              qobject_cast<QDialog*>(w)->reject();
          } });
-    EXPECT_TRUE(asked.contains(QStringLiteral("Space HD"))) << asked.toStdString();
-    EXPECT_TRUE(parts_.metadata(QStringLiteral("2866.8")));
+    EXPECT_TRUE(asked.contains(QStringLiteral("Harbor HD"))) << asked.toStdString();
+    EXPECT_TRUE(parts_.metadata(QStringLiteral("PIER.8")));
     EXPECT_EQ(ui::HdPackStore().installed().size(), 2);
     run({ takeOut, [](QWidget* w) { qobject_cast<QDialog*>(w)->accept(); } });
-    EXPECT_FALSE(parts_.metadata(QStringLiteral("2866.8")));
+    EXPECT_FALSE(parts_.metadata(QStringLiteral("PIER.8")));
     // The other pack's parts are still there.
     ASSERT_EQ(ui::HdPackStore().installed().size(), 1);
     EXPECT_EQ(ui::HdPackStore().installed().first().id, QStringLiteral("hd-track"));
