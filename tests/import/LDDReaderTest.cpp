@@ -299,6 +299,68 @@ TEST(LDDReader, ABoneWithAnAngleAndAnAxis) {
                   QStringLiteral("3001.21.dat 4 0 0, 1 0 0") });  // no axis: no turn
 }
 
+// Version 5: parts whose zero moved since the file's brick set, in their own
+// frame.
+TEST(LDDReader, Version5PartsWhoseZeroMoved) {
+    const QByteArray identity = "1,0,0,0,1,0,0,0,1,0,0,0";
+    const auto partAt = [](const QByteArray& id, const QByteArray& at) {
+        return QByteArray("<Part designID=\"") + id + "\" materials=\"1\"><Bone transformation=\"" + at + "\"/></Part>";
+    };
+    const auto file = [](const QByteArray& set, const QByteArray& bricks) {
+        return QByteArray("<LXFML versionMajor=\"5\" versionMinor=\"0\"><Meta>")
+             + (set.isEmpty() ? QByteArray() : "<BrickSet version=\"" + set + "\"/>") + "</Meta><Bricks>" + bricks + "</Bricks></LXFML>";
+    };
+    const QStringList moved{
+        QStringLiteral("32059 0 -0.4"),
+        QStringLiteral("30249 0 -0.4"),
+        QStringLiteral("3896 0.96 0"),
+        QStringLiteral("6088 0.105 0"),
+        QStringLiteral("6131 0.367 0.097"),
+        QStringLiteral("30105 -0.11 0"),
+        QStringLiteral("30114 0.174 0"),
+        QStringLiteral("30124 0.129 0"),
+        QStringLiteral("30138 0.204 0"),
+        QStringLiteral("30167 0.239 0"),
+        QStringLiteral("30172 0.193 0.05"),
+        QStringLiteral("30273 0.96 0"),
+        QStringLiteral("30325 0.263 0"),
+        QStringLiteral("30408 0.27 0"),
+        QStringLiteral("40238 0.17 0"),
+        QStringLiteral("71966 0.128 0"),
+        QStringLiteral("85945 0.14 0.002"),
+        QStringLiteral("87556 -0.054 0"),
+    };
+    QStringList still;
+    QByteArray bricks;
+    for (const QString& m : moved) {
+        const QString id = m.section(QLatin1Char(' '), 0, 0);
+        still << id + QStringLiteral(" 0 0");
+        bricks += "<Brick designID=\"" + id.toLatin1() + "\">" + partAt(id.toLatin1(), identity) + "</Brick>";
+    }
+    const auto yz = [&](const char* set) {
+        QStringList out;
+        for (const QString& p : placed(file(set, bricks)))
+            out << p.section(QLatin1Char('.'), 0, 0) + QLatin1Char(' ')
+                       + p.section(QLatin1Char(','), 0, 0).section(QLatin1Char(' '), 2, 3);
+        return out;
+    };
+    expectParts(yz("68"), moved);
+    for (const char* set : { "68.1", "69", "279", "279.0" }) expectParts(yz(set), still.mid(0, 2) + moved.mid(2));
+    for (const char* set : { "", "0", "279.1", "280", "2670" }) expectParts(yz(set), still);
+    // Turned half around: the move turns along. An assembly's part moves too.
+    expectParts(placed(file("60", "<Brick designID=\"32059\">" + partAt("32059", "-1,0,0,0,1,0,0,0,-1,5,0,5") + "</Brick>")),
+                { QStringLiteral("32059.1.dat 5 0 5.4, -1 0 0") });
+    expectParts(placed(file("228", "<Brick designID=\"1\">" + partAt("3001", identity) + partAt("30124", identity) + "</Brick>")),
+                { QStringLiteral("3001.1.dat 0 0 0, 1 0 0"), QStringLiteral("30124.1.dat 0 0.129 0, 1 0 0") });
+    // These two lean about their own X: +Y (up) goes towards +Z.
+    QTemporaryDir dir;
+    const auto lean = import::readLDD(writeLxfml(dir, QStringLiteral("lean.lxfml"),
+        file("279", "<Brick designID=\"6131\">" + partAt("6131", identity) + "</Brick><Brick designID=\"30172\">" + partAt("30172", identity) + "</Brick>")));
+    ASSERT_EQ(lean.parts.size(), 2u);
+    EXPECT_NEAR(std::atan2(lean.parts[0].m[7], lean.parts[0].m[4]) * 180.0 / 3.14159265358979, 15.0, 1e-6);
+    EXPECT_NEAR(std::atan2(lean.parts[1].m[7], lean.parts[1].m[4]) * 180.0 / 3.14159265358979, 9.0, 1e-6);
+}
+
 // Version 3: today's numbers, the track that came with a curve or a point,
 // and whole figures.
 TEST(LDDReader, ReadsVersion3) {
