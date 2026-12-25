@@ -299,6 +299,10 @@ jobs:
       - name: The rule for jobs that got no machine
         run: scripts/ci/test-retry-no-machine.sh
 
+      # An advisory ignored until a date is reported again from that date.
+      - name: The dated ignores the drift check reads
+        run: scripts/ci/test-audit-ignores.sh
+
   coverage:
     # Line / function / branch coverage of src/ by the test suite, as a job
     # summary and an HTML report artifact. Reported, not enforced.

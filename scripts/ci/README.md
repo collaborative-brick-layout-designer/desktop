@@ -17,6 +17,12 @@
   on saved run data (`fixtures/no-machine/`). A run where anything really
   failed is left alone. The *Lint changed lines* job runs it.
 
+- `audit-ignores.py` — the advisories `third_party/yrs/osv-scanner.toml`
+  ignores today, as options for the `cargo audit` in `drift.sh`: one list for
+  both scanners. From its `ignoreUntil` date on, an advisory is reported
+  again. `test-audit-ignores.sh` checks that; the *Lint changed lines* job
+  runs it.
+
 - `check-warnings.sh <log>...` — fails when a configure or build log has a
   compiler, linker or CMake warning in it. The *Build* jobs run it after
   building with `-DBLD_WARNINGS_AS_ERRORS=ON` (the default in a git

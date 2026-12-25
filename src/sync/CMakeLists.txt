@@ -19,10 +19,11 @@ FetchContent_MakeAvailable(Corrosion)
 
 # yffi builds only a C library (staticlib / cdylib), so it can't be a
 # dependency of a Rust crate of ours: build the published crate itself,
-# with the Cargo.lock it ships. third_party/yrs/libyrs.h is cbindgen's header for
-# exactly this version: bump both together (scripts/sync-fixtures/regen-libyrs-header.sh),
-# and the pin in third_party/yrs/Cargo.toml (not built; it lets Dependabot and OSV-Scanner
-# see the version) with its Cargo.lock (`cargo generate-lockfile` in that folder).
+# with the crate versions in third_party/yrs/Cargo.lock (below). third_party/yrs/libyrs.h
+# is cbindgen's header for exactly this version: bump both together
+# (scripts/sync-fixtures/regen-libyrs-header.sh), and the pin in third_party/yrs/Cargo.toml
+# (not built; it lets Dependabot and OSV-Scanner see the version) with its Cargo.lock
+# (`cargo generate-lockfile` in that folder).
 bld_download(_bld_yffi_archive
     https://static.crates.io/crates/yffi/yffi-0.28.2.crate
     SHA256=16beb53f173cf88b319c8e521039b308cbfdd27375e191d71978c6ae9ab54078)
@@ -34,6 +35,28 @@ FetchContent_Declare(
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(yffi)
+
+# The Cargo.lock yffi ships is as old as its release, so fixes in the crates it
+# uses would wait for the next yffi. Build with third_party/yrs/Cargo.lock
+# instead: the one Dependabot updates and OSV-Scanner and cargo audit check.
+# There yffi is a dependency of the pin; here it is the package itself, so the
+# pin's entry goes, and where yffi came from. Every cargo call uses --locked,
+# which stops the build if the result doesn't fit yffi's Cargo.toml.
+set(_bld_pin_lock "${CMAKE_SOURCE_DIR}/third_party/yrs/Cargo.lock")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_bld_pin_lock}")
+file(READ "${_bld_pin_lock}" _bld_lock)
+string(REPLACE "\r\n" "\n" _bld_lock "${_bld_lock}")
+set(_bld_pin_entry "[[package]]\nname = \"bld-yffi-pin\"\nversion = \"0.0.0\"\ndependencies = [\n \"yffi\",\n]\n\n")
+string(FIND "${_bld_lock}" "${_bld_pin_entry}" _bld_pin_at)
+string(REPLACE "${_bld_pin_entry}" "" _bld_lock "${_bld_lock}")
+set(_bld_yffi_entry "(\nname = \"yffi\"\nversion = \"[^\"]+\"\n)source = \"[^\"]+\"\nchecksum = \"[^\"]+\"\n")
+if(_bld_pin_at EQUAL -1 OR NOT _bld_lock MATCHES "${_bld_yffi_entry}")
+    message(FATAL_ERROR "third_party/yrs/Cargo.lock isn't laid out as expected: see src/sync/CMakeLists.txt")
+endif()
+string(REGEX REPLACE "${_bld_yffi_entry}" "\\1" _bld_lock "${_bld_lock}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/yffi-Cargo.lock" "${_bld_lock}")
+file(COPY_FILE "${CMAKE_CURRENT_BINARY_DIR}/yffi-Cargo.lock" "${yffi_SOURCE_DIR}/Cargo.lock" ONLY_IF_DIFFERENT)
+
 list(LENGTH CMAKE_OSX_ARCHITECTURES _bld_osx_archs)
 if(APPLE AND _bld_osx_archs GREATER 1)
     # A universal macOS app: Corrosion 0.6 builds one Rust target, so build
@@ -65,7 +88,7 @@ if(APPLE AND _bld_osx_archs GREATER 1)
                 --target-dir "${CMAKE_CURRENT_BINARY_DIR}/yffi-target"
                 ${_bld_cargo_targets}
         COMMAND lipo -create ${_bld_yrs_libs} -output "${_bld_yrs_universal}"
-        DEPENDS "${yffi_SOURCE_DIR}/Cargo.toml"
+        DEPENDS "${yffi_SOURCE_DIR}/Cargo.toml" "${yffi_SOURCE_DIR}/Cargo.lock"
         COMMENT "Building yffi (Rust) for ${CMAKE_OSX_ARCHITECTURES}"
         VERBATIM)
     add_custom_target(yrs_universal DEPENDS "${_bld_yrs_universal}")
@@ -87,21 +110,24 @@ endif()
 # QtKeychain keeps the server sign-in token in the OS keychain (macOS
 # Keychain, Windows Credential Store, Secret Service on Linux). Built
 # static from the pinned release; on Linux it needs libsecret-1.
-set(BUILD_WITH_QT6 ON CACHE BOOL "" FORCE)
 set(BUILD_TRANSLATIONS OFF CACHE BOOL "" FORCE)
 set(BUILD_TEST_APPLICATION OFF CACHE BOOL "" FORCE)
+# Windows: 0.17 and later name an entry "<key>@<service>" unless told not to.
+# Everyone's sign-in is stored under the key alone (the server's address), so
+# without this an update would sign them all out.
+set(USE_COMPAT_NAMING_SCHEME ON CACHE BOOL "" FORCE)
 set(_bld_shared ${BUILD_SHARED_LIBS})
 set(BUILD_SHARED_LIBS OFF)
 # Not its own tests: they need a keychain, which CI machines lack.
 set(_bld_testing ${BUILD_TESTING})
 set(BUILD_TESTING OFF)
 bld_download(_bld_qtkeychain_archive
-    https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.15.0.tar.gz
-    SHA256=f4254dc8f0933b06d90672d683eab08ef770acd8336e44dfa030ce041dc2ca22)
+    https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.18.0.tar.gz
+    SHA256=837af59f2b950760a73eff81ccae817f7d3051183b447438dc610bb984a41691)
 FetchContent_Declare(
     qtkeychain
     URL      ${_bld_qtkeychain_archive}
-    URL_HASH SHA256=f4254dc8f0933b06d90672d683eab08ef770acd8336e44dfa030ce041dc2ca22
+    URL_HASH SHA256=837af59f2b950760a73eff81ccae817f7d3051183b447438dc610bb984a41691
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SYSTEM
 )

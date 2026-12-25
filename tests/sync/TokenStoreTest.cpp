@@ -7,6 +7,12 @@
 
 #include <memory>
 
+#ifdef Q_OS_WIN
+#include <QTest>
+#include <qt_windows.h>
+#include <wincred.h>
+#endif
+
 using namespace bld::sync;
 
 namespace {
@@ -65,3 +71,39 @@ TEST(TokenStore, SavingWritesTheNewServiceAndSigningOutClearsBoth) {
     EXPECT_TRUE(s.legacy->tokens.isEmpty());
     EXPECT_EQ(loaded(s.store), QString());
 }
+
+#ifdef Q_OS_WIN
+// Every version up to 2.1 stored a sign-in in Windows' Credential Manager under
+// the server's address alone. QtKeychain 0.17 and later look for
+// "<address>@<service>" unless built with USE_COMPAT_NAMING_SCHEME: an update
+// without it would sign everyone out.
+TEST(TokenStore, OnWindowsASignInFromAnEarlierVersionIsStillFound) {
+    const QUrl server(QStringLiteral("https://token-store-test.invalid"));
+    std::wstring name = TokenStore::keyFor(server).toStdWString();
+    QByteArray token("bld_pat_earlier");
+    CREDENTIALW cred = {};
+    cred.Type = CRED_TYPE_GENERIC;
+    cred.TargetName = name.data();
+    cred.CredentialBlob = reinterpret_cast<LPBYTE>(token.data());
+    cred.CredentialBlobSize = static_cast<DWORD>(token.size());
+    cred.Persist = CRED_PERSIST_SESSION;
+    ASSERT_TRUE(CredWriteW(&cred, 0)) << GetLastError();
+
+    KeychainTokenStore store;
+    QString got = QStringLiteral("(not called)");
+    store.load(server, [&](const QString& found) { got = found; });
+    EXPECT_TRUE(QTest::qWaitFor([&] { return got != QStringLiteral("(not called)"); }));
+    EXPECT_EQ(got, QStringLiteral("bld_pat_earlier"));
+
+    // Signing out takes that same entry away.
+    store.remove(server);
+    const auto gone = [&] {
+        PCREDENTIALW left = nullptr;
+        const bool there = CredReadW(name.c_str(), CRED_TYPE_GENERIC, 0, &left);
+        if (there) CredFree(left);
+        return !there;
+    };
+    EXPECT_TRUE(QTest::qWaitFor(gone));
+    CredDeleteW(name.c_str(), CRED_TYPE_GENERIC, 0);
+}
+#endif
