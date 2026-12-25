@@ -194,7 +194,12 @@ TEST_F(HdPictures, APartShowsItsHdPictureAtEverySize) {
     read(lib);
     const auto hd = lib.hdLevels(QStringLiteral("2865.8"));
     ASSERT_TRUE(hd);
-    EXPECT_EQ(lib.hdPixmap(*hd, 2).size(), kSize);
+    // Never more than twice the pixels drawn, however far out.
+    EXPECT_EQ(lib.hdPixmap(*hd, 2).size(), kSize / 4);
+    EXPECT_EQ(lib.hdPixmap(*hd, 3).size(), kSize / 2);
+    EXPECT_EQ(lib.hdPixmap(*hd, 0.16).size(), QSize(4, 2));
+    EXPECT_EQ(lib.hdPixmap(*hd, 0).size(), QSize(2, 1));
+    EXPECT_EQ(lib.hdPixmap(*hd, 5).size(), kSize);
     EXPECT_EQ(lib.hdPixmap(*hd, 8).size(), kSize);
     EXPECT_EQ(lib.hdPixmap(*hd, 12).size(), kSize * 2);
     EXPECT_EQ(lib.hdPixmap(*hd, 32).size(), kSize * 4);
@@ -776,6 +781,9 @@ TEST(HdBench, BigLayout) {
                 p.end();
                 best = std::min(best, one.nsecsElapsed() / 1e6);
             }
+            const QString shots = qEnvironmentVariable("BLD_HD_SHOTS");
+            if (!shots.isEmpty())
+                screen.save(QStringLiteral("%1/bench-%2-%3.png").arg(shots, on ? QStringLiteral("hd") : QStringLiteral("own")).arg(qRound(zoom * 100)));
             std::printf("  zoom %4.0f %%: %.1f ms a frame, memory +%d MB\n", zoom * 100, best, rss() - before);
         }
     }

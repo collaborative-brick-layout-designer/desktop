@@ -1089,9 +1089,11 @@ PartsLibrary::HdLevelsPtr PartsLibrary::readHdLevels(const QString& key) {
         const QImage full = reader.read().convertToFormat(QImage::Format_ARGB32_Premultiplied);
         if (full.isNull()) continue;
         auto levels = std::make_shared<HdLevels>();
-        const QImage half = full.scaled(size * 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        levels->at16 = QPixmap::fromImage(half);
-        levels->at8 = QPixmap::fromImage(half.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+        QImage smaller = full;
+        for (QSizeF s = size * 2; levels->small.size() < 2 || std::max(s.width(), s.height()) >= 2; s /= 2) {
+            smaller = smaller.scaled(s.toSize().expandedTo(QSize(1, 1)), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            levels->small << QPixmap::fromImage(smaller);
+        }
         levels->file = file;
         levels->key = key;
         return levels;
@@ -1100,15 +1102,19 @@ PartsLibrary::HdLevelsPtr PartsLibrary::readHdLevels(const QString& key) {
 }
 
 QPixmap PartsLibrary::hdPixmap(const HdLevels& levels, double pxPerStud) {
-    // A hair over a level is still that level (a zoom of exactly 100 %).
-    if (pxPerStud <= 8.01) return levels.at8;
-    if (pxPerStud <= 16.01) return levels.at16;
+    // The smallest that still has a pixel for each one drawn; a hair over is
+    // still it (a zoom of exactly 100 %).
+    if (pxPerStud <= 16.01) {
+        qsizetype i = 0;
+        for (double next = 8.01; i + 1 < levels.small.size() && pxPerStud <= next; next /= 2) ++i;
+        return levels.small[i];
+    }
     if (const QPixmap* full = hdFull_.object(levels.key)) return *full;
     QPixmap pm;
     // Its size again: the file may have changed since it was looked at.
     QImageReader reader(levels.file, "png");
-    if (reader.size() == levels.at8.size() * hd::kScale) pm = QPixmap::fromImage(reader.read());
-    if (pm.isNull()) pm = levels.at16;
+    if (reader.size() == levels.small[1].size() * hd::kScale) pm = QPixmap::fromImage(reader.read());
+    if (pm.isNull()) pm = levels.small[0];
     hdFull_.insert(levels.key, new QPixmap(pm), std::max<qsizetype>(1, qsizetype(pm.width()) * pm.height() / 256));
     return pm;
 }

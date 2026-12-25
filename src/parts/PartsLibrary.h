@@ -256,11 +256,12 @@ public:
 
     // The sharper picture of a part from an HD pack, for drawing only: the
     // part's size, hull, outline and everything saved stay pixmap()'s. It is
-    // kept at 8 and 16 px a stud, and read again at 32 when something is
-    // drawn that close, so a big layout zoomed out costs what it did.
+    // kept at 16 px a stud and in ever smaller copies, and read again at 32
+    // when something is drawn that close. So a big layout zoomed out costs
+    // what it did, and shows no rings that aren't there (a picture drawn at
+    // a fiftieth of its size skips most of its pixels).
     struct HdLevels {
-        QPixmap at8;
-        QPixmap at16;
+        QList<QPixmap> small;  // at 16, 8 (its own picture's size), 4, 2… px a stud
         QString file;  // the 32 px a stud .png
         QString key;
     };
