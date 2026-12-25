@@ -727,7 +727,7 @@ namespace {
 
 void setPartIcon(parts::PartsLibrary& lib, const QString& key, QListWidgetItem* item, int size, qreal dpr) {
     // A part that can't be placed (another server's) is drawn faint.
-    const QIcon icon = PartsBrowser::partIcon(lib.pixmap(key), size, dpr, item->data(kElsewhereRole).toBool() ? 0.35 : 1.0);
+    const QIcon icon = PartsBrowser::partIcon(lib.picture(key, qRound(size * dpr)), size, dpr, item->data(kElsewhereRole).toBool() ? 0.35 : 1.0);
     if (!icon.isNull()) item->setIcon(icon);
 }
 

@@ -178,6 +178,10 @@ add_library(bld_ui STATIC
     LibraryPathsDialog.cpp
     LibraryPathsDialog.h
     BackgroundTask.h
+    HdPackStore.cpp
+    HdPackStore.h
+    HdPacksSection.cpp
+    HdPacksSection.h
     DownloadCenterDialog.cpp
     DownloadCenterDialog.h
     EditDialogs.cpp

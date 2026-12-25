@@ -104,6 +104,9 @@ public:
     // After the parts library changed: reads the layout's pictures again
     // with the loading card, then rebuilds the scene.
     void reloadPictures();
+    // An HD pack was turned on or off (PartsLibrary::setHdPacks): the map
+    // shows the pictures it has now. What is picked, and undo, stay.
+    void hdPicturesChanged();
     class LoadingCard* loadingCard() const { return loadingCard_; }
     // Parts in the layout whose picture couldn't be read (lower-case keys).
     const QStringList& failedPictures() const { return failedPictures_; }

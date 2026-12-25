@@ -7,6 +7,7 @@
 // same (apps/web/src/editor/render/TrainLayer.tsx).
 
 #include "SceneBuilder.h"
+#include "PartPixmap.h"
 
 #include "../core/Map.h"
 #include "../parts/PartsLibrary.h"
@@ -109,7 +110,7 @@ QGraphicsPathItem* SceneBuilder::makeCar(const core::Train& t, size_t i, const t
     body->setData(0, t.id);
     body->setData(1, u.stock);
     if (!pm.isNull()) {
-        auto* pic = new QGraphicsPixmapItem(pm, body);
+        auto* pic = new PartPixmap(pm, parts_, s.partKey, body);
         pic->setTransformationMode(Qt::SmoothTransformation);
         const auto meta = parts_.metadata(s.partKey);
         const double scale = meta && meta->pxPerStud > 0 ? px / meta->pxPerStud : 1.0;

@@ -263,6 +263,18 @@
         <translation>Os pacotes que você já tem dizem Incluído, e uma versão mais recente de um diz Atualizar. Os pacotes instalados vão para a sua própria pasta de peças e aparecem logo no painel Peças.</translation>
     </message>
     <message>
+        <source>HD pictures</source>
+        <translation>Imagens HD</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for parts you already have.</source>
+        <translation>Imagens mais nítidas para as peças que você já tem.</translation>
+    </message>
+    <message>
+        <source>Only how the parts look changes: their size, where they connect and your layout files stay the same, so other people don’t need the HD pictures. Parts you made or changed yourself keep their own pictures. Turn them off or remove them whenever you like. Details… says who made them.</source>
+        <translation>Só muda a aparência das peças: o tamanho, as conexões e os seus arquivos de layout continuam iguais, então as outras pessoas não precisam das imagens HD. As peças que você criou ou alterou mantêm as próprias imagens. Você pode desativá-las ou removê-las quando quiser. “Detalhes…” diz quem as fez.</translation>
+    </message>
+    <message>
         <source>LDraw library</source>
         <translation>Biblioteca LDraw</translation>
     </message>
@@ -6194,6 +6206,18 @@
         <translation>%1 — Instalado</translation>
     </message>
     <message>
+        <source>The %1 parts aren&apos;t in the places ticked above. Tick more of them, or add a location that has them, and try again.</source>
+        <translation>As peças %1 não estão nos lugares marcados acima. Marque mais lugares, ou adicione um que as tenha, e tente de novo.</translation>
+    </message>
+    <message>
+        <source>The %1 parts weren&apos;t installed.</source>
+        <translation>As peças %1 não foram instaladas.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Baixando %1…</translation>
+    </message>
+    <message>
         <source>%1 is in use, so it couldn&apos;t be replaced.</source>
         <translation>%1 está em uso, por isso não pôde ser substituído.</translation>
     </message>
@@ -6550,6 +6574,201 @@
     <message>
         <source>Show me</source>
         <translation>Mostrar-me</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPackStore</name>
+    <message>
+        <source>The download is damaged, so nothing was installed. Please try again.</source>
+        <translation>O download está danificado, então nada foi instalado. Tente de novo.</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t an HD pack this app can use, so nothing was installed.</source>
+        <translation>Não é um pacote HD que este aplicativo possa usar, então nada foi instalado.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>É preciso uma versão mais nova deste aplicativo.</translation>
+    </message>
+    <message>
+        <source>There&apos;s no room for it in %1.</source>
+        <translation>Não há espaço para isso em %1.</translation>
+    </message>
+    <message>
+        <source>%1 is in use, so it couldn&apos;t be replaced.</source>
+        <translation>%1 está em uso e não pôde ser substituído.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t put it in %1.</source>
+        <translation>Não foi possível colocar em %1.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPacksSection</name>
+    <message>
+        <source>HD pictures</source>
+        <translation>Imagens HD</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for the parts you have. Your layouts don&apos;t change.</source>
+        <translation>Imagens mais nítidas para as peças que você tem. Os seus layouts não mudam.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Tentar de novo</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>Mostrar %1</translation>
+    </message>
+    <message>
+        <source>Show these pictures on the map, in lists and in prints</source>
+        <translation>Mostrar estas imagens no mapa, nas listas e nas impressões</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), version %1</source>
+        <translation>
+            <numerusform>%n imagem, versão %1</numerusform>
+            <numerusform>%n imagens, versão %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not used: you don&apos;t have the %1 parts any more.</source>
+        <translation>Não usado: você não tem mais as peças %1.</translation>
+    </message>
+    <message>
+        <source>Not used: it needs a newer version of this app.</source>
+        <translation>Não usado: é preciso uma versão mais nova deste aplicativo.</translation>
+    </message>
+    <message>
+        <source>Update %1 → %2</source>
+        <translation>Atualização %1 → %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), %1</source>
+        <translation>
+            <numerusform>%n imagem, %1</numerusform>
+            <numerusform>%n imagens, %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Goes with the %1 parts, which you don&apos;t have yet.</source>
+        <translation>Acompanha as peças %1, que você ainda não tem.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>É preciso uma versão mais nova deste aplicativo.</translation>
+    </message>
+    <message>
+        <source>Get both</source>
+        <translation>Obter os dois</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Atualizar</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Instalar</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>Atualizar %1</translation>
+    </message>
+    <message>
+        <source>Install %1</source>
+        <translation>Instalar %1</translation>
+    </message>
+    <message>
+        <source>Get the %1 parts first, then these pictures</source>
+        <translation>Obter primeiro as peças %1, depois estas imagens</translation>
+    </message>
+    <message>
+        <source>Details…</source>
+        <translation>Detalhes…</translation>
+    </message>
+    <message>
+        <source>Details of %1</source>
+        <translation>Detalhes de %1</translation>
+    </message>
+    <message>
+        <source>Who made the pictures, and their licenses</source>
+        <translation>Quem fez as imagens e as licenças delas</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Remover %1</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t look for more HD pictures. Check your internet connection.</source>
+        <translation>Não foi possível procurar mais imagens HD. Verifique a sua conexão com a internet.</translation>
+    </message>
+    <message>
+        <source>%1 is installed.</source>
+        <translation>%1 está instalado.</translation>
+    </message>
+    <message>
+        <source>%1 wasn&apos;t installed: %2</source>
+        <translation>%1 não foi instalado: %2</translation>
+    </message>
+    <message>
+        <source>The parts show their usual pictures again.</source>
+        <translation>As peças voltam a mostrar as imagens de sempre.</translation>
+    </message>
+    <message>
+        <source>The parts themselves and your layouts stay as they are.</source>
+        <translation>As peças e os seus layouts ficam como estão.</translation>
+    </message>
+    <message>
+        <source>This can’t be undone.</source>
+        <translation>Isso não pode ser desfeito.</translation>
+    </message>
+    <message>
+        <source>You can install it again here.</source>
+        <translation>Você pode instalar de novo aqui.</translation>
+    </message>
+    <message>
+        <source>%1 is removed.</source>
+        <translation>%1 foi removido.</translation>
+    </message>
+    <message>
+        <source>Some files of %1 are in use and couldn&apos;t be removed.</source>
+        <translation>Alguns arquivos de %1 estão em uso e não puderam ser removidos.</translation>
+    </message>
+    <message>
+        <source>Who made the pictures</source>
+        <translation>Quem fez as imagens</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s) for the %1 parts. Version %2.</source>
+        <translation>
+            <numerusform>%n imagem para as peças %1. Versão %2.</numerusform>
+            <numerusform>%n imagens para as peças %1. Versão %2.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Who made what the pictures were drawn from</source>
+        <translation>Quem fez aquilo de que as imagens foram desenhadas</translation>
+    </message>
+    <message>
+        <source>License: %1</source>
+        <translation>Licença: %1</translation>
+    </message>
+    <message>
+        <source>Changes: %1</source>
+        <translation>Alterações: %1</translation>
+    </message>
+    <message>
+        <source>For all the pictures</source>
+        <translation>Para todas as imagens</translation>
+    </message>
+    <message>
+        <source>For: %1</source>
+        <translation>Para: %1</translation>
     </message>
 </context>
 <context>
@@ -9492,6 +9711,22 @@ Guardar mesmo assim?</translation>
             <numerusform>Peças recarregadas: %1 peças em %n pasta</numerusform>
             <numerusform>Peças recarregadas: %1 peças em %n pastas</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Remove HD pictures too?</source>
+        <translation>Remover também as imagens HD?</translation>
+    </message>
+    <message>
+        <source>Without this folder you don&apos;t have these parts any more: %1. Their HD pictures (%2) are removed too.</source>
+        <translation>Sem esta pasta você não tem mais estas peças: %1. As imagens HD delas (%2) também são removidas.</translation>
+    </message>
+    <message>
+        <source>The folder itself stays on your computer.</source>
+        <translation>A pasta em si fica no seu computador.</translation>
+    </message>
+    <message>
+        <source>Cancel keeps everything as it was.</source>
+        <translation>Cancelar deixa tudo como estava.</translation>
     </message>
     <message numerus="yes">
         <source>Added %n part(s) from %1, in the Parts panel under “%2”.</source>

@@ -201,7 +201,7 @@ void PartUsagePanel::refresh() {
         if (meta && !meta->gifFilePath.isEmpty()) {
             auto icon = iconCache_.constFind(key);
             if (icon == iconCache_.constEnd()) {
-                const QPixmap pm = lib_.pixmap(key);
+                const QPixmap pm = lib_.picture(key, qRound(kIconSize * table_->devicePixelRatioF()));
                 icon = iconCache_.insert(key, PartsBrowser::partIcon(pm, kIconSize, table_->devicePixelRatioF()));
             }
             if (!icon->isNull()) iconItem->setIcon(*icon);

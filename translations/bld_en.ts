@@ -296,6 +296,30 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::HdPacksSection</name>
+    <message numerus="yes">
+        <source>%n picture(s), version %1</source>
+        <translation>
+            <numerusform>%n picture, version %1</numerusform>
+            <numerusform>%n pictures, version %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), %1</source>
+        <translation>
+            <numerusform>%n picture, %1</numerusform>
+            <numerusform>%n pictures, %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s) for the %1 parts. Version %2.</source>
+        <translation>
+            <numerusform>%n picture for the %1 parts. Version %2.</numerusform>
+            <numerusform>%n pictures for the %1 parts. Version %2.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message numerus="yes">
         <source>%1 (%n times)</source>

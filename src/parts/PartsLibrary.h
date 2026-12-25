@@ -1,7 +1,9 @@
 #pragma once
 
 #include "../core/GridSnap.h"
+#include "HdPacks.h"
 
+#include <QCache>
 #include <QHash>
 #include <QImage>
 #include <QPixmap>
@@ -11,6 +13,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <memory>
 #include <optional>
 
 namespace bld::parts {
@@ -251,6 +254,47 @@ public:
     // Forget a loaded (or failed) picture so the next pixmap() reads it again.
     void forgetPixmap(const QString& key);
 
+    // The sharper picture of a part from an HD pack, for drawing only: the
+    // part's size, hull, outline and everything saved stay pixmap()'s. It is
+    // kept at 8 and 16 px a stud, and read again at 32 when something is
+    // drawn that close, so a big layout zoomed out costs what it did.
+    struct HdLevels {
+        QPixmap at8;
+        QPixmap at16;
+        QString file;  // the 32 px a stud .png
+        QString key;
+    };
+    using HdLevelsPtr = std::shared_ptr<const HdLevels>;
+    // The packs that are switched on, and the folders of parts people made
+    // or changed themselves, which keep their own pictures.
+    void setHdPacks(QList<HdPack> packs, QStringList ownRoots);
+    // Changes when any part's HD picture may have (-1 inside WithoutHd):
+    // whoever keeps an HdLevelsPtr asks again then.
+    int hdGeneration() const { return hdPaused_ > 0 ? -1 : hdGeneration_; }
+    // The part's HD picture, or null: no pack has one, or it wasn't drawn
+    // from this very picture. Reads it the first time.
+    HdLevelsPtr hdLevels(const QString& key);
+    // Whether hdLevels(key) returns without touching the disk.
+    bool hdTried(const QString& key) const;
+    // The level to draw at `pxPerStud` pixels a stud, never null.
+    QPixmap hdPixmap(const HdLevels& levels, double pxPerStud);
+    // The part's picture for an icon or a list, `side` pixels big or less:
+    // the HD one if there is one, else pixmap().
+    QPixmap picture(const QString& key, int side);
+    // While one lives, parts draw their own pictures: for pictures that are
+    // saved or sent (a module's, an imported part's).
+    class WithoutHd {
+    public:
+        explicit WithoutHd(PartsLibrary& lib) : lib_(lib) { ++lib_.hdPaused_; }
+        ~WithoutHd() { --lib_.hdPaused_; }
+        Q_DISABLE_COPY_MOVE(WithoutHd)
+    private:
+        PartsLibrary& lib_;
+    };
+    // The packages the parts are in (a folder with config/About.txt): name
+    // (lower case) -> its folders.
+    QHash<QString, QStringList> packages() const;
+
     // Convex hull of the part's opaque pixels, in part-local STUD coords
     // (origin at the pixmap centre, x right, y down). Cached per-key.
     // Empty QPolygonF if the part has no pixmap or no opaque pixels —
@@ -304,6 +348,19 @@ private:
     QHash<QString, QPixmap>      pixmapCache_;
     QHash<QString, QPolygonF>    hullCache_;
     QHash<QString, QList<QPolygonF>> outlineCache_;
+
+    // The package folder `dir` is in (itself or one above), or empty.
+    QString packageDirOf(const QString& dir) const;
+    HdLevelsPtr readHdLevels(const QString& key);
+    void dropHdPictures();
+    void forgetHdPicture(const QString& key);  // lower case
+    QList<HdPack> hdPacks_;
+    QStringList hdOwnRoots_;
+    int hdGeneration_ = 0;
+    int hdPaused_ = 0;
+    QHash<QString, HdLevelsPtr> hdLevels_;  // null: tried, none
+    QCache<QString, QPixmap> hdFull_{ 256 * 1024 };  // 32 px a stud, in KB: the ones drawn close lately
+    mutable QHash<QString, QString> packageDirs_;
 };
 
 }

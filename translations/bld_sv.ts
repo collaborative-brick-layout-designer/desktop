@@ -263,6 +263,18 @@
         <translation>Paket du redan har visar Ingår, och en nyare version visar Uppdatering. Installerade paket hamnar i din egen delmapp och syns direkt i panelen Delar.</translation>
     </message>
     <message>
+        <source>HD pictures</source>
+        <translation>HD-bilder</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for parts you already have.</source>
+        <translation>Skarpare bilder för delar du redan har.</translation>
+    </message>
+    <message>
+        <source>Only how the parts look changes: their size, where they connect and your layout files stay the same, so other people don’t need the HD pictures. Parts you made or changed yourself keep their own pictures. Turn them off or remove them whenever you like. Details… says who made them.</source>
+        <translation>Bara delarnas utseende ändras: storleken, var de kopplas ihop och dina layoutfiler är som förut, så andra behöver inte HD-bilderna. Delar som du själv har gjort eller ändrat behåller sina egna bilder. Du kan stänga av eller ta bort dem när du vill. ”Detaljer…” säger vem som har gjort dem.</translation>
+    </message>
+    <message>
         <source>LDraw library</source>
         <translation>LDraw-bibliotek</translation>
     </message>
@@ -6194,6 +6206,18 @@
         <translation>%1 — Installerat</translation>
     </message>
     <message>
+        <source>The %1 parts aren&apos;t in the places ticked above. Tick more of them, or add a location that has them, and try again.</source>
+        <translation>%1-delarna finns inte på platserna som är ikryssade ovan. Kryssa i fler, eller lägg till en plats som har dem, och försök igen.</translation>
+    </message>
+    <message>
+        <source>The %1 parts weren&apos;t installed.</source>
+        <translation>%1-delarna installerades inte.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Laddar ner %1…</translation>
+    </message>
+    <message>
         <source>%1 is in use, so it couldn&apos;t be replaced.</source>
         <translation>%1 används, så den kunde inte ersättas.</translation>
     </message>
@@ -6550,6 +6574,201 @@
     <message>
         <source>Show me</source>
         <translation>Visa mig</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPackStore</name>
+    <message>
+        <source>The download is damaged, so nothing was installed. Please try again.</source>
+        <translation>Nedladdningen är skadad, så inget installerades. Försök igen.</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t an HD pack this app can use, so nothing was installed.</source>
+        <translation>Det är inget HD-paket som den här appen kan använda, så inget installerades.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>Det behövs en nyare version av den här appen.</translation>
+    </message>
+    <message>
+        <source>There&apos;s no room for it in %1.</source>
+        <translation>Det finns inte plats för det i %1.</translation>
+    </message>
+    <message>
+        <source>%1 is in use, so it couldn&apos;t be replaced.</source>
+        <translation>%1 används och kunde inte ersättas.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t put it in %1.</source>
+        <translation>Det gick inte att lägga det i %1.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPacksSection</name>
+    <message>
+        <source>HD pictures</source>
+        <translation>HD-bilder</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for the parts you have. Your layouts don&apos;t change.</source>
+        <translation>Skarpare bilder för delarna du har. Dina layouter ändras inte.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Försök igen</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>Visa %1</translation>
+    </message>
+    <message>
+        <source>Show these pictures on the map, in lists and in prints</source>
+        <translation>Visa de här bilderna på kartan, i listor och på utskrifter</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), version %1</source>
+        <translation>
+            <numerusform>%n bild, version %1</numerusform>
+            <numerusform>%n bilder, version %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not used: you don&apos;t have the %1 parts any more.</source>
+        <translation>Används inte: du har inte %1-delarna längre.</translation>
+    </message>
+    <message>
+        <source>Not used: it needs a newer version of this app.</source>
+        <translation>Används inte: det behövs en nyare version av den här appen.</translation>
+    </message>
+    <message>
+        <source>Update %1 → %2</source>
+        <translation>Uppdatering %1 → %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), %1</source>
+        <translation>
+            <numerusform>%n bild, %1</numerusform>
+            <numerusform>%n bilder, %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Goes with the %1 parts, which you don&apos;t have yet.</source>
+        <translation>Hör till %1-delarna, som du inte har än.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>Det behövs en nyare version av den här appen.</translation>
+    </message>
+    <message>
+        <source>Get both</source>
+        <translation>Hämta båda</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Uppdatera</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Installera</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>Uppdatera %1</translation>
+    </message>
+    <message>
+        <source>Install %1</source>
+        <translation>Installera %1</translation>
+    </message>
+    <message>
+        <source>Get the %1 parts first, then these pictures</source>
+        <translation>Hämta först %1-delarna, sedan de här bilderna</translation>
+    </message>
+    <message>
+        <source>Details…</source>
+        <translation>Detaljer…</translation>
+    </message>
+    <message>
+        <source>Details of %1</source>
+        <translation>Detaljer om %1</translation>
+    </message>
+    <message>
+        <source>Who made the pictures, and their licenses</source>
+        <translation>Vem som har gjort bilderna, och deras licenser</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Ta bort</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Ta bort %1</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t look for more HD pictures. Check your internet connection.</source>
+        <translation>Det gick inte att leta efter fler HD-bilder. Kontrollera internetanslutningen.</translation>
+    </message>
+    <message>
+        <source>%1 is installed.</source>
+        <translation>%1 är installerat.</translation>
+    </message>
+    <message>
+        <source>%1 wasn&apos;t installed: %2</source>
+        <translation>%1 installerades inte: %2</translation>
+    </message>
+    <message>
+        <source>The parts show their usual pictures again.</source>
+        <translation>Delarna visar sina vanliga bilder igen.</translation>
+    </message>
+    <message>
+        <source>The parts themselves and your layouts stay as they are.</source>
+        <translation>Själva delarna och dina layouter är som de är.</translation>
+    </message>
+    <message>
+        <source>This can’t be undone.</source>
+        <translation>Det går inte att ångra.</translation>
+    </message>
+    <message>
+        <source>You can install it again here.</source>
+        <translation>Du kan installera det igen här.</translation>
+    </message>
+    <message>
+        <source>%1 is removed.</source>
+        <translation>%1 är borttaget.</translation>
+    </message>
+    <message>
+        <source>Some files of %1 are in use and couldn&apos;t be removed.</source>
+        <translation>Några filer i %1 används och kunde inte tas bort.</translation>
+    </message>
+    <message>
+        <source>Who made the pictures</source>
+        <translation>Vem som har gjort bilderna</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s) for the %1 parts. Version %2.</source>
+        <translation>
+            <numerusform>%n bild för %1-delarna. Version %2.</numerusform>
+            <numerusform>%n bilder för %1-delarna. Version %2.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Who made what the pictures were drawn from</source>
+        <translation>Vem som har gjort det som bilderna är ritade efter</translation>
+    </message>
+    <message>
+        <source>License: %1</source>
+        <translation>Licens: %1</translation>
+    </message>
+    <message>
+        <source>Changes: %1</source>
+        <translation>Ändringar: %1</translation>
+    </message>
+    <message>
+        <source>For all the pictures</source>
+        <translation>För alla bilder</translation>
+    </message>
+    <message>
+        <source>For: %1</source>
+        <translation>För: %1</translation>
     </message>
 </context>
 <context>
@@ -9920,6 +10139,22 @@ Spara ändå?</translation>
             <numerusform>Läste om delar: %1 delar i %n mapp</numerusform>
             <numerusform>Läste om delar: %1 delar i %n mappar</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Remove HD pictures too?</source>
+        <translation>Ta bort HD-bilderna också?</translation>
+    </message>
+    <message>
+        <source>Without this folder you don&apos;t have these parts any more: %1. Their HD pictures (%2) are removed too.</source>
+        <translation>Utan den här mappen har du inte de här delarna längre: %1. Deras HD-bilder (%2) tas också bort.</translation>
+    </message>
+    <message>
+        <source>The folder itself stays on your computer.</source>
+        <translation>Själva mappen är kvar på datorn.</translation>
+    </message>
+    <message>
+        <source>Cancel keeps everything as it was.</source>
+        <translation>Med Avbryt är allt som förut.</translation>
     </message>
     <message numerus="yes">
         <source>Added %n part(s) from %1, in the Parts panel under “%2”.</source>

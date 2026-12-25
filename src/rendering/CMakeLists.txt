@@ -1,4 +1,6 @@
 add_library(bld_rendering STATIC
+    PartPixmap.cpp
+    PartPixmap.h
     SceneBuilder.cpp
     SceneBuilder.h
     SceneBuilderInternal.h

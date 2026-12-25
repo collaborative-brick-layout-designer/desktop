@@ -140,6 +140,7 @@ PreparedPart fromBlueBrickParts(PreparedPart out, const import::LDrawReadResult&
         (parts.metadata(b.partNumber) ? out.stats.ldrawResolved : out.stats.unresolved)++;
     }
 
+    const parts::PartsLibrary::WithoutHd ownPictures(parts);  // it becomes the part's picture
     QGraphicsScene scene;
     rendering::SceneBuilder renderer(scene, parts);
     if (out.stats.ldrawResolved > 0) renderer.build(*model);

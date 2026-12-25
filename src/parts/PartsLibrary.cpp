@@ -2,11 +2,13 @@
 
 #include "../core/OriginalFiles.h"
 
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QImageReader>
 #include <QPainter>
 #include <QPainterPath>
 #include <QRegion>
@@ -960,6 +962,7 @@ QPolygonF PartsLibrary::hullPolygonStuds(const QString& key) {
 
 void PartsLibrary::forget(const QString& key) {
     const QString lk = key.toLower();
+    forgetHdPicture(lk);
     for (auto& keys : trackDesignerIds_) keys.removeAll(lk);
     for (auto it = fourDBrixNames_.begin(); it != fourDBrixNames_.end();)
         it = it.value() == lk ? fourDBrixNames_.erase(it) : std::next(it);
@@ -977,9 +980,148 @@ void PartsLibrary::forgetPixmap(const QString& key) {
     pixmapCache_.remove(lk);
     hullCache_.remove(lk);
     outlineCache_.remove(lk);
+    forgetHdPicture(lk);
+}
+
+void PartsLibrary::forgetHdPicture(const QString& key) {
+    // Also under the old numbers a layout may still name it by. The others
+    // keep theirs: reading them again would happen while the map is drawn.
+    QStringList names = renamed_.keys(key);
+    names << key;
+    for (const QString& name : std::as_const(names)) {
+        hdLevels_.remove(name);
+        hdFull_.remove(name);
+    }
+    // Its folder may have become a package, or stopped being one.
+    if (const auto meta = index_.constFind(key); meta != index_.constEnd())
+        packageDirs_.remove(QFileInfo(meta->xmlFilePath).absolutePath());
+    ++hdGeneration_;  // whoever draws a part looks it up again, which is cheap
+}
+
+void PartsLibrary::setHdPacks(QList<HdPack> packs, QStringList ownRoots) {
+    hdPacks_ = std::move(packs);
+    hdOwnRoots_.clear();
+    for (const QString& root : std::as_const(ownRoots))
+        if (!root.isEmpty()) hdOwnRoots_ << QDir::cleanPath(root) + QLatin1Char('/');
+    dropHdPictures();
+}
+
+void PartsLibrary::dropHdPictures() {
+    hdLevels_.clear();
+    hdFull_.clear();
+    packageDirs_.clear();
+    ++hdGeneration_;
+}
+
+QString PartsLibrary::packageDirOf(const QString& dir) const {
+    const auto known = packageDirs_.constFind(dir);
+    if (known != packageDirs_.constEnd()) return known.value();
+    QString found;
+    for (QDir d(dir);;) {
+        if (QFileInfo::exists(d.filePath(QStringLiteral("config/About.txt")))) {
+            found = d.absolutePath();
+            break;
+        }
+        if (d.isRoot() || !d.cdUp()) break;
+    }
+    packageDirs_.insert(dir, found);
+    return found;
+}
+
+QHash<QString, QStringList> PartsLibrary::packages() const {
+    QHash<QString, QStringList> out;
+    QSet<QString> seen;
+    for (const PartMetadata& meta : index_) {
+        const QString dir = packageDirOf(QFileInfo(meta.xmlFilePath).absolutePath());
+        if (dir.isEmpty() || seen.contains(dir)) continue;
+        seen.insert(dir);
+        out[QFileInfo(dir).fileName().toLower()] << dir;
+    }
+    return out;
+}
+
+bool PartsLibrary::hdTried(const QString& key) const {
+    return hdPacks_.isEmpty() || hdPaused_ > 0 || hdLevels_.contains(key.toLower());
+}
+
+PartsLibrary::HdLevelsPtr PartsLibrary::hdLevels(const QString& key) {
+    if (hdPacks_.isEmpty() || hdPaused_ > 0) return {};
+    const QString lk = key.toLower();
+    const auto known = hdLevels_.constFind(lk);
+    if (known != hdLevels_.constEnd()) return known.value();
+    if (!metadata(lk)) return {};  // not kept: the part may be added later
+    HdLevelsPtr levels = readHdLevels(lk);
+    hdLevels_.insert(lk, levels);
+    return levels;
+}
+
+PartsLibrary::HdLevelsPtr PartsLibrary::readHdLevels(const QString& key) {
+    const auto meta = metadata(key);
+    // Only a library's own part, with BlueBrick's 8 px a stud picture. One
+    // somebody made, or put in a folder of their own, keeps its picture.
+    if (!meta || meta->pxPerStud != 8 || !meta->gifFilePath.endsWith(QLatin1String(".gif"), Qt::CaseInsensitive)
+        || madeByImport(*meta))
+        return {};
+    const QFileInfo gif(meta->gifFilePath);
+    const QString dir = QDir::cleanPath(gif.absolutePath());
+    for (const QString& root : std::as_const(hdOwnRoots_))
+        if ((dir + QLatin1Char('/')).startsWith(root, Qt::CaseInsensitive)) return {};
+    const QString package = QFileInfo(packageDirOf(dir)).fileName();
+    if (package.isEmpty()) return {};
+    QByteArray sha;
+    for (const HdPack& pack : std::as_const(hdPacks_)) {
+        if (pack.parent.compare(package, Qt::CaseInsensitive) != 0) continue;
+        const auto picture = pack.pictures.constFind(gif.completeBaseName().toLower());
+        if (picture == pack.pictures.constEnd()) continue;
+        if (sha.isEmpty()) {
+            QFile own(meta->gifFilePath);
+            if (!own.open(QIODevice::ReadOnly)) return {};
+            sha = QCryptographicHash::hash(own.readAll(), QCryptographicHash::Sha256).toHex();
+        }
+        // Drawn from another picture: the library's changed since, or this
+        // copy was changed.
+        if (picture->of != sha) continue;
+        const QSize size = pixmap(key).size();
+        if (size.isEmpty()) return {};
+        const QString file = pack.dir + QLatin1Char('/') + picture->name + QStringLiteral(".png");
+        QImageReader reader(file, "png");
+        if (!hd::sizeAllowed(reader.size()) || reader.size() != size * hd::kScale) continue;
+        const QImage full = reader.read().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        if (full.isNull()) continue;
+        auto levels = std::make_shared<HdLevels>();
+        const QImage half = full.scaled(size * 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        levels->at16 = QPixmap::fromImage(half);
+        levels->at8 = QPixmap::fromImage(half.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+        levels->file = file;
+        levels->key = key;
+        return levels;
+    }
+    return {};
+}
+
+QPixmap PartsLibrary::hdPixmap(const HdLevels& levels, double pxPerStud) {
+    // A hair over a level is still that level (a zoom of exactly 100 %).
+    if (pxPerStud <= 8.01) return levels.at8;
+    if (pxPerStud <= 16.01) return levels.at16;
+    if (const QPixmap* full = hdFull_.object(levels.key)) return *full;
+    QPixmap pm;
+    // Its size again: the file may have changed since it was looked at.
+    QImageReader reader(levels.file, "png");
+    if (reader.size() == levels.at8.size() * hd::kScale) pm = QPixmap::fromImage(reader.read());
+    if (pm.isNull()) pm = levels.at16;
+    hdFull_.insert(levels.key, new QPixmap(pm), std::max<qsizetype>(1, qsizetype(pm.width()) * pm.height() / 256));
+    return pm;
+}
+
+QPixmap PartsLibrary::picture(const QString& key, int side) {
+    const QPixmap own = pixmap(key);
+    const HdLevelsPtr levels = own.isNull() ? HdLevelsPtr() : hdLevels(key);
+    if (!levels) return own;
+    return hdPixmap(*levels, 8.0 * side / std::max(own.width(), own.height()));
 }
 
 void PartsLibrary::clear() {
+    dropHdPictures();
     index_.clear();
     otherCopies_.clear();
     renamed_.clear();

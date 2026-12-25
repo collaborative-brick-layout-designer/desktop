@@ -263,6 +263,18 @@
         <translation>Pakketten die je al hebt tonen Inbegrepen, een nieuwere versie toont Bijwerken. Geïnstalleerde pakketten komen in je eigen onderdelenmap en staan meteen in het paneel Onderdelen.</translation>
     </message>
     <message>
+        <source>HD pictures</source>
+        <translation>HD-afbeeldingen</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for parts you already have.</source>
+        <translation>Scherpere afbeeldingen voor onderdelen die je al hebt.</translation>
+    </message>
+    <message>
+        <source>Only how the parts look changes: their size, where they connect and your layout files stay the same, so other people don’t need the HD pictures. Parts you made or changed yourself keep their own pictures. Turn them off or remove them whenever you like. Details… says who made them.</source>
+        <translation>Alleen het uiterlijk van de onderdelen verandert: hun grootte, hun verbindingen en je lay-outbestanden blijven gelijk, dus anderen hebben de HD-afbeeldingen niet nodig. Onderdelen die je zelf hebt gemaakt of veranderd, houden hun eigen afbeelding. Je kunt ze altijd uitzetten of verwijderen. ‘Details…’ zegt wie ze heeft gemaakt.</translation>
+    </message>
+    <message>
         <source>LDraw library</source>
         <translation>LDraw-bibliotheek</translation>
     </message>
@@ -6194,6 +6206,18 @@
         <translation>%1 — Geïnstalleerd</translation>
     </message>
     <message>
+        <source>The %1 parts aren&apos;t in the places ticked above. Tick more of them, or add a location that has them, and try again.</source>
+        <translation>De %1-onderdelen staan niet op de plekken die hierboven zijn aangevinkt. Vink er meer aan, of voeg een locatie toe die ze heeft, en probeer het opnieuw.</translation>
+    </message>
+    <message>
+        <source>The %1 parts weren&apos;t installed.</source>
+        <translation>De %1-onderdelen zijn niet geïnstalleerd.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>%1 downloaden…</translation>
+    </message>
+    <message>
         <source>%1 is in use, so it couldn&apos;t be replaced.</source>
         <translation>%1 is in gebruik en kon niet worden vervangen.</translation>
     </message>
@@ -6550,6 +6574,201 @@
     <message>
         <source>Show me</source>
         <translation>Laat zien</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPackStore</name>
+    <message>
+        <source>The download is damaged, so nothing was installed. Please try again.</source>
+        <translation>De download is beschadigd, dus er is niets geïnstalleerd. Probeer het opnieuw.</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t an HD pack this app can use, so nothing was installed.</source>
+        <translation>Dit is geen HD-pakket dat deze app kan gebruiken, dus er is niets geïnstalleerd.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>Hiervoor is een nieuwere versie van deze app nodig.</translation>
+    </message>
+    <message>
+        <source>There&apos;s no room for it in %1.</source>
+        <translation>Er is geen ruimte voor in %1.</translation>
+    </message>
+    <message>
+        <source>%1 is in use, so it couldn&apos;t be replaced.</source>
+        <translation>%1 is in gebruik en kon niet worden vervangen.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t put it in %1.</source>
+        <translation>Het kon niet in %1 worden gezet.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPacksSection</name>
+    <message>
+        <source>HD pictures</source>
+        <translation>HD-afbeeldingen</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for the parts you have. Your layouts don&apos;t change.</source>
+        <translation>Scherpere afbeeldingen voor de onderdelen die je hebt. Je lay-outs veranderen niet.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Opnieuw proberen</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>%1 tonen</translation>
+    </message>
+    <message>
+        <source>Show these pictures on the map, in lists and in prints</source>
+        <translation>Deze afbeeldingen tonen op de kaart, in lijsten en op afdrukken</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), version %1</source>
+        <translation>
+            <numerusform>%n afbeelding, versie %1</numerusform>
+            <numerusform>%n afbeeldingen, versie %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not used: you don&apos;t have the %1 parts any more.</source>
+        <translation>Niet gebruikt: je hebt de %1-onderdelen niet meer.</translation>
+    </message>
+    <message>
+        <source>Not used: it needs a newer version of this app.</source>
+        <translation>Niet gebruikt: hiervoor is een nieuwere versie van deze app nodig.</translation>
+    </message>
+    <message>
+        <source>Update %1 → %2</source>
+        <translation>Update %1 → %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), %1</source>
+        <translation>
+            <numerusform>%n afbeelding, %1</numerusform>
+            <numerusform>%n afbeeldingen, %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Goes with the %1 parts, which you don&apos;t have yet.</source>
+        <translation>Hoort bij de %1-onderdelen, die je nog niet hebt.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>Hiervoor is een nieuwere versie van deze app nodig.</translation>
+    </message>
+    <message>
+        <source>Get both</source>
+        <translation>Beide ophalen</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Bijwerken</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Installeren</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>%1 bijwerken</translation>
+    </message>
+    <message>
+        <source>Install %1</source>
+        <translation>%1 installeren</translation>
+    </message>
+    <message>
+        <source>Get the %1 parts first, then these pictures</source>
+        <translation>Eerst de %1-onderdelen ophalen, dan deze afbeeldingen</translation>
+    </message>
+    <message>
+        <source>Details…</source>
+        <translation>Details…</translation>
+    </message>
+    <message>
+        <source>Details of %1</source>
+        <translation>Details van %1</translation>
+    </message>
+    <message>
+        <source>Who made the pictures, and their licenses</source>
+        <translation>Wie de afbeeldingen heeft gemaakt, en hun licenties</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>%1 verwijderen</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t look for more HD pictures. Check your internet connection.</source>
+        <translation>Er kon niet naar meer HD-afbeeldingen worden gezocht. Controleer je internetverbinding.</translation>
+    </message>
+    <message>
+        <source>%1 is installed.</source>
+        <translation>%1 is geïnstalleerd.</translation>
+    </message>
+    <message>
+        <source>%1 wasn&apos;t installed: %2</source>
+        <translation>%1 is niet geïnstalleerd: %2</translation>
+    </message>
+    <message>
+        <source>The parts show their usual pictures again.</source>
+        <translation>De onderdelen tonen weer hun gewone afbeeldingen.</translation>
+    </message>
+    <message>
+        <source>The parts themselves and your layouts stay as they are.</source>
+        <translation>De onderdelen zelf en je lay-outs blijven zoals ze zijn.</translation>
+    </message>
+    <message>
+        <source>This can’t be undone.</source>
+        <translation>Dit kan niet ongedaan worden gemaakt.</translation>
+    </message>
+    <message>
+        <source>You can install it again here.</source>
+        <translation>Je kunt het hier opnieuw installeren.</translation>
+    </message>
+    <message>
+        <source>%1 is removed.</source>
+        <translation>%1 is verwijderd.</translation>
+    </message>
+    <message>
+        <source>Some files of %1 are in use and couldn&apos;t be removed.</source>
+        <translation>Sommige bestanden van %1 zijn in gebruik en konden niet worden verwijderd.</translation>
+    </message>
+    <message>
+        <source>Who made the pictures</source>
+        <translation>Wie de afbeeldingen heeft gemaakt</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s) for the %1 parts. Version %2.</source>
+        <translation>
+            <numerusform>%n afbeelding voor de %1-onderdelen. Versie %2.</numerusform>
+            <numerusform>%n afbeeldingen voor de %1-onderdelen. Versie %2.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Who made what the pictures were drawn from</source>
+        <translation>Wie heeft gemaakt waarnaar de afbeeldingen zijn getekend</translation>
+    </message>
+    <message>
+        <source>License: %1</source>
+        <translation>Licentie: %1</translation>
+    </message>
+    <message>
+        <source>Changes: %1</source>
+        <translation>Wijzigingen: %1</translation>
+    </message>
+    <message>
+        <source>For all the pictures</source>
+        <translation>Voor alle afbeeldingen</translation>
+    </message>
+    <message>
+        <source>For: %1</source>
+        <translation>Voor: %1</translation>
     </message>
 </context>
 <context>
@@ -9492,6 +9711,22 @@ Toch opslaan?</translation>
             <numerusform>Onderdelen opnieuw geladen: %1 onderdelen in %n map</numerusform>
             <numerusform>Onderdelen opnieuw geladen: %1 onderdelen in %n mappen</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Remove HD pictures too?</source>
+        <translation>Ook de HD-afbeeldingen verwijderen?</translation>
+    </message>
+    <message>
+        <source>Without this folder you don&apos;t have these parts any more: %1. Their HD pictures (%2) are removed too.</source>
+        <translation>Zonder deze map heb je deze onderdelen niet meer: %1. Hun HD-afbeeldingen (%2) worden ook verwijderd.</translation>
+    </message>
+    <message>
+        <source>The folder itself stays on your computer.</source>
+        <translation>De map zelf blijft op je computer staan.</translation>
+    </message>
+    <message>
+        <source>Cancel keeps everything as it was.</source>
+        <translation>Met Annuleren blijft alles zoals het was.</translation>
     </message>
     <message numerus="yes">
         <source>Added %n part(s) from %1, in the Parts panel under “%2”.</source>

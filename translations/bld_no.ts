@@ -263,6 +263,18 @@
         <translation>Pakker du allerede har viser Inkludert, og en nyere versjon viser Oppdatering. Installerte pakker havner i din egen delemappe og vises straks i panelet Deler.</translation>
     </message>
     <message>
+        <source>HD pictures</source>
+        <translation>HD-bilder</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for parts you already have.</source>
+        <translation>Skarpere bilder for deler du allerede har.</translation>
+    </message>
+    <message>
+        <source>Only how the parts look changes: their size, where they connect and your layout files stay the same, so other people don’t need the HD pictures. Parts you made or changed yourself keep their own pictures. Turn them off or remove them whenever you like. Details… says who made them.</source>
+        <translation>Bare utseendet på delene endres: størrelsen, hvor de kobles sammen og layoutfilene dine er som før, så andre trenger ikke HD-bildene. Deler du selv har laget eller endret, beholder sine egne bilder. Du kan slå dem av eller fjerne dem når du vil. «Detaljer…» sier hvem som har laget dem.</translation>
+    </message>
+    <message>
         <source>LDraw library</source>
         <translation>LDraw-bibliotek</translation>
     </message>
@@ -6194,6 +6206,18 @@
         <translation>%1 — Installert</translation>
     </message>
     <message>
+        <source>The %1 parts aren&apos;t in the places ticked above. Tick more of them, or add a location that has them, and try again.</source>
+        <translation>%1-delene finnes ikke på stedene som er krysset av over. Kryss av flere, eller legg til et sted som har dem, og prøv igjen.</translation>
+    </message>
+    <message>
+        <source>The %1 parts weren&apos;t installed.</source>
+        <translation>%1-delene ble ikke installert.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Laster ned %1…</translation>
+    </message>
+    <message>
         <source>%1 is in use, so it couldn&apos;t be replaced.</source>
         <translation>%1 er i bruk, så den kunne ikke erstattes.</translation>
     </message>
@@ -6550,6 +6574,201 @@
     <message>
         <source>Show me</source>
         <translation>Vis meg</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPackStore</name>
+    <message>
+        <source>The download is damaged, so nothing was installed. Please try again.</source>
+        <translation>Nedlastingen er skadet, så ingenting ble installert. Prøv igjen.</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t an HD pack this app can use, so nothing was installed.</source>
+        <translation>Dette er ikke en HD-pakke denne appen kan bruke, så ingenting ble installert.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>Den trenger en nyere versjon av denne appen.</translation>
+    </message>
+    <message>
+        <source>There&apos;s no room for it in %1.</source>
+        <translation>Det er ikke plass til den i %1.</translation>
+    </message>
+    <message>
+        <source>%1 is in use, so it couldn&apos;t be replaced.</source>
+        <translation>%1 er i bruk og kunne ikke erstattes.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t put it in %1.</source>
+        <translation>Kunne ikke legge den i %1.</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPacksSection</name>
+    <message>
+        <source>HD pictures</source>
+        <translation>HD-bilder</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for the parts you have. Your layouts don&apos;t change.</source>
+        <translation>Skarpere bilder for delene du har. Layoutene dine endres ikke.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Prøv igjen</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>Vis %1</translation>
+    </message>
+    <message>
+        <source>Show these pictures on the map, in lists and in prints</source>
+        <translation>Vis disse bildene på kartet, i lister og på utskrifter</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), version %1</source>
+        <translation>
+            <numerusform>%n bilde, versjon %1</numerusform>
+            <numerusform>%n bilder, versjon %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not used: you don&apos;t have the %1 parts any more.</source>
+        <translation>Ikke i bruk: du har ikke %1-delene lenger.</translation>
+    </message>
+    <message>
+        <source>Not used: it needs a newer version of this app.</source>
+        <translation>Ikke i bruk: den trenger en nyere versjon av denne appen.</translation>
+    </message>
+    <message>
+        <source>Update %1 → %2</source>
+        <translation>Oppdatering %1 → %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), %1</source>
+        <translation>
+            <numerusform>%n bilde, %1</numerusform>
+            <numerusform>%n bilder, %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Goes with the %1 parts, which you don&apos;t have yet.</source>
+        <translation>Hører til %1-delene, som du ikke har ennå.</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>Den trenger en nyere versjon av denne appen.</translation>
+    </message>
+    <message>
+        <source>Get both</source>
+        <translation>Hent begge</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Installer</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>Oppdater %1</translation>
+    </message>
+    <message>
+        <source>Install %1</source>
+        <translation>Installer %1</translation>
+    </message>
+    <message>
+        <source>Get the %1 parts first, then these pictures</source>
+        <translation>Hent først %1-delene, så disse bildene</translation>
+    </message>
+    <message>
+        <source>Details…</source>
+        <translation>Detaljer…</translation>
+    </message>
+    <message>
+        <source>Details of %1</source>
+        <translation>Detaljer om %1</translation>
+    </message>
+    <message>
+        <source>Who made the pictures, and their licenses</source>
+        <translation>Hvem som har laget bildene, og lisensene deres</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Fjern %1</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t look for more HD pictures. Check your internet connection.</source>
+        <translation>Kunne ikke se etter flere HD-bilder. Sjekk internettforbindelsen.</translation>
+    </message>
+    <message>
+        <source>%1 is installed.</source>
+        <translation>%1 er installert.</translation>
+    </message>
+    <message>
+        <source>%1 wasn&apos;t installed: %2</source>
+        <translation>%1 ble ikke installert: %2</translation>
+    </message>
+    <message>
+        <source>The parts show their usual pictures again.</source>
+        <translation>Delene viser de vanlige bildene sine igjen.</translation>
+    </message>
+    <message>
+        <source>The parts themselves and your layouts stay as they are.</source>
+        <translation>Selve delene og layoutene dine er som de er.</translation>
+    </message>
+    <message>
+        <source>This can’t be undone.</source>
+        <translation>Dette kan ikke angres.</translation>
+    </message>
+    <message>
+        <source>You can install it again here.</source>
+        <translation>Du kan installere den igjen her.</translation>
+    </message>
+    <message>
+        <source>%1 is removed.</source>
+        <translation>%1 er fjernet.</translation>
+    </message>
+    <message>
+        <source>Some files of %1 are in use and couldn&apos;t be removed.</source>
+        <translation>Noen filer i %1 er i bruk og kunne ikke fjernes.</translation>
+    </message>
+    <message>
+        <source>Who made the pictures</source>
+        <translation>Hvem som har laget bildene</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s) for the %1 parts. Version %2.</source>
+        <translation>
+            <numerusform>%n bilde for %1-delene. Versjon %2.</numerusform>
+            <numerusform>%n bilder for %1-delene. Versjon %2.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Who made what the pictures were drawn from</source>
+        <translation>Hvem som har laget det bildene er tegnet etter</translation>
+    </message>
+    <message>
+        <source>License: %1</source>
+        <translation>Lisens: %1</translation>
+    </message>
+    <message>
+        <source>Changes: %1</source>
+        <translation>Endringer: %1</translation>
+    </message>
+    <message>
+        <source>For all the pictures</source>
+        <translation>For alle bildene</translation>
+    </message>
+    <message>
+        <source>For: %1</source>
+        <translation>For: %1</translation>
     </message>
 </context>
 <context>
@@ -9920,6 +10139,22 @@ Lagre likevel?</translation>
             <numerusform>Lastet inn deler på nytt: %1 deler i %n mappe</numerusform>
             <numerusform>Lastet inn deler på nytt: %1 deler i %n mapper</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Remove HD pictures too?</source>
+        <translation>Fjerne HD-bildene også?</translation>
+    </message>
+    <message>
+        <source>Without this folder you don&apos;t have these parts any more: %1. Their HD pictures (%2) are removed too.</source>
+        <translation>Uten denne mappen har du ikke disse delene lenger: %1. HD-bildene deres (%2) fjernes også.</translation>
+    </message>
+    <message>
+        <source>The folder itself stays on your computer.</source>
+        <translation>Selve mappen blir på datamaskinen din.</translation>
+    </message>
+    <message>
+        <source>Cancel keeps everything as it was.</source>
+        <translation>Med Avbryt er alt som før.</translation>
     </message>
     <message numerus="yes">
         <source>Added %n part(s) from %1, in the Parts panel under “%2”.</source>

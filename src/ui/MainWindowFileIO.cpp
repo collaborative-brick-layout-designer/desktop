@@ -996,7 +996,7 @@ void MainWindow::onExportPartList() {
         text = edit::partListCsv(groups, hasBudget);
     } else {
         text = edit::partListHtml(*map, groups, title, hasBudget, [this](const QString& part) {
-            const QPixmap pm = parts_.pixmap(part);
+            const QPixmap pm = parts_.picture(part, 160);
             if (pm.isNull()) return QImage();
             return pm.toImage().scaled(160, 160, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         });

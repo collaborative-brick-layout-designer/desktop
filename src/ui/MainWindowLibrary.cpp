@@ -4,6 +4,8 @@
 
 #include "MainWindow.h"
 
+#include "ConfirmDialog.h"
+#include "HdPackStore.h"
 #include "LibraryPathsDialog.h"
 #include "MapView.h"
 #include "PartUsagePanel.h"
@@ -14,6 +16,8 @@
 #include "../parts/PartsLibrary.h"
 
 #include <QFileInfo>
+
+#include <algorithm>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -34,6 +38,7 @@ void MainWindow::onManageLibraries() {
     if (dlg.exec() != QDialog::Accepted) return;
 
     QStringList newPaths = dlg.paths();
+    if (!hdPacksMayGo(newPaths)) return;
     // Persist user additions only — filter the vendored path so it isn't
     // duplicated on next launch.
     QStringList userOnly;
@@ -74,10 +79,60 @@ void MainWindow::rescanLibrary(const QStringList& paths) {
     parts_.setSearchPaths(all);
     parts_.scan();
     takeInPartOriginals();
+    parts_.setHdPacks(HdPackStore().shown(), partsWithOwnPictures());
     // Constructor calls this before the docks exist.
     if (partUsagePanel_) partUsagePanel_->clearIconCache();
     // A set may have changed: its placed copies say so.
     if (mapView_) mapView_->refreshSetUpdates();
+}
+
+QStringList MainWindow::partsWithOwnPictures() const {
+    // Your own parts, and those people uploaded to a server.
+    QStringList roots{ importedPartsRoot() };
+    roots += importedPartFolders_;
+    const QDir servers(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/server-parts"));
+    for (const QString& server : servers.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+        roots << servers.filePath(server + QStringLiteral("/custom"));
+    roots << QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/layout-parts");
+    return roots;
+}
+
+void MainWindow::showHdPictures() {
+    parts_.setHdPacks(HdPackStore().shown(), partsWithOwnPictures());
+    partUsagePanel_->clearIconCache();
+    partUsagePanel_->refresh();
+    partsBrowser_->rebuild();
+    mapView_->hdPicturesChanged();
+}
+
+bool MainWindow::hdPacksMayGo(const QStringList& folders) {
+    // An HD pack goes with its parts: those of a folder taken out now.
+    HdPackStore store;
+    const auto packages = parts_.packages();
+    const auto stays = [&](const QString& dir) {
+        for (const QString& f : folders + startupFolders_)
+            if ((QDir::cleanPath(dir) + QLatin1Char('/')).startsWith(QDir::cleanPath(f) + QLatin1Char('/'))) return true;
+        return false;
+    };
+    QStringList ids, names, parents;
+    for (const parts::HdPack& p : store.installed()) {
+        const QStringList dirs = packages.value(p.parent.toLower());
+        if (dirs.isEmpty() || std::any_of(dirs.cbegin(), dirs.cend(), stays)) continue;
+        ids << p.id;
+        names << p.name;
+        parents << p.parent;
+    }
+    if (ids.isEmpty()) return true;
+    ConfirmOptions ask;
+    ask.title = tr("Remove HD pictures too?");
+    ask.removes = tr("Without this folder you don't have these parts any more: %1. Their HD pictures (%2) are removed too.")
+                      .arg(parents.join(QStringLiteral(", ")), names.join(QStringLiteral(", ")));
+    ask.keeps = tr("The folder itself stays on your computer.");
+    ask.undo = tr("Cancel keeps everything as it was.");
+    ask.confirmLabel = tr("Remove");
+    if (!ConfirmDialog::ask(this, ask)) return false;
+    for (const QString& id : std::as_const(ids)) store.remove(id);
+    return true;
 }
 
 void MainWindow::takeInPartOriginals() {

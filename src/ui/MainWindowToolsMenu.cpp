@@ -19,6 +19,7 @@
 #include "../parts/PartsLibrary.h"
 
 #include "DownloadCenterDialog.h"
+#include "HdPacksSection.h"
 
 #include <QAction>
 
@@ -128,6 +129,9 @@ void MainWindow::setupToolsMenu() {
         const QString destRoot = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
                                      .filePath(QStringLiteral("parts"));
         DownloadCenterDialog dlg(destRoot, allLibraryPaths(), this);
+        const auto packages = parts_.packages();
+        connect(dlg.addHdPacks(HdPackStore(), HdPackStore::listAddress(), { packages.keyBegin(), packages.keyEnd() }),
+                &HdPacksSection::changed, this, &MainWindow::showHdPictures);
         dlg.exec();
         if (dlg.installedCount() == 0) return;
         QStringList userPaths = loadUserLibraryPaths();
