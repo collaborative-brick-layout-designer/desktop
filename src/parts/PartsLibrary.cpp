@@ -1106,7 +1106,7 @@ QPixmap PartsLibrary::hdPixmap(const HdLevels& levels, double pxPerStud) {
     // still it (a zoom of exactly 100 %).
     if (pxPerStud <= 16.01) {
         qsizetype i = 0;
-        for (double next = 8.01; i + 1 < levels.small.size() && pxPerStud <= next; next /= 2) ++i;
+        while (i + 1 < levels.small.size() && pxPerStud * std::exp2(static_cast<double>(i)) <= 8.01) ++i;
         return levels.small[i];
     }
     if (const QPixmap* full = hdFull_.object(levels.key)) return *full;
