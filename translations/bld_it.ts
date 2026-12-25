@@ -4315,6 +4315,10 @@
         <source>This LDD file has no model in it.</source>
         <translation>Questo file LDD non contiene alcun modello.</translation>
     </message>
+    <message>
+        <source>This model was saved in an old LEGO Digital Designer format that can&apos;t be read here. Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file.</source>
+        <translation>Questo modello è stato salvato in un vecchio formato di LEGO Digital Designer che qui non può essere letto. Aprilo in un LEGO Digital Designer più recente (per esempio 4.3), salvalo di nuovo e importa quel file.</translation>
+    </message>
 </context>
 <context>
     <name>bld::import::LDrawReader</name>
