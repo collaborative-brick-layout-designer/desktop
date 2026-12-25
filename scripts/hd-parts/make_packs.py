@@ -13,7 +13,7 @@ but Python.
 
 A picture that isn't exactly 4 times its part's, or that has no credit, stops the
 tool: nothing is written then. Of a part drawn twice, the later picture is used
-(the sets', after the parts'; else the order given).
+(the sets' after the parts', a list's after both; else the order given).
 """
 
 import argparse
@@ -127,6 +127,12 @@ def from_sets(listing, sources):
         yield s["folder"], s["part"], listing.parent / s["part"] / "new.png", [model, sources["ldraw"]]
 
 
+def from_list(listing):
+    """Pictures from anywhere, each with its own credits: beside the list, or in folders below it."""
+    for p in json.loads(listing.read_text(encoding="utf-8"))["pictures"]:
+        yield p["folder"], p["part"], listing.parent / p["picture"], p["credits"]
+
+
 def pack_id(parent):
     return "hd-" + re.sub(r"[^a-z0-9]+", "-", parent.lower()).strip("-")
 
@@ -235,6 +241,7 @@ def main(argv=None):
     a.add_argument("--library", type=pathlib.Path, required=True, help="the parts library, a folder for each parent")
     a.add_argument("--parts", type=pathlib.Path, action="append", default=[], help="a folder bld-hd-render wrote (with report.json)")
     a.add_argument("--sets", type=pathlib.Path, action="append", default=[], help="the .json that lists sets and their models, <part>/new.png beside it")
+    a.add_argument("--list", type=pathlib.Path, action="append", default=[], help="a .json that lists pictures with their credits (README.md)")
     a.add_argument("--ldraw", type=pathlib.Path, help="LDraw's library, for its parts' authors (needed with --parts)")
     a.add_argument("--version", required=True)
     a.add_argument("--min-desktop", help="the oldest desktop app that can use the packs")
@@ -243,8 +250,8 @@ def main(argv=None):
     a.add_argument("--leave-out", action="append", default=[], help="a part to leave out (repeat for more)")
     a.add_argument("--out", type=pathlib.Path, required=True)
     o = a.parse_args(argv)
-    if not o.parts and not o.sets:
-        a.error("nothing to pack: give --parts or --sets")
+    if not o.parts and not o.sets and not o.list:
+        a.error("nothing to pack: give --parts, --sets or --list")
     if o.parts and not o.ldraw:
         a.error("--parts needs --ldraw, for the authors")
     if o.out.resolve().is_relative_to(here.parents[1]):
@@ -257,6 +264,7 @@ def main(argv=None):
         sources = json.loads((here / "credits.json").read_text(encoding="utf-8"))
         pictures = [p for d in o.parts for p in from_parts(d, sources, o.ldraw)]
         pictures += [p for f in o.sets for p in from_sets(f, sources)]
+        pictures += [p for f in o.list for p in from_list(f)]
         listing = write_packs(make_packs(o.library, pictures, o.version, minimum, o.only, o.leave_out), o.out)
     except (PackError, OSError) as e:
         print(f"No packs made:\n{e}", file=sys.stderr)
