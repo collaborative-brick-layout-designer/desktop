@@ -359,7 +359,7 @@ private:
     int hdGeneration_ = 0;
     int hdPaused_ = 0;
     QHash<QString, HdLevelsPtr> hdLevels_;  // null: tried, none
-    QCache<QString, QPixmap> hdFull_{ 256 * 1024 };  // 32 px a stud, in KB: the ones drawn close lately
+    QCache<QString, QPixmap> hdFull_{ qsizetype(256) * 1024 };  // 32 px a stud, in KB: the ones drawn close lately
     mutable QHash<QString, QString> packageDirs_;
 };
 

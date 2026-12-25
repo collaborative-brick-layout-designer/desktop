@@ -13,7 +13,7 @@
 namespace bld::parts::hd {
 
 namespace {
-constexpr qint64 kMaxPackJson = 4 * 1024 * 1024;
+constexpr qint64 kMaxPackJson = qint64(4) * 1024 * 1024;
 constexpr int kMaxText = 300;
 
 bool matches(const char* pattern, const QString& text) {
@@ -51,7 +51,7 @@ std::optional<HdPack> parse(const QByteArray& json) {
     if (!isPackId(p.id) || p.name.isEmpty() || !isPictureName(p.parent) || !isVersion(p.version)
         || (!p.minDesktop.isEmpty() && !isVersion(p.minDesktop)))
         return std::nullopt;
-    for (const QJsonValue& v : o.value(QLatin1String("credits")).toArray()) {
+    for (const auto& v : o.value(QLatin1String("credits")).toArray()) {
         const QJsonObject c = v.toObject();
         HdCredit credit{ text(c, "author"), text(c, "license"), text(c, "source"), text(c, "changes") };
         if (credit.author.isEmpty() || credit.license.isEmpty()) return std::nullopt;
@@ -63,7 +63,7 @@ std::optional<HdPack> parse(const QByteArray& json) {
     for (auto it = pictures.begin(); it != pictures.end(); ++it) {
         const QJsonObject entry = it.value().toObject();
         HdPicture picture{ text(entry, "of").toLatin1(), {}, it.key() };
-        for (const QJsonValue& n : entry.value(QLatin1String("credits")).toArray()) {
+        for (const auto& n : entry.value(QLatin1String("credits")).toArray()) {
             const int i = n.toInt(-1);
             if (i < 0 || i >= p.credits.size()) return std::nullopt;
             picture.credits << i;

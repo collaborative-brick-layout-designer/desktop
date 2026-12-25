@@ -608,7 +608,7 @@ void DownloadCenterDialog::installTicked(const QString& only) {
 }
 
 QString DownloadCenterDialog::getPackage(const QString& name) {
-    const QString missing =
+    QString missing =
         tr("The %1 parts aren't in the places ticked above. Tick more of them, or add a location that has them, and "
            "try again.").arg(name);
     if (!cbOfficial_->isChecked() && !cbNonLego_->isChecked() && !cbCustom_->isChecked()) return missing;

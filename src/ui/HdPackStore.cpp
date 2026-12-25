@@ -21,7 +21,7 @@ namespace {
 constexpr const char* kListAddress = "";  // not published yet
 constexpr const char* kOffKey = "hdPacks/off";
 constexpr qint64 kMaxUnpacked = qint64(128) * 1024 * 1024;
-constexpr qint64 kMaxPackJson = 4 * 1024 * 1024;
+constexpr qint64 kMaxPackJson = qint64(4) * 1024 * 1024;
 
 bool matches(const char* pattern, const QString& text) {
     return QRegularExpression(QRegularExpression::anchoredPattern(QString::fromLatin1(pattern))).match(text).hasMatch();
@@ -46,7 +46,7 @@ std::optional<QList<HdPackOffer>> HdPackStore::parseList(const QByteArray& json,
     if (o.value(QLatin1String("format")).toInt() != 1 || !o.value(QLatin1String("packs")).isArray()) return std::nullopt;
     QList<HdPackOffer> out;
     QSet<QString> seen;
-    for (const QJsonValue& v : o.value(QLatin1String("packs")).toArray()) {
+    for (const auto& v : o.value(QLatin1String("packs")).toArray()) {
         const QJsonObject p = v.toObject();
         HdPackOffer offer;
         offer.id = p.value(QLatin1String("id")).toString();

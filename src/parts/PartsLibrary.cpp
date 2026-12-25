@@ -1114,7 +1114,7 @@ QPixmap PartsLibrary::hdPixmap(const HdLevels& levels, double pxPerStud) {
 }
 
 QPixmap PartsLibrary::picture(const QString& key, int side) {
-    const QPixmap own = pixmap(key);
+    QPixmap own = pixmap(key);
     const HdLevelsPtr levels = own.isNull() ? HdLevelsPtr() : hdLevels(key);
     if (!levels) return own;
     return hdPixmap(*levels, 8.0 * side / std::max(own.width(), own.height()));

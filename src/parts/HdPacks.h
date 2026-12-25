@@ -45,7 +45,7 @@ namespace hd {
 inline constexpr int kScale = 4;              // a picture is this many times its part's own
 inline constexpr int kMaxSide = 16384;        // pixels
 inline constexpr qint64 kMaxPixels = 40'000'000;
-inline constexpr qint64 kMaxPictureBytes = 8 * 1024 * 1024;
+inline constexpr qint64 kMaxPictureBytes = qint64(8) * 1024 * 1024;
 inline constexpr int kMaxPictures = 4000;
 
 // "hd-" and lower-case letters, digits and dashes: also the pack's folder.

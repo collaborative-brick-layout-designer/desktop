@@ -118,7 +118,7 @@ void HdPacksSection::refresh() {
         list->addWidget(heading);
         for (auto row = parent->cbegin(); row != parent->cend(); ++row) {
             const Row& r = row.value();
-            const QString id = row.key();
+            const QString& id = row.key();
             ++count;
             auto* line = new QWidget(rows_);
             line->setObjectName(QStringLiteral("hdPack.") + id);
@@ -144,8 +144,8 @@ void HdPacksSection::refresh() {
                 note = tr("%n picture(s), version %1", nullptr, int(r.have->pictures.size())).arg(r.have->version);
                 if (!haveParent) note = tr("Not used: you don't have the %1 parts any more.").arg(parentName);
                 else if (!usable) note = tr("Not used: it needs a newer version of this app.");
-                else if (update) note = tr("Update %1 → %2").arg(r.have->version, r.offer->version);
-            } else {
+                else if (r.offer && update) note = tr("Update %1 → %2").arg(r.have->version, r.offer->version);
+            } else if (r.offer) {
                 words->addWidget(new QLabel(r.name, line));
                 note = tr("%n picture(s), %1", nullptr, r.offer->pictures).arg(QLocale().formattedDataSize(r.offer->size, 1));
                 if (!haveParent) note += QLatin1Char('\n') + tr("Goes with the %1 parts, which you don't have yet.").arg(parentName);
