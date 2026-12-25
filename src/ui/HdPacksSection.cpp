@@ -15,6 +15,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QStyle>
 #include <QTextBrowser>
 #include <QVBoxLayout>
 
@@ -107,7 +108,8 @@ void HdPacksSection::refresh() {
     const QString focused = focusWidget() ? focusWidget()->objectName() : QString();
     rows_ = new QWidget(scroll_);
     auto* list = new QVBoxLayout(rows_);
-    list->setContentsMargins(0, 0, 0, 0);
+    // Room for the scroll bar, so it never covers a button.
+    list->setContentsMargins(0, 0, style()->pixelMetric(QStyle::PM_ScrollBarExtent), 0);
     int count = 0;
     for (auto parent = byParent.cbegin(); parent != byParent.cend(); ++parent) {
         const QString parentName = spelled.value(parent.key());
@@ -188,7 +190,7 @@ void HdPacksSection::refresh() {
     scroll_->setWidget(rows_);
     rows_->show();
     const int wanted = std::min(rows_->sizeHint().height() + 4, 230);
-    scroll_->setMinimumHeight(std::min(wanted, 110));
+    scroll_->setMinimumHeight(std::min(wanted, 150));
     scroll_->setVisible(count > 0);
     scroll_->verticalScrollBar()->setValue(at);
     if (!focused.isEmpty())
@@ -196,7 +198,9 @@ void HdPacksSection::refresh() {
     if (listFailed_) say(tr("Couldn't look for more HD pictures. Check your internet connection."));
     again_->setVisible(listFailed_);
     status_->setVisible(!status_->text().isEmpty());
-    setVisible(count > 0 || listFailed_);
+    const bool show = count > 0 || listFailed_;
+    if (show && isHidden()) window()->resize(window()->size().expandedTo(QSize(680, 640)));
+    setVisible(show);
 }
 
 void HdPacksSection::getPack(const HdPackOffer& offer, bool withParent) {

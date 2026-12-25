@@ -511,7 +511,9 @@ TEST_F(HdJourney, TurningAPackOnShowsItEverywhereAndSavesTheSameFile) {
         QPainter p(&page);
         scene->render(&p, QRectF(page.rect()), area);
         p.end();
-        EXPECT_EQ(page.pixelColor(page.rect().center()), kHd) << scale;
+        // The sheet is a little see-through: green with what is under it.
+        const QColor c = page.pixelColor(page.rect().center());
+        EXPECT_TRUE(c.green() > 150 && c.red() < 120 && c.blue() < 120) << scale << ' ' << c.name().toStdString();
     }
     ui::views::PictureRenderer share(*view_->currentMap(), parts_);
     const auto whole = ui::views::viewPicture(ui::views::wholeLayout(), *view_->currentMap(), &share.builder());
@@ -640,6 +642,8 @@ TEST_F(HdJourney, APackWhosePartsAreMissingGetsThemToo) {
         auto* get = wait<QPushButton>(d, QStringLiteral("hdGet.hd-harbor"));
         ASSERT_NE(get, nullptr);
         EXPECT_EQ(get->text(), QStringLiteral("Get both"));
+        // All of the button can be seen.
+        EXPECT_EQ(get->visibleRegion().boundingRect(), get->rect());
         shot(d, "5-parent-missing");
         // Nowhere to get them from: it says so.
         get->click();
