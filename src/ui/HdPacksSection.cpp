@@ -7,6 +7,7 @@
 #include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
@@ -25,6 +26,25 @@ namespace bld::ui {
 
 namespace {
 constexpr qint64 kMaxPackBytes = qint64(100) * 1024 * 1024;
+
+// The list only scrolls up and down, so it's never narrower than its rows
+// need: with wider letters or longer words the window grows instead.
+class RowsArea : public QScrollArea {
+public:
+    using QScrollArea::QScrollArea;
+    QSize minimumSizeHint() const override {
+        QSize size = QScrollArea::minimumSizeHint();
+        if (widget()) size.setWidth(widget()->minimumSizeHint().width() + style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, this));
+        return size;
+    }
+    QSize sizeHint() const override { return QScrollArea::sizeHint().expandedTo(minimumSizeHint()); }
+
+protected:
+    bool eventFilter(QObject* o, QEvent* e) override {
+        if (o == widget() && e->type() == QEvent::LayoutRequest) updateGeometry();
+        return QScrollArea::eventFilter(o, e);
+    }
+};
 }
 
 HdPacksSection::HdPacksSection(HdPackStore store, QUrl address, Hooks hooks, QWidget* parent)
@@ -33,7 +53,7 @@ HdPacksSection::HdPacksSection(HdPackStore store, QUrl address, Hooks hooks, QWi
     auto* layout = new QVBoxLayout(this);
     auto* intro = new QLabel(tr("Sharper pictures for the parts you have. Your layouts don't change."), this);
     layout->addWidget(help::withHelp(intro, QStringLiteral("parts.hdPacks"), this));
-    scroll_ = new QScrollArea(this);
+    scroll_ = new RowsArea(this);
     scroll_->setWidgetResizable(true);
     scroll_->setFrameShape(QFrame::NoFrame);
     scroll_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -189,6 +209,7 @@ void HdPacksSection::refresh() {
     list->addStretch(1);
     scroll_->setWidget(rows_);
     rows_->show();
+    scroll_->updateGeometry();
     const int wanted = std::min(rows_->sizeHint().height() + 4, 230);
     scroll_->setMinimumHeight(std::min(wanted, 150));
     scroll_->setVisible(count > 0);
@@ -201,6 +222,11 @@ void HdPacksSection::refresh() {
     const bool show = count > 0 || listFailed_;
     if (show && isHidden()) window()->resize(window()->size().expandedTo(QSize(680, 640)));
     setVisible(show);
+    // Wider rows than before: the window grows now, not a moment after they show.
+    if (show && isVisible()) {
+        layout()->activate();
+        if (auto* outer = window()->layout()) outer->activate();
+    }
 }
 
 void HdPacksSection::getPack(const HdPackOffer& offer, bool withParent) {
