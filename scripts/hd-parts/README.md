@@ -74,3 +74,30 @@ A part with a height difference of a brick or more over at least a quarter of it
 - Color: each color covering a tenth of the picture must be the same kind of color as in the old one (gray or not, hue within 45 degrees, lightness within 40). LDraw's official shades differ from the old brighter ones; the mean difference is reported, but doesn't fail a part.
 - Orientation: the picture must not match the old one better when turned or mirrored.
 - Heights: levels and slopes must be visible, and a ramp's arrows must point uphill, at 32 and at 8 px/stud.
+
+## HD packs (`make_packs.py`)
+
+`make_packs.py` puts the pictures into HD packs, one zip for each folder of a library, and lists them in `hd-packs.json`. It needs only Python, and refuses to write into this repository.
+
+```sh
+python3 scripts/hd-parts/make_packs.py --library parts/BlueBrickParts/parts \
+    --parts <bld-hd-render's folder> --ldraw <ldraw folder> \
+    --sets <folder with the sets' pictures>/batch2.json \
+    --version 1.0 --out <folder outside the repository>
+python3 scripts/hd-parts/test_make_packs.py     # its test
+```
+
+An HD pack belongs to one folder of a parts library, its parent: "Train HD" to `Train`. It works the same for a library of its own, such as TrixBrix: give the folder that holds `TrixBrix/` as `--library`. The zip is flat and holds only `pack.json` and `<part>.png`, named like the part's own picture. There is no part data in it: a part's size, connections and everything saved come from the parent.
+
+| Field of `pack.json` | Meaning |
+|---|---|
+| `format`, `kind` | `1` and `hd-pictures` |
+| `id`, `name`, `version` | `hd-train`, `Train HD`, `1.0` |
+| `parent` | The library's folder it has pictures for |
+| `minAppVersion` | The oldest `desktop` and `web` that can use it; either may be missing |
+| `credits` | Who made what the pictures were drawn from: `author`, `license`, `source` |
+| `pictures` | For each part, the numbers of its `credits` (from 0), and `of`: the SHA-256 of the old picture it was drawn from |
+
+A picture is used only for the part it was drawn from: `of` must be the part's own picture, and the new one exactly 4 times its size. So a part somebody changed, or one its library changed later, shows its own picture.
+
+`credits.json` says whom to name for pictures from LDraw's parts, from our own drawings and from 4DBrix's models; LDraw's parts are also credited to their authors, and sets to the author of the model. A picture without a credit stops the tool. The apps show the credits in the pack's details, as the licenses (CC BY) ask, so keep them complete.

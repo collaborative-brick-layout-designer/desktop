@@ -303,6 +303,10 @@ jobs:
       - name: The dated ignores the drift check reads
         run: scripts/ci/test-audit-ignores.sh
 
+      # The tool that makes the HD packs, on tiny pictures it draws itself.
+      - name: The HD pack tool
+        run: python3 scripts/hd-parts/test_make_packs.py
+
   coverage:
     # Line / function / branch coverage of src/ by the test suite, as a job
     # summary and an HTML report artifact. Reported, not enforced.
