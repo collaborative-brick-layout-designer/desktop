@@ -4296,8 +4296,8 @@
         <translation>この LDD ファイルにはモデルが入っていません。</translation>
     </message>
     <message>
-        <source>This model was saved in an old LEGO Digital Designer format that can&apos;t be read here. Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file.</source>
-        <translation>このモデルは、ここでは読み込めない LEGO Digital Designer の古い形式で保存されています。新しい LEGO Digital Designer（4.3 など）で開いて保存し直し、そのファイルを読み込んでください。</translation>
+        <source>This model is in version %1 of LEGO Digital Designer&apos;s format, which can&apos;t be read here (versions 2 to 5 can). If LEGO Digital Designer 4.3 opens it, save it again there and import that file.</source>
+        <translation>このモデルは LEGO Digital Designer の形式のバージョン %1 で保存されていて、ここでは読み込めません（バージョン 2～5 は読み込めます）。LEGO Digital Designer 4.3 で開ける場合は、そこで保存し直して、そのファイルを読み込んでください。</translation>
     </message>
 </context>
 <context>

@@ -26,6 +26,7 @@ add_library(bld_import STATIC
     # LDD (LEGO Digital Designer) — LXFML reader, .g binary geometry
     # reader, and the ldraw.xml rosetta-stone for mapping LDD design
     # IDs to LDraw equivalents.
+    ldd/LDDMatrix.h
     ldd/LDDReader.cpp
     ldd/LDDReader.h
     ldd/LDDGeomReader.cpp

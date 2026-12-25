@@ -611,6 +611,8 @@ folder with `db.lif`), and an optional newer LDD `ldraw.xml`
 - [ ] With only `ldraw.xml` (no LDD database) plus an LDraw library, the
       model renders from LDraw geometry instead.
 - [ ] .lxfml (raw XML without the surrounding ZIP) also works.
+- [ ] A model saved by an old LDD (4.1 or before: LXFML version 2 to 4)
+  imports like the same model saved by LDD 4.3.
 - [ ] Minifigures (assemblies such as torso 76382) are drawn, not
       reported missing.
 

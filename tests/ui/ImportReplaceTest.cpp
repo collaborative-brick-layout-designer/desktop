@@ -546,11 +546,33 @@ TEST_F(ImportReplace, BatchImportWaitsForACategory) {
     EXPECT_TRUE(seen);
 }
 
-// Tools › Import with a model from an old LEGO Digital Designer (LXFML 4,
-// written by hand): a message that says what to do, no preview and no part.
-TEST_F(ImportReplace, AnOldLddFileSaysWhatToDo) {
+// Tools › Import with a model from an old LEGO Digital Designer (LXFML 4 and
+// 2.1, written by hand: two straights in a row, the second placed by its
+// group): the preview, and a part of both.
+TEST_F(ImportReplace, OldLddFilesAreImported) {
+    const QString four = models_.filePath(QStringLiteral("Old line.lxfml"));
+    writeFile(four, "<LXFML versionMajor=\"4\" versionMinor=\"0\"><Scene><Model>"
+                    "<Group><Part designID=\"tt\" materialID=\"7\"/></Group>"
+                    "<Group angle=\"180\" ax=\"0\" ay=\"1\" az=\"0\" tx=\"4.2\" ty=\"0\" tz=\"0\"><Part designID=\"tt\" materialID=\"7\" tx=\"1\" ty=\"0\" tz=\"0\"/></Group>"
+                    "</Model></Scene></LXFML>");
+    const QString oldest = models_.filePath(QStringLiteral("Oldest line.lxfml"));
+    writeFile(oldest, "<LXFML majorVersion=\"2\" minorVersion=\"1\"><Models><Model><Brick brickID=\"tt\" materialID=\"7\"/>"
+                      "<Group angle=\"180\" ay=\"1\" x=\"4.2\"><Brick brickID=\"tt\" materialID=\"7\" x=\"1\"/></Group></Model></Models></LXFML>");
+    importAs(four, QStringLiteral("OldLine"));
+    importAs(oldest, QStringLiteral("OldestLine"));
+    for (const char* key : { "OldLine", "OldestLine" }) {
+        EXPECT_EQ(widthStuds(QString::fromLatin1(key)), 8) << key;
+        const auto meta = lib_.metadata(QString::fromLatin1(key));
+        ASSERT_TRUE(meta) << key;
+        EXPECT_EQ(meta->connections.size(), 2) << key;
+    }
+}
+
+// A version nobody knows: a message that says which and what to do, no
+// preview and no part.
+TEST_F(ImportReplace, AnLddFileInAnUnknownVersionSaysWhatToDo) {
     const QString old = models_.filePath(QStringLiteral("Old hut.lxfml"));
-    writeFile(old, "<LXFML versionMajor=\"4\" versionMinor=\"0\"><Scene><Model><Group>"
+    writeFile(old, "<LXFML versionMajor=\"1\" versionMinor=\"0\"><Scene><Model><Group>"
                    "<Part designID=\"3001\" materialID=\"21\" angle=\"0\" ax=\"0\" ay=\"1\" az=\"0\" tx=\"0\" ty=\"0\" tz=\"0\"/>"
                    "</Group></Model></Scene></LXFML>");
     const auto before = lib_.keys().size();
@@ -560,7 +582,7 @@ TEST_F(ImportReplace, AnOldLddFileSaysWhatToDo) {
     EXPECT_EQ(me.previews, 0);
     ASSERT_EQ(me.told.size(), 1);
     EXPECT_EQ(me.told.front(),
-              QStringLiteral("Could not read Old hut.lxfml: This model was saved in an old LEGO Digital Designer format that can't be read here. "
-                             "Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file."));
+              QStringLiteral("Could not read Old hut.lxfml: This model is in version 1 of LEGO Digital Designer's format, which can't be read here (versions 2 to 5 can). "
+                             "If LEGO Digital Designer 4.3 opens it, save it again there and import that file."));
     EXPECT_EQ(lib_.keys().size(), before);
 }
