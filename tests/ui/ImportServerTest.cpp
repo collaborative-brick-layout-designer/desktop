@@ -337,12 +337,12 @@ TEST(ImportServer, RefusesWhatItShouldnt) {
         &bad, &err));
 }
 
-// A model from an old LEGO Digital Designer (LXFML 4, written by hand): the
+// An LDD model in a version nobody knows (written by hand): the
 // website shows this message as it is.
-TEST(ImportServer, AnOldLddFileSaysToSaveItAgain) {
+TEST(ImportServer, AnLddFileInAnUnknownVersionSaysSo) {
     QTemporaryDir dir, out;
     const QString model = dir.filePath(QStringLiteral("old.lxfml"));
-    writeFile(model, "<LXFML versionMajor=\"4\" versionMinor=\"0\"><Scene><Model><Group>"
+    writeFile(model, "<LXFML versionMajor=\"1\" versionMinor=\"0\"><Scene><Model><Group>"
                      "<Part designID=\"3001\" materialID=\"21\" angle=\"0\" ax=\"0\" ay=\"1\" az=\"0\" tx=\"0\" ty=\"0\" tz=\"0\"/>"
                      "</Group></Model></Scene></LXFML>");
     importserver::Request convert = analyseRequest(model, out.path());
@@ -351,8 +351,8 @@ TEST(ImportServer, AnOldLddFileSaysToSaveItAgain) {
         const QJsonObject answer = importserver::run(request);
         EXPECT_FALSE(answer.value(QStringLiteral("ok")).toBool());
         EXPECT_EQ(answer.value(QStringLiteral("message")).toString(),
-                  QStringLiteral("Could not read old.lxfml: This model was saved in an old LEGO Digital Designer format that can't be read here. "
-                                 "Open it in a newer LEGO Digital Designer (such as 4.3), save it again, and import that file."));
+                  QStringLiteral("Could not read old.lxfml: This model is in version 1 of LEGO Digital Designer's format, which can't be read here (versions 2 to 5 can). "
+                                 "If LEGO Digital Designer 4.3 opens it, save it again there and import that file."));
     }
 }
 
