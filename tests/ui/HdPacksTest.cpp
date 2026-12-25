@@ -767,10 +767,18 @@ TEST(HdBench, BigLayout) {
         view.reloadPictures();
         std::printf("HD %s: %d parts, ready in %lld ms, memory +%d MB\n", on ? "on " : "off", bricks, static_cast<long long>(t.elapsed()), rss() - before);
         QImage screen(1600, 1000, QImage::Format_ARGB32_Premultiplied);
+        screen.fill(Qt::black);
+        // Up close: on a table full of track, not on the empty middle.
+        QPointF busy;
+        for (const auto& l : view.currentMap()->layers())
+            if (const auto* b = dynamic_cast<const core::LayerBrick*>(l.get()))
+                for (const auto& brick : b->bricks)
+                    if (busy.isNull() && brick.partNumber.startsWith(QStringLiteral("2865")))
+                        busy = brick.displayArea.center() * 8;
         const QRectF all = view.scene()->itemsBoundingRect();
         for (const double zoom : { 1600 / all.width(), 1.0, 2.0, 4.0 }) {
             const QSizeF part(1600 / zoom, 1000 / zoom);
-            const QRectF area = zoom < 0.5 ? all : QRectF(all.center() - QPointF(part.width() / 2, part.height() / 2), part);
+            const QRectF area = zoom < 0.5 ? all : QRectF(busy - QPointF(part.width() / 2, part.height() / 2), part);
             double best = 1e9;
             t.start();
             for (int i = 0; i < 8; ++i) {
