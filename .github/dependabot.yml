@@ -6,9 +6,11 @@
 # vcpkg or pip manifest, and Qt comes from the system or the CI installer.
 # third_party/yrs/Cargo.toml is not built; it mirrors the yffi pin so
 # Dependabot (and OSV-Scanner in ci.yml) can see it and the crates it pulls
-# in. Bump the rest by hand; the weekly Drift workflow (drift.yml) opens an
-# issue when one has a newer release or cargo audit flags a crate. The
-# vendored puff.c is noted in src/import/zip/VENDORED.md.
+# in, and its Cargo.lock is the one the app is built with: after a bump, run
+# scripts/gen-third-party-notices.py. Bump the rest by hand; the weekly
+# Drift workflow (drift.yml) opens an issue when one has a newer release or
+# cargo audit flags a crate. The vendored puff.c is noted in
+# src/import/zip/VENDORED.md.
 version: 2
 updates:
   - package-ecosystem: github-actions

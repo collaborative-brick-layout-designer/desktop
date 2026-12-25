@@ -1,6 +1,7 @@
 # smallstr is flagged "unmaintained" (a notice, not a vulnerability, and with no
 # fixed version). yrs pulls it in, yffi 0.28.2's own Cargo.lock has it too, and
 # nothing here can replace it short of a new yrs. Looked at again after the date.
+# The weekly drift check (scripts/ci/audit-ignores.py) reads this list too.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0215"
 ignoreUntil = 2027-03-01

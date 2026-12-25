@@ -169,7 +169,7 @@ jobs:
         run: scripts/ci/check-warnings.sh configure.log build.log
 
       # THIRD-PARTY-NOTICES.txt lists what this build links (the crates in
-      # yffi's Cargo.lock, QtKeychain): regenerate it after bumping either.
+      # third_party/yrs/Cargo.lock, QtKeychain): regenerate it after bumping either.
       - name: Third-party notices are current (Linux)
         if: runner.os == 'Linux'
         run: python3 scripts/gen-third-party-notices.py --check build

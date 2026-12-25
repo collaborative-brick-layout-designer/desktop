@@ -48,16 +48,12 @@ if [ -n "$pin" ]; then
     [ -n "$at_main" ] && [ "$at_pin" != "$at_main" ] && items+=("**Help texts**: the web's \`help-texts.json\` changed after the pinned commit ${pin:0:8}. Copy it to \`src/ui/help/help-texts.json\`, run \`scripts/gen-help-strings.py\` and bump \`src/ui/help/web-help-texts.commit\`.")
 fi
 
-# cargo audit on the Cargo.lock yffi ships (the crates the app links).
-url=$(sed -nE 's#.*URL +(https://static.crates.io/crates/yffi/[^ ]+\.crate).*#\1#p' "$sync" | head -1)
-audit=""
-if curl -fsSL -o "$work/yffi.tar.gz" "$url" && tar -xzf "$work/yffi.tar.gz" -C "$work"; then
-    lock=$(ls "$work"/yffi-*/Cargo.lock | head -1)
-    if ! audit=$(cargo audit --file "$lock" --deny warnings 2>&1); then
-        items+=("**cargo audit** reports advisories for yffi $yffi's Cargo.lock:"$'\n\n```\n'"$(echo "$audit" | grep -E '^(Crate|Version|Title|ID|Warning|Error|Solution):|^error|^warning' | head -60)"$'\n```')
-    fi
-else
-    items+=("**cargo audit** didn't run: yffi's crate couldn't be downloaded from $url.")
+# cargo audit on the lock file yffi is built with (the crates the app links).
+# Left out: what third_party/yrs/osv-scanner.toml ignores, until the date it says.
+lock=third_party/yrs/Cargo.lock
+read -ra ignores <<< "$(python3 scripts/ci/audit-ignores.py | paste -sd' ' -)"
+if ! audit=$(cargo audit --file "$lock" --deny warnings "${ignores[@]}" 2>&1); then
+    items+=("**cargo audit** reports advisories for $lock (yffi $yffi and its crates):"$'\n\n```\n'"$(echo "$audit" | grep -E '^(Crate|Version|Title|ID|Warning|Error|Solution):|^error|^warning' | head -60)"$'\n```')
 fi
 
 echo "Checked $(date -u +%Y-%m-%d): yffi $yffi, QtKeychain $(pinned 'qtkeychain/archive/refs/tags/([0-9.]+)\.tar\.gz'), BlueBrickParts ${sub_sha:0:8}, help texts at web ${pin:0:8}. Qt (\`6.12.*\`) and Rust (\`stable\`) float on purpose and aren't checked."
