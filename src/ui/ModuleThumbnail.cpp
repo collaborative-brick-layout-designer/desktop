@@ -4,6 +4,7 @@
 #include "../core/Layer.h"
 #include "../core/LayerBrick.h"
 #include "../core/Map.h"
+#include "../parts/PartsLibrary.h"
 #include "../saveload/BbmReader.h"
 
 #include <QCryptographicHash>
