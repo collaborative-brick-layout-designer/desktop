@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>セッションの準備中に速さと開始時刻を設定します。セッションの開始から数え、一時停止中は止まります。表示されるだけで、セッションの中で時計を待つものはありません。</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>スタッドの輪郭を強調</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>上から見えるすべてのスタッドのまわりに、はっきりした輪を描きます。</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>ベースプレートや屋根に向いています。縮小表示してもスタッドが見えます。変わるのは画像だけで、パーツの大きさや接続する位置は変わりません。選んだ内容は次のインポートでも使われます。</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>高さに陰影をつける</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>どこが高くてどこが低いかが、上から見てわかります。</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>斜面は暗くなり、段差の下にはやわらかい影がつき、高い所は少し明るくなります。平らなモデルはそのままです。変わるのは画像だけで、パーツの大きさや接続する位置は変わりません。選んだ内容は次のインポートでも使われます。</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6733,6 +6757,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>スタッドの輪郭を強調</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>すべてのスタッドのまわりにはっきりした輪を描き、縮小表示してもスタッドが見えるようにします</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>高さに陰影をつける</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>斜面を暗く、段差にやわらかい影をつけ、モデルの高い所を少し明るくします</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>このパーツにはこれまで付いていましたが、今保存するとなくなります: %1。</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6821,6 +6868,18 @@
         <translation>
             <numerusform>LDraw ライブラリに %n 個のパーツがないため、画像から省きました: %1。</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>画像を描いています…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>このモデルはパーツの画像を組み合わせたもので、スタッドや高さの情報がありません。設定 › モデルの取り込み で LDraw ライブラリを指定すると、両方使えます。</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>このモデルには陰影をつけられません。200 × 200 スタッドより大きく、メモリが足りなくなるためです。</translation>
     </message>
 </context>
 <context>
@@ -11961,6 +12020,26 @@ Collaborative Brick Layout Designer のレイアウト（%3）として保存す
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>接続されていません。セッション中は車両とポイントがリアルタイムで動きます。オンラインに戻ってからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2。%3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n 個のパーツは、インポートしたときの見た目を保てませんでした。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>そのうち %n 個は、選んだ見た目にできませんでした。理由は詳細にあります。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>選んだ見た目にできなかったもの:</translation>
     </message>
 </context>
 <context>

@@ -20,6 +20,7 @@
 
 #include <gtest/gtest.h>
 
+#include <QCheckBox>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -34,6 +35,9 @@
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QTemporaryDir>
+#include <QtMath>
+
+#include <cmath>
 
 using namespace bld;
 
@@ -65,6 +69,7 @@ struct Choices {
     QString name;  // empty: as suggested
     QString designer;
     QString designerUrl;
+    import::ImportLook look;
 };
 
 Choices choose(int turns, ui::ImportAlign align = ui::ImportAlign::Automatic, QPointF nudge = {}, QList<int> drop = {},
@@ -90,7 +95,9 @@ QString alignWord(ui::ImportAlign a) {
 // part written as Import writes it. Returns the part key.
 QString viaTheApp(const QString& model, const ui::ImportSettings& settings, parts::PartsLibrary& lib,
                   const Choices& c, const QString& outDir) {
-    ui::PreparedPart part = ui::prepareImport(model, settings, lib, kInline);
+    ui::ImportSettings changeable = settings;
+    changeable.changeLook = true;
+    ui::PreparedPart part = ui::prepareImport(model, changeable, lib, kInline);
     EXPECT_TRUE(part.ok()) << part.error.toStdString();
     ui::ImportPreviewDialog dlg(part, { QStringLiteral("imports") }, QStringLiteral("imports"));
     for (int i = 0; i < c.turns; ++i)
@@ -98,6 +105,8 @@ QString viaTheApp(const QString& model, const ui::ImportSettings& settings, part
             if (b->text() == ui::ImportPreviewDialog::tr("Turn ⟳")) b->click();
     dlg.setAlign(c.align);
     if (!c.nudge.isNull()) dlg.nudge(c.nudge);
+    if (c.look.studOutlines) dlg.findChild<QCheckBox*>(QStringLiteral("studOutlines"))->click();
+    if (c.look.heightShading) dlg.findChild<QCheckBox*>(QStringLiteral("heightShading"))->click();
     auto* list = dlg.findChild<QListWidget*>();
     for (int i : c.drop) list->item(i)->setCheckState(Qt::Unchecked);
     if (!c.name.isEmpty()) dlg.findChild<QLineEdit*>(QStringLiteral("partName"))->setText(c.name);
@@ -125,6 +134,8 @@ importserver::Request requestFor(const QString& model, const ui::ImportSettings&
     r.nudgeX = c.nudge.x();
     r.nudgeY = c.nudge.y();
     r.drop = c.drop;
+    r.studOutlines = c.look.studOutlines;
+    r.heightShading = c.look.heightShading;
     r.name = c.name;
     r.designer = c.designer;
     r.designerUrl = c.designerUrl;
@@ -305,6 +316,75 @@ TEST(ImportServer, AnalyseShowsWhatThePreviewShows) {
     EXPECT_FALSE(QImage(out.filePath(QStringLiteral("preview.png"))).isNull());
     // An .ldr is also a layout (File › Open).
     EXPECT_EQ(a.value(QStringLiteral("layout")).toObject().value(QStringLiteral("bricks")).toInt(), 2);
+}
+
+namespace {
+// A 4 x 2 stud plate with its studs, and a tower of three bricks on one end.
+void writeTower(const QString& ldraw) {
+    QByteArray part = "4 16 -40 0 -20 40 0 -20 40 0 20 -40 0 20\n4 16 0 -72 -20 40 -72 -20 40 -72 20 0 -72 20\n";
+    for (const int x : { -30, -10, 10, 30 })
+        for (const int z : { -10, 10 })
+            for (int k = 0; k < 16; ++k) {
+                const auto at = [&](int i) {
+                    const double a = qDegreesToRadians(22.5 * i);
+                    return QStringLiteral("%1 %2 %3").arg(x + 6 * std::cos(a)).arg(x > 0 ? -76 : -4).arg(z + 6 * std::sin(a));
+                };
+                part += QStringLiteral("2 24 %1 %2\n").arg(at(k), at(k + 1)).toUtf8();
+            }
+    writeFile(QDir(ldraw).filePath(QStringLiteral("parts/tt.dat")), part);
+}
+}  // namespace
+
+// Stronger stud outlines and shading for height: the part is the app's, and
+// the previews the website shows are what the app's preview shows.
+TEST(ImportServer, TheOutlinesAndShadingAreTheApps) {
+    TrackLibrary track;
+    StubLDraw ldraw;
+    writeTower(ldraw.dir.path());
+    QTemporaryDir models, out;
+    const QString model = twoStraights(models);
+    ui::ImportSettings settings;
+    settings.ldrawLibrary = ldraw.dir.path();
+    for (const import::ImportLook look : { import::ImportLook{ true, false }, import::ImportLook{ false, true }, import::ImportLook{ true, true } }) {
+        Choices c = choose(1, ui::ImportAlign::BoundingBox, { 0.25, 0 });
+        c.look = look;
+        expectSameAsTheApp(model, settings, { track.dir.path() }, c);
+    }
+
+    // Asked for with the analysis; a request that doesn't ask gets what it always got.
+    importserver::Request r = analyseRequest(model, out.path());
+    r.libraries.parts = { track.dir.path() };
+    r.libraries.ldraw = ldraw.dir.path();
+    EXPECT_FALSE(importserver::run(r).value(QStringLiteral("part")).toObject().contains(QStringLiteral("looks")));
+    r.looks = true;
+    const QJsonObject looks = importserver::run(r).value(QStringLiteral("part")).toObject().value(QStringLiteral("looks")).toObject();
+    parts::PartsLibrary lib;
+    lib.addSearchPath(track.dir.path());
+    lib.scan();
+    for (const auto& [name, look] : { std::pair{ "studs", import::ImportLook{ true, false } }, std::pair{ "shading", import::ImportLook{ false, true } },
+                                      std::pair{ "both", import::ImportLook{ true, true } } }) {
+        settings.look = look;
+        const QImage app = ui::prepareImport(model, settings, lib, kInline).sprite;
+        const QImage web(out.filePath(looks.value(QLatin1String(name)).toString()));
+        EXPECT_EQ(web.convertToFormat(QImage::Format_ARGB32), app.convertToFormat(QImage::Format_ARGB32)) << name;
+        EXPECT_NE(web.convertToFormat(QImage::Format_ARGB32), QImage(out.filePath(QStringLiteral("preview.png"))).convertToFormat(QImage::Format_ARGB32)) << name;
+    }
+    EXPECT_EQ(looks.value(QStringLiteral("whyNone")).toString(), QString());
+    EXPECT_EQ(looks.value(QStringLiteral("whyNoShading")).toString(), QString());
+
+    // Put together from part pictures: neither, and why.
+    r.libraries.ldraw.clear();
+    const QJsonObject none = importserver::run(r).value(QStringLiteral("part")).toObject().value(QStringLiteral("looks")).toObject();
+    EXPECT_FALSE(none.value(QStringLiteral("whyNone")).toString().isEmpty());
+    EXPECT_FALSE(none.contains(QStringLiteral("studs")));
+
+    // From the request as the website writes it.
+    importserver::Request parsed;
+    QString error;
+    ASSERT_TRUE(importserver::parseRequest({ { "command", "convert" }, { "input", "a.ldr" }, { "outDir", "out" },
+                                             { "options", QJsonObject{ { "studOutlines", true }, { "heightShading", true }, { "looks", true } } } },
+                                           &parsed, &error));
+    EXPECT_TRUE(parsed.studOutlines && parsed.heightShading && parsed.looks);
 }
 
 TEST(ImportServer, RefusesWhatItShouldnt) {

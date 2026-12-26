@@ -298,6 +298,10 @@ bool parsePartXml(const QString& xmlPath, PartMetadata& out) {
                                                  r.attributes().value(QStringLiteral("y")).toDouble());
                         r.skipCurrentElement();
                     }
+                    else if (m == QStringLiteral("StudOutlines") || m == QStringLiteral("HeightShading")) {
+                        (m == QStringLiteral("StudOutlines") ? src.studOutlines : src.heightShading) = true;
+                        r.skipCurrentElement();
+                    }
                     else if (m == QStringLiteral("DroppedConnection")) {
                         src.droppedConnections << QPointF(r.attributes().value(QStringLiteral("x")).toDouble(),
                                                           r.attributes().value(QStringLiteral("y")).toDouble());

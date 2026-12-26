@@ -50,6 +50,10 @@ struct Request {
     int quarterTurns = 0;
     QString align;         // "", "bottom" or "box"
     double nudgeX = 0, nudgeY = 0;
+    // How the picture is drawn (the import preview's check boxes).
+    bool studOutlines = false;
+    bool heightShading = false;
+    bool looks = false;  // analyse: the previews with them too
     QList<int> drop;       // connection points left unchecked, by index
     QString name;          // "Save as"
     QString designer;

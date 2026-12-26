@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>Define a velocidade e a hora de início enquanto a sessão está a ser preparada. Conta a partir do início da sessão e para enquanto está em pausa. É só mostrado: nada na sessão espera por ele.</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Contornos dos pinos mais marcados</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>Desenha um anel bem visível à volta de cada pino que se vê de cima.</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Bom para placas de base e telhados: os pinos continuam a ver-se quando afasta o zoom. Só muda a imagem, não o tamanho da peça nem onde se liga. A sua escolha fica guardada para a próxima importação.</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Sombreado conforme a altura</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>Mostra de cima o que é alto e o que é baixo.</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>As rampas ficam mais escuras, no fundo de um desnível há uma sombra suave e os sítios mais altos ficam um pouco mais claros; um modelo plano fica como está. Só muda a imagem, não o tamanho da peça nem onde se liga. A sua escolha fica guardada para a próxima importação.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6772,6 +6796,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Contornos dos pinos mais marcados</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>Desenha um anel bem visível à volta de cada pino, para que se vejam mesmo com o zoom afastado</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Sombreado conforme a altura</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>Rampas mais escuras, sombras suaves nos desníveis e um pouco mais claro onde o modelo é mais alto</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>Esta peça tinha isto e, se a guardar agora, perde-o: %1.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6864,6 +6911,18 @@
             <numerusform>%n peça não está na sua biblioteca LDraw, por isso ficou fora da imagem: %1.</numerusform>
             <numerusform>%n peças não estão na sua biblioteca LDraw, por isso ficaram fora da imagem: %1.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>A desenhar a imagem…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>Este modelo é composto pelas imagens das suas peças, que nada dizem sobre pinos ou alturas. Com uma biblioteca LDraw, definida em Definições › Importar modelos, pode ter as duas coisas.</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>Sem sombreado para este modelo: tem mais de 200 × 200 pinos e sombreá-lo precisaria de demasiada memória.</translation>
     </message>
 </context>
 <context>
@@ -12042,6 +12101,28 @@ Mantenha-o como %2 se ainda o abre noutro programa; Ficheiro › Exportar como m
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>Sem ligação: numa sessão, carruagens e agulhas movem-se ao vivo. Tente de novo quando voltar a estar online.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n peça não pôde manter o aspeto com que foi importada.</numerusform>
+            <numerusform>%n peças não puderam manter o aspeto com que foram importadas.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n delas não pôde ter o aspeto escolhido. Os detalhes dizem porquê.</numerusform>
+            <numerusform>%n delas não puderam ter o aspeto escolhido. Os detalhes dizem porquê.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>Sem o aspeto escolhido:</translation>
     </message>
 </context>
 <context>

@@ -7,6 +7,7 @@
 
 #include "MainWindow.h"
 #include "BackgroundTask.h"
+#include "ImportLookBox.h"
 #include "ImportPipeline.h"
 #include "ImportPreviewDialog.h"
 #include "LiveLayout.h"
@@ -70,6 +71,14 @@ ImportSettings currentImportSettings() {
         if (out.ldrawLibrary.isEmpty()) out.ldrawLibrary = studio.ldrawLibrary;
         if (out.lddLdrawXml.isEmpty()) out.lddLdrawXml = studio.ldrawXml;
     }
+    return out;
+}
+
+// The same for a dialog where the picture's look can be changed, starting with `look`.
+ImportSettings settingsWithLook(import::ImportLook look) {
+    ImportSettings out = currentImportSettings();
+    out.look = look;
+    out.changeLook = true;
     return out;
 }
 
@@ -211,7 +220,7 @@ void MainWindow::importModelAsStockFile(const QString& path) {
     const HeavyRunner runHeavy = [this](const QString& label, const std::function<void(CancelToken&)>& work) {
         return runBackground(this, label, work);
     };
-    PreparedPart part = prepareImport(path, currentImportSettings(), parts_, runHeavy);
+    PreparedPart part = prepareImport(path, settingsWithLook(ImportLookBox::remembered()), parts_, runHeavy);
     if (!part.ok()) {
         if (part.cancelled) statusBar()->showMessage(part.error, 3000);
         else QMessageBox::warning(this, part.kindLabel, part.error);
@@ -224,6 +233,7 @@ void MainWindow::importModelAsStockFile(const QString& path) {
         statusBar()->showMessage(tr("Import canceled."), 3000);
         return;
     }
+    dlg.rememberLook();
     core::Map* map = mapView_->currentMap();
     if (!map) return;
     // The part goes with your other imports, in a Rolling stock folder (a Parts panel category).
@@ -272,7 +282,7 @@ void MainWindow::importModelFile(const QString& path) {
                                         const std::function<void(CancelToken&)>& work) {
         return runBackground(this, label, work);
     };
-    PreparedPart part = prepareImport(path, currentImportSettings(), parts_, runHeavy);
+    PreparedPart part = prepareImport(path, settingsWithLook(ImportLookBox::remembered()), parts_, runHeavy);
     if (!part.ok()) {
         if (part.cancelled)
             statusBar()->showMessage(part.error, 3000);
@@ -290,6 +300,7 @@ void MainWindow::importModelFile(const QString& path) {
         return;
     }
     QSettings().setValue(kLastCategoryKey, dlg.category());
+    dlg.rememberLook();
 
     const PreparedPart result = dlg.result();
     const QString name = dlg.partName();
@@ -413,11 +424,11 @@ void MainWindow::offerToUpdateServerParts(const QStringList& keys) {
     }
 }
 
-bool MainWindow::reimportPart(const QString& key, bool interactive) {
+bool MainWindow::reimportPart(const QString& key, bool interactive, QString* lookLost) {
     const auto meta = parts_.metadata(key);
     if (!meta || !meta->importSource) return false;
     const QString path = meta->importSource->path;
-    if (core::paths::exists(path)) return reimportFrom(key, path, interactive);
+    if (core::paths::exists(path)) return reimportFrom(key, path, interactive, lookLost);
     if (!interactive) return false;
     // Moved or deleted, or on another computer: find it, rather than a dead end.
     const bool elsewhere = !core::paths::mayOpen(path);
@@ -454,7 +465,7 @@ bool MainWindow::replaceImportedPart(const QString& key) {
     return reimportFrom(key, path, true);
 }
 
-bool MainWindow::reimportFrom(const QString& key, const QString& path, bool interactive) {
+bool MainWindow::reimportFrom(const QString& key, const QString& path, bool interactive, QString* lookLost) {
     const auto meta = parts_.metadata(key);
     if (!meta || !meta->importSource) return false;
     const auto& src = *meta->importSource;
@@ -462,7 +473,8 @@ bool MainWindow::reimportFrom(const QString& key, const QString& path, bool inte
     const HeavyRunner runHeavy = [this](const QString& label, const std::function<void(CancelToken&)>& work) {
         return runBackground(this, label, work);
     };
-    PreparedPart part = prepareImport(path, currentImportSettings(), parts_, runHeavy);
+    const import::ImportLook look{ src.studOutlines, src.heightShading };
+    PreparedPart part = prepareImport(path, settingsWithLook(look), parts_, runHeavy);
     if (!part.ok()) {
         if (interactive && !part.cancelled) QMessageBox::warning(this, part.kindLabel, part.error);
         return false;
@@ -490,11 +502,14 @@ bool MainWindow::reimportFrom(const QString& key, const QString& path, bool inte
         ImportPreviewDialog dlg(std::move(part), importCategories(root), category, this);
         dlg.presetForReimport(name, category);
         dlg.presetAlignment(align, src.nudgeStuds);
+        dlg.presetLook(look);
         if (!sameFile) dlg.setWindowTitle(tr("Replace %1 with %2").arg(name, QFileInfo(path).fileName()));
         if (dlg.exec() != QDialog::Accepted) return false;
         part = dlg.result();
     } else {
         part = alignPart(part, align, src.nudgeStuds);
+        if (const auto lost = missingLook(part, look); lookLost && lost.any())
+            *lookLost = tr("%1: %2. %3").arg(key, ImportLookBox::names(lost), whyNoShading(part));
     }
     QString err;
     const QString written = writeOverImportedPart(part, key, shownName(*meta), &err);
@@ -533,8 +548,19 @@ void MainWindow::onReimportChangedParts() {
                         QMessageBox::Yes | QMessageBox::No, this);
         ask.setDetailedText(changed.join(QLatin1Char('\n')));
         if (ask.exec() == QMessageBox::Yes) {
-            QStringList done, failed;
-            for (const QString& key : std::as_const(changed)) (reimportPart(key, false) ? done : failed) << key;
+            QStringList done, failed, plain;
+            for (const QString& key : std::as_const(changed)) {
+                QString lost;
+                (reimportPart(key, false, &lost) ? done : failed) << key;
+                if (!lost.isEmpty()) plain << lost;
+            }
+            if (!plain.isEmpty()) {
+                QMessageBox box(QMessageBox::Information, tr("Re-import Changed Parts"),
+                                tr("%n part(s) couldn’t keep the look they were imported with.", nullptr, static_cast<int>(plain.size())),
+                                QMessageBox::Ok, this);
+                box.setInformativeText(plain.join(QLatin1Char('\n')));
+                box.exec();
+            }
             if (failed.isEmpty())
                 statusBar()->showMessage(tr("Re-imported %n part(s).", nullptr, changed.size()), 5000);
             else
@@ -615,6 +641,9 @@ void MainWindow::onBatchImport() {
     category->addItems(importCategories(root));
     category->setCurrentText(QSettings().value(kLastCategoryKey, QDir(root).dirName()).toString());
     form->addRow(tr("Category:"), category);
+    auto* lookBox = new ImportLookBox(&opts);
+    lookBox->setLook(ImportLookBox::remembered());
+    form->addRow(lookBox);
     auto* bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &opts);
     connect(bb, &QDialogButtonBox::accepted, &opts, &QDialog::accept);
     connect(bb, &QDialogButtonBox::rejected, &opts, &QDialog::reject);
@@ -628,6 +657,7 @@ void MainWindow::onBatchImport() {
     if (opts.exec() != QDialog::Accepted) return;
     const QString cat = category->currentText().trimmed();
     QSettings().setValue(kLastCategoryKey, cat);
+    lookBox->remember();
     const QString dir = categoryDir(root, cat);
 
     // Names already taken are asked about one by one, or once for all of them.
@@ -635,7 +665,8 @@ void MainWindow::onBatchImport() {
     for (const QString& f : files) clashesLeft += importClashWith(QFileInfo(f).fileName()).isEmpty() ? 0 : 1;
     int sameForAll = -1;  // "do the same for the others": 1 replace, 0 keep both, -1 ask
 
-    const ImportSettings settings = currentImportSettings();
+    ImportSettings settings = currentImportSettings();
+    settings.look = lookBox->look();
     const QString author = mapView_->currentMap() ? mapView_->currentMap()->author : QString();
     QProgressDialog progress(tr("Importing…"), tr("Cancel"), 0, static_cast<int>(files.size()), this);
     progress.setWindowModality(Qt::WindowModal);
@@ -649,7 +680,7 @@ void MainWindow::onBatchImport() {
         return runOnWorker(token, work);
     };
 
-    QStringList done, failed, replaced;
+    QStringList done, failed, replaced, plain;
     for (int i = 0; i < files.size() && !token.requested(); ++i) {
         const QString name = QFileInfo(files[i]).fileName();
         progress.setLabelText(tr("Importing %1 (%2 of %3)…").arg(name).arg(i + 1).arg(files.size()));
@@ -689,6 +720,8 @@ void MainWindow::onBatchImport() {
             continue;
         }
         if (over) replaced << key;
+        if (const auto missing = missingLook(part, settings.look); missing.any())
+            plain << tr("%1: %2. %3").arg(name, ImportLookBox::names(missing), whyNoShading(part));
         done << (over ? tr("%1 → %2 (replaced)").arg(name, key)
                       : tr("%1 → %2 (%3 × %4 studs, %n connection point(s))", nullptr, part.connections.size())
                             .arg(name, key).arg(part.widthStuds).arg(part.heightStuds));
@@ -702,6 +735,10 @@ void MainWindow::onBatchImport() {
                     QMessageBox::Ok, this);
     QStringList details;
     if (!done.isEmpty())   details << tr("Imported:") << done;
+    if (!plain.isEmpty()) {
+        box.setInformativeText(tr("%n of them couldn’t have the look you picked. The details say why.", nullptr, static_cast<int>(plain.size())));
+        details << QString() << tr("Without the look you picked:") << plain;
+    }
     if (!failed.isEmpty()) details << QString() << tr("Failed:") << failed;
     if (skipped > 0)       details << QString() << tr("%n file(s) skipped (canceled).", nullptr, skipped);
     box.setDetailedText(details.join(QLatin1Char('\n')));

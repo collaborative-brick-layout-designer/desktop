@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>Still inn farten og starttiden mens økten settes opp. Den teller fra økten starter og står stille mens den er satt på pause. Den bare vises: ingenting i økten venter på den.</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Tydeligere knottekanter</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>Tegner en tydelig ring rundt hver knott du ser ovenfra.</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Fint for grunnplater og tak: knottene synes fortsatt når du zoomer ut. Bare bildet endres, ikke størrelsen på delen eller hvor den kobles til. Valget ditt huskes til neste import.</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Skyggelegging etter høyde</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>Viser ovenfra hva som er høyt og hva som er lavt.</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Skråninger blir mørkere, foten av et høydesprang får en myk skygge, og høyere steder er litt lysere; en flat modell forblir som den er. Bare bildet endres, ikke størrelsen på delen eller hvor den kobles til. Valget ditt huskes til neste import.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6772,6 +6796,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Tydeligere knottekanter</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>Tegner en tydelig ring rundt hver knott, så knottene synes også når du zoomer ut</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Skyggelegging etter høyde</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>Mørkere skråninger, myke skygger ved høydesprang og litt lysere der modellen er høyere</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>Denne delen hadde dette, og mister det hvis du lagrer den nå: %1.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6864,6 +6911,18 @@
             <numerusform>%n del finnes ikke i LDraw-biblioteket ditt, så den mangler på bildet: %1.</numerusform>
             <numerusform>%n deler finnes ikke i LDraw-biblioteket ditt, så de mangler på bildet: %1.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>Tegner bildet…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>Denne modellen er satt sammen av bildene av delene sine, og de sier ingenting om knotter eller høyder. Med et LDraw-bibliotek, angitt i Innstillinger › Hente inn modeller, kan den ha begge deler.</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>Ingen skyggelegging for denne modellen: den er større enn 200 × 200 knotter, og det ville kreve for mye minne.</translation>
     </message>
 </context>
 <context>
@@ -12042,6 +12101,28 @@ Behold den som %2 hvis du fortsatt åpner den i et annet program; Fil › Ekspor
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>Ikke tilkoblet: i en økt flyttes vogner og sporveksler direkte. Prøv igjen når du er på nett igjen.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n del kunne ikke beholde utseendet den ble importert med.</numerusform>
+            <numerusform>%n deler kunne ikke beholde utseendet de ble importert med.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n av dem kunne ikke få utseendet du valgte. Detaljene sier hvorfor.</numerusform>
+            <numerusform>%n av dem kunne ikke få utseendet du valgte. Detaljene sier hvorfor.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>Uten utseendet du valgte:</translation>
     </message>
 </context>
 <context>

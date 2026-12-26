@@ -1,17 +1,21 @@
 #pragma once
 
 #include "../import/ImportToPart.h"
+#include "../import/look/ImportLook.h"
+#include "../geom/Mesh.h"
 #include "../track/StockGuess.h"
 
 #include <QImage>
 #include <QMargins>
 #include <QPointF>
 #include <QRectF>
+#include <QSize>
 #include <QString>
 #include <QStringList>
 #include <QVector>
 
 #include <functional>
+#include <memory>
 #include <optional>
 
 namespace bld::import { struct RasterizeOptions; }
@@ -31,6 +35,14 @@ struct ImportStats {
 // How the importer draws LDraw and LDD geometry. The HD part renderer
 // (src/app/hdrender) draws the same way, so its parts match imported ones.
 import::RasterizeOptions geometryRasterOptions(int pxPerStud);
+
+// What a model's picture was drawn from, to draw it again with another look
+// (setImportLook) without reading the file again.
+struct LookSource {
+    geom::Mesh mesh;
+    QImage plain;    // without a look, not turned
+    QRectF canvas;   // what it shows, in the mesh's studs
+};
 
 // An imported model turned into a library-part-to-be: sprite, footprint
 // and snap points. Nothing is written until writeImportedPart().
@@ -64,6 +76,12 @@ struct PreparedPart {
     ImportAlign align = ImportAlign::Automatic;
     QPointF     nudgeStuds;
     QPointF     alignShift;
+    // The outlines and shading its picture has, kept for Re-import from
+    // Source, and what to change them with: none for a model put together
+    // from part pictures, or when ImportSettings::changeLook is off.
+    import::ImportLook look;
+    std::shared_ptr<const LookSource> lookSource;
+    QSize   drawnSize;  // the picture as drawn from the parts' shapes; empty when put together from pictures
     ImportStats stats;
     QStringList warnings;
     // Where its trucks and couplers seem to be, were it an engine or car
@@ -81,6 +99,8 @@ struct ImportSettings {
     QString lddPath;        // Preferences → LDD install / data folder (may be empty)
     QString lddLdrawXml;    // Preferences → newer ldraw.xml overriding LDD's own
     int     pxPerStud = 32; // resolution of geometry-rendered sprites
+    import::ImportLook look;     // what the picture starts with, where the model can have it
+    bool    changeLook = false;  // keep what setImportLook() needs (the import dialogs)
 };
 
 // The importers' warnings as people read them: the same part missing many
@@ -113,6 +133,19 @@ using HeavyRunner = std::function<bool(const QString& label,
 // Snap points come from pieces BlueBrickParts knows (track, road, ...).
 PreparedPart prepareImport(const QString& path, const ImportSettings& settings,
                            parts::PartsLibrary& parts, const HeavyRunner& runHeavy);
+
+// Draws `part`'s picture again with `look`: the one the model can have
+// (part.look says which). For a part that isn't aligned yet; turned is fine.
+// Nothing changes without a lookSource. False, and nothing changed, when the
+// user cancelled.
+bool setImportLook(PreparedPart& part, import::ImportLook look, const HeavyRunner& runHeavy);
+
+// Which of `look` this part's picture doesn't have.
+import::ImportLook missingLook(const PreparedPart& part, import::ImportLook look);
+
+// Why the model can't have a look, in words for people; empty when it can.
+QString whyNoLook(const PreparedPart& part);    // neither outlines nor shading
+QString whyNoShading(const PreparedPart& part);
 
 // The part laid out again over the stud grid: `align` picks the starting
 // place (Automatic: as prepared, which puts a flat whole-stud bottom layer

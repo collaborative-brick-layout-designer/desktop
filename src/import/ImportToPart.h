@@ -1,5 +1,7 @@
 #pragma once
 
+#include "look/ImportLook.h"
+
 #include <QDateTime>
 #include <QImage>
 #include <QMargins>
@@ -51,6 +53,9 @@ struct ImportSource {
     // or "box", and the nudge in studs after it.
     QString   align;
     QPointF   nudgeStuds;
+    // Its picture's outlines and shading: <StudOutlines/> and
+    // <HeightShading/>, only when on. Apps before 2.1.27 skip them.
+    ImportLook look;
     // Who built the model and a link to them: written as <Designer>, which
     // (unlike <ImportSource>) is kept when the part goes to a server.
     QString   designer;

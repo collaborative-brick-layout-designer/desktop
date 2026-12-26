@@ -15,6 +15,7 @@ class QListWidget;
 
 namespace bld::ui {
 
+class ImportLookBox;
 class PreviewView;
 
 // Preview shown after an LDraw / Studio / LDD model has been turned into
@@ -37,6 +38,10 @@ public:
     void presetForReimport(const QString& name, const QString& category);
     // ...and the stud alignment it was imported with.
     void presetAlignment(ImportAlign align, QPointF nudgeStuds);
+    // ...and the outlines and shading its picture had.
+    void presetLook(import::ImportLook look);
+    // Keep the chosen look for the next import.
+    void rememberLook() const;
 
     // Final values after exec() returns Accepted.
     PreparedPart result() const;   // rotated, unchecked connections removed
@@ -55,6 +60,7 @@ public:
     QPointF nudgeStuds() const { return nudge_; }
     double nudgeStep() const;
 private:
+    void applyLook();
     void refreshSprite();
     void refreshConnections();
 
@@ -62,6 +68,7 @@ private:
     PreparedPart base_;            // as prepared (and rotated), before alignment
     ImportAlign  align_ = ImportAlign::Automatic;
     QPointF      nudge_;
+    ImportLookBox* lookBox_ = nullptr;
     class QComboBox* alignBox_ = nullptr;
     class QComboBox* stepBox_ = nullptr;
     QGraphicsScene*      scene_       = nullptr;

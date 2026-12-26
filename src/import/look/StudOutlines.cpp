@@ -1,6 +1,6 @@
-#include "HdStuds.h"
+#include "StudOutlines.h"
 
-#include "HdLab.h"
+#include "LabColor.h"
 
 #include <QPainter>
 #include <QPen>
@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace bld::hdrender {
+namespace bld::import::look {
 
 namespace {
 
@@ -26,6 +26,22 @@ using Key = std::array<long, 3>;
 Key keyOf(const geom::Vec3& v) {
     constexpr double kPerLdu = 20.0;
     return { std::lround(v.x * kPerLdu), std::lround(v.y * kPerLdu), std::lround(v.z * kPerLdu) };
+}
+
+// A half covered stud's own color: its middle can be on the outline of what
+// covers it. The middle one, by lightness, of a few points on its top.
+QRgb colorOf(const QImage& picture, const Stud& s, QPointF at, double pxPerStud, const HeightMap& heights) {
+    const double r = 0.5 * s.radius / kLduPerStud * pxPerStud;
+    std::vector<std::pair<double, QRgb>> seen;
+    for (const QPointF off : { QPointF(0, 0), QPointF(r, 0), QPointF(-r, 0), QPointF(0, r), QPointF(0, -r) }) {
+        const QPoint p(int(std::floor(at.x() + off.x())), int(std::floor(at.y() + off.y())));
+        if (!picture.rect().contains(p) || double(heights.top[size_t(p.y()) * size_t(heights.width) + size_t(p.x())]) > s.top + 1.0) continue;
+        const QRgb color = picture.pixel(p);
+        seen.emplace_back(toLab(color)[0], color);
+    }
+    if (seen.empty()) return picture.pixel(at.toPoint());
+    std::sort(seen.begin(), seen.end());
+    return seen[seen.size() / 2].second;
 }
 
 }  // namespace
@@ -87,7 +103,7 @@ QList<Stud> studsOf(const geom::Mesh& mesh, const QRectF& canvasStuds, const Hei
     return out;
 }
 
-QImage outlineStuds(const QImage& plain, const QList<Stud>& studs, const QRectF& canvasStuds) {
+QImage outlineStuds(const QImage& plain, const QList<Stud>& studs, const QRectF& canvasStuds, const HeightMap* heights) {
     QImage out = plain.convertToFormat(QImage::Format_ARGB32_Premultiplied);
     const double pxPerStud = double(plain.width()) / canvasStuds.width();
     QPainter p(&out);
@@ -99,7 +115,7 @@ QImage outlineStuds(const QImage& plain, const QList<Stud>& studs, const QRectF&
         if (!plain.rect().contains(middle)) continue;
         // Its own color, a clear step darker; lighter where that can't show.
         constexpr double kDark = 30.0, kStep = 38.0;
-        Lab lab = toLab(plain.pixel(middle));
+        Lab lab = toLab(heights ? colorOf(plain, s, at, pxPerStud, *heights) : plain.pixel(middle));
         lab[0] = std::clamp(lab[0] + (lab[0] < kDark ? kStep : -kStep), 0.0, 100.0);
         // 2.75 px wide at 32 px a stud; a Duplo stud's is wider.
         const double width = 2.75 / 32.0 * std::sqrt(s.radius / 6.0);
@@ -108,7 +124,21 @@ QImage outlineStuds(const QImage& plain, const QList<Stud>& studs, const QRectF&
         p.drawEllipse(at, r, r);
     }
     p.end();
+    if (heights) {
+        // Put back what lies higher than the stud a ring was drawn around.
+        const QImage before = plain.convertToFormat(out.format());
+        for (const Stud& s : studs) {
+            const QPointF at = (s.center / kLduPerStud - canvasStuds.topLeft()) * pxPerStud;
+            const int reach = int(std::ceil((s.radius / kLduPerStud + 0.15) * pxPerStud));
+            const QRect box = QRect(int(at.x()) - reach, int(at.y()) - reach, 2 * reach + 1, 2 * reach + 1) & out.rect();
+            for (int y = box.top(); y <= box.bottom(); ++y)
+                for (int x = box.left(); x <= box.right(); ++x)
+                    if (double(heights->top[size_t(y) * size_t(heights->width) + size_t(x)]) > s.top + 1.0
+                        && std::hypot(x + 0.5 - at.x(), y + 0.5 - at.y()) <= reach)
+                        reinterpret_cast<QRgb*>(out.scanLine(y))[x] = reinterpret_cast<const QRgb*>(before.constScanLine(y))[x];
+        }
+    }
     return out.convertToFormat(plain.format());
 }
 
-}  // namespace bld::hdrender
+}  // namespace bld::import::look

@@ -624,6 +624,20 @@
             <numerusform>%n shared modules were updated.</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n part couldn’t keep the look they were imported with.</numerusform>
+            <numerusform>%n parts couldn’t keep the look they were imported with.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n of them couldn’t have the look you picked. The details say why.</numerusform>
+            <numerusform>%n of them couldn’t have the look you picked. The details say why.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>bld::ui::MapView</name>
