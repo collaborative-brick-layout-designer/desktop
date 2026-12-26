@@ -53,8 +53,11 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QProxyStyle>
+#include <QScopeGuard>
 #include <QTest>
 #include <QTextBrowser>
+#include <QTranslator>
 
 #include <cstdio>
 
@@ -702,6 +705,71 @@ TEST_F(HdJourney, APackWhosePartsAreMissingGetsThemToo) {
     QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/parts/Harbor")).removeRecursively();
     QSettings().remove(QStringLiteral("%1/%2").arg(QLatin1String(ui::LibraryPathsDialog::kSettingsGroup),
                                                    QLatin1String(ui::LibraryPathsDialog::kSettingsKey)));
+}
+
+// Wider letters (a Mac's, a bigger font) and longer words: the window grows,
+// and no button is cut off, also after the list changes.
+TEST_F(HdJourney, NoButtonIsCutOffWithWideLettersOrLongWords) {
+    struct Font {
+        QFont was = QApplication::font();
+        ~Font() { QApplication::setFont(was); }
+    } font;
+    const auto allSeen = [](ui::DownloadCenterDialog& d, const char* when) {
+        QList<QAbstractButton*> buttons;
+        for (auto* b : d.findChild<ui::HdPacksSection*>()->findChildren<QAbstractButton*>())
+            if (b->objectName().startsWith(QStringLiteral("hd")) && b->isVisible()) buttons << b;
+        EXPECT_FALSE(buttons.isEmpty()) << when;
+        const auto whole = [](const QAbstractButton* b) {
+            return b->visibleRegion().boundingRect().width() == b->width() && b->width() + 2 >= b->sizeHint().width();
+        };
+        // At once: a moment later the layout has settled, and hides what was cut off.
+        for (const auto* b : std::as_const(buttons))
+            EXPECT_TRUE(whole(b))
+                << when << ": " << b->text().toStdString() << ", " << b->visibleRegion().boundingRect().width() << " of " << b->width() << " px";
+    };
+    QTranslator german;
+    const bool translated = german.load(QStringLiteral("bld_de"), QStringLiteral(BLD_BINARY_DIR));
+    // Also where a scroll bar is wider than the style says without one, as on a
+    // Mac. For a moment the list has a bar it doesn't need, over the rows' edge.
+    struct WideBar : QProxyStyle {
+        WideBar() : QProxyStyle(QStringLiteral("fusion")) {}
+        int pixelMetric(PixelMetric m, const QStyleOption* o, const QWidget* w) const override {
+            return QProxyStyle::pixelMetric(m, o, w) + (m == PM_ScrollBarExtent && w ? 4 : 0);
+        }
+    };
+    const QString style = QApplication::style()->objectName();
+    const auto putBack = qScopeGuard([&] { QApplication::setStyle(style); });
+    for (const auto& [wideBar, inGerman] : { std::pair{ false, false }, std::pair{ false, true }, std::pair{ true, false }, std::pair{ true, true } }) {
+        if (inGerman && !translated) continue;
+        if (wideBar) QApplication::setStyle(new WideBar);
+        if (inGerman) QCoreApplication::installTranslator(&german);
+        for (const double times : { 1.0, 1.4, 2.0 }) {
+            const std::string when = (wideBar ? "wide scroll bar, " : "") + std::string(inGerman ? "German" : "English") + std::string(", letters x") + std::to_string(times);
+            QFont wide = font.was;
+            wide.setPointSizeF(font.was.pointSizeF() * times);
+            QApplication::setFont(wide);
+            ui::HdPackStore().remove(QStringLiteral("hd-track"));
+            http_.clear("/hd/hd-packs.json");
+            QJsonObject info = info_;
+            info["name"] = "Straight and curved track, switches and crossings in HD";
+            info["version"] = "1.1";
+            serve(QStringLiteral("1.1"), zip_, info);
+            inDownloadCenter([&](ui::DownloadCenterDialog& d) {
+                ASSERT_NE(wait<QPushButton>(d, QStringLiteral("hdGet.hd-track")), nullptr);
+                allSeen(d, (when + ", on offer").c_str());
+                // Installed in an older version: a switch and three buttons, the widest row.
+                QJsonObject old = info;
+                old["version"] = "1.0";
+                const QByteArray zip = zipOf(old, { { QStringLiteral("2865.8.png"), png(kSize * 4, kHd) } });
+                ASSERT_TRUE(ui::HdPackStore().install(zip, offerFor(old, zip), nullptr));
+                d.findChild<ui::HdPacksSection*>()->refresh();
+                ASSERT_NE(wait<QPushButton>(d, QStringLiteral("hdRemove.hd-track")), nullptr);
+                allSeen(d, (when + ", with an update").c_str());
+                if (inGerman && times == 1.0) shot(d, "7-german");
+            });
+        }
+        if (inGerman) QCoreApplication::removeTranslator(&german);
+    }
 }
 
 // Taking a folder of parts out takes its HD pack too, and asks first.
