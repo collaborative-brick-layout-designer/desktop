@@ -704,6 +704,8 @@ int main(int argc, char** argv) {
     // desktop session: a real compositor (Wayland) may refuse the popups and
     // focus the tests drive.
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
+    // No test asks the real list of HD packs; HdPacksTest sets a server of its own.
+    if (qEnvironmentVariableIsEmpty("BLD_HD_PACKS_URL")) qputenv("BLD_HD_PACKS_URL", "none");
     QApplication app(argc, argv);
     // Keep MapView's QSettings reads/writes away from the real app's store.
     // A store of this process's own (ProcessStores.h), removed at the end.
