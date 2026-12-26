@@ -16,7 +16,6 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
-#include <QStyle>
 #include <QTextBrowser>
 #include <QVBoxLayout>
 
@@ -34,7 +33,7 @@ public:
     using QScrollArea::QScrollArea;
     QSize minimumSizeHint() const override {
         QSize size = QScrollArea::minimumSizeHint();
-        if (widget()) size.setWidth(widget()->minimumSizeHint().width() + style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, this));
+        if (widget()) size.setWidth(widget()->minimumSizeHint().width() + verticalScrollBar()->sizeHint().width());
         return size;
     }
     QSize sizeHint() const override { return QScrollArea::sizeHint().expandedTo(minimumSizeHint()); }
@@ -128,8 +127,9 @@ void HdPacksSection::refresh() {
     const QString focused = focusWidget() ? focusWidget()->objectName() : QString();
     rows_ = new QWidget(scroll_);
     auto* list = new QVBoxLayout(rows_);
-    // Room for the scroll bar, so it never covers a button.
-    list->setContentsMargins(0, 0, style()->pixelMetric(QStyle::PM_ScrollBarExtent), 0);
+    // Room for the scroll bar, so it never covers a button. As wide as the bar
+    // itself says: a style can answer something else for one it doesn't see.
+    list->setContentsMargins(0, 0, scroll_->verticalScrollBar()->sizeHint().width(), 0);
     int count = 0;
     for (auto parent = byParent.cbegin(); parent != byParent.cend(); ++parent) {
         const QString parentName = spelled.value(parent.key());

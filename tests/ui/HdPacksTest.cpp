@@ -53,6 +53,8 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QProxyStyle>
+#include <QScopeGuard>
 #include <QTest>
 #include <QTextBrowser>
 #include <QTranslator>
@@ -683,17 +685,29 @@ TEST_F(HdJourney, NoButtonIsCutOffWithWideLettersOrLongWords) {
         const auto whole = [](const QAbstractButton* b) {
             return b->visibleRegion().boundingRect().width() == b->width() && b->width() + 2 >= b->sizeHint().width();
         };
+        // At once: a moment later the layout has settled, and hides what was cut off.
         for (const auto* b : std::as_const(buttons))
-            EXPECT_TRUE(QTest::qWaitFor([&] { return whole(b); }, 3000))
+            EXPECT_TRUE(whole(b))
                 << when << ": " << b->text().toStdString() << ", " << b->visibleRegion().boundingRect().width() << " of " << b->width() << " px";
     };
     QTranslator german;
     const bool translated = german.load(QStringLiteral("bld_de"), QStringLiteral(BLD_BINARY_DIR));
-    for (const bool inGerman : { false, true }) {
+    // Also where a scroll bar is wider than the style says without one, as on a
+    // Mac. For a moment the list has a bar it doesn't need, over the rows' edge.
+    struct WideBar : QProxyStyle {
+        WideBar() : QProxyStyle(QStringLiteral("fusion")) {}
+        int pixelMetric(PixelMetric m, const QStyleOption* o, const QWidget* w) const override {
+            return QProxyStyle::pixelMetric(m, o, w) + (m == PM_ScrollBarExtent && w ? 4 : 0);
+        }
+    };
+    const QString style = QApplication::style()->objectName();
+    const auto putBack = qScopeGuard([&] { QApplication::setStyle(style); });
+    for (const auto& [wideBar, inGerman] : { std::pair{ false, false }, std::pair{ false, true }, std::pair{ true, false }, std::pair{ true, true } }) {
         if (inGerman && !translated) continue;
+        if (wideBar) QApplication::setStyle(new WideBar);
         if (inGerman) QCoreApplication::installTranslator(&german);
         for (const double times : { 1.0, 1.4, 2.0 }) {
-            const std::string when = (inGerman ? "German" : "English") + std::string(", letters x") + std::to_string(times);
+            const std::string when = (wideBar ? "wide scroll bar, " : "") + std::string(inGerman ? "German" : "English") + std::string(", letters x") + std::to_string(times);
             QFont wide = font.was;
             wide.setPointSizeF(font.was.pointSizeF() * times);
             QApplication::setFont(wide);
