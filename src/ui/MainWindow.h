@@ -400,6 +400,13 @@ private:
     static void takeInOriginals(core::Sidecar& sidecar, const QByteArray& mapSha256, const QString& file);
     static void rememberOriginals(const core::Map& map, bool picture);
     void takeInPartOriginals();
+    // HD packs (HdPackStore.h). The folders whose parts keep their own
+    // pictures; the map, panels and lists after a pack changed; and whether
+    // the parts folders may become `folders`: when that takes a pack's parts
+    // away, it asks, then removes the pack.
+    QStringList partsWithOwnPictures() const;
+    void showHdPictures();
+    bool hdPacksMayGo(const QStringList& folders);
 
     QString currentFilePath_;
     // The opened layout file's manifest (its unknown fields are written back)

@@ -52,7 +52,7 @@ bool MapView::preloadPictures(const core::Map& map) {
     }
     QStringList toRead;
     for (const QString& k : std::as_const(keys))
-        if (!parts_.pixmapTried(k)) toRead << k;
+        if (!parts_.pixmapTried(k) || !parts_.hdTried(k)) toRead << k;
 
     // A loadMap() that arrives while the card paints (a live update) reads
     // its pictures straight away; the outer one then gives way to it.
@@ -64,6 +64,7 @@ bool MapView::preloadPictures(const core::Map& map) {
         qint64 lastPaint = 0;
         for (int i = 0; i < toRead.size(); ++i) {
             parts_.pixmap(toRead[i]);
+            parts_.hdLevels(toRead[i]);
             if (clock.elapsed() - lastPaint < s_progressStepMs || !loadingCard_) continue;
             loadingCard_->setPlace(LoadingCard::Place::Centre);
             loadingCard_->showProgress(tr("Loading part pictures…"), i + 1, static_cast<int>(toRead.size()));
@@ -114,6 +115,13 @@ void MapView::reloadPictures() {
     if (!preloadPictures(*map_)) return;
     rebuildScene();
     finishLoading();
+}
+
+void MapView::hdPicturesChanged() {
+    // The parts on the map look theirs up again as they are drawn.
+    if (map_ && !preloadPictures(*map_)) return;
+    viewport()->update();
+    if (map_) finishLoading();
 }
 
 }  // namespace bld::ui

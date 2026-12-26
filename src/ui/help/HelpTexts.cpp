@@ -167,6 +167,13 @@ constexpr Raw kDesktopOnly[] = {
       QT_TRANSLATE_NOOP("HelpTexts", "Packs you already have say Included, and a newer version of one says "
                                      "Update. Installed packs go in your own parts folder and show in the "
                                      "Parts panel at once.") },
+    { "parts.hdPacks", "",
+      QT_TRANSLATE_NOOP("HelpTexts", "HD pictures"),
+      QT_TRANSLATE_NOOP("HelpTexts", "Sharper pictures for parts you already have."),
+      QT_TRANSLATE_NOOP("HelpTexts", "Only how the parts look changes: their size, where they connect and your "
+                                     "layout files stay the same, so other people don’t need the HD pictures. "
+                                     "Parts you made or changed yourself keep their own pictures. Turn them off "
+                                     "or remove them whenever you like. Details… says who made them.") },
     { "prefs.ldraw", "",
       QT_TRANSLATE_NOOP("HelpTexts", "LDraw library"),
       QT_TRANSLATE_NOOP("HelpTexts", "The LDraw parts, needed to bring in models from Studio, LDraw or "

@@ -4,6 +4,7 @@
 #include "../core/Layer.h"
 #include "../core/LayerBrick.h"
 #include "../core/Map.h"
+#include "../parts/PartsLibrary.h"
 #include "../saveload/BbmReader.h"
 
 #include <QCryptographicHash>
@@ -32,6 +33,8 @@ QImage renderModuleThumbnail(const QString& bbmPath, parts::PartsLibrary& parts,
 
 QImage renderModuleThumbnail(const core::Map& module, parts::PartsLibrary& parts, int side) {
     if (!hasParts(module)) return {};
+    // Kept, and sent to a server with the module: the same with an HD pack on or off.
+    const parts::PartsLibrary::WithoutHd ownPictures(parts);
     views::PictureRenderer renderer(module, parts);
     const auto spec = views::viewPicture(views::wholeLayout(), module, &renderer.builder());
     if (!spec.has_value()) return {};

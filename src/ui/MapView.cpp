@@ -38,6 +38,7 @@
 #include "../parts/BrickPlacement.h"
 #include "../parts/PartsLibrary.h"
 #include "../rendering/MapText.h"
+#include "../rendering/PartPixmap.h"
 #include "../rendering/SceneBuilder.h"
 #include "../saveload/BbmReader.h"
 #include "BudgetSession.h"
@@ -3247,7 +3248,7 @@ void MapView::updateDragPreview(const QString& partKey, QPointF cursorScenePx) {
         clearDragPreview();
         QPixmap pm = parts_.pixmap(partKey);
         if (pm.isNull()) return;
-        dragPreviewItem_ = new QGraphicsPixmapItem(pm);
+        dragPreviewItem_ = new rendering::PartPixmap(pm, parts_, partKey);
         // Rotate around the pixmap centre so part orientations match
         // SceneBuilder's brick rendering.
         dragPreviewItem_->setOffset(-pm.width() / 2.0, -pm.height() / 2.0);

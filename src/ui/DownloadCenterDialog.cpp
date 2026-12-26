@@ -1,4 +1,5 @@
 #include "DownloadCenterDialog.h"
+#include "HdPacksSection.h"
 #include "../import/ArchivePath.h"
 #include "../parts/PartsLibrary.h"
 #include "help/HelpButton.h"
@@ -344,14 +345,19 @@ void DownloadCenterDialog::onSearchClicked() {
 }
 
 bool DownloadCenterDialog::downloadAndInstall(const Package& pkg, QString* error) {
+    const auto bytes = download(QUrl(pkg.sourceUrl), maxPackageBytes_, error);
+    return bytes && unpackAndMove(*bytes, error);
+}
+
+std::optional<QByteArray> DownloadCenterDialog::download(const QUrl& url, qint64 max, QString* error) {
     // Streamed to a temporary file, stopped as soon as it's too big, when it
     // stalls, or on Cancel.
     QTemporaryFile file;
     if (!file.open()) {
         if (error) *error = tr("There's no room for the download on this computer.");
-        return false;
+        return std::nullopt;
     }
-    QNetworkRequest req(QUrl(pkg.sourceUrl));
+    QNetworkRequest req(url);
     req.setHeader(QNetworkRequest::UserAgentHeader, kUserAgent);
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setTransferTimeout(stallTimeoutMs_);
@@ -362,7 +368,7 @@ bool DownloadCenterDialog::downloadAndInstall(const Package& pkg, QString* error
     const auto take = [&] {
         const QByteArray chunk = rep->readAll();
         received += chunk.size();
-        if (received > maxPackageBytes_) {
+        if (received > max) {
             tooBig = true;
             rep->abort();
             return;
@@ -374,7 +380,7 @@ bool DownloadCenterDialog::downloadAndInstall(const Package& pkg, QString* error
     };
     QObject::connect(rep, &QNetworkReply::metaDataChanged, this, [&] {
         const qint64 length = rep->header(QNetworkRequest::ContentLengthHeader).toLongLong();
-        if (length > maxPackageBytes_) {
+        if (length > max) {
             tooBig = true;
             rep->abort();
         }
@@ -393,37 +399,37 @@ bool DownloadCenterDialog::downloadAndInstall(const Package& pkg, QString* error
     const QString netMessage = rep->errorString();
     rep->deleteLater();
     current_ = nullptr;
-    const qint64 mb = maxPackageBytes_ / (qint64(1024) * 1024);
+    const qint64 mb = max / (qint64(1024) * 1024);
     if (tooBig) {
         if (error)
             *error = mb > 0 ? tr("It's bigger than %1 MB, so it wasn't downloaded.").arg(mb)
                             : tr("It's too big, so it wasn't downloaded.");
-        return false;
+        return std::nullopt;
     }
     if (writeFailed) {
         if (error) *error = tr("There's no room for the download on this computer.");
-        return false;
+        return std::nullopt;
     }
     if (cancelled_) {
         if (error) *error = tr("Canceled.");
-        return false;
+        return std::nullopt;
     }
     if (netError == QNetworkReply::OperationCanceledError || netError == QNetworkReply::TimeoutError) {
         if (error)
             *error = tr("The download stopped: nothing came for %n second(s).", nullptr,
                         std::max(1, stallTimeoutMs_ / 1000));
-        return false;
+        return std::nullopt;
     }
     if (netError != QNetworkReply::NoError) {
         if (error) *error = netMessage;
-        return false;
+        return std::nullopt;
     }
     if (received == 0) {
         if (error) *error = tr("The download was empty.");
-        return false;
+        return std::nullopt;
     }
     file.seek(0);
-    return unpackAndMove(file.readAll(), error);
+    return file.readAll();
 }
 
 bool DownloadCenterDialog::unpackAndMove(const QByteArray& zipBytes, QString* error) {
@@ -514,11 +520,35 @@ bool DownloadCenterDialog::unpackAndMove(const QByteArray& zipBytes, QString* er
     return true; // the old copies go with the staging folder
 }
 
+void DownloadCenterDialog::setDownloading(bool on) {
+    downloading_ = on;
+    if (on) cancelled_ = false;
+    downloadBtn_->setEnabled(false);
+    searchBtn_->setEnabled(!on);
+    closeBtn_->setEnabled(!on);
+    cancelBtn_->setVisible(on);
+    progress_->setVisible(on);
+    progress_->setMaximum(0);
+    if (hdPacks_) hdPacks_->setBusy(on);
+    if (on) return;
+    // More can be ticked and installed; the dialog stays open until Close.
+    bool more = false;
+    for (int j = 0; j < candidates_->count(); ++j)
+        more |= bool(candidates_->item(j)->flags() & Qt::ItemIsUserCheckable);
+    downloadBtn_->setEnabled(more);
+}
+
 void DownloadCenterDialog::onDownloadClicked() {
+    installTicked({});
+    if (hdPacks_) hdPacks_->refresh(); // a pack may have its parts now
+}
+
+void DownloadCenterDialog::installTicked(const QString& only) {
     QVector<Package> selected;
     for (int i = 0; i < candidates_->count(); ++i) {
         QListWidgetItem* it = candidates_->item(i);
         if (!(it->flags() & Qt::ItemIsUserCheckable) || it->checkState() != Qt::Checked) continue;
+        if (!only.isEmpty() && it->data(kNameRole).toString().compare(only, Qt::CaseInsensitive) != 0) continue;
         Package p;
         p.sourceUrl = it->data(kUrlRole).toString();
         p.fileName = it->data(kFileRole).toString();
@@ -532,14 +562,7 @@ void DownloadCenterDialog::onDownloadClicked() {
         return;
     }
 
-    downloadBtn_->setEnabled(false);
-    searchBtn_->setEnabled(false);
-    closeBtn_->setEnabled(false);
-    cancelBtn_->setVisible(true);
-    progress_->setVisible(true);
-    progress_->setMaximum(0);
-    downloading_ = true;
-    cancelled_ = false;
+    setDownloading(true);
 
     QStringList failures;
     int ok = 0;
@@ -566,10 +589,7 @@ void DownloadCenterDialog::onDownloadClicked() {
             failures.append(QStringLiteral("%1: %2").arg(p.name, err));
         }
     }
-    downloading_ = false;
-    progress_->setVisible(false);
-    cancelBtn_->setVisible(false);
-    closeBtn_->setEnabled(true);
+    setDownloading(false);
     installedCount_ += ok;
 
     QString status = tr("Installed %n part pack(s).", nullptr, ok);
@@ -579,12 +599,69 @@ void DownloadCenterDialog::onDownloadClicked() {
         QMessageBox::warning(this, windowTitle(),
                              tr("Some part packs couldn't be installed:\n%1").arg(failures.join(QChar('\n'))));
     }
-    searchBtn_->setEnabled(true);
-    // More can be ticked and installed; the dialog stays open until Close.
-    bool more = false;
-    for (int j = 0; j < candidates_->count(); ++j)
-        more |= bool(candidates_->item(j)->flags() & Qt::ItemIsUserCheckable);
-    downloadBtn_->setEnabled(more);
+}
+
+QString DownloadCenterDialog::getPackage(const QString& name) {
+    QString missing =
+        tr("The %1 parts aren't in the places ticked above. Tick more of them, or add a location that has them, and "
+           "try again.").arg(name);
+    if (!cbOfficial_->isChecked() && !cbNonLego_->isChecked() && !cbCustom_->isChecked()) return missing;
+    onSearchClicked();
+    QListWidgetItem* row = nullptr;
+    for (int i = 0; i < candidates_->count(); ++i) {
+        QListWidgetItem* it = candidates_->item(i);
+        if (it->data(kNameRole).toString().compare(name, Qt::CaseInsensitive) == 0
+            && (it->flags() & Qt::ItemIsUserCheckable))
+            row = it;
+    }
+    if (!row) return missing;
+    row->setCheckState(Qt::Checked);
+    const int before = installedCount_;
+    installTicked(name);
+    return installedCount_ > before ? QString() : tr("The %1 parts weren't installed.").arg(name);
+}
+
+HdPacksSection* DownloadCenterDialog::addHdPacks(const HdPackStore& store, const QUrl& address,
+                                                 const QSet<QString>& packages) {
+    HdPacksSection::Hooks hooks;
+    hooks.fetch = [this](const QUrl& url, const std::function<void(std::optional<QByteArray>)>& done) {
+        QNetworkRequest req(url);
+        req.setHeader(QNetworkRequest::UserAgentHeader, kUserAgent);
+        req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+        req.setTransferTimeout(kFetchTimeoutMs);
+        QNetworkReply* rep = nam_->get(req);
+        // It goes with the section, so a closed dialog is never called back.
+        connect(rep, &QNetworkReply::downloadProgress, rep, [rep](qint64 received, qint64) {
+            if (received > kMaxFetchBytes) rep->abort();
+        });
+        connect(rep, &QNetworkReply::finished, hdPacks_, [rep, done] {
+            rep->deleteLater();
+            if (rep->error() != QNetworkReply::NoError) done(std::nullopt);
+            else done(rep->readAll());
+        });
+    };
+    hooks.download = [this](const QUrl& url, qint64 max, const QString& name, QString* error) {
+        setDownloading(true);
+        statusLabel_->setText(tr("Downloading %1…").arg(name));
+        auto bytes = download(url, max, error);
+        setDownloading(false);
+        statusLabel_->clear();
+        return bytes;
+    };
+    hooks.getPackage = [this](const QString& name) { return getPackage(name); };
+    hooks.packages = [this, packages] {
+        QSet<QString> all = packages;
+        const auto versions = readInstalledVersions();
+        for (auto it = versions.cbegin(); it != versions.cend(); ++it)
+            if (!it.value().isEmpty()) all.insert(it.key());
+        return all;
+    };
+    hdPacks_ = new HdPacksSection(store, address, std::move(hooks), this);
+    auto* root = qobject_cast<QVBoxLayout*>(layout());
+    root->insertWidget(root->indexOf(progress_), hdPacks_, 1);
+    // Once the dialog shows, so a slow list doesn't hold it up.
+    QTimer::singleShot(0, hdPacks_, &HdPacksSection::load);
+    return hdPacks_;
 }
 
 }  // namespace bld::ui

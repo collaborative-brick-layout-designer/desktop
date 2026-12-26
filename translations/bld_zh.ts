@@ -263,6 +263,18 @@
         <translation>已有的包显示“已包含”，有更新版本的显示“更新”。安装的包放在你自己的零件文件夹里，并立即出现在零件面板中。</translation>
     </message>
     <message>
+        <source>HD pictures</source>
+        <translation>高清图片</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for parts you already have.</source>
+        <translation>为您已有的零件提供更清晰的图片。</translation>
+    </message>
+    <message>
+        <source>Only how the parts look changes: their size, where they connect and your layout files stay the same, so other people don’t need the HD pictures. Parts you made or changed yourself keep their own pictures. Turn them off or remove them whenever you like. Details… says who made them.</source>
+        <translation>只有零件的外观会改变：尺寸、连接位置和您的布局文件都保持不变，因此其他人不需要高清图片。您自己制作或修改过的零件保留自己的图片。您可以随时关闭或移除它们。“详细信息…”会说明是谁制作的。</translation>
+    </message>
+    <message>
         <source>LDraw library</source>
         <translation>LDraw 库</translation>
     </message>
@@ -6162,6 +6174,18 @@
         <translation>%1 — 已安装</translation>
     </message>
     <message>
+        <source>The %1 parts aren&apos;t in the places ticked above. Tick more of them, or add a location that has them, and try again.</source>
+        <translation>上面勾选的位置没有 %1 零件。请多勾选几个，或添加有这些零件的位置，然后重试。</translation>
+    </message>
+    <message>
+        <source>The %1 parts weren&apos;t installed.</source>
+        <translation>%1 零件未安装。</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>正在下载 %1…</translation>
+    </message>
+    <message>
         <source>%1 is in use, so it couldn&apos;t be replaced.</source>
         <translation>%1 正在使用中，无法替换。</translation>
     </message>
@@ -6514,6 +6538,198 @@
     <message>
         <source>Show me</source>
         <translation>带我看看</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPackStore</name>
+    <message>
+        <source>The download is damaged, so nothing was installed. Please try again.</source>
+        <translation>下载的文件已损坏，因此没有安装任何内容。请重试。</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t an HD pack this app can use, so nothing was installed.</source>
+        <translation>这不是本应用能使用的高清图片包，因此没有安装任何内容。</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>它需要更新版本的本应用。</translation>
+    </message>
+    <message>
+        <source>There&apos;s no room for it in %1.</source>
+        <translation>%1 中没有足够的空间。</translation>
+    </message>
+    <message>
+        <source>%1 is in use, so it couldn&apos;t be replaced.</source>
+        <translation>%1 正在使用，无法替换。</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t put it in %1.</source>
+        <translation>无法将它放入 %1。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPacksSection</name>
+    <message>
+        <source>HD pictures</source>
+        <translation>高清图片</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for the parts you have. Your layouts don&apos;t change.</source>
+        <translation>为您已有的零件提供更清晰的图片。您的布局不会改变。</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>显示 %1</translation>
+    </message>
+    <message>
+        <source>Show these pictures on the map, in lists and in prints</source>
+        <translation>在地图、列表和打印中显示这些图片</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), version %1</source>
+        <translation>
+            <numerusform>%n 张图片，版本 %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not used: you don&apos;t have the %1 parts any more.</source>
+        <translation>未使用：您已没有 %1 零件。</translation>
+    </message>
+    <message>
+        <source>Not used: it needs a newer version of this app.</source>
+        <translation>未使用：它需要更新版本的本应用。</translation>
+    </message>
+    <message>
+        <source>Update %1 → %2</source>
+        <translation>更新 %1 → %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), %1</source>
+        <translation>
+            <numerusform>%n 张图片，%1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Goes with the %1 parts, which you don&apos;t have yet.</source>
+        <translation>配合 %1 零件使用，您还没有这些零件。</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>它需要更新版本的本应用。</translation>
+    </message>
+    <message>
+        <source>Get both</source>
+        <translation>两者都获取</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>安装</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>更新 %1</translation>
+    </message>
+    <message>
+        <source>Install %1</source>
+        <translation>安装 %1</translation>
+    </message>
+    <message>
+        <source>Get the %1 parts first, then these pictures</source>
+        <translation>先获取 %1 零件，再获取这些图片</translation>
+    </message>
+    <message>
+        <source>Details…</source>
+        <translation>详细信息…</translation>
+    </message>
+    <message>
+        <source>Details of %1</source>
+        <translation>%1 的详细信息</translation>
+    </message>
+    <message>
+        <source>Who made the pictures, and their licenses</source>
+        <translation>图片的制作者及其许可证</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>移除 %1</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t look for more HD pictures. Check your internet connection.</source>
+        <translation>无法查找更多高清图片。请检查网络连接。</translation>
+    </message>
+    <message>
+        <source>%1 is installed.</source>
+        <translation>%1 已安装。</translation>
+    </message>
+    <message>
+        <source>%1 wasn&apos;t installed: %2</source>
+        <translation>%1 未安装：%2</translation>
+    </message>
+    <message>
+        <source>The parts show their usual pictures again.</source>
+        <translation>零件重新显示平常的图片。</translation>
+    </message>
+    <message>
+        <source>The parts themselves and your layouts stay as they are.</source>
+        <translation>零件本身和您的布局保持不变。</translation>
+    </message>
+    <message>
+        <source>This can’t be undone.</source>
+        <translation>此操作无法撤消。</translation>
+    </message>
+    <message>
+        <source>You can install it again here.</source>
+        <translation>您可以在这里重新安装。</translation>
+    </message>
+    <message>
+        <source>%1 is removed.</source>
+        <translation>%1 已移除。</translation>
+    </message>
+    <message>
+        <source>Some files of %1 are in use and couldn&apos;t be removed.</source>
+        <translation>%1 的部分文件正在使用，无法移除。</translation>
+    </message>
+    <message>
+        <source>Who made the pictures</source>
+        <translation>图片的制作者</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s) for the %1 parts. Version %2.</source>
+        <translation>
+            <numerusform>%n 张图片，用于 %1 零件。版本 %2。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Who made what the pictures were drawn from</source>
+        <translation>图片绘制所依据内容的制作者</translation>
+    </message>
+    <message>
+        <source>License: %1</source>
+        <translation>许可证：%1</translation>
+    </message>
+    <message>
+        <source>Changes: %1</source>
+        <translation>更改：%1</translation>
+    </message>
+    <message>
+        <source>For all the pictures</source>
+        <translation>用于所有图片</translation>
+    </message>
+    <message>
+        <source>For: %1</source>
+        <translation>用于：%1</translation>
     </message>
 </context>
 <context>
@@ -9441,6 +9657,22 @@ Save anyway?</source>
         <translation>
             <numerusform>已重新加载零件：%n 个文件夹中共 %1 个零件</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Remove HD pictures too?</source>
+        <translation>也移除高清图片吗？</translation>
+    </message>
+    <message>
+        <source>Without this folder you don&apos;t have these parts any more: %1. Their HD pictures (%2) are removed too.</source>
+        <translation>没有此文件夹，您就不再有这些零件：%1。它们的高清图片（%2）也会被移除。</translation>
+    </message>
+    <message>
+        <source>The folder itself stays on your computer.</source>
+        <translation>文件夹本身仍保留在您的电脑上。</translation>
+    </message>
+    <message>
+        <source>Cancel keeps everything as it was.</source>
+        <translation>点击“取消”则一切保持原样。</translation>
     </message>
     <message numerus="yes">
         <source>Added %n part(s) from %1, in the Parts panel under “%2”.</source>

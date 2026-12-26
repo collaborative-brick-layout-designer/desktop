@@ -2,6 +2,7 @@
 #include "MapText.h"
 #include "UnknownPart.h"
 #include "SceneBuilderInternal.h"
+#include "PartPixmap.h"
 
 #include "../core/Layer.h"
 #include "../core/LayerArea.h"
@@ -84,15 +85,15 @@ void setConnectionDotsVisible(QGraphicsItem* parent, bool visible) {
 
 // A part's picture: its connection dots show while it is picked. MapView
 // moves and snaps the parts it drags (MapViewDrag.cpp).
-class SnappingPixmap : public QGraphicsPixmapItem {
+class SnappingPixmap : public PartPixmap {
 public:
-    using QGraphicsPixmapItem::QGraphicsPixmapItem;
+    using PartPixmap::PartPixmap;
 protected:
     QVariant itemChange(GraphicsItemChange c, const QVariant& v) override {
         if (c == ItemSelectedChange) {
             setConnectionDotsVisible(this, v.toBool());
         }
-        return QGraphicsPixmapItem::itemChange(c, v);
+        return PartPixmap::itemChange(c, v);
     }
 };
 
@@ -491,7 +492,7 @@ QGraphicsItem* SceneBuilder::makeBrickItem(const core::Brick& brick, const core:
         // every brick on every scene rebuild.
         const QPixmap pm = lib.pixmap(partKey);
         if (!pm.isNull()) {
-            auto* p = new SnappingPixmap(pm);
+            auto* p = new SnappingPixmap(pm, lib, partKey);
             p->setFlag(QGraphicsItem::ItemSendsGeometryChanges, true);
             p->setTransformationMode(Qt::SmoothTransformation);
             // Use the full bounding rect as the clickable / selection

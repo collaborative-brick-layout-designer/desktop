@@ -51,6 +51,7 @@ add_executable(bld_ui_tests
     DialogAnswersTest.cpp
     TouchTest.cpp
     PartsPacksTest.cpp
+    HdPacksTest.cpp
     PartsIconSizeTest.cpp
     PartsTooltipTest.cpp
     UiWordingTest.cpp

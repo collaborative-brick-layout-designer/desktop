@@ -2,6 +2,8 @@ add_library(bld_parts STATIC
     BrickPlacement.h
     ColorNames.cpp
     ColorNames.h
+    HdPacks.cpp
+    HdPacks.h
     PartsLibrary.cpp
     PartsLibrary.h
     SetVersion.cpp

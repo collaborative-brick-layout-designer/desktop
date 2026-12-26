@@ -263,6 +263,18 @@
         <translation>すでにあるパックには「含まれています」、新しい版があるものには「更新」と表示されます。インストールしたパックは自分のパーツフォルダーに入り、すぐにパーツパネルに表示されます。</translation>
     </message>
     <message>
+        <source>HD pictures</source>
+        <translation>HD画像</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for parts you already have.</source>
+        <translation>すでにあるパーツの、よりきれいな画像です。</translation>
+    </message>
+    <message>
+        <source>Only how the parts look changes: their size, where they connect and your layout files stay the same, so other people don’t need the HD pictures. Parts you made or changed yourself keep their own pictures. Turn them off or remove them whenever you like. Details… says who made them.</source>
+        <translation>変わるのはパーツの見た目だけです。大きさ、つながる位置、レイアウトファイルはそのままなので、ほかの人にHD画像は必要ありません。自分で作ったり変えたりしたパーツは、元の画像のままです。いつでもオフにしたり削除したりできます。「詳細…」でだれが作ったかがわかります。</translation>
+    </message>
+    <message>
         <source>LDraw library</source>
         <translation>LDraw ライブラリ</translation>
     </message>
@@ -6162,6 +6174,18 @@
         <translation>%1 — インストール済み</translation>
     </message>
     <message>
+        <source>The %1 parts aren&apos;t in the places ticked above. Tick more of them, or add a location that has them, and try again.</source>
+        <translation>上でチェックした場所に %1 のパーツはありません。チェックを増やすか、パーツがある場所を追加して、もう一度試してください。</translation>
+    </message>
+    <message>
+        <source>The %1 parts weren&apos;t installed.</source>
+        <translation>%1 のパーツはインストールされませんでした。</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>%1 をダウンロード中…</translation>
+    </message>
+    <message>
         <source>%1 is in use, so it couldn&apos;t be replaced.</source>
         <translation>%1 は使用中のため置き換えられませんでした。</translation>
     </message>
@@ -6514,6 +6538,198 @@
     <message>
         <source>Show me</source>
         <translation>見せて</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPackStore</name>
+    <message>
+        <source>The download is damaged, so nothing was installed. Please try again.</source>
+        <translation>ダウンロードしたファイルが壊れているため、何もインストールしませんでした。もう一度試してください。</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t an HD pack this app can use, so nothing was installed.</source>
+        <translation>このアプリで使えるHDパックではないため、何もインストールしませんでした。</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>このアプリの新しいバージョンが必要です。</translation>
+    </message>
+    <message>
+        <source>There&apos;s no room for it in %1.</source>
+        <translation>%1 に空きがありません。</translation>
+    </message>
+    <message>
+        <source>%1 is in use, so it couldn&apos;t be replaced.</source>
+        <translation>%1 は使用中のため、置き換えられませんでした。</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t put it in %1.</source>
+        <translation>%1 に置けませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>bld::ui::HdPacksSection</name>
+    <message>
+        <source>HD pictures</source>
+        <translation>HD画像</translation>
+    </message>
+    <message>
+        <source>Sharper pictures for the parts you have. Your layouts don&apos;t change.</source>
+        <translation>持っているパーツの、よりきれいな画像です。レイアウトは変わりません。</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>もう一度試す</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>%1 を表示</translation>
+    </message>
+    <message>
+        <source>Show these pictures on the map, in lists and in prints</source>
+        <translation>これらの画像をマップ、リスト、印刷で表示します</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), version %1</source>
+        <translation>
+            <numerusform>画像 %n 枚、バージョン %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not used: you don&apos;t have the %1 parts any more.</source>
+        <translation>未使用: %1 のパーツがもうありません。</translation>
+    </message>
+    <message>
+        <source>Not used: it needs a newer version of this app.</source>
+        <translation>未使用: このアプリの新しいバージョンが必要です。</translation>
+    </message>
+    <message>
+        <source>Update %1 → %2</source>
+        <translation>更新 %1 → %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s), %1</source>
+        <translation>
+            <numerusform>画像 %n 枚、%1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Goes with the %1 parts, which you don&apos;t have yet.</source>
+        <translation>%1 のパーツ用です。このパーツはまだありません。</translation>
+    </message>
+    <message>
+        <source>It needs a newer version of this app.</source>
+        <translation>このアプリの新しいバージョンが必要です。</translation>
+    </message>
+    <message>
+        <source>Get both</source>
+        <translation>両方を入手</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>インストール</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>%1 を更新</translation>
+    </message>
+    <message>
+        <source>Install %1</source>
+        <translation>%1 をインストール</translation>
+    </message>
+    <message>
+        <source>Get the %1 parts first, then these pictures</source>
+        <translation>先に %1 のパーツを、次にこれらの画像を入手します</translation>
+    </message>
+    <message>
+        <source>Details…</source>
+        <translation>詳細…</translation>
+    </message>
+    <message>
+        <source>Details of %1</source>
+        <translation>%1 の詳細</translation>
+    </message>
+    <message>
+        <source>Who made the pictures, and their licenses</source>
+        <translation>画像を作った人とライセンス</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>%1 を削除</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t look for more HD pictures. Check your internet connection.</source>
+        <translation>ほかのHD画像を探せませんでした。インターネット接続を確認してください。</translation>
+    </message>
+    <message>
+        <source>%1 is installed.</source>
+        <translation>%1 をインストールしました。</translation>
+    </message>
+    <message>
+        <source>%1 wasn&apos;t installed: %2</source>
+        <translation>%1 はインストールされませんでした: %2</translation>
+    </message>
+    <message>
+        <source>The parts show their usual pictures again.</source>
+        <translation>パーツは元の画像に戻ります。</translation>
+    </message>
+    <message>
+        <source>The parts themselves and your layouts stay as they are.</source>
+        <translation>パーツとレイアウトはそのままです。</translation>
+    </message>
+    <message>
+        <source>This can’t be undone.</source>
+        <translation>元に戻せません。</translation>
+    </message>
+    <message>
+        <source>You can install it again here.</source>
+        <translation>ここでもう一度インストールできます。</translation>
+    </message>
+    <message>
+        <source>%1 is removed.</source>
+        <translation>%1 を削除しました。</translation>
+    </message>
+    <message>
+        <source>Some files of %1 are in use and couldn&apos;t be removed.</source>
+        <translation>%1 の一部のファイルは使用中のため、削除できませんでした。</translation>
+    </message>
+    <message>
+        <source>Who made the pictures</source>
+        <translation>画像を作った人</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n picture(s) for the %1 parts. Version %2.</source>
+        <translation>
+            <numerusform>%1 のパーツの画像 %n 枚。バージョン %2。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Who made what the pictures were drawn from</source>
+        <translation>画像の元になったものを作った人</translation>
+    </message>
+    <message>
+        <source>License: %1</source>
+        <translation>ライセンス: %1</translation>
+    </message>
+    <message>
+        <source>Changes: %1</source>
+        <translation>変更点: %1</translation>
+    </message>
+    <message>
+        <source>For all the pictures</source>
+        <translation>すべての画像</translation>
+    </message>
+    <message>
+        <source>For: %1</source>
+        <translation>対象: %1</translation>
     </message>
 </context>
 <context>
@@ -9441,6 +9657,22 @@ Save anyway?</source>
         <translation>
             <numerusform>パーツを再読み込みしました: %n 個のフォルダーにパーツ %1 個</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Remove HD pictures too?</source>
+        <translation>HD画像も削除しますか？</translation>
+    </message>
+    <message>
+        <source>Without this folder you don&apos;t have these parts any more: %1. Their HD pictures (%2) are removed too.</source>
+        <translation>このフォルダーがないと、次のパーツがなくなります: %1。そのHD画像 (%2) も削除されます。</translation>
+    </message>
+    <message>
+        <source>The folder itself stays on your computer.</source>
+        <translation>フォルダーはコンピューターに残ります。</translation>
+    </message>
+    <message>
+        <source>Cancel keeps everything as it was.</source>
+        <translation>キャンセルすると、すべて元のままです。</translation>
     </message>
     <message numerus="yes">
         <source>Added %n part(s) from %1, in the Parts panel under “%2”.</source>

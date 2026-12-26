@@ -2,9 +2,13 @@
 
 #include <QDialog>
 #include <QHash>
+#include <QSet>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 #include <QVector>
+
+#include <optional>
 
 class QCheckBox;
 class QCloseEvent;
@@ -18,6 +22,9 @@ class QPushButton;
 class QLabel;
 
 namespace bld::ui {
+
+class HdPacksSection;
+class HdPackStore;
 
 // Mirrors BlueBrick's two-step Download Center workflow:
 //   Step 1 — LibraryPackageSourceForm: user ticks one or more sources
@@ -49,6 +56,11 @@ public:
     void setMaxPackageBytes(qint64 bytes) { maxPackageBytes_ = bytes; }
     // How long a download may go without receiving anything (tests lower it).
     void setStallTimeoutMs(int ms) { stallTimeoutMs_ = ms; }
+
+    // Adds "HD pictures" (HdPacksSection.h), which stays hidden while there is
+    // nothing to show. `packages`: the parts packages the app has now, lower
+    // case. Its changed() says when the map's pictures may have.
+    HdPacksSection* addHdPacks(const HdPackStore& store, const QUrl& address, const QSet<QString>& packages);
 
 public slots:
     // While downloading, Esc and Close stop the download instead.
@@ -82,6 +94,14 @@ private:
     // libraryRoot_, then move it into place. Returns true on success, sets
     // `error` otherwise (nothing is left behind on failure).
     bool downloadAndInstall(const Package& pkg, QString* error);
+    // The download itself: at most `max` bytes, with progress and Cancel.
+    std::optional<QByteArray> download(const QUrl& url, qint64 max, QString* error);
+    // While something downloads: only Cancel can be clicked.
+    void setDownloading(bool on);
+    // Gets the parts package from the places ticked, for an HD pack that
+    // needs it: "" or why it didn't come.
+    QString getPackage(const QString& name);
+    void installTicked(const QString& only);
     bool unpackAndMove(const QByteArray& zipBytes, QString* error);
     void cancelDownload();
 
@@ -93,7 +113,7 @@ private:
     bool downloading_ = false;
     bool cancelled_ = false;
     QNetworkAccessManager* nam_ = nullptr;
-    QNetworkReply* current_ = nullptr;  // the download going, only while downloadAndInstall() runs
+    QNetworkReply* current_ = nullptr;  // the download going, only while download() runs
 
     // ---- Source selection ----
     QCheckBox*  cbOfficial_   = nullptr;
@@ -102,6 +122,7 @@ private:
     QLineEdit*  customUrl_    = nullptr;
     QPushButton* searchBtn_   = nullptr;
     QLabel*     statusLabel_  = nullptr;
+    HdPacksSection* hdPacks_ = nullptr;
 
     // ---- Candidate list (populated after search) ----
     QListWidget* candidates_  = nullptr;
