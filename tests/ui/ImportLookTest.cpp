@@ -133,7 +133,9 @@ struct Difference {
     }
 };
 
+// (Windows writes the part file with \r\n.)
 QByteArray withoutLook(QByteArray xml) {
+    xml.replace("\r\n", "\n");
     xml.replace("    <StudOutlines/>\n", "").replace("    <HeightShading/>\n", "");
     return xml;
 }
@@ -194,7 +196,7 @@ TEST(ImportLook, EachOneChangesTheColorsAndNothingElse) {
         const QByteArray now = readFile(written(on, dir.path()) + QStringLiteral(".xml"));
         EXPECT_EQ(now.contains("<StudOutlines/>"), look.studOutlines);
         EXPECT_EQ(now.contains("<HeightShading/>"), look.heightShading);
-        EXPECT_EQ(withoutLook(now), xml);
+        EXPECT_EQ(withoutLook(now), withoutLook(xml));
     }
 }
 
