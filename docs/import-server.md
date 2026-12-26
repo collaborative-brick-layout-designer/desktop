@@ -88,7 +88,7 @@ Every result has `ok`, `version` and `sandbox` (below). A failure has
   a big picture at a half or a quarter of its size), `whyNone` when the
   model can have neither (it's put together from part pictures), and
   `whyNoShading` when it can't be shaded (that, or it's bigger than
-  200 x 200 studs). Up to 2.1.25 the options are ignored and there is no
+  200 x 200 studs). Up to 2.1.26 the options are ignored and there is no
   `looks`: that is how the website knows not to offer them.
 - `layout` (`.ldr` / `.mpd`): `sheets`, `bricks`, `warnings`, `partlyRead`;
   or `layoutError`.

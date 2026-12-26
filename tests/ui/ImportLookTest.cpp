@@ -295,7 +295,7 @@ TEST(ImportLook, ThePartFileRemembersIt) {
     EXPECT_TRUE(meta->importSource->studOutlines);
     EXPECT_TRUE(meta->importSource->heightShading);
     // Elements nobody knows, in the same place: everything else is still read.
-    // (Apps before 2.1.26 read this block with the same loop.)
+    // (Apps before 2.1.27 read this block with the same loop.)
     QByteArray xml = readFile(stem + QStringLiteral(".xml"));
     xml.replace("<StudOutlines/>", "<SomethingNewer/>").replace("<HeightShading/>", "<Another x=\"1\"/>");
     writeFile(stem + QStringLiteral(".xml"), xml);
