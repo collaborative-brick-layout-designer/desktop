@@ -129,6 +129,8 @@ struct PartMetadata {
         QList<QPointF> droppedConnections;
         QString   align;        // "" (automatic), "bottom" or "box"
         QPointF   nudgeStuds;   // after the alignment
+        bool      studOutlines = false;   // its picture's look (import/look/ImportLook.h)
+        bool      heightShading = false;
     };
     std::optional<ImportSource> importSource;
     // <ImportedFrom file format date>: the model an imported part was made

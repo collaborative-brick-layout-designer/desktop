@@ -142,7 +142,8 @@ protected:
     // preview when `interactive`, replacing the part in place.
     // When the file has moved, interactive asks for it (as Replace with
     // Another File does).
-    bool reimportPart(const QString& key, bool interactive);
+    // `lookLost`: which outlines or shading it had and can't keep, and why (when not interactive).
+    bool reimportPart(const QString& key, bool interactive, QString* lookLost = nullptr);
     // Tools > Import > Re-import Changed Parts: every imported part whose
     // source file changed since it was imported, then the ones whose file
     // has moved (find each, or skip them).
@@ -378,7 +379,7 @@ public:
 private:
     // The import of the existing part `key` again, from `path`: its
     // original file or another one.
-    bool reimportFrom(const QString& key, const QString& path, bool interactive);
+    bool reimportFrom(const QString& key, const QString& path, bool interactive, QString* lookLost = nullptr);
     // What to do when a new import's name or part number is an existing
     // imported part's. `rest` > 0 offers "Do the same for the other N"
     // (*applyToAll). Keep both: empty; Replace: that part's key;

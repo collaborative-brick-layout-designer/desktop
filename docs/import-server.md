@@ -47,7 +47,7 @@ Written by the server into the job's folder; at most 1 MB.
   "options": {
     "mode": "part" | "parts",
     "quarterTurns": 0, "align": "" | "bottom" | "box", "nudge": [0, 0],
-    "drop": [0, 3],
+    "drop": [0, 3], "studOutlines": false, "heightShading": false,
     "name": "My Station", "designer": "", "designerUrl": "", "author": ""
   }
 }
@@ -55,13 +55,17 @@ Written by the server into the job's folder; at most 1 MB.
 
 - `input` keeps the uploaded file's own name (the server makes it safe):
   the app suggests the part's name from it.
-- `options` is for `convert` only, and is what the import preview offers:
+- `options.looks` is for `analyse`: `true` also writes the previews with
+  outlines and shading (`part.looks`, below).
+- The other `options` are for `convert`, and are what the import preview offers:
   `mode` `part` makes one custom part (Tools › Import), `parts` places the
   parts one by one as **File › Open** does (`.ldr` and `.mpd` only).
   `quarterTurns` turns the part clockwise; `align` and `nudge` (studs,
   at most 64 either way) line it up with the stud grid; `drop` lists the
   connection points left unchecked, by their index in the analyse result
-  after the turn (turning keeps their order); `name` is "Save as" (empty:
+  after the turn (turning keeps their order); `studOutlines` and
+  `heightShading` draw the picture with stronger stud outlines and shading
+  for height, where the model can have them; `name` is "Save as" (empty:
   as suggested); a `designerUrl` without `http(s)://` gets `https://`, and is
   dropped without a `designer`.
 
@@ -79,6 +83,13 @@ Every result has `ok`, `version` and `sandbox` (below). A failure has
   (the app's own words), `sprite` (`preview.png` in `outDir`); and beside
   it `title`, `designer`, `suggestedName`, `partKey`. When it can't be a
   part, `partError` says why.
+- `part.looks`, when asked for: `studs`, `shading` and `both`, the preview
+  with those check boxes ticked (`preview-studs.png` and so on in `outDir`;
+  a big picture at a half or a quarter of its size), `whyNone` when the
+  model can have neither (it's put together from part pictures), and
+  `whyNoShading` when it can't be shaded (that, or it's bigger than
+  200 x 200 studs). Up to 2.1.25 the options are ignored and there is no
+  `looks`: that is how the website knows not to offer them.
 - `layout` (`.ldr` / `.mpd`): `sheets`, `bricks`, `warnings`, `partlyRead`;
   or `layoutError`.
 

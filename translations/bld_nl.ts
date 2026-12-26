@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>Stel de snelheid en de begintijd in terwijl de sessie wordt voorbereid. Hij telt vanaf het begin van de sessie en staat stil zolang die gepauzeerd is. Hij wordt alleen getoond: niets in de sessie wacht erop.</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Duidelijkere nopranden</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>Tekent een duidelijke ring om elke nop die je van bovenaf ziet.</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Handig voor grondplaten en daken: de noppen blijven zichtbaar als je uitzoomt. Alleen de afbeelding verandert, niet de grootte van het onderdeel of waar het aansluit. Je keuze wordt onthouden voor de volgende import.</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Schaduw voor hoogte</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>Laat van bovenaf zien wat hoog en wat laag is.</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Hellingen worden donkerder, onder aan een hoogteverschil komt een zachte schaduw en hogere plekken zijn iets lichter; een vlak model blijft zoals het is. Alleen de afbeelding verandert, niet de grootte van het onderdeel of waar het aansluit. Je keuze wordt onthouden voor de volgende import.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6772,6 +6796,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Duidelijkere nopranden</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>Tekent een duidelijke ring om elke nop, zodat je de noppen ook uitgezoomd nog ziet</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Schaduw voor hoogte</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>Donkerdere hellingen, zachte schaduwen bij hoogteverschillen en iets lichter waar het model hoger is</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>Dit onderdeel had dit, en als je het nu opslaat raakt het dit kwijt: %1.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6864,6 +6911,18 @@
             <numerusform>%n onderdeel staat niet in je LDraw-bibliotheek, dus het ontbreekt op de afbeelding: %1.</numerusform>
             <numerusform>%n onderdelen staan niet in je LDraw-bibliotheek, dus ze ontbreken op de afbeelding: %1.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>De afbeelding wordt getekend…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>Dit model is samengesteld uit de afbeeldingen van zijn onderdelen, en die zeggen niets over noppen of hoogtes. Met een LDraw-bibliotheek, ingesteld in Instellingen › Modellen binnenhalen, kan het allebei.</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>Geen schaduw voor dit model: het is groter dan 200 × 200 noppen, en dat zou te veel geheugen kosten.</translation>
     </message>
 </context>
 <context>
@@ -12042,6 +12101,28 @@ Houd het als %2 als je het nog in een ander programma opent; Bestand › Exporte
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>Geen verbinding: in een sessie bewegen wagons en wissels live. Probeer het opnieuw zodra je weer online bent.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n onderdeel kon het uiterlijk waarmee het was geïmporteerd niet houden.</numerusform>
+            <numerusform>%n onderdelen konden het uiterlijk waarmee ze waren geïmporteerd niet houden.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n daarvan kon het gekozen uiterlijk niet krijgen. De details zeggen waarom.</numerusform>
+            <numerusform>%n daarvan konden het gekozen uiterlijk niet krijgen. De details zeggen waarom.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>Zonder het gekozen uiterlijk:</translation>
     </message>
 </context>
 <context>

@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>Stell ihre Geschwindigkeit und die Startzeit ein, während die Sitzung vorbereitet wird. Sie zählt ab dem Start der Sitzung und hält an, solange die Sitzung pausiert. Sie wird nur angezeigt: nichts in der Sitzung wartet auf sie.</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Kräftigere Noppenränder</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>Zeichnet einen deutlichen Ring um jede Noppe, die man von oben sieht.</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Gut für Grundplatten und Dächer: Die Noppen sind auch noch zu sehen, wenn du herauszoomst. Nur das Bild ändert sich, nicht die Größe des Teils oder wo es sich verbindet. Deine Wahl wird für den nächsten Import gemerkt.</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Höhen schattieren</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>Zeigt von oben, was hoch und was niedrig ist.</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Schrägen werden dunkler, am Fuß einer Kante liegt ein weicher Schatten, und höhere Stellen sind etwas heller; ein flaches Modell bleibt, wie es ist. Nur das Bild ändert sich, nicht die Größe des Teils oder wo es sich verbindet. Deine Wahl wird für den nächsten Import gemerkt.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6772,6 +6796,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Kräftigere Noppenränder</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>Zeichnet einen deutlichen Ring um jede Noppe, damit du die Noppen auch herausgezoomt noch siehst</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Höhen schattieren</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>Dunklere Schrägen, weiche Schatten an Kanten und etwas heller, wo das Modell höher ist</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>Dieses Teil hatte das bisher; wenn du es jetzt speicherst, geht es verloren: %1.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6864,6 +6911,18 @@
             <numerusform>%n Teil ist nicht in deiner LDraw-Bibliothek und fehlt daher im Bild: %1.</numerusform>
             <numerusform>%n Teile sind nicht in deiner LDraw-Bibliothek und fehlen daher im Bild: %1.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>Bild wird gezeichnet…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>Dieses Modell ist aus den Bildern seiner Teile zusammengesetzt, und die sagen nichts über Noppen oder Höhen. Mit einer LDraw-Bibliothek, festgelegt unter Einstellungen › Modelle übernehmen, geht beides.</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>Keine Schattierung für dieses Modell: Es ist größer als 200 × 200 Noppen, und das Schattieren bräuchte zu viel Speicher.</translation>
     </message>
 </context>
 <context>
@@ -12042,6 +12101,28 @@ Behalte sie als %2, wenn du sie noch in einem anderen Programm öffnest; Datei �
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>Nicht verbunden: In einer Sitzung bewegen sich Wagen und Weichen live. Versuch es noch einmal, sobald du wieder online bist.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n Teil konnte das Aussehen nicht behalten, mit dem es importiert wurde.</numerusform>
+            <numerusform>%n Teile konnten das Aussehen nicht behalten, mit dem sie importiert wurden.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n davon konnte das gewählte Aussehen nicht bekommen. Warum, steht in den Details.</numerusform>
+            <numerusform>%n davon konnten das gewählte Aussehen nicht bekommen. Warum, steht in den Details.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>Ohne das gewählte Aussehen:</translation>
     </message>
 </context>
 <context>

@@ -198,6 +198,8 @@ QString writeImportedModelAsLibraryPart(
             w.writeAttribute(QStringLiteral("x"), QString::number(source->nudgeStuds.x(), 'f', 4));
             w.writeAttribute(QStringLiteral("y"), QString::number(source->nudgeStuds.y(), 'f', 4));
         }
+        if (source->look.studOutlines) w.writeEmptyElement(QStringLiteral("StudOutlines"));
+        if (source->look.heightShading) w.writeEmptyElement(QStringLiteral("HeightShading"));
         for (const QPointF& p : source->droppedConnections) {
             w.writeEmptyElement(QStringLiteral("DroppedConnection"));
             w.writeAttribute(QStringLiteral("x"), QString::number(p.x(), 'f', 4));
