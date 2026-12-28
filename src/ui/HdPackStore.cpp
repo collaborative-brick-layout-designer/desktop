@@ -18,7 +18,10 @@
 namespace bld::ui {
 
 namespace {
-constexpr const char* kListAddress = "";  // not published yet
+// The newest release of the project's hd-packs repository. GitHub answers
+// with redirects to another host, which the downloads here follow.
+constexpr const char* kListAddress =
+    "https://github.com/collaborative-brick-layout-designer/hd-packs/releases/latest/download/";
 constexpr const char* kOffKey = "hdPacks/off";
 constexpr qint64 kMaxUnpacked = qint64(128) * 1024 * 1024;
 constexpr qint64 kMaxPackJson = qint64(4) * 1024 * 1024;

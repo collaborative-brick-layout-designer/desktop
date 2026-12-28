@@ -30,8 +30,8 @@ public:
     // `root` empty: the app's own folder.
     explicit HdPackStore(QString root = {});
 
-    // Where the list is: empty until packs are published, and then nothing
-    // about downloading shows. BLD_HD_PACKS_URL sets another (tests).
+    // Where the list is. BLD_HD_PACKS_URL sets another; one that is no web
+    // address ("none") is empty, and then nothing about downloading shows.
     static QUrl listAddress();
     // hd-packs.json as fetched from `base`. Entries this app can't read are left out.
     static std::optional<QList<HdPackOffer>> parseList(const QByteArray& json, const QUrl& base);

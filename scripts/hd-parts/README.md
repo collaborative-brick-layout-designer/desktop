@@ -87,6 +87,8 @@ python3 scripts/hd-parts/make_packs.py --library parts/BlueBrickParts/parts \
 python3 scripts/hd-parts/test_make_packs.py     # its test
 ```
 
+`--list` takes pictures from anywhere, with credits of their own: a `.json` with `pictures`, a list of `folder`, `part`, `picture` (its path from the `.json`) and `credits` (a list of `author`, `license`, `source`, `changes`). It can be used with the others or alone.
+
 An HD pack belongs to one folder of a parts library, its parent: "Train HD" to `Train`. It works the same for a library of its own, such as TrixBrix: give the folder that holds `TrixBrix/` as `--library`. The zip is flat and holds only `pack.json` and `<part>.png`, named like the part's own picture. There is no part data in it: a part's size, connections and everything saved come from the parent.
 
 | Field of `pack.json` | Meaning |
