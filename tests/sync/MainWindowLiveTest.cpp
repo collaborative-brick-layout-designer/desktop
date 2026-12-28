@@ -48,6 +48,7 @@
 #include <gtest/gtest.h>
 
 #include <QCoreApplication>
+#include <QAbstractButton>
 #include <QLabel>
 #include <QTranslator>
 
@@ -2559,11 +2560,47 @@ TEST_F(MainWindowLive, InANarrowWindowTheStatusBarPhraseShowsWhole) {
             if (w->isVisible() && !qobject_cast<QSizeGrip*>(w)) used += w->width();
         return bar->contentsRect().width() - used;
     };
+    // Each readout: its words, and the room it has and may take.
+    struct Readout {
+        QString words;
+        int width, most;
+    };
+    const auto readouts = [bar] {
+        std::map<QWidget*, Readout> all;
+        for (QWidget* w : bar->findChildren<QWidget*>(Qt::FindDirectChildrenOnly)) {
+            if (!w->isVisible() || qobject_cast<QSizeGrip*>(w)) continue;
+            QStringList words;
+            const auto say = [&words](const QWidget* from) {
+                if (const auto* l = qobject_cast<const QLabel*>(from)) words << l->text();
+                if (const auto* b = qobject_cast<const QAbstractButton*>(from)) words << b->text();
+            };
+            say(w);
+            for (const QWidget* inner : w->findChildren<QWidget*>()) say(inner);
+            all[w] = { words.join(QLatin1Char('|')), w->width(), w->maximumWidth() };
+        }
+        return all;
+    };
+    const auto wordsOf = [](const std::map<QWidget*, Readout>& all) {
+        QStringList words;
+        for (const auto& [w, r] : all) words << r.words;
+        return words;
+    };
+    // Some words come from the server and may still be on their way (the live
+    // status, the parts sync): measured once they have been still for a while.
+    QStringList last;
+    int still = 0;
+    ASSERT_TRUE(waitFor([&] {
+        waitFor([] { return false; }, 50);
+        const QStringList now = wordsOf(readouts());
+        still = now == last ? still + 1 : 0;
+        last = now;
+        return still >= 8;
+    }, 10000));
     const QString brief = QStringLiteral("This part is on another server (Sam’s server).");
     const int need = bar->fontMetrics().horizontalAdvance(brief);
     // Without a message the readouts fill the bar.
     ASSERT_LT(room(), need);
-    const int before = room();
+    const auto before = readouts();
 
     view_->addPartAtViewCenter(QStringLiteral("FRIENDPART"));
     ASSERT_EQ(bar->currentMessage(), brief);
@@ -2571,7 +2608,16 @@ TEST_F(MainWindowLive, InANarrowWindowTheStatusBarPhraseShowsWhole) {
     EXPECT_GE(room(), need);
     bar->clearMessage();
     waitFor([] { return false; }, 200);
-    EXPECT_EQ(room(), before);
+    // All back, with the room they had. The words are compared first: other
+    // words need other room.
+    const auto after = readouts();
+    EXPECT_EQ(wordsOf(after), wordsOf(before));
+    ASSERT_EQ(after.size(), before.size());
+    for (const auto& [w, was] : before) {
+        ASSERT_TRUE(after.contains(w)) << was.words.toStdString();
+        EXPECT_EQ(after.at(w).most, was.most) << was.words.toStdString();
+        EXPECT_EQ(after.at(w).width, was.width) << was.words.toStdString();
+    }
     window_->hide();
 }
 
