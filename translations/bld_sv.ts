@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>Ställ in hastigheten och starttiden medan sessionen förbereds. Den räknar från när sessionen startar och står still medan den är pausad. Den visas bara: inget i sessionen väntar på den.</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Tydligare knoppkanter</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>Ritar en tydlig ring runt varje knopp som syns uppifrån.</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Bra för basplattor och tak: knopparna syns fortfarande när du zoomar ut. Bara bilden ändras, inte delens storlek eller var den kopplas ihop. Ditt val kommer ihåg till nästa import.</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Skuggning efter höjd</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>Visar uppifrån vad som är högt och vad som är lågt.</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Sluttningar blir mörkare, foten av en höjdskillnad får en mjuk skugga och högre ställen är lite ljusare; en platt modell förblir som den är. Bara bilden ändras, inte delens storlek eller var den kopplas ihop. Ditt val kommer ihåg till nästa import.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6772,6 +6796,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Tydligare knoppkanter</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>Ritar en tydlig ring runt varje knopp, så att knopparna syns även när du zoomar ut</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Skuggning efter höjd</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>Mörkare sluttningar, mjuka skuggor vid höjdskillnader och lite ljusare där modellen är högre</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>Den här delen hade det, och förlorar det om du sparar den nu: %1.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6864,6 +6911,18 @@
             <numerusform>%n del finns inte i ditt LDraw-bibliotek, så den saknas på bilden: %1.</numerusform>
             <numerusform>%n delar finns inte i ditt LDraw-bibliotek, så de saknas på bilden: %1.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>Ritar bilden…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>Den här modellen är hopsatt av bilderna av sina delar, och de säger inget om knoppar eller höjder. Med ett LDraw-bibliotek, inställt i Inställningar › Ta in modeller, kan den ha båda.</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>Ingen skuggning för den här modellen: den är större än 200 × 200 knoppar, och det skulle kräva för mycket minne.</translation>
     </message>
 </context>
 <context>
@@ -12042,6 +12101,28 @@ Behåll den som %2 om du fortfarande öppnar den i ett annat program; Arkiv › 
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>Inte ansluten: i ett pass flyttas vagnar och växlar live. Försök igen när du är online igen.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n del kunde inte behålla utseendet den importerades med.</numerusform>
+            <numerusform>%n delar kunde inte behålla utseendet de importerades med.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n av dem kunde inte få utseendet du valde. Detaljerna säger varför.</numerusform>
+            <numerusform>%n av dem kunde inte få utseendet du valde. Detaljerna säger varför.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>Utan utseendet du valde:</translation>
     </message>
 </context>
 <context>

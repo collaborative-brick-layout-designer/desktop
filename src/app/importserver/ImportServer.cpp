@@ -101,6 +101,31 @@ QJsonObject partJson(const ui::PreparedPart& p) {
              { QStringLiteral("warnings"), QJsonArray::fromStringList(p.warnings) } };
 }
 
+// The preview's other pictures, one for each choice of outlines and shading:
+// what the website shows as they are ticked. A big one is made smaller, so
+// these never take long; the part itself is drawn at full size.
+bool writeLooks(const ui::PreparedPart& p, const QDir& out, QJsonObject* looks) {
+    looks->insert(QStringLiteral("whyNone"), ui::whyNoLook(p));
+    looks->insert(QStringLiteral("whyNoShading"), ui::whyNoShading(p));
+    if (!p.lookSource) return true;
+    constexpr qint64 kMaxPreviewPixels = 8'000'000;
+    QImage plain = p.lookSource->plain;
+    while (qint64(plain.width()) * plain.height() > kMaxPreviewPixels && plain.width() % 2 == 0 && plain.height() % 2 == 0)
+        plain = plain.scaled(plain.size() / 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    struct Choice {
+        QString name;
+        import::ImportLook look;
+    };
+    for (const Choice& c : { Choice{ QStringLiteral("studs"), { true, false } }, Choice{ QStringLiteral("shading"), { false, true } },
+                             Choice{ QStringLiteral("both"), { true, true } } }) {
+        if (c.look.heightShading && !ui::whyNoShading(p).isEmpty()) continue;
+        const QString file = QStringLiteral("preview-%1.png").arg(c.name);
+        if (!import::withLook(plain, p.lookSource->mesh, p.lookSource->canvas, c.look).save(out.filePath(file), "PNG")) return false;
+        looks->insert(c.name, file);
+    }
+    return true;
+}
+
 int countBricks(const core::Map& map, int* sheets) {
     int bricks = 0;
     *sheets = 0;
@@ -144,7 +169,9 @@ QJsonObject analyse(const Request& r, Format format) {
         }
     }
 
-    ui::PreparedPart part = ui::prepareImport(r.input, settingsFor(r.libraries), *parts, kInline);
+    ui::ImportSettings settings = settingsFor(r.libraries);
+    settings.changeLook = r.looks;
+    ui::PreparedPart part = ui::prepareImport(r.input, settings, *parts, kInline);
     out.insert(QStringLiteral("kindLabel"), part.kindLabel);
     if (!part.ok()) {
         out.insert(QStringLiteral("partError"), part.error);
@@ -156,6 +183,11 @@ QJsonObject analyse(const Request& r, Format format) {
     if (!part.sprite.save(preview, "PNG")) return failure(QStringLiteral("write_failed"), QStringLiteral("Couldn't write the preview."));
     QJsonObject pj = partJson(part);
     pj.insert(QStringLiteral("sprite"), QStringLiteral("preview.png"));
+    if (r.looks) {
+        QJsonObject looks;
+        if (!writeLooks(part, QDir(r.outDir), &looks)) return failure(QStringLiteral("write_failed"), QStringLiteral("Couldn't write the preview."));
+        pj.insert(QStringLiteral("looks"), looks);
+    }
     out.insert(QStringLiteral("part"), pj);
     out.insert(QStringLiteral("title"), part.title);
     out.insert(QStringLiteral("designer"), part.designer);
@@ -167,7 +199,9 @@ QJsonObject analyse(const Request& r, Format format) {
 
 QJsonObject convertPart(const Request& r) {
     auto parts = partsFor(r.libraries);
-    ui::PreparedPart prepared = ui::prepareImport(r.input, settingsFor(r.libraries), *parts, kInline);
+    ui::ImportSettings settings = settingsFor(r.libraries);
+    settings.look = { r.studOutlines, r.heightShading };
+    ui::PreparedPart prepared = ui::prepareImport(r.input, settings, *parts, kInline);
     if (!prepared.ok())
         return failure(QStringLiteral("nothing_to_import"), prepared.error.isEmpty() ? QStringLiteral("Nothing could be imported from this file.") : prepared.error);
     // As the preview does it: turn the part as prepared, then line it up.
@@ -294,6 +328,9 @@ bool parseRequest(const QJsonObject& j, Request* out, QString* error) {
         r.nudgeY = std::clamp(nudge[1].toDouble(), -64.0, 64.0);
     }
     for (const auto& v : o.value(QStringLiteral("drop")).toArray()) r.drop << v.toInt(-1);
+    r.looks = o.value(QStringLiteral("looks")).toBool();
+    r.studOutlines = o.value(QStringLiteral("studOutlines")).toBool();
+    r.heightShading = o.value(QStringLiteral("heightShading")).toBool();
     r.name = o.value(QStringLiteral("name")).toString().left(200);
     r.designer = o.value(QStringLiteral("designer")).toString().left(200);
     r.designerUrl = o.value(QStringLiteral("designerUrl")).toString().left(500);

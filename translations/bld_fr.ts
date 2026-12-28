@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>Réglez sa vitesse et son heure de départ pendant la préparation de la session. Elle compte depuis le début de la session et s’arrête pendant les pauses. Elle n’est qu’affichée : rien dans la session ne l’attend.</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Contours de tenons plus marqués</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>Dessine un anneau bien visible autour de chaque tenon visible du dessus.</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Pratique pour les plaques de base et les toits : les tenons restent visibles quand vous faites un zoom arrière. Seule l’image change, pas la taille de la pièce ni l’endroit où elle se raccorde. Votre choix est retenu pour le prochain import.</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Ombrage selon la hauteur</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>Montre du dessus ce qui est haut et ce qui est bas.</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Les pentes sont plus foncées, le pied d’un dénivelé reçoit une ombre douce et les endroits plus hauts sont un peu plus clairs ; un modèle plat reste tel quel. Seule l’image change, pas la taille de la pièce ni l’endroit où elle se raccorde. Votre choix est retenu pour le prochain import.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6772,6 +6796,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Contours de tenons plus marqués</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>Dessine un anneau bien visible autour de chaque tenon, pour qu’ils se voient encore en zoom arrière</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Ombrage selon la hauteur</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>Pentes plus foncées, ombres douces aux dénivelés, et un peu plus clair là où le modèle est plus haut</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>Cette pièce l’avait, et l’enregistrer maintenant le lui enlève : %1.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6864,6 +6911,18 @@
             <numerusform>%n pièce n’est pas dans votre bibliothèque LDraw, elle est donc absente de l’image : %1.</numerusform>
             <numerusform>%n pièces ne sont pas dans votre bibliothèque LDraw, elles sont donc absentes de l’image : %1.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>Dessin de l’image…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>Ce modèle est composé avec les images de ses pièces, qui ne disent rien des tenons ni des hauteurs. Avec une bibliothèque LDraw, réglée dans Réglages › Importer des modèles, il peut avoir les deux.</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>Pas d’ombrage pour ce modèle : il dépasse 200 × 200 tenons, et l’ombrer demanderait trop de mémoire.</translation>
     </message>
 </context>
 <context>
@@ -12042,6 +12101,28 @@ Gardez-le en %2 si vous l’ouvrez encore dans un autre programme ; Fichier › 
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>Pas de connexion : dans une session, wagons et aiguillages bougent en direct. Réessayez une fois de retour en ligne.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1 : %2. %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n pièce n’a pas pu garder l’aspect avec lequel elle avait été importée.</numerusform>
+            <numerusform>%n pièces n’ont pas pu garder l’aspect avec lequel elles avaient été importées.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n d’entre elles n’a pas pu avoir l’aspect choisi. Les détails disent pourquoi.</numerusform>
+            <numerusform>%n d’entre elles n’ont pas pu avoir l’aspect choisi. Les détails disent pourquoi.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>Sans l’aspect choisi :</translation>
     </message>
 </context>
 <context>

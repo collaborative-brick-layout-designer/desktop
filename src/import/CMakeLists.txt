@@ -48,6 +48,17 @@ add_library(bld_import STATIC
     mesh/MeshRasterize.cpp
     mesh/MeshRasterize.h
 
+    # What the import dialog can add to that picture: stronger stud outlines
+    # and shading for height (the HD part pictures use them too).
+    look/ImportLook.cpp
+    look/ImportLook.h
+    look/LabColor.cpp
+    look/LabColor.h
+    look/Relief.cpp
+    look/Relief.h
+    look/StudOutlines.cpp
+    look/StudOutlines.h
+
     # Format-agnostic emission of a BlueBrick library part (sprite +
     # XML metadata + ConnexionList) — used by every importer above as
     # the final step.

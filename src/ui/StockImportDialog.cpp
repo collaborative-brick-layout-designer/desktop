@@ -1,5 +1,7 @@
 #include "StockImportDialog.h"
 
+#include "ImportLookBox.h"
+
 #include "TrainDialogs.h"
 #include "help/HelpButton.h"
 
@@ -202,6 +204,14 @@ StockImportDialog::StockImportDialog(PreparedPart part, const track::StockGuess&
     row->addLayout(form);
     v->addLayout(row, 1);
 
+    lookBox_ = new ImportLookBox(this);
+    lookBox_->showFor(part_);
+    connect(lookBox_, &ImportLookBox::changed, this, [this] {
+        if (redrawWithLook(this, part_, lookBox_->look())) redraw();
+        else lookBox_->setLook(part_.look);
+    });
+    v->addWidget(lookBox_);
+
     note_ = new QLabel(stockGuessNote(guess), this);
     note_->setObjectName(QStringLiteral("stockImportNote"));
     note_->setWordWrap(true);
@@ -241,6 +251,10 @@ QString StockImportDialog::kind() const {
 }
 bool StockImportDialog::toRoster() const {
     return roster_->isEnabled() && roster_->isChecked();
+}
+
+void StockImportDialog::rememberLook() const {
+    lookBox_->remember();
 }
 
 double StockImportDialog::frontMarker() const {

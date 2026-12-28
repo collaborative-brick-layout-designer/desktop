@@ -1,11 +1,11 @@
 #include "HdRender.h"
 
 #include "HdStl.h"
-#include "HdStuds.h"
 #include "HdSvg.h"
 #include "import/ldraw/LDrawLibrary.h"
 #include "import/ldraw/LDrawMeshLoader.h"
 #include "import/ldraw/LDrawPalette.h"
+#include "import/look/StudOutlines.h"
 #include "import/mesh/MeshRasterize.h"
 #include "ui/ImportPipeline.h"
 
@@ -32,6 +32,8 @@ namespace bld::hdrender {
 namespace {
 
 constexpr double kLduPerStud = 20.0;
+// Fewer studs than this and it isn't a plate: a track's few stay as they are.
+constexpr int kMinPlateStuds = 16;
 
 QPointF turned(QPointF v, double degrees) {
     const double r = qDegreesToRadians(degrees);
@@ -426,8 +428,8 @@ Renderer::Drawn Renderer::drawMesh(const Override& over, const parts::PartMetada
     const QRectF canvas = canvasFor(gif.size());
     const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
     // A track's few studs stay as LDraw has them, and so do an STL's (all track).
-    if (const auto studs = studsOf(mesh, canvas, heights); studs.size() >= kMinPlateStuds && r.folder != QLatin1String("Track") && over.stl.isEmpty())
-        hd = outlineStuds(hd, studs, canvas);
+    if (const auto studs = import::look::studsOf(mesh, canvas, heights); studs.size() >= kMinPlateStuds && r.folder != QLatin1String("Track") && over.stl.isEmpty())
+        hd = import::look::outlineStuds(hd, studs, canvas);
     r.relief = reliefOf(mesh, canvas);
     if (over.heights && *over.heights != r.relief.kind) {
         r.relief.kind = *over.heights;

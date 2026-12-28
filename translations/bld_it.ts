@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>Imposta la velocità e l’ora di partenza mentre prepari la sessione. Conta dall’inizio della sessione e si ferma durante la pausa. Viene solo mostrato: niente nella sessione lo aspetta.</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Contorni dei bottoncini più marcati</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>Disegna un anello ben visibile attorno a ogni bottoncino che si vede dall’alto.</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Utile per basi e tetti: i bottoncini si vedono ancora quando riduci lo zoom. Cambia solo l’immagine, non la dimensione del pezzo né dove si collega. La scelta viene ricordata per la prossima importazione.</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Ombreggiatura in base all’altezza</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>Mostra dall’alto che cosa è alto e che cosa è basso.</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>Le pendenze diventano più scure, ai piedi di un dislivello c’è un’ombra morbida e i punti più alti sono un po’ più chiari; un modello piatto resta com’è. Cambia solo l’immagine, non la dimensione del pezzo né dove si collega. La scelta viene ricordata per la prossima importazione.</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6772,6 +6796,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>Contorni dei bottoncini più marcati</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>Disegna un anello ben visibile attorno a ogni bottoncino, così si vedono anche riducendo lo zoom</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>Ombreggiatura in base all’altezza</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>Pendenze più scure, ombre morbide ai dislivelli e un po’ più chiaro dove il modello è più alto</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>Questo pezzo ce l’aveva, e salvandolo ora lo perde: %1.</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6864,6 +6911,18 @@
             <numerusform>%n pezzo non è nella tua libreria LDraw, quindi manca nell’immagine: %1.</numerusform>
             <numerusform>%n pezzi non sono nella tua libreria LDraw, quindi mancano nell’immagine: %1.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>Disegno dell’immagine…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>Questo modello è composto con le immagini dei suoi pezzi, che non dicono nulla di bottoncini o altezze. Con una libreria LDraw, impostata in Impostazioni › Importare modelli, può avere entrambi.</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>Nessuna ombreggiatura per questo modello: supera 200 × 200 bottoncini, e ombreggiarlo richiederebbe troppa memoria.</translation>
     </message>
 </context>
 <context>
@@ -12042,6 +12101,28 @@ Tienilo come %2 se lo apri ancora in un altro programma; File › Esporta come m
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>Non connesso: in una sessione vagoni e scambi si muovono dal vivo. Riprova quando sei di nuovo online.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n pezzo non ha potuto mantenere l’aspetto con cui era stato importato.</numerusform>
+            <numerusform>%n pezzi non hanno potuto mantenere l’aspetto con cui erano stati importati.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>%n di questi non ha potuto avere l’aspetto scelto. I dettagli dicono perché.</numerusform>
+            <numerusform>%n di questi non hanno potuto avere l’aspetto scelto. I dettagli dicono perché.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>Senza l’aspetto scelto:</translation>
     </message>
 </context>
 <context>

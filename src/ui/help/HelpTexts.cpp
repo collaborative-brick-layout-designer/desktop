@@ -167,6 +167,19 @@ constexpr Raw kDesktopOnly[] = {
       QT_TRANSLATE_NOOP("HelpTexts", "Packs you already have say Included, and a newer version of one says "
                                      "Update. Installed packs go in your own parts folder and show in the "
                                      "Parts panel at once.") },
+    { "import.studOutlines", "",
+      QT_TRANSLATE_NOOP("HelpTexts", "Stronger stud outlines"),
+      QT_TRANSLATE_NOOP("HelpTexts", "Draws a clear ring around every stud you can see from above."),
+      QT_TRANSLATE_NOOP("HelpTexts", "Good for baseplates and roofs: the studs still show when you zoom out. Only "
+                                     "the picture changes, not the part’s size or where it connects. Your choice "
+                                     "is remembered for the next import.") },
+    { "import.heightShading", "",
+      QT_TRANSLATE_NOOP("HelpTexts", "Shading for height"),
+      QT_TRANSLATE_NOOP("HelpTexts", "Shows from above what is high and what is low."),
+      QT_TRANSLATE_NOOP("HelpTexts", "Slopes get darker, a drop gets a soft shadow at its foot, and higher places are "
+                                     "a little lighter; a flat model stays as it is. Only the picture changes, not "
+                                     "the part’s size or where it connects. Your choice is remembered for the next "
+                                     "import.") },
     { "parts.hdPacks", "",
       QT_TRANSLATE_NOOP("HelpTexts", "HD pictures"),
       QT_TRANSLATE_NOOP("HelpTexts", "Sharper pictures for parts you already have."),

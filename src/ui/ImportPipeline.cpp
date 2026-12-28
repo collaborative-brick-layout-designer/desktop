@@ -72,7 +72,9 @@ import::RasterizeOptions geometryRasterOptions(int pxPerStud) {
 
 namespace {
 
-void fillFromRaster(PreparedPart& out, const import::RasterizeResult& rast) {
+void fillFromRaster(PreparedPart& out, const import::RasterizeResult& rast, geom::Mesh&& mesh) {
+    out.lookSource = std::make_shared<LookSource>(LookSource{ std::move(mesh), rast.image, rast.spriteStuds });
+    out.drawnSize = rast.image.size();
     out.sprite      = rast.image;
     out.widthStuds  = static_cast<int>(std::lround(rast.spriteStuds.width()));
     out.heightStuds = static_cast<int>(std::lround(rast.spriteStuds.height()));
@@ -122,7 +124,7 @@ PreparedPart fromLDrawGeometry(PreparedPart out, const import::LDrawReadResult& 
                         .arg(settings.ldrawLibrary);
         return out;
     }
-    fillFromRaster(out, rast);
+    fillFromRaster(out, rast, std::move(baked.mesh));
     if (rast.coarser) out.warnings << Text::tr("There is so much in this model that its picture is less detailed.");
     out.stockGuess = import::stockGuessFor(read, rast.meshBoundsXZ, rast.spriteStuds);
     addConnections(out, read, parts, rast.spriteStuds.center(), &lib, &loader);
@@ -231,7 +233,7 @@ PreparedPart fromLDDGeometry(PreparedPart out, const import::LDrawReadResult& re
         out.error = Text::tr("LDD's brick database (%1) has no geometry for this model.").arg(assets.source());
         return out;
     }
-    fillFromRaster(out, rast);
+    fillFromRaster(out, rast, std::move(baked.mesh));
     if (rast.coarser) out.warnings << Text::tr("There is so much in this model that its picture is less detailed.");
     // Part numbers the truck guess knows: LDraw's, through ldraw.xml.
     out.stockGuess = import::stockGuessFor(mapping ? mapping->toLDraw(read) : read, rast.meshBoundsXZ, rast.spriteStuds);
@@ -350,8 +352,11 @@ StudioInstall findStudioInstall(const QStringList& roots) {
     return found;
 }
 
-PreparedPart prepareImport(const QString& path, const ImportSettings& settings,
-                           parts::PartsLibrary& parts, const HeavyRunner& runHeavy) {
+namespace {
+
+// The model's part with its plain picture.
+PreparedPart preparePlain(const QString& path, const ImportSettings& settings,
+                          parts::PartsLibrary& parts, const HeavyRunner& runHeavy) {
     PreparedPart out;
     out.source = path;
     const Format format = formatOf(path);
@@ -406,6 +411,51 @@ PreparedPart prepareImport(const QString& path, const ImportSettings& settings,
         return fromLDrawGeometry(out, read, geometry, parts, runHeavy);
     }
     return fromBlueBrickParts(out, read, parts);
+}
+
+}  // namespace
+
+PreparedPart prepareImport(const QString& path, const ImportSettings& settings,
+                           parts::PartsLibrary& parts, const HeavyRunner& runHeavy) {
+    PreparedPart out = preparePlain(path, settings, parts, runHeavy);
+    if (out.ok() && settings.look.any() && !setImportLook(out, settings.look, runHeavy)) {
+        out.cancelled = true;
+        out.error = Text::tr("Import canceled.");
+    }
+    if (!settings.changeLook || !out.ok()) out.lookSource.reset();
+    return out;
+}
+
+bool setImportLook(PreparedPart& part, import::ImportLook look, const HeavyRunner& runHeavy) {
+    const std::shared_ptr<const LookSource> from = part.lookSource;
+    if (!from) return true;
+    look.heightShading = look.heightShading && import::canShadeHeights(from->plain.size());
+    if (look == part.look) return true;
+    QImage picture = from->plain;
+    if (look.any()
+        && !runHeavy(Text::tr("Drawing the picture…"), [&](CancelToken&) {
+               picture = import::withLook(from->plain, from->mesh, from->canvas, look);
+           }))
+        return false;
+    part.look = look;
+    part.sprite = part.quarterTurns ? picture.transformed(QTransform().rotate(90.0 * part.quarterTurns)) : picture;
+    return true;
+}
+
+import::ImportLook missingLook(const PreparedPart& part, import::ImportLook look) {
+    return { look.studOutlines && !part.look.studOutlines, look.heightShading && !part.look.heightShading };
+}
+
+QString whyNoLook(const PreparedPart& part) {
+    if (!part.drawnSize.isEmpty()) return {};
+    return Text::tr("This model is put together from the pictures of its parts, which say nothing about studs or "
+                    "heights. With an LDraw library, set in Settings › Bringing in models, it can have both.");
+}
+
+QString whyNoShading(const PreparedPart& part) {
+    if (part.drawnSize.isEmpty()) return whyNoLook(part);
+    if (import::canShadeHeights(part.drawnSize)) return {};
+    return Text::tr("No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.");
 }
 
 PreparedPart alignPart(const PreparedPart& part, ImportAlign align, QPointF nudgeStuds) {
@@ -556,6 +606,7 @@ QString writeImportedPart(const PreparedPart& part, const QString& name,
                    : part.align == ImportAlign::BoundingBox ? QStringLiteral("box")
                                                             : QString();
     source.nudgeStuds = part.nudgeStuds;
+    source.look = part.look;
     source.designer = part.designer.trimmed();
     source.designerUrl = part.designerUrl.trimmed();
     return import::writeImportedModelAsLibraryPart(

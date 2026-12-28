@@ -186,6 +186,8 @@ add_library(bld_ui STATIC
     DownloadCenterDialog.h
     EditDialogs.cpp
     EditDialogs.h
+    ImportLookBox.cpp
+    ImportLookBox.h
     ImportPreviewDialog.cpp
     ImportPreviewDialog.h
     FindDialog.cpp

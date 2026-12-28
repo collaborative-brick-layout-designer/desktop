@@ -1,5 +1,7 @@
 #include "ImportPreviewDialog.h"
 
+#include "ImportLookBox.h"
+
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFileInfo>
@@ -166,7 +168,7 @@ ImportPreviewDialog::ImportPreviewDialog(PreparedPart part, const QStringList& c
     leftCol->setContentsMargins(0, 0, 0, 0);
     scene_ = new QGraphicsScene(this);
     view_ = new PreviewView(scene_, left);
-    view_->setMinimumSize(360, 300);
+    view_->setMinimumSize(360, 200);
     leftCol->addWidget(view_, 1);
     auto* tools = new QHBoxLayout();
     auto* rotL = new QPushButton(tr("Turn ⟲"), left);
@@ -230,6 +232,11 @@ ImportPreviewDialog::ImportPreviewDialog(PreparedPart part, const QStringList& c
     align->addWidget(reset);
     align->addStretch();
     leftCol->addLayout(align);
+    // How the picture is drawn.
+    lookBox_ = new ImportLookBox(left);
+    lookBox_->showFor(part_);
+    leftCol->addWidget(lookBox_);
+    connect(lookBox_, &ImportLookBox::changed, this, &ImportPreviewDialog::applyLook);
     connect(alignBox_, &QComboBox::currentIndexChanged, this, [this] {
         setAlign(static_cast<ImportAlign>(alignBox_->currentData().toInt()));
     });
@@ -416,6 +423,15 @@ void ImportPreviewDialog::presetAlignment(ImportAlign align, QPointF nudgeStuds)
     nudge_ = nudgeStuds;
     setAlign(align);
 }
+
+void ImportPreviewDialog::applyLook() {
+    if (!redrawWithLook(this, base_, lookBox_->look())) lookBox_->setLook(base_.look);
+    realign();
+}
+
+void ImportPreviewDialog::presetLook(import::ImportLook look) { lookBox_->setKept(base_, look); }
+
+void ImportPreviewDialog::rememberLook() const { lookBox_->remember(); }
 
 void ImportPreviewDialog::presetForReimport(const QString& name, const QString& category) {
     nameEdit_->setText(name);

@@ -53,6 +53,8 @@ core::RollingStock stockFromModel(const QString& id, const QString& partKey, con
                                   const QString& number, const QString& kind, const QString& file,
                                   const QString& format, const QString& color, const QString& date);
 
+class ImportLookBox;
+
 class StockImportDialog : public QDialog {
     Q_OBJECT
 public:
@@ -68,6 +70,8 @@ public:
     QString number() const;
     QString kind() const;
     bool toRoster() const;
+    // Keep the chosen outlines and shading for the next import.
+    void rememberLook() const;
 
     // What the controls do, callable directly (tests).
     void setFront(double at);
@@ -86,6 +90,7 @@ private:
     void redraw();
     void syncFields();
     PreparedPart part_;
+    ImportLookBox* lookBox_ = nullptr;
     StockSetup setup_;
     bool syncing_ = false;
     QGraphicsScene* scene_ = nullptr;

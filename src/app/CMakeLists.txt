@@ -142,8 +142,6 @@ add_library(bld_hd_render_lib STATIC
     hdrender/HdRelief.h
     hdrender/HdStl.cpp
     hdrender/HdStl.h
-    hdrender/HdStuds.cpp
-    hdrender/HdStuds.h
     hdrender/HdSvg.cpp
     hdrender/HdSvg.h
     hdrender/HdRender.cpp

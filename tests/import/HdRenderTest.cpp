@@ -5,10 +5,10 @@
 #include "app/hdrender/HdLab.h"
 #include "app/hdrender/HdRender.h"
 #include "app/hdrender/HdStl.h"
-#include "app/hdrender/HdStuds.h"
 #include "app/hdrender/HdSvg.h"
 #include "core/Brick.h"
 #include "import/GifWriter.h"
+#include "import/look/StudOutlines.h"
 #include "import/mesh/MeshRasterize.h"
 #include "parts/BrickPlacement.h"
 #include "parts/PartsLibrary.h"
@@ -715,14 +715,14 @@ geom::Mesh studded(QColor color, double radius = 6.0, double apart = 20.0) {
 
 TEST(HdStuds, FindsEachStudOnceAndNotTheOnesUnderSomething) {
     geom::Mesh m = studded(QColor(0x8A928D));
-    const auto all = hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32));
+    const auto all = import::look::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32));
     ASSERT_EQ(all.size(), 256);
     EXPECT_NEAR(all[0].radius, 6.0, 0.01);
     EXPECT_NEAR(all[0].top, 4.0, 0.01);
     box(m, -160, -160, 0, 160, 24);  // bricks on half of it
-    EXPECT_EQ(hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)).size(), 128);
+    EXPECT_EQ(import::look::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)).size(), 128);
     const geom::Mesh duplo = studded(QColor(0x8A928D), 12.0, 40.0);
-    EXPECT_EQ(hdrender::studsOf(duplo, kPlate, hdrender::heightsOf(duplo, kPlate, 32)).size(), 64);
+    EXPECT_EQ(import::look::studsOf(duplo, kPlate, hdrender::heightsOf(duplo, kPlate, 32)).size(), 64);
 }
 
 // At the 8 px a stud of a zoomed-out map: the importer's thin line fades there.
@@ -730,7 +730,7 @@ TEST(HdStuds, TheOutlinesShowOnAZoomedOutMapOnLightAndDarkPlates) {
     for (const QColor color : { QColor(0xF4F4F4), QColor(0x8A928D), QColor(0x00852B), QColor(0xB40000), QColor(0x1B2A34) }) {
         const geom::Mesh m = studded(color);
         const QImage plain = flat(m, kPlate);
-        const QImage ringed = hdrender::outlineStuds(plain, hdrender::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)), kPlate);
+        const QImage ringed = import::look::outlineStuds(plain, import::look::studsOf(m, kPlate, hdrender::heightsOf(m, kPlate, 32)), kPlate);
         ASSERT_EQ(ringed.size(), plain.size());
         const auto contrast = [](const QImage& image) {
             const QImage map = hdrender::shrunk(image, image.size() / 4);

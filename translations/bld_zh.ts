@@ -2062,6 +2062,30 @@
         <source>Set its speed and the time it starts at while the session is being set up. It counts from when the session starts and stops while it is paused. It is only shown: nothing in the session waits for it.</source>
         <translation>在准备会话时设置它的速度和起始时间。它从会话开始时计时，会话暂停时停止。它只用于显示：会话中没有任何事情等待它。</translation>
     </message>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>加强颗粒轮廓</translation>
+    </message>
+    <message>
+        <source>Draws a clear ring around every stud you can see from above.</source>
+        <translation>在从上方能看到的每个颗粒周围画一个清晰的圆环。</translation>
+    </message>
+    <message>
+        <source>Good for baseplates and roofs: the studs still show when you zoom out. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>适合底板和屋顶：缩小视图时仍能看到颗粒。只有图片会变，零件的大小和连接位置不变。你的选择会记住，下次导入时继续使用。</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>按高度添加明暗</translation>
+    </message>
+    <message>
+        <source>Shows from above what is high and what is low.</source>
+        <translation>从上方就能看出哪里高、哪里低。</translation>
+    </message>
+    <message>
+        <source>Slopes get darker, a drop gets a soft shadow at its foot, and higher places are a little lighter; a flat model stays as it is. Only the picture changes, not the part’s size or where it connects. Your choice is remembered for the next import.</source>
+        <translation>斜面会变暗，落差底部有柔和的阴影，较高的地方稍亮一些；平坦的模型保持原样。只有图片会变，零件的大小和连接位置不变。你的选择会记住，下次导入时继续使用。</translation>
+    </message>
 </context>
 <context>
     <name>LibraryApi</name>
@@ -6733,6 +6757,29 @@
     </message>
 </context>
 <context>
+    <name>bld::ui::ImportLookBox</name>
+    <message>
+        <source>Stronger stud outlines</source>
+        <translation>加强颗粒轮廓</translation>
+    </message>
+    <message>
+        <source>Draw a clear ring around every stud, so studs still show when you zoom out</source>
+        <translation>在每个颗粒周围画一个清晰的圆环，缩小视图时仍能看到颗粒</translation>
+    </message>
+    <message>
+        <source>Shading for height</source>
+        <translation>按高度添加明暗</translation>
+    </message>
+    <message>
+        <source>Darker slopes, soft shadows at drops, and a little lighter where the model is higher</source>
+        <translation>斜面更暗，落差处有柔和的阴影，模型较高的地方稍亮</translation>
+    </message>
+    <message>
+        <source>This part had it, and saving it now takes it away: %1.</source>
+        <translation>这个零件原来有此效果，现在保存就会失去：%1。</translation>
+    </message>
+</context>
+<context>
     <name>bld::ui::ImportPipeline</name>
     <message>
         <source>Importing %1…</source>
@@ -6821,6 +6868,18 @@
         <translation>
             <numerusform>你的 LDraw 零件库中没有 %n 个零件，因此图片中省略了它们：%1。</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Drawing the picture…</source>
+        <translation>正在绘制图片…</translation>
+    </message>
+    <message>
+        <source>This model is put together from the pictures of its parts, which say nothing about studs or heights. With an LDraw library, set in Settings › Bringing in models, it can have both.</source>
+        <translation>这个模型是用各零件的图片拼成的，图片里没有颗粒和高度信息。在 设置 › 导入模型 中设置 LDraw 库后，两种效果都可以使用。</translation>
+    </message>
+    <message>
+        <source>No shading for this model: it’s bigger than 200 × 200 studs, and shading it would need too much memory.</source>
+        <translation>无法为这个模型添加明暗：它大于 200 × 200 颗粒，需要的内存太多。</translation>
     </message>
 </context>
 <context>
@@ -11961,6 +12020,26 @@ Keep it as %2 if you still open it in another program; File › Export as BlueBr
     <message>
         <source>Not connected: cars and switches move live in a session. Try again once you’re back online.</source>
         <translation>未连接：场次中车厢和道岔实时移动。恢复在线后请重试。</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <translation>%1：%2。%3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s) couldn’t keep the look they were imported with.</source>
+        <translation>
+            <numerusform>%n 个零件无法保留导入时的外观。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them couldn’t have the look you picked. The details say why.</source>
+        <translation>
+            <numerusform>其中 %n 个无法使用你选择的外观。原因见详细信息。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Without the look you picked:</source>
+        <translation>未使用所选外观：</translation>
     </message>
 </context>
 <context>
