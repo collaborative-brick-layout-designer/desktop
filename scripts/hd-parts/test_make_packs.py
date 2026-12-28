@@ -111,6 +111,21 @@ class MakePacks(unittest.TestCase):
         self.run_tool()
         self.assertEqual(changes("hd-train-1.2.zip", "7740-1.set")[0], "Drawn from above; the figure is left out")
 
+    def test_a_list_brings_its_own_credits(self):
+        new = png(16, 8) + b"later"
+        self.put(self.sets / "final/Train/x.png", new)
+        credit = {"author": "Bo Builder", "license": "Used with permission", "changes": "Drawn again"}
+        listing = self.sets / "final/pictures.json"
+        self.put(listing, json.dumps({"pictures": [{"folder": "Train", "part": "7740-1.set", "picture": "Train/x.png", "credits": [credit]}]}).encode())
+        self.assertEqual(self.run_tool("--list", str(listing)), 0)
+        info, files = self.pack("hd-train-1.2.zip")
+        self.assertEqual(files, {"7740-1.set.png": new})  # over the set's own picture
+        self.assertEqual([info["credits"][n] for n in info["pictures"]["7740-1.set"]["credits"]], [credit])
+        with contextlib.redirect_stdout(io.StringIO()):
+            alone = ["--library", str(self.library), "--list", str(listing), "--version", "1.2", "--out", str(self.out / "alone")]
+            self.assertEqual(make_packs.main(alone), 0)
+        self.assertEqual([p.name for p in sorted((self.out / "alone").iterdir())], ["hd-packs.json", "hd-train-1.2.zip"])
+
     def test_the_same_pictures_give_the_same_zips(self):
         self.run_tool()
         first = {p.name: p.read_bytes() for p in self.out.iterdir()}

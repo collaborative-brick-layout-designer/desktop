@@ -390,9 +390,18 @@ TEST(HdPackList, LeavesOutWhatItCannotRead) {
     ASSERT_EQ(list->size(), 1);
     EXPECT_EQ(list->first().url, QUrl(QStringLiteral("https://example.com/hd/hd-a-1.0.zip")));
     EXPECT_FALSE(ui::HdPackStore::parseList("<html>", base));
-    // Nothing is published: no address in the app.
+}
+
+TEST(HdPackList, IsInTheNewestReleaseOnGitHub) {
+    const QByteArray tests = qgetenv("BLD_HD_PACKS_URL");
     qunsetenv("BLD_HD_PACKS_URL");
-    EXPECT_TRUE(ui::HdPackStore::listAddress().isEmpty());
+    EXPECT_EQ(ui::HdPackStore::listAddress().resolved(QUrl(QStringLiteral("hd-packs.json"))),
+              QUrl(QStringLiteral("https://github.com/collaborative-brick-layout-designer/hd-packs/releases/latest/download/hd-packs.json")));
+    for (const char* none : { "none", "ftp://example.com/hd" }) {
+        qputenv("BLD_HD_PACKS_URL", none);
+        EXPECT_TRUE(ui::HdPackStore::listAddress().isEmpty()) << none;
+    }
+    qputenv("BLD_HD_PACKS_URL", tests);
 }
 
 namespace {
@@ -416,7 +425,7 @@ protected:
         for (int i = 0; i < 6; ++i) serve(QStringLiteral("1.0"), zip_, info_);
     }
     void TearDown() override {
-        qunsetenv("BLD_HD_PACKS_URL");
+        qputenv("BLD_HD_PACKS_URL", "none");
         view_->undoStack()->setClean();
         window_.reset();
         QDir(ui::HdPackStore().root()).removeRecursively();
@@ -612,7 +621,7 @@ TEST_F(HdJourney, NothingShowsWhileThereIsNothing) {
             EXPECT_FALSE(d.findChild<ui::HdPacksSection*>()->isVisible());
         });
     };
-    qunsetenv("BLD_HD_PACKS_URL");
+    qputenv("BLD_HD_PACKS_URL", "none");
     hidden();
     http_.clear("/hd/hd-packs.json");
     http_.reply("/hd/hd-packs.json", 200, { { "format", 1 }, { "packs", QJsonArray() } });
@@ -630,6 +639,34 @@ TEST_F(HdJourney, AListThatDoesNotComeCanBeAskedForAgain) {
         EXPECT_NE(wait<QPushButton>(d, QStringLiteral("hdGet.hd-track")), nullptr);
         EXPECT_TRUE(said(d).isEmpty());
     });
+}
+
+// GitHub answers a release's file with a redirect to the release's own
+// address, and that with one to another host.
+TEST_F(HdJourney, InstallsThroughRedirectsToAnotherHost) {
+    synctest::FakeHttp host;
+    const QByteArray zipPath = "/hd/hd-track-1.0.zip";
+    http_.clear("/hd/hd-packs.json");
+    http_.clear(zipPath);
+    const auto redirect = [](synctest::FakeHttp& from, const QByteArray& path, const QUrl& to) {
+        from.replyRaw(path, 302, "<html>moved</html>", "text/html", "\r\nLocation: " + to.toEncoded());
+    };
+    const QJsonObject entry{ { "id", "hd-track" }, { "name", "Track HD" }, { "parent", "Track" }, { "version", "1.0" },
+                             { "pictures", 1 }, { "file", "hd-track-1.0.zip" }, { "size", zip_.size() },
+                             { "sha256", QString::fromLatin1(sha(zip_)) } };
+    redirect(http_, "/hd/hd-packs.json", http_.base().resolved(QUrl(QStringLiteral("/v1/hd-packs.json"))));
+    redirect(http_, "/v1/hd-packs.json", host.base().resolved(QUrl(QStringLiteral("/stored/1?sig=a%2Bb"))));
+    host.reply("/stored/1?sig=a%2Bb", 200, { { "format", 1 }, { "packs", QJsonArray{ entry } } });
+    redirect(http_, zipPath, http_.base().resolved(QUrl(QStringLiteral("/v1/hd-track-1.0.zip"))));
+    redirect(http_, "/v1/hd-track-1.0.zip", host.base().resolved(QUrl(QStringLiteral("/stored/2?sig=c%2Fd"))));
+    host.replyRaw("/stored/2?sig=c%2Fd", 200, zip_, "application/octet-stream");
+    inDownloadCenter([&](ui::DownloadCenterDialog& d) {
+        auto* get = wait<QPushButton>(d, QStringLiteral("hdGet.hd-track"));
+        ASSERT_NE(get, nullptr);
+        get->click();
+        EXPECT_NE(wait<QCheckBox>(d, QStringLiteral("hdOn.hd-track")), nullptr) << said(d).toStdString();
+    });
+    EXPECT_EQ(ui::HdPackStore().installed().size(), 1);
 }
 
 // A pack without its parts: they come first, from the places ticked.
