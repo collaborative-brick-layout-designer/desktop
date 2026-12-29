@@ -880,6 +880,9 @@ TEST_F(MainWindowLiveSlowReplies, ALateWhoAmIForTheLayoutBeforeIsIgnored) {
 TEST_F(MainWindowLiveSlowReplies, ARefusalForTheSignInBeforeDoesntAskAgain) {
     auto* notices = window_->findChild<ui::NoticeArea*>();
     ASSERT_NE(notices, nullptr);
+    // On a slow computer the check made on opening the layout is already
+    // answered here: only one from now on is held.
+    const int before = requestsTo("/api/layouts/L1");
     http_.hold.insert("/api/layouts/L1");
     // The old sign-in's check is refused; the new one's answers.
     http_.reply("/api/layouts/L1", 401, QJsonObject{ { QStringLiteral("error"), QStringLiteral("invalid_token") } });
@@ -888,7 +891,7 @@ TEST_F(MainWindowLiveSlowReplies, ARefusalForTheSignInBeforeDoesntAskAgain) {
                   { QStringLiteral("role"), QStringLiteral("editor") } });
     window_->onServerHint(QJsonObject{ { QStringLiteral("kind"), QStringLiteral("layout") },
                                        { QStringLiteral("id"), QStringLiteral("L1") } });
-    ASSERT_TRUE(waitFor([&] { return requestsTo("/api/layouts/L1") >= 1; }));
+    ASSERT_TRUE(waitFor([&] { return requestsTo("/api/layouts/L1") > before; }));
     window_->resumeLive(QStringLiteral("bld_pat_new"));
     ASSERT_TRUE(waitFor([&] {
         return std::any_of(http_.requests.cbegin(), http_.requests.cend(), [](const Request& r) {
