@@ -1,0 +1,46 @@
+# Qt, as every job of build.yml and ci.yml installs it, with a second try:
+# runners sometimes lose their network, and a failed download used to fail the
+# whole job. Only this install is tried again, once; if that fails too, the job
+# fails with its error. (scripts/ci/test-download-retry.py checks the steps.)
+name: Install Qt
+description: Install Qt, trying the download a second time if it fails
+
+inputs:
+  version:
+    description: Qt version (see QT_VERSION in build.yml).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install Qt
+      id: first
+      continue-on-error: true
+      uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+      with:
+        # aqtinstall 3.3.0 (the latest release) cannot find Qt >= 6.11 for Windows.
+        aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
+        version: ${{ inputs.version }}
+        # The server features (src/sync) talk to the server over WebSockets;
+        # qtimageformats reads the WebP pictures it sends (club logos), and the
+        # deploy tools bundle its plugins with the app.
+        modules: qtwebsockets qtimageformats
+        cache: true
+
+    - name: Wait before trying again
+      if: steps.first.outcome == 'failure'
+      shell: bash
+      run: |
+        echo "::warning title=Qt install failed::Trying once more in 30 s. The first try's error is in the step above."
+        # Half a download must not end up in the second try or its cache.
+        rm -rf "${RUNNER_WORKSPACE:?}/Qt"
+        sleep 30
+
+    - name: Install Qt (second try)
+      if: steps.first.outcome == 'failure'
+      uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+      with:
+        aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
+        version: ${{ inputs.version }}
+        modules: qtwebsockets qtimageformats
+        cache: true

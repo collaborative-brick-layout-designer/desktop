@@ -89,19 +89,13 @@ jobs:
           submodules: recursive
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/install-qt
         with:
-          # aqtinstall 3.3.0 (the latest release) cannot find Qt >= 6.11 for Windows.
-          aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
           version: '6.12.*' # See QT_VERSION in build.yml
-          modules: qtwebsockets qtimageformats
-          cache: true
 
       # The server features (src/sync) need Rust for yrs.
       - name: Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+        uses: ./.github/actions/rust-toolchain
 
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
@@ -145,19 +139,13 @@ jobs:
           submodules: recursive
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/install-qt
         with:
-          # aqtinstall 3.3.0 (the latest release) cannot find Qt >= 6.11 for Windows.
-          aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
           version: '6.12.*' # See QT_VERSION in build.yml
-          modules: qtwebsockets qtimageformats
-          cache: true
 
       # The server features (src/sync) need Rust for yrs.
       - name: Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+        uses: ./.github/actions/rust-toolchain
 
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
@@ -193,19 +181,13 @@ jobs:
           submodules: recursive
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/install-qt
         with:
-          # aqtinstall 3.3.0 (the latest release) cannot find Qt >= 6.11 for Windows.
-          aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
           version: '6.12.*' # See QT_VERSION in build.yml
-          modules: qtwebsockets qtimageformats
-          cache: true
 
       # The server features (src/sync) need Rust for yrs.
       - name: Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+        uses: ./.github/actions/rust-toolchain
 
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
@@ -253,18 +235,12 @@ jobs:
           fetch-depth: 0
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/install-qt
         with:
-          # aqtinstall 3.3.0 (the latest release) cannot find Qt >= 6.11 for Windows.
-          aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
           version: '6.12.*' # See QT_VERSION in build.yml
-          modules: qtwebsockets qtimageformats
-          cache: true
 
       - name: Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+        uses: ./.github/actions/rust-toolchain
 
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
@@ -299,6 +275,10 @@ jobs:
       - name: The rule for jobs that got no machine
         run: scripts/ci/test-retry-no-machine.sh
 
+      # The second try for the Qt and Rust downloads, and nothing else.
+      - name: The second try for downloads
+        run: python3 scripts/ci/test-download-retry.py
+
       # An advisory ignored until a date is reported again from that date.
       - name: The dated ignores the drift check reads
         run: scripts/ci/test-audit-ignores.sh
@@ -318,19 +298,13 @@ jobs:
           submodules: recursive
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/install-qt
         with:
-          # aqtinstall 3.3.0 (the latest release) cannot find Qt >= 6.11 for Windows.
-          aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
           version: '6.12.*' # See QT_VERSION in build.yml
-          modules: qtwebsockets qtimageformats
-          cache: true
 
       # The server features (src/sync) need Rust for yrs.
       - name: Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+        uses: ./.github/actions/rust-toolchain
 
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
