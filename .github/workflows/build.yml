@@ -76,25 +76,17 @@ jobs:
           submodules: recursive
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        uses: ./.github/actions/install-qt
         with:
-          # aqtinstall 3.3.0 (the latest release) cannot find Qt >= 6.11 for Windows.
-          aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
           version: ${{ env.QT_VERSION }}
-          # The server features (src/sync) talk to the server over WebSockets;
-          # qtimageformats reads the WebP pictures it sends (club logos), and the
-          # deploy tools bundle its plugins with the app.
-          modules: qtwebsockets qtimageformats
-          cache: true
 
       # The server features read shared layouts with yrs, a Rust library
       # built by cargo. macOS builds it for both architectures and Corrosion
       # lipo's them into one universal static library; Windows uses the
       # default x86_64-pc-windows-msvc target, matching MSVC.
       - name: Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: ./.github/actions/rust-toolchain
         with:
-          toolchain: stable
           targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       # The Intel image has Homebrew's Rust too, which CMake would find first

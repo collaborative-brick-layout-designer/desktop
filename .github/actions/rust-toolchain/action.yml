@@ -1,0 +1,34 @@
+# The stable Rust toolchain (src/sync builds yrs with cargo), with a second
+# try for its download, like ../install-qt. The build itself is never retried.
+name: Rust
+description: Install the stable Rust toolchain, trying the download a second time if it fails
+
+inputs:
+  targets:
+    description: Extra target triples, comma-separated.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Rust
+      id: first
+      continue-on-error: true
+      uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      with:
+        toolchain: stable
+        targets: ${{ inputs.targets }}
+
+    - name: Wait before trying again
+      if: steps.first.outcome == 'failure'
+      shell: bash
+      run: |
+        echo "::warning title=Rust install failed::Trying once more in 30 s. The first try's error is in the step above."
+        sleep 30
+
+    - name: Rust (second try)
+      if: steps.first.outcome == 'failure'
+      uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      with:
+        toolchain: stable
+        targets: ${{ inputs.targets }}
