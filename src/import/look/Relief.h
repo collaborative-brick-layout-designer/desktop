@@ -45,6 +45,9 @@ struct Relief {
     double riseLdu = 0.0;  // level and raised: from lowest to highest; ramp: from end to end
     double baseLdu = 0.0;
     Uphill uphill = Uphill::None;
+    // A whole set has many small levels, and roofs in colors people know: only
+    // its shadows and slopes are shaded, its level parts keep their colors.
+    bool steps = true;
 };
 
 // What the mesh says: a ramp climbs steadily from one end of the picture to

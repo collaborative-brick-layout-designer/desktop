@@ -215,7 +215,7 @@ Uphill readOldArrows(const QImage& gif, bool alongX) {
 
 QStringList checkRelief(const QImage& plain, const QImage& shaded, const QImage& finished, const HeightMap& heights, const Relief& relief) {
     QStringList out;
-    if (relief.kind == Relief::Kind::Level) return out;
+    if (relief.kind == Relief::Kind::Level || !relief.steps) return out;
     if (relief.kind == Relief::Kind::Ramp) {
         for (const double px : { 32.0, kMapPxPerStud }) {
             const QSize size = px < 32.0 ? plain.size() / 4 : plain.size();

@@ -10,10 +10,12 @@
 // (PartsLibrary::scanFile); vanilla BlueBrick ignores both.
 //
 // A part LDraw doesn't have is drawn from its maker's STL files (HdStl.h) or
-// from a drawing of our own, an .svg (HdSvg.h).
+// from a drawing of our own, an .svg (HdSvg.h). A whole set is drawn from an
+// LDraw model of it (HdModel.h).
 //
 // The library read is never changed: everything is written to another folder.
 
+#include "HdModel.h"
 #include "HdRelief.h"
 #include "geom/Mesh.h"
 #include "parts/PartsLibrary.h"
@@ -101,9 +103,16 @@ struct Override {
         double tilt = 0.0;
         QVector<Cut> cuts;
         Placement at;
+        QString model;             // instead of `ldraw`: a file in the models folder
+        QString submodel;          // of a model: draw only this one
+        QStringList without;       // of a model: submodels and parts to leave out
+        QStringList only;          // of a model: leave out everything else
     };
     QString ldraw;                    // the LDraw file to draw instead of <part>.dat
     QString stl;                      // the STL file to draw instead; with `rails`, `roll` and `tilt` as in Piece
+    QString model;                    // the set's model to draw instead; with `submodel`, `without` and `only` as in Piece
+    QString submodel;
+    QStringList without, only;
     std::optional<int> rails;
     double roll = 0.0;
     double tilt = 0.0;
@@ -216,6 +225,7 @@ struct PartResult {
     QString ldrawFile;
     QString ldrawTitle;
     QStringList stl;  // the STL files it is drawn from
+    QVector<ModelCredit> models;  // the models it is drawn from
     bool svg = false;  // drawn from our own .svg
     QString why;     // the override's
     QString detail;  // the override's
@@ -237,6 +247,7 @@ struct Options {
     QString library;
     QString ldraw;
     QString stl;        // the folder with the overrides' STL files, or empty
+    QString models;     // the folder with the overrides' models of sets, or empty
     QString svg;        // the folder with <folder>/<key>.svg drawings, or empty
     QString overrides;  // a file, or empty
     QString out;

@@ -138,6 +138,8 @@ add_library(bld_hd_render_lib STATIC
     hdrender/ContactSheet.cpp
     hdrender/HdChecks.cpp
     hdrender/HdLab.h
+    hdrender/HdModel.cpp
+    hdrender/HdModel.h
     hdrender/HdRelief.cpp
     hdrender/HdRelief.h
     hdrender/HdStl.cpp

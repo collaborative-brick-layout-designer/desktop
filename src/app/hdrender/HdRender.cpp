@@ -215,6 +215,25 @@ bool Renderer::add(const Override::Piece& piece, int color, const Placement& at,
 }
 
 bool Renderer::addWhole(const Override::Piece& piece, int color, const Placement& at, geom::Mesh& mesh, PartResult& r) {
+    if (!piece.model.isEmpty()) {
+        const QString path = stlFile(options_.models, piece.model);
+        QFile f(path);
+        QString error = QStringLiteral("not in the models folder");
+        std::optional<geom::Mesh> part;
+        if (!path.isEmpty() && f.size() <= kMaxModelBytes && f.open(QIODevice::ReadOnly)) {
+            const QByteArray whole = f.readAll();
+            if (const auto picked = pickSubmodels(whole, piece.submodel, piece.without, &error, piece.only)) part = meshFromModel(*picked, ldraw_, loader_, palette_, piece.color, &error);
+            ModelCredit credit = creditOf(whole);
+            credit.file = piece.model;
+            if (std::none_of(r.models.cbegin(), r.models.cend(), [&credit](const ModelCredit& m) { return m.file == credit.file; })) r.models << credit;
+        }
+        if (!part) {
+            r.reasons << QStringLiteral("%1: %2").arg(piece.model, error);
+            return false;
+        }
+        place(*part, at, mesh);
+        return true;
+    }
     for (const int c : { color, piece.rails.value_or(color) })
         if (!palette_.contains(c)) {
             r.reasons << QStringLiteral("LDConfig.ldr has no color %1").arg(c);
@@ -336,8 +355,9 @@ PartResult Renderer::draw(const QString& xmlPath) {
     const QString drawing = options_.svg.isEmpty()
         ? QString() : options_.svg + QLatin1Char('/') + r.folder + QLatin1Char('/') + r.key + QStringLiteral(".svg");
     r.svg = !drawing.isEmpty() && QFileInfo::exists(drawing);
-    const bool meshOfOurs = !r.svg && !over.stl.isEmpty();
-    if (meshOfOurs && options_.stl.isEmpty()) return skip(QStringLiteral("drawn from STL files: needs --stl"));
+    const bool meshOfOurs = !r.svg && (!over.stl.isEmpty() || !over.model.isEmpty());
+    if (!r.svg && !over.model.isEmpty() && options_.models.isEmpty()) return skip(QStringLiteral("drawn from a model of the set: needs --models"));
+    if (!r.svg && !over.stl.isEmpty() && options_.stl.isEmpty()) return skip(QStringLiteral("drawn from STL files: needs --stl"));
 
     // "6399-1.train": a LEGO set, or a model from one.
     static const QRegularExpression ofSet(QStringLiteral("^\\d+-\\d+\\."));
@@ -388,7 +408,7 @@ Renderer::Drawn Renderer::drawMesh(const Override& over, const parts::PartMetada
                                    QStringList& unseen) {
     geom::Mesh mesh;
     const Placement at = over.place.value_or(over.stl.isEmpty() ? placementFor(meta) : Placement{});
-    const Override::Piece main{ r.ldrawFile, over.stl, {}, over.rails, over.roll, over.tilt, over.cuts, {} };
+    const Override::Piece main{ r.ldrawFile, over.stl, over.color, over.rails, over.roll, over.tilt, over.cuts, {}, over.model, over.submodel, over.without, over.only };
     if (!add(main, color, at, mesh, r)) return {};
     for (const Override::Piece& piece : over.add)
         if (!add(piece, piece.color.value_or(color), at.of(piece.at), mesh, r)) return {};
@@ -428,9 +448,17 @@ Renderer::Drawn Renderer::drawMesh(const Override& over, const parts::PartMetada
     const QRectF canvas = canvasFor(gif.size());
     const HeightMap heights = heightsOf(mesh, canvas, kHdPxPerStud);
     // A track's few studs stay as LDraw has them, and so do an STL's (all track).
-    if (const auto studs = import::look::studsOf(mesh, canvas, heights); studs.size() >= kMinPlateStuds && r.folder != QLatin1String("Track") && over.stl.isEmpty())
-        hd = import::look::outlineStuds(hd, studs, canvas);
+    // A set's are outlined however few: the wagons of a train must match.
+    const bool wholeSet = !over.model.isEmpty();
+    if (const auto studs = import::look::studsOf(mesh, canvas, heights);
+        studs.size() >= (wholeSet ? 1 : kMinPlateStuds) && r.folder != QLatin1String("Track") && over.stl.isEmpty())
+        hd = import::look::outlineStuds(hd, studs, canvas, wholeSet ? &heights : nullptr);
     r.relief = reliefOf(mesh, canvas);
+    if (wholeSet) {
+        r.relief.kind = Relief::Kind::Raised;
+        r.relief.uphill = Uphill::None;
+        r.relief.steps = false;
+    }
     if (over.heights && *over.heights != r.relief.kind) {
         r.relief.kind = *over.heights;
         if (r.relief.kind != Relief::Kind::Ramp) r.relief.uphill = Uphill::None;
@@ -581,6 +609,14 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
         }
         return !to.isEmpty();
     };
+    // "without": ["name", ...]
+    const auto readNames = [](const QJsonValue& v, QStringList& to) {
+        for (const auto& name : v.toArray()) {
+            if (name.toString().isEmpty()) return false;
+            to << name.toString();
+        }
+        return !to.isEmpty();
+    };
     // A color is LDraw's code, or a name from "colors" at the top of the file.
     const QJsonObject named = doc.object().value(QStringLiteral("colors")).toObject();
     const auto readColor = [&named](const QJsonValue& v, std::optional<int>& to) {
@@ -595,15 +631,20 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
             for (auto f = fields.begin(); f != fields.end(); ++f) {
                 if (f.key() == QLatin1String("ldraw") && f.value().isString()) piece.ldraw = f.value().toString();
                 else if (f.key() == QLatin1String("stl") && f.value().isString()) piece.stl = f.value().toString();
+                else if (f.key() == QLatin1String("model") && f.value().isString()) piece.model = f.value().toString();
+                else if (f.key() == QLatin1String("submodel") && f.value().isString()) piece.submodel = f.value().toString();
                 else if ((f.key() == QLatin1String("color") && readColor(f.value(), piece.color))
                          || (f.key() == QLatin1String("rails") && readColor(f.value(), piece.rails))
-                         || (f.key() == QLatin1String("cut") && readCuts(f.value(), piece.cuts)))
+                         || (f.key() == QLatin1String("cut") && readCuts(f.value(), piece.cuts))
+                         || (f.key() == QLatin1String("without") && readNames(f.value(), piece.without))
+                         || (f.key() == QLatin1String("only") && readNames(f.value(), piece.only)))
                     continue;
                 else if (f.key() == QLatin1String("roll") && f.value().isDouble()) piece.roll = f.value().toDouble();
                 else if (f.key() == QLatin1String("tilt") && f.value().isDouble()) piece.tilt = f.value().toDouble();
                 else if (!placeField(piece.at, f.key(), f.value())) return false;
             }
-            if (piece.ldraw.isEmpty() == piece.stl.isEmpty()) return false;
+            if (int(!piece.ldraw.isEmpty()) + int(!piece.stl.isEmpty()) + int(!piece.model.isEmpty()) != 1) return false;
+            if (piece.model.isEmpty() && !(piece.submodel.isEmpty() && piece.without.isEmpty() && piece.only.isEmpty())) return false;
             to << piece;
         }
         return !list.isEmpty();
@@ -633,6 +674,8 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
             if (name == QLatin1String("add")) return v.isArray() && readPieces(v.toArray(), o.add);
             if (name == QLatin1String("color")) return readColor(v, o.color);
             if (name == QLatin1String("cut")) return readCuts(v, o.cuts);
+            if (name == QLatin1String("without")) return readNames(v, o.without);
+            if (name == QLatin1String("only")) return readNames(v, o.only);
             if (name == QLatin1String("rails")) return readColor(v, o.rails);
             if (name == QLatin1String("roll") || name == QLatin1String("tilt")) {
                 (name == QLatin1String("roll") ? o.roll : o.tilt) = v.toDouble();
@@ -641,6 +684,8 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
             const QString text = v.toString();
             if (name == QLatin1String("ldraw")) o.ldraw = text;
             else if (name == QLatin1String("stl")) o.stl = text;
+            else if (name == QLatin1String("model")) o.model = text;
+            else if (name == QLatin1String("submodel")) o.submodel = text;
             else if (name == QLatin1String("detail")) o.detail = text;
             else if (name == QLatin1String("skip")) o.skip = text;
             else if (name == QLatin1String("why")) o.why = text;
@@ -658,13 +703,17 @@ std::optional<Overrides> readOverrides(const QByteArray& json, QString* error) {
                 fail(error, QStringLiteral("%1: \"%2\" is not a field, or its value is wrong").arg(part.key(), f.key()));
                 return std::nullopt;
             }
-        const bool changes = !o.ldraw.isEmpty() || !o.stl.isEmpty() || !o.add.isEmpty() || o.heights.has_value() || !o.detail.isEmpty() || !o.cuts.isEmpty();
-        if (!o.ldraw.isEmpty() && !o.stl.isEmpty()) {
-            fail(error, QStringLiteral("%1: both \"ldraw\" and \"stl\"").arg(part.key()));
+        const bool changes = !o.ldraw.isEmpty() || !o.stl.isEmpty() || !o.model.isEmpty() || !o.add.isEmpty() || o.heights.has_value() || !o.detail.isEmpty() || !o.cuts.isEmpty();
+        if (int(!o.ldraw.isEmpty()) + int(!o.stl.isEmpty()) + int(!o.model.isEmpty()) > 1) {
+            fail(error, QStringLiteral("%1: more than one of \"ldraw\", \"stl\" and \"model\"").arg(part.key()));
             return std::nullopt;
         }
         if (fields.isEmpty() || (!o.skip.isEmpty() && changes)) {
             fail(error, QStringLiteral("%1: nothing to do, or both drawn and skipped").arg(part.key()));
+            return std::nullopt;
+        }
+        if (o.model.isEmpty() && !(o.submodel.isEmpty() && o.without.isEmpty() && o.only.isEmpty())) {
+            fail(error, QStringLiteral("%1: \"submodel\", \"without\" and \"only\" need a \"model\"").arg(part.key()));
             return std::nullopt;
         }
         if (changes && o.why.isEmpty()) {
@@ -706,6 +755,12 @@ QJsonObject Report::toJson() const {
             o[QStringLiteral("ldrawTitle")] = p.ldrawTitle;
         }
         if (!p.stl.isEmpty()) o[QStringLiteral("stl")] = QJsonArray::fromStringList(p.stl);
+        if (!p.models.isEmpty()) {
+            QJsonArray models;
+            for (const ModelCredit& m : p.models)
+                models << QJsonObject{ { QStringLiteral("file"), m.file }, { QStringLiteral("author"), m.author }, { QStringLiteral("license"), m.license } };
+            o[QStringLiteral("models")] = models;
+        }
         if (p.svg) o[QStringLiteral("svg")] = true;
         if (!p.why.isEmpty()) o[QStringLiteral("why")] = p.why;
         if (!p.detail.isEmpty()) o[QStringLiteral("detail")] = p.detail;
@@ -772,9 +827,10 @@ Report run(const Options& given) {
     else if (!import::LDrawLibrary(options.ldraw).looksValid())
         report.error = QStringLiteral("%1 is not an LDraw library (LDConfig.ldr and parts/)").arg(options.ldraw);
     else if (options.out.isEmpty() || overlap(options.library, options.out) || overlap(options.ldraw, options.out)
-             || (!options.stl.isEmpty() && overlap(options.stl, options.out)) || (!options.svg.isEmpty() && overlap(options.svg, options.out)))
+             || (!options.stl.isEmpty() && overlap(options.stl, options.out)) || (!options.svg.isEmpty() && overlap(options.svg, options.out))
+             || (!options.models.isEmpty() && overlap(options.models, options.out)))
         report.error = QStringLiteral("the output folder must be outside the libraries read");
-    for (const QString& dir : { options.stl, options.svg })
+    for (const QString& dir : { options.stl, options.models, options.svg })
         if (report.error.isEmpty() && !dir.isEmpty() && !QFileInfo(dir).isDir()) report.error = QStringLiteral("no folder %1").arg(dir);
     if (!report.error.isEmpty()) return report;
 

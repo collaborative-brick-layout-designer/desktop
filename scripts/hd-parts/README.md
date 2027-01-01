@@ -6,14 +6,14 @@
 cmake --build build --target bld_hd_render
 build/src/app/bld-hd-render \
     --library parts/BlueBrickParts/parts --ldraw <ldraw folder> \
-    --svg scripts/hd-parts/svg --stl <folder with 4DBrix's STL files> \
+    --svg scripts/hd-parts/svg --stl <folder with 4DBrix's STL files> --models <folder with models of sets> \
     --overrides scripts/hd-parts/overrides.json \
     --out <folder outside the libraries> --folder Track --folder Road --check
 ```
 
 It writes `<folder>/<part>.png` (exactly 4 times the `.gif`'s size), `<folder>/<part>.xml` (the old one plus a `<PixelsPerStud>32</PixelsPerStud>` line), `report.json`, and `review/index.html`, a page with the old and new pictures side by side. The library it reads is never changed. It exits with 3 when a part failed.
 
-`--svg` and `--stl` are for the parts LDraw doesn't have; without them those parts are skipped.
+`--svg`, `--stl` and `--models` are for the parts LDraw doesn't have; without them those parts are skipped.
 
 LDraw's parts are CC BY 2.0 and CC BY 4.0: whatever ships these pictures must credit ldraw.org. Don't commit the LDraw library or the pictures here.
 
@@ -30,6 +30,10 @@ By default `2865.8` is drawn from LDraw's `2865.dat` in color 8, placed by the p
 | `sleeper` | Part and color instead of `<SleeperID>`; `""` for none |
 | `add` | More LDraw parts on this one, such as the tiles in a road plate's recesses: a list of `ldraw`, `color`, `angle`, `x`, `z`, `height`, placed in the main part's own LDraw coordinates |
 | `stl` | A model file to draw instead of an LDraw one, see below (needs `why`); also in `add` |
+| `model` | A model of a whole set to draw instead, see below (needs `why`); also in `add` |
+| `submodel` | With `model`: draw only this `0 FILE` block of it |
+| `without` | With `model`: a list of submodels and parts to leave out; `"name#2"` is the second line of the file that places it |
+| `only` | With `model`: a list like `without`, of all that is drawn. Mostly in `add` |
 | `rails` | With `stl`: LDraw color of its top faces, the railheads |
 | `roll`, `tilt` | With `stl`: degrees it is turned about its long side, then its right end raised |
 | `cut` | Leaves out what lies past a line: a list of `[x, y, angle]`, a point in studs from the picture's center (y down) and the direction of "past", clockwise. With `add`, a track LEGO never made is put together from the ends of real ones |
@@ -53,6 +57,24 @@ A part that is a plain shape, such as a table, is drawn from `svg/<folder>/<part
 ## 4DBrix parts (`stl`)
 
 The 4DBrix parts are drawn from the maker's own files for 3D printing, which aren't in this repository and can't be: don't commit them, or anything made from their meshes. `--stl` is the folder they are in, and `stl` a file in it. The model's middle goes where `x` and `z` say, its lowest point at `height`. An STL has no colors or outlines: `color` and `rails` give the colors, and outlines are drawn at sharp creases and open borders. Files that aren't sound binary STLs, or are too big, fail the part.
+
+## Sets (`model`)
+
+A set, or a building or wagon of one, is drawn from an LDraw model of it (`.mpd` or `.ldr`), such as those in LDraw's [Official Model Repository](https://library.ldraw.org/omr/sets). `--models` is the folder they are in. They aren't in this repository: each has an author and a license of its own, which its header states and `report.json` and the review page list. Only use models whose license allows it, and credit their authors wherever the pictures go.
+
+The old picture is the reference. `submodel` draws one wagon of a train by itself; `without` leaves out what the old picture doesn't have. A car or minifigure that stands somewhere else in the old picture is left out with `without` and put back with `add`:
+
+```json
+"6382-1.set": {
+  "model": "6382-1.mpd", "why": "LDraw OMR, set 6382-1", "z": -9.53,
+  "without": ["6382 - car 1.ldr"],
+  "add": [{ "model": "6382-1.mpd", "submodel": "6382 - car 1.ldr", "angle": 30, "x": 157.5, "z": -130, "height": -48 }]
+}
+```
+
+Things without a submodel of their own, or that lean, are moved with `only`: it draws them where the model has them, and `angle`, `x` and `z` turn and move that whole model. `"without": ["3626bp01.dat#2", "973.dat#2"]` and `"only"` with the same list move one figure of several.
+
+`color` is for a submodel that takes the color it is placed in (LDraw's color 16). A part LDraw doesn't have fails the set. Sets keep every color as it is, whatever its height: only slopes are darker, and drops have their shadow. All their studs are outlined.
 
 ## Colors
 
