@@ -145,6 +145,7 @@ function card(p) {
   c.append(el('h2', { textContent: `${p.folder} / ${p.part}` }), el('div', { textContent: p.name }));
   if (p.ldraw) c.append(el('div', { className: 'soft', textContent: `LDraw ${p.ldraw}: ${p.ldrawTitle}` }));
   if (p.stl) c.append(el('div', { className: 'soft', textContent: `4DBrix model files: ${p.stl.join(', ')}` }));
+  if (p.models) c.append(el('div', { className: 'soft', textContent: `Model: ${p.models.map(m => `${m.file} by ${m.author}, ${m.license || 'no license stated'}`).join('; ')}` }));
   if (p.svg) c.append(el('div', { className: 'soft', textContent: 'Redrawn by hand as a vector drawing' }));
   if (p.detail) c.append(el('div', { textContent: `More detail than the old picture: ${p.detail}` }));
   if (p.why) c.append(el('div', { className: 'soft', textContent: `Why this one: ${p.why}` }));

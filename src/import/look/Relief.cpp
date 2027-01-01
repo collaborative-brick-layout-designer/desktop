@@ -238,7 +238,7 @@ QImage shadeRelief(const QImage& plain, const HeightMap& m, const Relief& relief
         for (int x = 0; x < out.width(); ++x) {
             const size_t i = size_t(y) * size_t(m.width) + size_t(x);
             if (qAlpha(row[x]) == 0 || !m.has(i)) continue;
-            double change = stepFor(double(m.ground[i]) - relief.baseLdu, darkenUp) - double(shadow[i]);
+            double change = (relief.steps ? stepFor(double(m.ground[i]) - relief.baseLdu, darkenUp) : 0.0) - double(shadow[i]);
             const double steep = steepness(m, i);
             constexpr double kSteep = 0.08;  // 5 degrees
             if (steep > kSteep) {

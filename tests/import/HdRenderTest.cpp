@@ -3,6 +3,7 @@
 // temporary folder.
 
 #include "app/hdrender/HdLab.h"
+#include "app/hdrender/HdModel.h"
 #include "app/hdrender/HdRender.h"
 #include "app/hdrender/HdStl.h"
 #include "app/hdrender/HdSvg.h"
@@ -132,6 +133,7 @@ protected:
         o.out = path(QStringLiteral("out"));
         o.check = true;
         if (QFileInfo(path(QStringLiteral("stl"))).isDir()) o.stl = path(QStringLiteral("stl"));
+        if (QFileInfo(path(QStringLiteral("models"))).isDir()) o.models = path(QStringLiteral("models"));
         if (QFileInfo(path(QStringLiteral("svg"))).isDir()) o.svg = path(QStringLiteral("svg"));
         if (!overrides.isEmpty()) {
             o.overrides = path(QStringLiteral("overrides.json"));
@@ -307,6 +309,50 @@ TEST(HdOverrides, ReadsStlPiecesAndCuts) {
     for (const char* bad : { R"("stl":"1.stl")", R"("stl":"1.stl","ldraw":"1.dat","why":"w")", R"("cut":[[1,2]],"why":"w")", R"("cut":[],"why":"w")",
                              R"("detail":"d")", R"("why":"w","add":[{"stl":"1.stl","ldraw":"1.dat"}])" })
         EXPECT_FALSE(hdrender::readOverrides(QByteArray(R"({"parts":{"a.0":{)") + bad + "}}}")) << bad;
+}
+
+TEST(HdOverrides, ReadsModelsOfSets) {
+    const auto read = [](const QByteArray& part) { return hdrender::readOverrides(R"({"parts":{"9-1.set":{)" + part + "}}}"); };
+    const auto good = read(R"("model":"9-1.mpd","submodel":"a b.ldr","without":["c.ldr","d.dat"],"only":["e.ldr#2"],"why":"w","angle":90)");
+    ASSERT_TRUE(good);
+    const auto o = good->value(QStringLiteral("9-1.set"));
+    EXPECT_EQ(o.model, QStringLiteral("9-1.mpd"));
+    EXPECT_EQ(o.submodel, QStringLiteral("a b.ldr"));
+    EXPECT_EQ(o.without, (QStringList{ QStringLiteral("c.ldr"), QStringLiteral("d.dat") }));
+    EXPECT_EQ(o.only, QStringList{ QStringLiteral("e.ldr#2") });
+    for (const char* bad : { R"("model":"a.mpd")", R"("model":"a.mpd","ldraw":"1.dat","why":"w")", R"("submodel":"a","ldraw":"1.dat","why":"w")",
+                             R"("model":"a.mpd","without":[],"why":"w")", R"("model":"a.mpd","without":"b","why":"w")",
+                             R"("why":"w","add":[{"ldraw":"1.dat","submodel":"a"}])", R"("why":"w","add":[{"ldraw":"1.dat","only":["a"]}])",
+                             R"("why":"w","add":[{"model":"a.mpd","only":[]}])", R"("ldraw":"1.dat","only":["a"],"why":"w")" })
+        EXPECT_FALSE(read(bad)) << bad;
+}
+
+TEST(HdModel, PicksOneOfSeveralAndNothingElse) {
+    const QByteArray model = "0 FILE main.ldr\n1 16 0 0 0 1 0 0 0 1 0 0 0 1 house.ldr\n1 4 5 0 0 1 0 0 0 1 0 0 0 1 Man.ldr\n1 1 9 0 0 1 0 0 0 1 0 0 0 1 man.ldr\n"
+                             "0 FILE house.ldr\n1 2 0 0 0 1 0 0 0 1 0 0 0 1 wall.dat\n1 3 0 0 0 1 0 0 0 1 0 0 0 1 cup.dat\n4 16 0 0 0 1 0 0 1 0 1 0 0 1\n"
+                             "0 FILE man.ldr\n1 14 0 0 0 1 0 0 0 1 0 0 0 1 head.dat\n1 14 0 0 0 1 0 0 0 1 0 0 0 1 cup.dat\n";
+    // The parts placed, by color, name and block.
+    const auto placed = [&](const QStringList& without, const QStringList& only) {
+        QStringList all;
+        QString block;
+        const auto picked = hdrender::pickSubmodels(model, {}, without, nullptr, only);
+        for (const QByteArray& line : picked.value_or("none").split('\n')) {
+            const QStringList f = QString::fromUtf8(line).split(QLatin1Char(' '));
+            if (line.startsWith("0 FILE")) block = f[2].left(1);
+            else if (f.size() > 5) all << block + f[1] + f.last().section(QLatin1Char('.'), 0, 0);
+            else if (!line.isEmpty()) all << f[0];
+        }
+        return all.join(QLatin1Char(' ')).toStdString();
+    };
+    EXPECT_EQ(placed({}, {}), "m16house m4Man m1man h2wall h3cup h161 m14head m14cup");
+    EXPECT_EQ(placed({ QStringLiteral("man.ldr#2") }, {}), "m16house m4Man h2wall h3cup h161 m14head m14cup");
+    EXPECT_EQ(placed({ QStringLiteral("cup.dat#1") }, {}), "m16house m4Man m1man h2wall h161 m14head m14cup");
+    // The second man, whole; the first cup, in a house without its walls.
+    EXPECT_EQ(placed({}, { QStringLiteral("Man.ldr#2") }), "m1man m14head m14cup");
+    EXPECT_EQ(placed({}, { QStringLiteral("cup.dat#1") }), "m16house h3cup");
+    EXPECT_EQ(placed({ QStringLiteral("cup.dat#2") }, { QStringLiteral("man.ldr#1") }), "m4Man m14head");
+    EXPECT_EQ(placed({ QStringLiteral("man.ldr#3") }, {}), "none");
+    EXPECT_EQ(placed({}, { QStringLiteral("cap.dat") }), "none");
 }
 
 // ----- STL ----------------------------------------------------------------------
@@ -750,6 +796,27 @@ TEST(HdStuds, TheOutlinesShowOnAZoomedOutMapOnLightAndDarkPlates) {
     }
 }
 
+// Half of a stud under an awning: the ring stops where the awning starts.
+TEST(HdStuds, ARingStaysUnderWhatCoversIt) {
+    const QImage plain = picture(64, 64, { { QRect(0, 0, 64, 64), kRed } });
+    const QRectF canvas(-1, -1, 2, 2);
+    hdrender::HeightMap heights;
+    heights.width = heights.height = 64;
+    heights.pxPerStud = 32;
+    heights.top.assign(64 * 64, 4.0F);
+    for (size_t i = 0; i < heights.top.size(); ++i)
+        if (i % 64 >= 32) heights.top[i] = 30.0F;
+    const QList<import::look::Stud> studs{ { QPointF(0, 0), 6.0, 4.0 } };
+    const QImage ringed = import::look::outlineStuds(plain, studs, canvas, &heights);
+    const int rim = qRound(6.0 / 20.0 * 32);
+    EXPECT_NE(ringed.pixelColor(32 - rim, 32), kRed);
+    EXPECT_EQ(ringed.pixelColor(32 + rim, 32), kRed);
+    EXPECT_NE(import::look::outlineStuds(plain, studs, canvas).pixelColor(32 + rim, 32), kRed);
+    // The awning's outline over the stud's middle doesn't change the ring's color.
+    const QImage lined = picture(64, 64, { { QRect(0, 0, 64, 64), kRed }, { QRect(31, 0, 2, 64), Qt::black } });
+    EXPECT_EQ(import::look::outlineStuds(lined, studs, canvas, &heights).pixelColor(32 - rim, 32), ringed.pixelColor(32 - rim, 32));
+}
+
 // None of this is in what Tools > Import draws.
 TEST(HdRelief, TheImportersPicturesAreUntouched) {
     const auto opt = ui::geometryRasterOptions(32);
@@ -891,6 +958,67 @@ TEST_F(HdRender, DrawsAnAssembly) {
     EXPECT_EQ(QImage(out(QStringLiteral("1.4.png"))).pixelColor(48, 48), kWhite);
     // A tile LDraw doesn't have fails the part.
     EXPECT_EQ(part(run(R"("1.4":{"why":"w","add":[{"ldraw":"none.dat"}]})"), QStringLiteral("1.4")).status, hdrender::Status::Failed);
+}
+
+// A set from a model of it: one wagon by itself, without its driver, turned
+// and moved into place, credited to whoever built the model.
+TEST_F(HdRender, DrawsASetFromAModelOfIt) {
+    write(ldraw(QStringLiteral("parts/tile.dat")), "0 Tile\r\n" + quad(16, -10, -10, 10, 10));
+    write(path(QStringLiteral("models/9-1.mpd")),
+          "0 FILE 9 - main.ldr\r\n0 main\r\n0 Author: Somebody [sb]\r\n0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt\r\n"
+          "1 16 0 0 0 1 0 0 0 1 0 0 0 1 9 - house.ldr\r\n1 16 500 0 0 1 0 0 0 1 0 0 0 1 9 - wagon.ldr\r\n"
+          "0 FILE 9 - house.ldr\r\n1 15 0 0 0 1 0 0 0 1 0 0 0 1 1.dat\r\n"
+          "0 FILE 9 - wagon.ldr\r\n1 4 100 0 0 1 0 0 0 1 0 0 0 1 1.dat\r\n1 16 100 0 0 1 0 0 0 1 0 0 0 1 9 - driver.ldr\r\n"
+          "0 FILE 9 - driver.ldr\r\n1 15 30 -40 -10 1 0 0 0 1 0 0 0 1 tile.dat\r\n");
+    addPart(QStringLiteral("9-1.wagon"));
+    const char* const kWagon = R"("9-1.wagon":{"model":"9-1.mpd","submodel":"9 - Wagon.ldr","without":["9 - driver.ldr"],"why":"w","x":-100})";
+    const auto drawn = part(run(kWagon), QStringLiteral("9-1.wagon"));
+    EXPECT_EQ(drawn.status, hdrender::Status::Rendered);
+    EXPECT_TRUE(drawn.reasons.isEmpty()) << drawn.reasons.join(QLatin1Char(';')).toStdString();
+    ASSERT_EQ(drawn.models.size(), 1);
+    EXPECT_EQ(drawn.models[0].author, QStringLiteral("Somebody [sb]"));
+    EXPECT_EQ(drawn.models[0].license, QStringLiteral("Licensed under CC BY 4.0 : see CAreadme.txt"));
+    // The driver's place: LDraw's -z is down the picture.
+    EXPECT_EQ(QImage(out(QStringLiteral("9-1.wagon.png"))).pixelColor(112, 48), kRed);
+    run(R"("9-1.wagon":{"model":"9-1.mpd","submodel":"9 - wagon.ldr","why":"w","x":-100})");
+    EXPECT_EQ(QImage(out(QStringLiteral("9-1.wagon.png"))).pixelColor(112, 48), kWhite);
+    // A submodel that takes the color it is placed in.
+    write(path(QStringLiteral("models/any.mpd")), "1 16 0 0 0 1 0 0 0 1 0 0 0 1 1.dat\r\n");
+    run(R"("9-1.wagon":{"model":"any.mpd","color":4,"why":"w"})");
+    EXPECT_EQ(QImage(out(QStringLiteral("9-1.wagon.png"))).pixelColor(100, 50), kRed);
+    // The driver by himself, on another piece.
+    run(R"("9-1.wagon":{"ldraw":"1.dat","color":4,"why":"w","add":[{"model":"9-1.mpd","submodel":"9 - driver.ldr","x":-60}]})");
+    EXPECT_EQ(QImage(out(QStringLiteral("9-1.wagon.png"))).pixelColor(16, 48), kWhite);
+
+    // The same out of the whole model, by the line that places him.
+    run(R"("9-1.wagon":{"ldraw":"1.dat","color":4,"why":"w","add":[{"model":"9-1.mpd","only":["9 - driver.ldr#1"],"x":-660}]})");
+    EXPECT_EQ(QImage(out(QStringLiteral("9-1.wagon.png"))).pixelColor(16, 48), kWhite);
+
+    // A roof three bricks up keeps its color, and throws a shadow.
+    write(ldraw(QStringLiteral("parts/roof.dat")), "0 Roof\r\n" + quad(16, -20, -20, 20, 20));
+    write(path(QStringLiteral("models/tall.mpd")), "1 4 0 0 0 1 0 0 0 1 0 0 0 1 1.dat\r\n1 4 20 -72 0 1 0 0 0 1 0 0 0 1 roof.dat\r\n");
+    EXPECT_TRUE(part(run(R"("9-1.wagon":{"model":"tall.mpd","why":"w"})"), QStringLiteral("9-1.wagon")).reasons.isEmpty());
+    const QImage tall(out(QStringLiteral("9-1.wagon.png")));
+    EXPECT_EQ(tall.pixelColor(96, 32), kRed);
+    EXPECT_EQ(tall.pixelColor(40, 50), kRed);
+    EXPECT_LT(tall.pixelColor(62, 32).lightness(), kRed.lightness() - 10);
+
+    const auto failure = [&](const QByteArray& o) { return part(run(o), QStringLiteral("9-1.wagon")).reasons.join(QLatin1Char(';')); };
+    EXPECT_TRUE(failure(R"("9-1.wagon":{"model":"9-1.mpd","submodel":"none.ldr","why":"w"})").contains(QStringLiteral("no \"none.ldr\"")));
+    EXPECT_TRUE(failure(R"("9-1.wagon":{"model":"9-1.mpd","without":["none.ldr"],"why":"w"})").contains(QStringLiteral("no \"none.ldr\"")));
+    EXPECT_TRUE(failure(R"("9-1.wagon":{"model":"../ldraw/parts/1.dat","why":"w"})").contains(QStringLiteral("not in the models folder")));
+    // Lines from a part written out in the model are drawn, not missed, and an
+    // empty primitive is no missing part.
+    write(ldraw(QStringLiteral("p/empty.dat")), "0 Empty\r\n");
+    write(ldraw(QStringLiteral("p/line.dat")), "0 Line\r\n2 24 -20 0 0 20 0 0\r\n");
+    write(path(QStringLiteral("models/9-1.mpd")), "1 4 0 0 0 1 0 0 0 1 0 0 0 1 1.dat\r\n1 4 0 -1 0 1 0 0 0 1 0 0 0 1 line.dat\r\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 empty.dat\r\n");
+    EXPECT_TRUE(failure(R"("9-1.wagon":{"model":"9-1.mpd","why":"w"})").isEmpty());
+    EXPECT_LT(QImage(out(QStringLiteral("9-1.wagon.png"))).pixelColor(64, 32).lightness(), kRed.lightness());
+    // A part LDraw doesn't have would leave a hole.
+    write(path(QStringLiteral("models/9-1.mpd")), "1 4 0 0 0 1 0 0 0 1 0 0 0 1 1.dat\r\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 none.dat\r\n");
+    const auto broken = part(run(R"("9-1.wagon":{"model":"9-1.mpd","why":"w"})"), QStringLiteral("9-1.wagon"));
+    EXPECT_EQ(broken.status, hdrender::Status::Failed);
+    EXPECT_TRUE(broken.reasons.value(0).contains(QStringLiteral("none.dat")));
 }
 
 // A part from its maker's STL files, with its real gaps where the old picture
